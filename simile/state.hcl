@@ -371,7 +371,7 @@ effect "cancel_payout" {
 
 effect "mutate_payout_settings" {
   description = "Record the latest public payout settings snapshot."
-  operations  = ["setPayoutDestinations", "disableAutomaticPayouts", "enableAutomaticPayouts"]
+  operations  = ["setPayoutDestinations", "setPayoutLimits", "setPayoutBTAgingSpec", "disableAutomaticPayouts", "enableAutomaticPayouts"]
 
   action "db.resources" "put" {
     collection = "payout_settings"

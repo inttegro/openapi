@@ -5,8 +5,8 @@ info:
     description: Machine-readable reference for the public Inttegro API
     # Why: contract and client artifacts are reviewed as one immutable bundle;
     # changing soundness rules or executable examples requires a new bundle identity.
-    version: 0.1.0-beta102
-    x-inttegro-collection-version: 0.1.0-beta102
+    version: 0.1.0-beta103
+    x-inttegro-collection-version: 0.1.0-beta103
     contact:
         name: Inttegro Engineering
         url: "https://inttegro.com"
@@ -177,6 +177,10 @@ paths:
         $ref: './resources/finance.yml#/paths/~1payouts~1lookup'
     /payouts/set_destinations:
         $ref: './resources/finance.yml#/paths/~1payouts~1set_destinations'
+    /payouts/set_limits:
+        $ref: './resources/finance.yml#/paths/~1payouts~1set_limits'
+    /payouts/set_bt_aging_spec:
+        $ref: './resources/finance.yml#/paths/~1payouts~1set_bt_aging_spec'
     /payouts/settings:
         $ref: './resources/finance.yml#/paths/~1payouts~1settings'
     /payouts/disable:
@@ -1220,6 +1224,8 @@ components:
             $ref: './resources/finance.yml#/components/schemas/PayoutAmountLimits'
         PayoutLimitValue:
             $ref: './resources/finance.yml#/components/schemas/PayoutLimitValue'
+        PayoutCanonicalBTAgingSpec:
+            $ref: './resources/finance.yml#/components/schemas/PayoutCanonicalBTAgingSpec'
         PayoutSettingsMutationScheduleSpec:
             $ref: './resources/finance.yml#/components/schemas/PayoutSettingsMutationScheduleSpec'
         PayoutSettingsMutationSchedule:
@@ -1234,6 +1240,32 @@ components:
             $ref: './resources/finance.yml#/components/schemas/CancelPayoutRequest'
         SetPayoutDestinationsRequest:
             $ref: './resources/finance.yml#/components/schemas/SetPayoutDestinationsRequest'
+        SetPayoutLimitsRequest:
+            $ref: './resources/finance.yml#/components/schemas/SetPayoutLimitsRequest'
+        PayoutAmountLimitsInput:
+            $ref: './resources/finance.yml#/components/schemas/PayoutAmountLimitsInput'
+        SetPayoutBTAgingSpecRequest:
+            $ref: './resources/finance.yml#/components/schemas/SetPayoutBTAgingSpecRequest'
+        PayoutBTAgingSpecSelection:
+            $ref: './resources/finance.yml#/components/schemas/PayoutBTAgingSpecSelection'
+        PayoutSettingsAuthenticationErrorEnvelope:
+            $ref: './resources/finance.yml#/components/schemas/PayoutSettingsAuthenticationErrorEnvelope'
+        SetPayoutLimitsBadRequestErrorEnvelope:
+            $ref: './resources/finance.yml#/components/schemas/SetPayoutLimitsBadRequestErrorEnvelope'
+        SetPayoutBTAgingSpecBadRequestErrorEnvelope:
+            $ref: './resources/finance.yml#/components/schemas/SetPayoutBTAgingSpecBadRequestErrorEnvelope'
+        SetPayoutLimitsForbiddenErrorEnvelope:
+            $ref: './resources/finance.yml#/components/schemas/SetPayoutLimitsForbiddenErrorEnvelope'
+        SetPayoutBTAgingSpecForbiddenErrorEnvelope:
+            $ref: './resources/finance.yml#/components/schemas/SetPayoutBTAgingSpecForbiddenErrorEnvelope'
+        PayoutSettingsConflictErrorEnvelope:
+            $ref: './resources/finance.yml#/components/schemas/PayoutSettingsConflictErrorEnvelope'
+        PayoutSettingsIdempotencyConflictErrorEnvelope:
+            $ref: './resources/finance.yml#/components/schemas/PayoutSettingsIdempotencyConflictErrorEnvelope'
+        PayoutSettingsPolicyUnavailableErrorEnvelope:
+            $ref: './resources/finance.yml#/components/schemas/PayoutSettingsPolicyUnavailableErrorEnvelope'
+        PayoutSettingsUnexpectedErrorEnvelope:
+            $ref: './resources/finance.yml#/components/schemas/PayoutSettingsUnexpectedErrorEnvelope'
         PagePayoutsRequest:
             $ref: './resources/finance.yml#/components/schemas/PagePayoutsRequest'
         PayoutPage:

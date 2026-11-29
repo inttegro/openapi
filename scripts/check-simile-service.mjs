@@ -170,7 +170,7 @@ try {
   ]).stdout);
   assert.equal(description.service, "inttegro", "published service name drifted");
   assert.equal(description.listen, "127.0.0.1:4242", "published listener drifted");
-  assert.equal(description.operationCount, 135, "composition-root operation count drifted");
+  assert.equal(description.operationCount, 137, "composition-root operation count drifted");
   assert.equal(description.scenarios.length, 42, "published scenario catalogue drifted");
   assert.equal(description.backends.length, 3, "published backend catalogue drifted");
   assert.equal(description.asyncOperations.length, 3, "published async catalogue drifted");
@@ -190,7 +190,7 @@ try {
     "json",
   ]);
   const inspection = JSON.parse(runSimile(["inspect", artifactPath, "--output", "json"]).stdout);
-  assert.equal(inspection.operations, 135, "compiled public operation count drifted");
+  assert.equal(inspection.operations, 137, "compiled public operation count drifted");
   assert.equal(inspection.publicExportSafe, true, "compiled artifact is not public-export safe");
   assert.equal(inspection.providerAuthoredOutcomes, 25, "provider-authored outcome inventory drifted");
   assert.equal(inspection.scenarioSelections, 37, "exact-outcome scenario inventory drifted");
@@ -298,7 +298,7 @@ try {
   const retryChecks = await verifyIdempotentLostResponse(registryEnvironment, issuedCredential);
 
   const operations = collectOperations();
-  assert.equal(operations.length, 135, "OpenAPI public operation count drifted");
+  assert.equal(operations.length, 137, "OpenAPI public operation count drifted");
   let synthesized = 0;
   for (const { operationId } of operations) {
     runSimile(["run", specificationPath, "--operation-id", operationId, "--output", "json"]);

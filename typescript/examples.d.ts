@@ -558,6 +558,129 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "setPayoutBTAgingSpec": {
+    readonly "request": {
+      readonly "fortyEightHourly": {
+        readonly "bt_aging_spec": {
+          readonly "id": "bt_aging_spec_48_hourly";
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "fortyEightHourlySelected": {
+          readonly "settings": {
+            readonly "limits": {
+              readonly "amount": {
+                readonly "ghs": {
+                  readonly "min": {
+                    readonly "value": 25000;
+                  };
+                  readonly "max": {
+                    readonly "value": 500000;
+                  };
+                };
+              };
+            };
+            readonly "schedule": {
+              readonly "id": "PAYOUT_SCHEDULE_AUTOMATIC_DAILY_11_20_2025";
+              readonly "name": "daily";
+              readonly "type": "automatic";
+              readonly "interval": "daily";
+              readonly "schedule_on": "09:00";
+              readonly "description": "Daily automatic payout schedule.";
+              readonly "spec": {
+                readonly "public_id": "bt_aging_spec_48_hourly";
+                readonly "t_plus": "48h";
+                readonly "label": "48_hours";
+                readonly "abide": "strictly";
+              };
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "unsupportedIdentifier": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "payout_bt_aging_spec_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "message": "payout ageing specification is invalid";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "403": {
+        readonly "policyDenied": {
+          readonly "error": {
+            readonly "cause": "capability_unsupported";
+            readonly "code": "payout_bt_aging_spec_not_authorized";
+            readonly "fix_code": "satisfy_precondition";
+            readonly "type": "configuration_error";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
+  readonly "setPayoutLimits": {
+    readonly "request": {
+      readonly "ghanaCediRange": {
+        readonly "limits": {
+          readonly "amount": {
+            readonly "ghs": {
+              readonly "min": 25000;
+              readonly "max": 500000;
+            };
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "ghanaCediRangeUpdated": {
+          readonly "settings": {
+            readonly "limits": {
+              readonly "amount": {
+                readonly "ghs": {
+                  readonly "min": {
+                    readonly "value": 25000;
+                  };
+                  readonly "max": {
+                    readonly "value": 500000;
+                  };
+                };
+              };
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "invalidRange": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "payout_limits_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "message": "payout limits are invalid";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "403": {
+        readonly "policyDenied": {
+          readonly "error": {
+            readonly "cause": "capability_unsupported";
+            readonly "code": "payout_limits_not_authorized";
+            readonly "fix_code": "satisfy_precondition";
+            readonly "type": "configuration_error";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
   readonly "tokenizePaymentMethod": {
     readonly "responses": {
       readonly "200": {

@@ -11715,16 +11715,52 @@
                         "smithy.api#enumValue": "payment_transition_conflict"
                     }
                 },
+                "payout_bt_aging_spec_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payout_bt_aging_spec_invalid"
+                    }
+                },
+                "payout_bt_aging_spec_not_authorized": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payout_bt_aging_spec_not_authorized"
+                    }
+                },
+                "payout_limits_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payout_limits_invalid"
+                    }
+                },
+                "payout_limits_not_authorized": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payout_limits_not_authorized"
+                    }
+                },
                 "payout_not_found": {
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "payout_not_found"
                     }
                 },
+                "payout_policy_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payout_policy_unavailable"
+                    }
+                },
                 "payout_restricted": {
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "payout_restricted"
+                    }
+                },
+                "payout_settings_conflict": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payout_settings_conflict"
                     }
                 },
                 "payouts_search_invalid": {
@@ -17097,7 +17133,7 @@
         },
         "com.inttegro.api#Inttegro": {
             "type": "service",
-            "version": "0.1.0-beta102",
+            "version": "0.1.0-beta103",
             "operations": [
                 {
                     "target": "com.inttegro.api#activatePaymentMethod"
@@ -17454,7 +17490,13 @@
                     "target": "com.inttegro.api#sendOrderReceipt"
                 },
                 {
+                    "target": "com.inttegro.api#setPayoutBTAgingSpec"
+                },
+                {
                     "target": "com.inttegro.api#setPayoutDestinations"
+                },
+                {
+                    "target": "com.inttegro.api#setPayoutLimits"
                 },
                 {
                     "target": "com.inttegro.api#streamFileContents"
@@ -17506,7 +17548,7 @@
                 }
             ],
             "traits": {
-                "com.inttegro.api#collectionVersion": "0.1.0-beta102",
+                "com.inttegro.api#collectionVersion": "0.1.0-beta103",
                 "smithy.api#auth": [
                     "smithy.api#httpBearerAuth"
                 ],
@@ -29947,6 +29989,87 @@
                 "smithy.api#documentation": "Inclusive payout amount range. Values use the currency's smallest unit."
             }
         },
+        "com.inttegro.api#PayoutAmountLimitsInput": {
+            "type": "structure",
+            "members": {
+                "min": {
+                    "target": "smithy.api#Long",
+                    "traits": {
+                        "smithy.api#range": {
+                            "min": 25000,
+                            "max": 9999999
+                        },
+                        "smithy.api#required": {}
+                    }
+                },
+                "max": {
+                    "target": "smithy.api#Long",
+                    "traits": {
+                        "smithy.api#range": {
+                            "min": 25000,
+                            "max": 9999999
+                        },
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "ordered": {
+                            "paths": [
+                                "/min",
+                                "/max"
+                            ]
+                        }
+                    }
+                ],
+                "smithy.api#documentation": "Inclusive payout amount range expressed in integral minor units."
+            }
+        },
+        "com.inttegro.api#PayoutBTAgingSpecSelection": {
+            "type": "structure",
+            "members": {
+                "id": {
+                    "target": "com.inttegro.api#PayoutBTAgingSpecSelectionid",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutBTAgingSpecSelectionid": {
+            "type": "enum",
+            "members": {
+                "bt_aging_spec_immediate": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "bt_aging_spec_immediate"
+                    }
+                },
+                "bt_aging_spec_24_hourly": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "bt_aging_spec_24_hourly"
+                    }
+                },
+                "bt_aging_spec_48_hourly": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "bt_aging_spec_48_hourly"
+                    }
+                },
+                "bt_aging_spec_168_hourly": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "bt_aging_spec_168_hourly"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Canonical public identifier. Internal identifiers and derived fields are not accepted."
+            }
+        },
         "com.inttegro.api#PayoutBalanceTransaction": {
             "type": "structure",
             "members": {
@@ -30101,6 +30224,137 @@
             },
             "traits": {
                 "smithy.api#documentation": "Stable category describing why the payout was canceled."
+            }
+        },
+        "com.inttegro.api#PayoutCanonicalBTAgingSpec": {
+            "type": "structure",
+            "members": {
+                "abide": {
+                    "target": "com.inttegro.api#PayoutCanonicalBTAgingSpecabide",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "public_id": {
+                    "target": "com.inttegro.api#PayoutCanonicalBTAgingSpecpublicId",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "label": {
+                    "target": "com.inttegro.api#PayoutCanonicalBTAgingSpeclabel",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "t_plus": {
+                    "target": "com.inttegro.api#PayoutCanonicalBTAgingSpectPlus",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Canonical public balance-transaction ageing tuple emitted by Upper.",
+                "smithy.api#mixin": {}
+            }
+        },
+        "com.inttegro.api#PayoutCanonicalBTAgingSpecabide": {
+            "type": "enum",
+            "members": {
+                "strictly": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "strictly"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutCanonicalBTAgingSpeclabel": {
+            "type": "enum",
+            "members": {
+                "immediate": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "immediate"
+                    }
+                },
+                "n24_hours": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "24_hours"
+                    }
+                },
+                "n48_hours": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "48_hours"
+                    }
+                },
+                "n168_hours": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "168_hours"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutCanonicalBTAgingSpecpublicId": {
+            "type": "enum",
+            "members": {
+                "bt_aging_spec_immediate": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "bt_aging_spec_immediate"
+                    }
+                },
+                "bt_aging_spec_24_hourly": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "bt_aging_spec_24_hourly"
+                    }
+                },
+                "bt_aging_spec_48_hourly": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "bt_aging_spec_48_hourly"
+                    }
+                },
+                "bt_aging_spec_168_hourly": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "bt_aging_spec_168_hourly"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutCanonicalBTAgingSpectPlus": {
+            "type": "enum",
+            "members": {
+                "n0h": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "0h"
+                    }
+                },
+                "n24h": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "24h"
+                    }
+                },
+                "n48h": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "48h"
+                    }
+                },
+                "n168h": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "168h"
+                    }
+                }
             }
         },
         "com.inttegro.api#PayoutDebitBalanceTransaction": {
@@ -30285,7 +30539,8 @@
                     "target": "smithy.api#Long",
                     "traits": {
                         "smithy.api#range": {
-                            "min": 1
+                            "min": 25000,
+                            "max": 9999999
                         },
                         "smithy.api#required": {}
                     }
@@ -31003,6 +31258,421 @@
                 }
             }
         },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1error": {
+            "type": "union",
+            "members": {
+                "alt0": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0"
+                },
+                "alt1": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0cause": {
+            "type": "enum",
+            "members": {
+                "authentication_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authentication_failed"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0code": {
+            "type": "enum",
+            "members": {
+                "authentication_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authentication_failed"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0fixCode": {
+            "type": "enum",
+            "members": {
+                "authenticate_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authenticate_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0type": {
+            "type": "enum",
+            "members": {
+                "authentication_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authentication_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomec_authentication_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/c-authentication_failed"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1cause": {
+            "type": "enum",
+            "members": {
+                "authentication_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authentication_failed"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1code": {
+            "type": "enum",
+            "members": {
+                "endpoint_authentication_required": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "endpoint_authentication_required"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1fixCode": {
+            "type": "enum",
+            "members": {
+                "authenticate_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authenticate_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1type": {
+            "type": "enum",
+            "members": {
+                "authentication_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authentication_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1error": {
+            "type": "union",
+            "members": {
+                "alt0": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0"
+                },
+                "alt1": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0cause": {
+            "type": "enum",
+            "members": {
+                "idempotency_in_progress": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_in_progress"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0code": {
+            "type": "enum",
+            "members": {
+                "idempotency_key_in_progress": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_key_in_progress"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0fixCode": {
+            "type": "enum",
+            "members": {
+                "repeat_same_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "repeat_same_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0type": {
+            "type": "enum",
+            "members": {
+                "idempotency_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1cause": {
+            "type": "enum",
+            "members": {
+                "resource_locked": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "resource_locked"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1code": {
+            "type": "enum",
+            "members": {
+                "payout_settings_conflict": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payout_settings_conflict"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1fixCode": {
+            "type": "enum",
+            "members": {
+                "refresh_resource_state": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "refresh_resource_state"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1type": {
+            "type": "enum",
+            "members": {
+                "resource_lock": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "resource_lock"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsIdempotencyConflictErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
         "com.inttegro.api#PayoutSettingsLimits": {
             "type": "structure",
             "members": {
@@ -31018,15 +31688,17 @@
             }
         },
         "com.inttegro.api#PayoutSettingsLimitsamount": {
-            "type": "map",
-            "key": {
-                "target": "smithy.api#String"
-            },
-            "value": {
-                "target": "com.inttegro.api#PayoutAmountLimits"
+            "type": "structure",
+            "members": {
+                "ghs": {
+                    "target": "com.inttegro.api#PayoutAmountLimits",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
             },
             "traits": {
-                "smithy.api#documentation": "Inclusive payout amount ranges keyed by lowercase ISO currency code."
+                "smithy.api#documentation": "Inclusive payout amount ranges for currencies Upper currently supports for payouts."
             }
         },
         "com.inttegro.api#PayoutSettingsLookup": {
@@ -31118,49 +31790,14 @@
         },
         "com.inttegro.api#PayoutSettingsLookupScheduleAgingSpec": {
             "type": "structure",
-            "members": {
-                "abide": {
-                    "target": "smithy.api#String",
-                    "traits": {
-                        "smithy.api#documentation": "How strictly the aging period is applied.",
-                        "smithy.api#required": {}
-                    }
-                },
-                "public_id": {
-                    "target": "smithy.api#String",
-                    "traits": {
-                        "com.inttegro.api#dataExamples": [
-                            {
-                                "json": "bt_aging_spec_168_hourly"
-                            }
-                        ],
-                        "smithy.api#documentation": "Public identifier for the balance transaction aging specification.",
-                        "smithy.api#pattern": "^bt_aging_spec_",
-                        "smithy.api#required": {}
-                    }
-                },
-                "label": {
-                    "target": "smithy.api#String",
-                    "traits": {
-                        "smithy.api#documentation": "Human-readable aging rule label.",
-                        "smithy.api#required": {}
-                    }
-                },
-                "t_plus": {
-                    "target": "smithy.api#String",
-                    "traits": {
-                        "com.inttegro.api#dataExamples": [
-                            {
-                                "json": "168h"
-                            }
-                        ],
-                        "smithy.api#documentation": "Required transaction age.",
-                        "smithy.api#required": {}
-                    }
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#PayoutCanonicalBTAgingSpec"
                 }
-            },
+            ],
+            "members": {},
             "traits": {
-                "smithy.api#documentation": "Rules that determine when balance transactions become eligible for payout."
+                "smithy.api#documentation": "Canonical ageing tuple returned by payout-settings lookup."
             }
         },
         "com.inttegro.api#PayoutSettingsMutation": {
@@ -31274,47 +31911,413 @@
         },
         "com.inttegro.api#PayoutSettingsMutationScheduleSpec": {
             "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#PayoutCanonicalBTAgingSpec"
+                }
+            ],
+            "members": {},
+            "traits": {
+                "smithy.api#documentation": "Canonical ageing tuple returned after a payout-settings mutation."
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1error": {
+            "type": "union",
             "members": {
-                "abide": {
-                    "target": "smithy.api#String",
-                    "traits": {
-                        "smithy.api#required": {}
-                    }
+                "alt0": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0"
                 },
-                "public_id": {
-                    "target": "smithy.api#String",
-                    "traits": {
-                        "com.inttegro.api#dataExamples": [
-                            {
-                                "json": "bt_aging_spec_168_hourly"
-                            }
-                        ],
-                        "smithy.api#documentation": "Public identifier for the balance transaction aging specification.",
-                        "smithy.api#pattern": "^bt_aging_spec_",
-                        "smithy.api#required": {}
-                    }
+                "alt1": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1"
                 },
-                "label": {
-                    "target": "smithy.api#String",
-                    "traits": {
-                        "smithy.api#required": {}
-                    }
+                "alt2": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2"
                 },
-                "t_plus": {
-                    "target": "smithy.api#String",
-                    "traits": {
-                        "com.inttegro.api#dataExamples": [
-                            {
-                                "json": "168h"
-                            }
-                        ],
-                        "smithy.api#required": {}
-                    }
+                "alt3": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3"
                 }
             },
             "traits": {
-                "smithy.api#documentation": "Public payout schedule specification returned after a settings mutation."
+                "com.inttegro.api#untagged": {}
             }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0cause": {
+            "type": "enum",
+            "members": {
+                "dependency_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "dependency_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0code": {
+            "type": "enum",
+            "members": {
+                "idempotency_storage_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_storage_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode": {
+            "type": "enum",
+            "members": {
+                "repeat_same_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "repeat_same_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0type": {
+            "type": "enum",
+            "members": {
+                "idempotency_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1cause": {
+            "type": "enum",
+            "members": {
+                "service_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "service_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1code": {
+            "type": "enum",
+            "members": {
+                "idempotency_key_generation_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_key_generation_failed"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode": {
+            "type": "enum",
+            "members": {
+                "repeat_same_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "repeat_same_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1type": {
+            "type": "enum",
+            "members": {
+                "idempotency_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2cause": {
+            "type": "enum",
+            "members": {
+                "dependency_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "dependency_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2code": {
+            "type": "enum",
+            "members": {
+                "payout_policy_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payout_policy_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2fixCode": {
+            "type": "enum",
+            "members": {
+                "retry_with_backoff": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "retry_with_backoff"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2type": {
+            "type": "enum",
+            "members": {
+                "transient_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "transient_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3cause": {
+            "type": "enum",
+            "members": {
+                "service_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "service_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3code": {
+            "type": "enum",
+            "members": {
+                "endpoint_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "endpoint_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3fixCode": {
+            "type": "enum",
+            "members": {
+                "repeat_same_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "repeat_same_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3type": {
+            "type": "enum",
+            "members": {
+                "transient_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "transient_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomet_transient_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/t-transient_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayoutSettingsUnexpectedErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
         },
         "com.inttegro.api#Payoutamount": {
             "type": "structure",
@@ -39086,6 +40089,694 @@
                 "smithy.api#documentation": "Unique key to prevent duplicate sends"
             }
         },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1error": {
+            "type": "union",
+            "members": {
+                "alt0": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0"
+                },
+                "alt1": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1"
+                },
+                "alt2": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2"
+                },
+                "alt3": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3"
+                },
+                "alt4": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4"
+                },
+                "alt5": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0code": {
+            "type": "enum",
+            "members": {
+                "idempotency_key_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_key_invalid"
+                    }
+                },
+                "idempotency_key_mismatch": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_key_mismatch"
+                    }
+                },
+                "idempotency_key_unsupported": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_key_unsupported"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0type": {
+            "type": "enum",
+            "members": {
+                "idempotency_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_body": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_body"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1code": {
+            "type": "enum",
+            "members": {
+                "invalid_request_body": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_body"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1type": {
+            "type": "enum",
+            "members": {
+                "invalid_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2code": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                },
+                "request_parameter_null_rejected": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_null_rejected"
+                    }
+                },
+                "request_parameter_parse_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_parse_failed"
+                    }
+                },
+                "request_parameter_too_large": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_large"
+                    }
+                },
+                "request_parameter_too_small": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_small"
+                    }
+                },
+                "request_parameter_type_mismatch": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_type_mismatch"
+                    }
+                },
+                "request_parameter_value_not_allowed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_value_not_allowed"
+                    }
+                },
+                "unexpected_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "unexpected_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomet_invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/t-invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3code": {
+            "type": "enum",
+            "members": {
+                "request_parameter_null_rejected": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_null_rejected"
+                    }
+                },
+                "request_parameter_parse_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_parse_failed"
+                    }
+                },
+                "request_parameter_too_large": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_large"
+                    }
+                },
+                "request_parameter_too_small": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_small"
+                    }
+                },
+                "request_parameter_type_mismatch": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_type_mismatch"
+                    }
+                },
+                "request_parameter_value_not_allowed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_value_not_allowed"
+                    }
+                },
+                "unexpected_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "unexpected_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4cause": {
+            "type": "enum",
+            "members": {
+                "missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4code": {
+            "type": "enum",
+            "members": {
+                "missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomec_missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/c-missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5code": {
+            "type": "enum",
+            "members": {
+                "payout_bt_aging_spec_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payout_bt_aging_spec_invalid"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecForbiddenErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#SetPayoutBTAgingSpecRequest": {
+            "type": "structure",
+            "members": {
+                "bt_aging_spec": {
+                    "target": "com.inttegro.api#PayoutBTAgingSpecSelection",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Canonical public balance-transaction ageing specification to apply."
+            }
+        },
         "com.inttegro.api#SetPayoutDestinationsRequest": {
             "type": "structure",
             "members": {
@@ -39098,6 +40789,716 @@
             },
             "traits": {
                 "smithy.api#documentation": "Supported payout destination assignments to update."
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1error": {
+            "type": "union",
+            "members": {
+                "alt0": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0"
+                },
+                "alt1": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1"
+                },
+                "alt2": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2"
+                },
+                "alt3": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3"
+                },
+                "alt4": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4"
+                },
+                "alt5": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0code": {
+            "type": "enum",
+            "members": {
+                "idempotency_key_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_key_invalid"
+                    }
+                },
+                "idempotency_key_mismatch": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_key_mismatch"
+                    }
+                },
+                "idempotency_key_unsupported": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_key_unsupported"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0type": {
+            "type": "enum",
+            "members": {
+                "idempotency_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_body": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_body"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1code": {
+            "type": "enum",
+            "members": {
+                "invalid_request_body": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_body"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1type": {
+            "type": "enum",
+            "members": {
+                "invalid_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2code": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                },
+                "request_parameter_null_rejected": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_null_rejected"
+                    }
+                },
+                "request_parameter_parse_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_parse_failed"
+                    }
+                },
+                "request_parameter_too_large": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_large"
+                    }
+                },
+                "request_parameter_too_small": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_small"
+                    }
+                },
+                "request_parameter_type_mismatch": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_type_mismatch"
+                    }
+                },
+                "request_parameter_value_not_allowed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_value_not_allowed"
+                    }
+                },
+                "unexpected_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "unexpected_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomet_invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/t-invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3code": {
+            "type": "enum",
+            "members": {
+                "request_parameter_null_rejected": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_null_rejected"
+                    }
+                },
+                "request_parameter_parse_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_parse_failed"
+                    }
+                },
+                "request_parameter_too_large": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_large"
+                    }
+                },
+                "request_parameter_too_small": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_small"
+                    }
+                },
+                "request_parameter_type_mismatch": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_type_mismatch"
+                    }
+                },
+                "request_parameter_value_not_allowed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_value_not_allowed"
+                    }
+                },
+                "unexpected_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "unexpected_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4cause": {
+            "type": "enum",
+            "members": {
+                "missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4code": {
+            "type": "enum",
+            "members": {
+                "missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomec_missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/c-missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5code": {
+            "type": "enum",
+            "members": {
+                "payout_limits_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payout_limits_invalid"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsForbiddenErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#SetPayoutLimitsRequest": {
+            "type": "structure",
+            "members": {
+                "limits": {
+                    "target": "com.inttegro.api#SetPayoutLimitsRequestlimits",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Application-specific payout amount ranges to patch, keyed by lowercase ISO currency code."
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsRequestlimits": {
+            "type": "structure",
+            "members": {
+                "amount": {
+                    "target": "com.inttegro.api#SetPayoutLimitsRequestlimitsamount",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPayoutLimitsRequestlimitsamount": {
+            "type": "structure",
+            "members": {
+                "ghs": {
+                    "target": "com.inttegro.api#PayoutAmountLimitsInput",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
             }
         },
         "com.inttegro.api#Shipping": {
@@ -224850,6 +227251,294 @@
                 }
             }
         },
+        "com.inttegro.api#setPayoutBTAgingSpec": {
+            "type": "operation",
+            "input": {
+                "target": "com.inttegro.api#setPayoutBTAgingSpecInput"
+            },
+            "output": {
+                "target": "com.inttegro.api#setPayoutBTAgingSpec200"
+            },
+            "errors": [
+                {
+                    "target": "com.inttegro.api#setPayoutBTAgingSpec400"
+                },
+                {
+                    "target": "com.inttegro.api#setPayoutBTAgingSpec401"
+                },
+                {
+                    "target": "com.inttegro.api#setPayoutBTAgingSpec403"
+                },
+                {
+                    "target": "com.inttegro.api#setPayoutBTAgingSpec409"
+                },
+                {
+                    "target": "com.inttegro.api#setPayoutBTAgingSpec422"
+                },
+                {
+                    "target": "com.inttegro.api#setPayoutBTAgingSpec500"
+                },
+                {
+                    "target": "com.inttegro.api#setPayoutBTAgingSpec503"
+                }
+            ],
+            "traits": {
+                "com.inttegro.api#responseRelations": {
+                    "200": {
+                        "application/json": {
+                            "bindings": [
+                                {
+                                    "from": "/bt_aging_spec/id",
+                                    "to": "/settings/schedule/spec/public_id"
+                                }
+                            ],
+                            "rules": [
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/schedule/spec/abide": "strictly",
+                                            "/settings/schedule/spec/label": "immediate",
+                                            "/settings/schedule/spec/t_plus": "0h"
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "bt_aging_spec_immediate",
+                                                "request": "/bt_aging_spec/id"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/schedule/spec/abide": "strictly",
+                                            "/settings/schedule/spec/label": "24_hours",
+                                            "/settings/schedule/spec/t_plus": "24h"
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "bt_aging_spec_24_hourly",
+                                                "request": "/bt_aging_spec/id"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/schedule/spec/abide": "strictly",
+                                            "/settings/schedule/spec/label": "48_hours",
+                                            "/settings/schedule/spec/t_plus": "48h"
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "bt_aging_spec_48_hourly",
+                                                "request": "/bt_aging_spec/id"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/schedule/spec/abide": "strictly",
+                                            "/settings/schedule/spec/label": "168_hours",
+                                            "/settings/schedule/spec/t_plus": "168h"
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "bt_aging_spec_168_hourly",
+                                                "request": "/bt_aging_spec/id"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "smithy.api#documentation": "Select the public balance-transaction ageing specification used to determine payout eligibility.\nThe identifier must be canonical and must match the authenticated application's current operating\npolicy. This changes only the active schedule specification; cadence and all other settings remain\nunchanged. Reapplying the active identifier is an idempotent success.\n",
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/payouts/set_bt_aging_spec",
+                    "code": 200
+                },
+                "smithy.api#tags": [
+                    "Payouts"
+                ]
+            }
+        },
+        "com.inttegro.api#setPayoutBTAgingSpec200": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PayoutSettingsMutationResponse",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#setPayoutBTAgingSpec400": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 400
+            }
+        },
+        "com.inttegro.api#setPayoutBTAgingSpec401": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 401
+            }
+        },
+        "com.inttegro.api#setPayoutBTAgingSpec403": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecForbiddenErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 403
+            }
+        },
+        "com.inttegro.api#setPayoutBTAgingSpec409": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 409
+            }
+        },
+        "com.inttegro.api#setPayoutBTAgingSpec422": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PayoutSettingsIdempotencyConflictErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 422
+            }
+        },
+        "com.inttegro.api#setPayoutBTAgingSpec500": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PayoutSettingsUnexpectedErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 500
+            }
+        },
+        "com.inttegro.api#setPayoutBTAgingSpec503": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 503
+            }
+        },
+        "com.inttegro.api#setPayoutBTAgingSpecInput": {
+            "type": "structure",
+            "members": {
+                "Idempotency_Key": {
+                    "target": "com.inttegro.api#IdempotencyKeyValue",
+                    "traits": {
+                        "smithy.api#documentation": "Stable key used to replay safe retries without applying the mutation twice.",
+                        "smithy.api#httpHeader": "Idempotency-Key"
+                    }
+                },
+                "body": {
+                    "target": "com.inttegro.api#SetPayoutBTAgingSpecRequest",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
         "com.inttegro.api#setPayoutDestinations": {
             "type": "operation",
             "input": {
@@ -226056,6 +228745,212 @@
                 },
                 "body": {
                     "target": "com.inttegro.api#SetPayoutDestinationsRequest",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#setPayoutLimits": {
+            "type": "operation",
+            "input": {
+                "target": "com.inttegro.api#setPayoutLimitsInput"
+            },
+            "output": {
+                "target": "com.inttegro.api#setPayoutLimits200"
+            },
+            "errors": [
+                {
+                    "target": "com.inttegro.api#setPayoutLimits400"
+                },
+                {
+                    "target": "com.inttegro.api#setPayoutLimits401"
+                },
+                {
+                    "target": "com.inttegro.api#setPayoutLimits403"
+                },
+                {
+                    "target": "com.inttegro.api#setPayoutLimits409"
+                },
+                {
+                    "target": "com.inttegro.api#setPayoutLimits422"
+                },
+                {
+                    "target": "com.inttegro.api#setPayoutLimits500"
+                },
+                {
+                    "target": "com.inttegro.api#setPayoutLimits503"
+                }
+            ],
+            "traits": {
+                "smithy.api#documentation": "Patch application-specific payout amount limits for one or more currencies. Every supplied\nrange uses integral minor units, must be contained by both Inttegro's platform bounds and the\nauthenticated application's current operating policy, and is validated before any range is saved.\nCurrencies omitted from the request retain their current ranges.\n",
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/payouts/set_limits",
+                    "code": 200
+                },
+                "smithy.api#tags": [
+                    "Payouts"
+                ]
+            }
+        },
+        "com.inttegro.api#setPayoutLimits200": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PayoutSettingsMutationResponse",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#setPayoutLimits400": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#SetPayoutLimitsBadRequestErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 400
+            }
+        },
+        "com.inttegro.api#setPayoutLimits401": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PayoutSettingsAuthenticationErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 401
+            }
+        },
+        "com.inttegro.api#setPayoutLimits403": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#SetPayoutLimitsForbiddenErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 403
+            }
+        },
+        "com.inttegro.api#setPayoutLimits409": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PayoutSettingsConflictErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 409
+            }
+        },
+        "com.inttegro.api#setPayoutLimits422": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PayoutSettingsIdempotencyConflictErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 422
+            }
+        },
+        "com.inttegro.api#setPayoutLimits500": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PayoutSettingsUnexpectedErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 500
+            }
+        },
+        "com.inttegro.api#setPayoutLimits503": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PayoutSettingsPolicyUnavailableErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 503
+            }
+        },
+        "com.inttegro.api#setPayoutLimitsInput": {
+            "type": "structure",
+            "members": {
+                "Idempotency_Key": {
+                    "target": "com.inttegro.api#IdempotencyKeyValue",
+                    "traits": {
+                        "smithy.api#documentation": "Stable key used to replay safe retries without applying the mutation twice.",
+                        "smithy.api#httpHeader": "Idempotency-Key"
+                    }
+                },
+                "body": {
+                    "target": "com.inttegro.api#SetPayoutLimitsRequest",
                     "traits": {
                         "com.inttegro.api#contentType": "application/json",
                         "smithy.api#httpPayload": {},

@@ -1464,6 +1464,83 @@ export interface PayoutsOperations {
   })));
 })) };
   };
+  readonly "setPayoutBTAgingSpec": {
+    readonly method: "POST";
+    readonly path: "/payouts/set_bt_aging_spec";
+    readonly tags: readonly ["Payouts"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.SetPayoutBTAgingSpecRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PayoutSettingsMutationResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.SetPayoutBTAgingSpecBadRequestErrorEnvelope;
+        };
+      };
+      readonly "401": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.PayoutSettingsAuthenticationErrorEnvelope;
+        };
+      };
+      readonly "403": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.SetPayoutBTAgingSpecForbiddenErrorEnvelope;
+        };
+      };
+      readonly "409": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.PayoutSettingsConflictErrorEnvelope;
+        };
+      };
+      readonly "422": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.PayoutSettingsIdempotencyConflictErrorEnvelope;
+        };
+      };
+      readonly "500": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.PayoutSettingsUnexpectedErrorEnvelope;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.PayoutSettingsPolicyUnavailableErrorEnvelope;
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.PayoutSettingsMutationResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.SetPayoutBTAgingSpecBadRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.PayoutSettingsAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.SetPayoutBTAgingSpecForbiddenErrorEnvelope } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.PayoutSettingsConflictErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.PayoutSettingsIdempotencyConflictErrorEnvelope } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.PayoutSettingsUnexpectedErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.PayoutSettingsPolicyUnavailableErrorEnvelope };
+  };
   readonly "setPayoutDestinations": {
     readonly method: "POST";
     readonly path: "/payouts/set_destinations";
@@ -1636,6 +1713,83 @@ export interface PayoutsOperations {
   readonly "url": "https://studio.inttegro.com/errors";
 } };
   };
+  readonly "setPayoutLimits": {
+    readonly method: "POST";
+    readonly path: "/payouts/set_limits";
+    readonly tags: readonly ["Payouts"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.SetPayoutLimitsRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PayoutSettingsMutationResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.SetPayoutLimitsBadRequestErrorEnvelope;
+        };
+      };
+      readonly "401": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.PayoutSettingsAuthenticationErrorEnvelope;
+        };
+      };
+      readonly "403": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.SetPayoutLimitsForbiddenErrorEnvelope;
+        };
+      };
+      readonly "409": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.PayoutSettingsConflictErrorEnvelope;
+        };
+      };
+      readonly "422": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.PayoutSettingsIdempotencyConflictErrorEnvelope;
+        };
+      };
+      readonly "500": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.PayoutSettingsUnexpectedErrorEnvelope;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+        };
+        readonly content: {
+          readonly "application/json": Output.PayoutSettingsPolicyUnavailableErrorEnvelope;
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.PayoutSettingsMutationResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.SetPayoutLimitsBadRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.PayoutSettingsAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.SetPayoutLimitsForbiddenErrorEnvelope } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.PayoutSettingsConflictErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.PayoutSettingsIdempotencyConflictErrorEnvelope } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.PayoutSettingsUnexpectedErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.PayoutSettingsPolicyUnavailableErrorEnvelope };
+  };
 }
 
 /** Request-to-response construction rules in this contract area. */
@@ -1748,6 +1902,88 @@ export interface PayoutsResponseRelations {
           {
             readonly "from": "/sort/direction";
             readonly "to": "/search/sort/direction";
+          },
+        ];
+      };
+    };
+  };
+  readonly "setPayoutBTAgingSpec": {
+    readonly "200": {
+      readonly "application/json": {
+        readonly "bindings": readonly [
+          {
+            readonly "from": "/bt_aging_spec/id";
+            readonly "to": "/settings/schedule/spec/public_id";
+          },
+        ];
+        readonly "rules": readonly [
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/bt_aging_spec/id";
+                  readonly "equals": "bt_aging_spec_immediate";
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/schedule/spec/t_plus": "0h";
+                readonly "/settings/schedule/spec/label": "immediate";
+                readonly "/settings/schedule/spec/abide": "strictly";
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/bt_aging_spec/id";
+                  readonly "equals": "bt_aging_spec_24_hourly";
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/schedule/spec/t_plus": "24h";
+                readonly "/settings/schedule/spec/label": "24_hours";
+                readonly "/settings/schedule/spec/abide": "strictly";
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/bt_aging_spec/id";
+                  readonly "equals": "bt_aging_spec_48_hourly";
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/schedule/spec/t_plus": "48h";
+                readonly "/settings/schedule/spec/label": "48_hours";
+                readonly "/settings/schedule/spec/abide": "strictly";
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/bt_aging_spec/id";
+                  readonly "equals": "bt_aging_spec_168_hourly";
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/schedule/spec/t_plus": "168h";
+                readonly "/settings/schedule/spec/label": "168_hours";
+                readonly "/settings/schedule/spec/abide": "strictly";
+              };
+            };
           },
         ];
       };

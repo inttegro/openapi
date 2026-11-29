@@ -1,5 +1,5 @@
 // Internal compiler IR generated from commerce.yml; DO NOT EDIT OR PUBLISH AS THE TYPESCRIPT CONTRACT.
-// OpenAPI SHA-256: 67fa0be2aa408d9d44ca5bbe7b96ef963620f9f43acc457b61dad7eea4d18aee
+// OpenAPI SHA-256: 03f547930a1b4ee1b75bc05f5eb47cc1c5d2a442fecb0c67fc34f1ea5b689e79
 // This file contains declarations only and emits no JavaScript.
 
 import type {
@@ -10,12 +10,12 @@ import type {
   RelationWellFormed,
 } from "./proof-kernel";
 
-export type CollectionVersion = "0.1.0-beta102";
-export type SourceOpenApiSha256 = "67fa0be2aa408d9d44ca5bbe7b96ef963620f9f43acc457b61dad7eea4d18aee";
-export type OperationCount = 135;
-export type SchemaCount = 603;
-export type ConstraintCount = 245;
-export type ResponseRelationCount = 124;
+export type CollectionVersion = "0.1.0-beta103";
+export type SourceOpenApiSha256 = "03f547930a1b4ee1b75bc05f5eb47cc1c5d2a442fecb0c67fc34f1ea5b689e79";
+export type OperationCount = 137;
+export type SchemaCount = 617;
+export type ConstraintCount = 246;
+export type ResponseRelationCount = 125;
 
 /** Closed OpenAPI schema algebra. InferSchema turns a node into its payload type. */
 export interface SchemaDefinitions {
@@ -8161,6 +8161,156 @@ export interface SchemaDefinitions {
         readonly "properties": {
           readonly "cause": {
             readonly "enum": readonly [
+              "invalid_request_parameter",
+            ];
+          };
+          readonly "code": {
+            readonly "enum": readonly [
+              "payout_bt_aging_spec_invalid",
+              "payout_limits_invalid",
+            ];
+          };
+          readonly "fix_code": {
+            readonly "enum": readonly [
+              "change_request_parameters",
+            ];
+          };
+          readonly "type": {
+            readonly "enum": readonly [
+              "invalid_request_parameter",
+            ];
+          };
+          readonly "url": {
+            readonly "enum": readonly [
+              "https://studio.inttegro.com/errors",
+            ];
+          };
+        };
+      },
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "cause",
+          "code",
+          "fix_code",
+          "type",
+          "url",
+        ];
+        readonly "properties": {
+          readonly "cause": {
+            readonly "enum": readonly [
+              "capability_unsupported",
+            ];
+          };
+          readonly "code": {
+            readonly "enum": readonly [
+              "payout_bt_aging_spec_not_authorized",
+              "payout_limits_not_authorized",
+            ];
+          };
+          readonly "fix_code": {
+            readonly "enum": readonly [
+              "satisfy_precondition",
+            ];
+          };
+          readonly "type": {
+            readonly "enum": readonly [
+              "configuration_error",
+            ];
+          };
+          readonly "url": {
+            readonly "enum": readonly [
+              "https://studio.inttegro.com/errors",
+            ];
+          };
+        };
+      },
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "cause",
+          "code",
+          "fix_code",
+          "type",
+          "url",
+        ];
+        readonly "properties": {
+          readonly "cause": {
+            readonly "enum": readonly [
+              "resource_locked",
+            ];
+          };
+          readonly "code": {
+            readonly "enum": readonly [
+              "payout_settings_conflict",
+            ];
+          };
+          readonly "fix_code": {
+            readonly "enum": readonly [
+              "refresh_resource_state",
+            ];
+          };
+          readonly "type": {
+            readonly "enum": readonly [
+              "resource_lock",
+            ];
+          };
+          readonly "url": {
+            readonly "enum": readonly [
+              "https://studio.inttegro.com/errors",
+            ];
+          };
+        };
+      },
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "cause",
+          "code",
+          "fix_code",
+          "type",
+          "url",
+        ];
+        readonly "properties": {
+          readonly "cause": {
+            readonly "enum": readonly [
+              "dependency_unavailable",
+            ];
+          };
+          readonly "code": {
+            readonly "enum": readonly [
+              "payout_policy_unavailable",
+            ];
+          };
+          readonly "fix_code": {
+            readonly "enum": readonly [
+              "retry_with_backoff",
+            ];
+          };
+          readonly "type": {
+            readonly "enum": readonly [
+              "transient_error",
+            ];
+          };
+          readonly "url": {
+            readonly "enum": readonly [
+              "https://studio.inttegro.com/errors",
+            ];
+          };
+        };
+      },
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "cause",
+          "code",
+          "fix_code",
+          "type",
+          "url",
+        ];
+        readonly "properties": {
+          readonly "cause": {
+            readonly "enum": readonly [
               "service_unavailable",
             ];
           };
@@ -8741,8 +8891,14 @@ export interface SchemaDefinitions {
       "payment_method_owner_address_country_required",
       "payment_refresh_failed",
       "payment_transition_conflict",
+      "payout_bt_aging_spec_invalid",
+      "payout_bt_aging_spec_not_authorized",
+      "payout_limits_invalid",
+      "payout_limits_not_authorized",
       "payout_not_found",
+      "payout_policy_unavailable",
       "payout_restricted",
+      "payout_settings_conflict",
       "payouts_search_invalid",
       "payouts_search_response_unsafe",
       "payouts_search_unavailable",
@@ -17893,6 +18049,38 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "PayoutAmountLimitsInput": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "min",
+      "max",
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "ordered": {
+          readonly "paths": readonly [
+            "/min",
+            "/max",
+          ];
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "min": {
+        readonly "type": "integer";
+        readonly "format": "int64";
+        readonly "minimum": 25000;
+        readonly "maximum": 9999999;
+      };
+      readonly "max": {
+        readonly "type": "integer";
+        readonly "format": "int64";
+        readonly "minimum": 25000;
+        readonly "maximum": 9999999;
+      };
+    };
+  };
   readonly "PayoutBalanceTransaction": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -17967,6 +18155,25 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "PayoutBTAgingSpecSelection": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "id",
+    ];
+    readonly "properties": {
+      readonly "id": {
+        readonly "type": "string";
+        readonly "pattern": "^bt_aging_spec_";
+        readonly "enum": readonly [
+          "bt_aging_spec_immediate",
+          "bt_aging_spec_24_hourly",
+          "bt_aging_spec_48_hourly",
+          "bt_aging_spec_168_hourly",
+        ];
+      };
+    };
+  };
   readonly "PayoutCancellation": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -17991,6 +18198,193 @@ export interface SchemaDefinitions {
         readonly "type": "string";
       };
     };
+  };
+  readonly "PayoutCanonicalBTAgingSpec": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "abide",
+      "public_id",
+      "label",
+      "t_plus",
+    ];
+    readonly "properties": {
+      readonly "abide": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "strictly",
+        ];
+      };
+      readonly "public_id": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "bt_aging_spec_immediate",
+          "bt_aging_spec_24_hourly",
+          "bt_aging_spec_48_hourly",
+          "bt_aging_spec_168_hourly",
+        ];
+      };
+      readonly "label": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "immediate",
+          "24_hours",
+          "48_hours",
+          "168_hours",
+        ];
+      };
+      readonly "t_plus": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "0h",
+          "24h",
+          "48h",
+          "168h",
+        ];
+      };
+    };
+    readonly "oneOf": readonly [
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "abide",
+          "public_id",
+          "label",
+          "t_plus",
+        ];
+        readonly "properties": {
+          readonly "abide": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "strictly",
+            ];
+          };
+          readonly "public_id": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "bt_aging_spec_immediate",
+            ];
+          };
+          readonly "label": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "immediate",
+            ];
+          };
+          readonly "t_plus": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "0h",
+            ];
+          };
+        };
+      },
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "abide",
+          "public_id",
+          "label",
+          "t_plus",
+        ];
+        readonly "properties": {
+          readonly "abide": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "strictly",
+            ];
+          };
+          readonly "public_id": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "bt_aging_spec_24_hourly",
+            ];
+          };
+          readonly "label": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "24_hours",
+            ];
+          };
+          readonly "t_plus": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "24h",
+            ];
+          };
+        };
+      },
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "abide",
+          "public_id",
+          "label",
+          "t_plus",
+        ];
+        readonly "properties": {
+          readonly "abide": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "strictly",
+            ];
+          };
+          readonly "public_id": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "bt_aging_spec_48_hourly",
+            ];
+          };
+          readonly "label": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "48_hours",
+            ];
+          };
+          readonly "t_plus": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "48h",
+            ];
+          };
+        };
+      },
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "abide",
+          "public_id",
+          "label",
+          "t_plus",
+        ];
+        readonly "properties": {
+          readonly "abide": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "strictly",
+            ];
+          };
+          readonly "public_id": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "bt_aging_spec_168_hourly",
+            ];
+          };
+          readonly "label": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "168_hours",
+            ];
+          };
+          readonly "t_plus": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "168h",
+            ];
+          };
+        };
+      },
+    ];
   };
   readonly "PayoutDebitBalanceTransaction": {
     readonly "type": "object";
@@ -18097,7 +18491,8 @@ export interface SchemaDefinitions {
       readonly "value": {
         readonly "type": "integer";
         readonly "format": "int64";
-        readonly "minimum": 1;
+        readonly "minimum": 25000;
+        readonly "maximum": 9999999;
       };
     };
   };
@@ -18234,6 +18629,236 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "PayoutSettingsAuthenticationErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "authentication_failed",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "authentication_failed",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "authenticate_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "authentication_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/c-authentication_failed",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "authentication_failed",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "endpoint_authentication_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "authenticate_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "authentication_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "PayoutSettingsConflictErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "idempotency_in_progress",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_key_in_progress",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "resource_locked",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "payout_settings_conflict",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "refresh_resource_state",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "resource_lock",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "PayoutSettingsIdempotencyConflictErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": true;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "idempotency_conflict",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "idempotency_key_conflict",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "use_new_idempotency_key",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "idempotency_error",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
+  };
   readonly "PayoutSettingsLimits": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -18244,8 +18869,14 @@ export interface SchemaDefinitions {
       readonly "amount": {
         readonly "type": "object";
         readonly "minProperties": 1;
-        readonly "additionalProperties": {
-          readonly "$ref": "#/components/schemas/PayoutAmountLimits";
+        readonly "additionalProperties": false;
+        readonly "required": readonly [
+          "ghs",
+        ];
+        readonly "properties": {
+          readonly "ghs": {
+            readonly "$ref": "#/components/schemas/PayoutAmountLimits";
+          };
         };
       };
     };
@@ -18317,29 +18948,11 @@ export interface SchemaDefinitions {
     };
   };
   readonly "PayoutSettingsLookupScheduleAgingSpec": {
-    readonly "type": "object";
-    readonly "additionalProperties": false;
-    readonly "required": readonly [
-      "abide",
-      "public_id",
-      "label",
-      "t_plus",
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/PayoutCanonicalBTAgingSpec";
+      },
     ];
-    readonly "properties": {
-      readonly "abide": {
-        readonly "type": "string";
-      };
-      readonly "public_id": {
-        readonly "type": "string";
-        readonly "pattern": "^bt_aging_spec_";
-      };
-      readonly "label": {
-        readonly "type": "string";
-      };
-      readonly "t_plus": {
-        readonly "type": "string";
-      };
-    };
   };
   readonly "PayoutSettingsMutation": {
     readonly "type": "object";
@@ -18414,29 +19027,225 @@ export interface SchemaDefinitions {
     };
   };
   readonly "PayoutSettingsMutationScheduleSpec": {
-    readonly "type": "object";
-    readonly "additionalProperties": false;
-    readonly "required": readonly [
-      "abide",
-      "public_id",
-      "label",
-      "t_plus",
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/PayoutCanonicalBTAgingSpec";
+      },
     ];
-    readonly "properties": {
-      readonly "abide": {
-        readonly "type": "string";
-      };
-      readonly "public_id": {
-        readonly "type": "string";
-        readonly "pattern": "^bt_aging_spec_";
-      };
-      readonly "label": {
-        readonly "type": "string";
-      };
-      readonly "t_plus": {
-        readonly "type": "string";
-      };
-    };
+  };
+  readonly "PayoutSettingsPolicyUnavailableErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "dependency_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_storage_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_key_generation_failed",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "dependency_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "payout_policy_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "retry_with_backoff",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "transient_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "endpoint_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "transient_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-transient_error",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "PayoutSettingsUnexpectedErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": true;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "unknown",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "request_failed",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "contact_customer_support",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "unknown_error",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
   };
   readonly "PendingReviewApplicationCapability": {
     readonly "type": "object";
@@ -22795,6 +23604,321 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "SetPayoutBTAgingSpecBadRequestErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_key_invalid",
+                      "idempotency_key_mismatch",
+                      "idempotency_key_unsupported",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/c-missing_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "payout_bt_aging_spec_invalid",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "SetPayoutBTAgingSpecForbiddenErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": true;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "capability_unsupported",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "payout_bt_aging_spec_not_authorized",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "satisfy_precondition",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "configuration_error",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
+  };
+  readonly "SetPayoutBTAgingSpecRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "bt_aging_spec",
+    ];
+    readonly "properties": {
+      readonly "bt_aging_spec": {
+        readonly "$ref": "#/components/schemas/PayoutBTAgingSpecSelection";
+      };
+    };
+  };
   readonly "SetPayoutDestinationsRequest": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -22804,6 +23928,340 @@ export interface SchemaDefinitions {
     readonly "properties": {
       readonly "destinations": {
         readonly "$ref": "#/components/schemas/PayoutDestinations";
+      };
+    };
+  };
+  readonly "SetPayoutLimitsBadRequestErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_key_invalid",
+                      "idempotency_key_mismatch",
+                      "idempotency_key_unsupported",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/c-missing_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "payout_limits_invalid",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "SetPayoutLimitsForbiddenErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": true;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "capability_unsupported",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "payout_limits_not_authorized",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "satisfy_precondition",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "configuration_error",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
+  };
+  readonly "SetPayoutLimitsRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "limits",
+    ];
+    readonly "properties": {
+      readonly "limits": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "required": readonly [
+          "amount",
+        ];
+        readonly "properties": {
+          readonly "amount": {
+            readonly "type": "object";
+            readonly "minProperties": 1;
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "ghs",
+            ];
+            readonly "properties": {
+              readonly "ghs": {
+                readonly "$ref": "#/components/schemas/PayoutAmountLimitsInput";
+              };
+            };
+          };
+        };
       };
     };
   };
@@ -27802,6 +29260,18 @@ export interface SchemaConstraintSites {
           readonly "maximum": {
             readonly "path": "/max/value";
           };
+        };
+      },
+    ];
+  };
+  readonly "PayoutAmountLimitsInput": {
+    readonly "/": readonly [
+      {
+        readonly "ordered": {
+          readonly "paths": readonly [
+            "/min",
+            "/max",
+          ];
         };
       },
     ];
@@ -103762,6 +105232,199 @@ export interface OperationDefinitions {
       };
     };
   };
+  readonly "setPayoutBTAgingSpec": {
+    readonly "method": "POST";
+    readonly "path": "/payouts/set_bt_aging_spec";
+    readonly "tags": readonly [
+      "Payouts",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Idempotency-Key";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "$ref": "#/components/schemas/IdempotencyKeyValue";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/SetPayoutBTAgingSpecRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PayoutSettingsMutationResponse";
+            };
+            readonly "relation": {
+              readonly "bindings": readonly [
+                {
+                  readonly "from": "/bt_aging_spec/id";
+                  readonly "to": "/settings/schedule/spec/public_id";
+                },
+              ];
+              readonly "rules": readonly [
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/bt_aging_spec/id";
+                        readonly "equals": "bt_aging_spec_immediate";
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/schedule/spec/t_plus": "0h";
+                      readonly "/settings/schedule/spec/label": "immediate";
+                      readonly "/settings/schedule/spec/abide": "strictly";
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/bt_aging_spec/id";
+                        readonly "equals": "bt_aging_spec_24_hourly";
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/schedule/spec/t_plus": "24h";
+                      readonly "/settings/schedule/spec/label": "24_hours";
+                      readonly "/settings/schedule/spec/abide": "strictly";
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/bt_aging_spec/id";
+                        readonly "equals": "bt_aging_spec_48_hourly";
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/schedule/spec/t_plus": "48h";
+                      readonly "/settings/schedule/spec/label": "48_hours";
+                      readonly "/settings/schedule/spec/abide": "strictly";
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/bt_aging_spec/id";
+                        readonly "equals": "bt_aging_spec_168_hourly";
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/schedule/spec/t_plus": "168h";
+                      readonly "/settings/schedule/spec/label": "168_hours";
+                      readonly "/settings/schedule/spec/abide": "strictly";
+                    };
+                  };
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/SetPayoutBTAgingSpecBadRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PayoutSettingsAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/SetPayoutBTAgingSpecForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "409": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PayoutSettingsConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "422": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PayoutSettingsIdempotencyConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "500": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PayoutSettingsUnexpectedErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PayoutSettingsPolicyUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
+    };
+  };
   readonly "setPayoutDestinations": {
     readonly "method": "POST";
     readonly "path": "/payouts/set_destinations";
@@ -104265,6 +105928,121 @@ export interface OperationDefinitions {
                   };
                 },
               ];
+            };
+          };
+        };
+      };
+    };
+  };
+  readonly "setPayoutLimits": {
+    readonly "method": "POST";
+    readonly "path": "/payouts/set_limits";
+    readonly "tags": readonly [
+      "Payouts",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Idempotency-Key";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "$ref": "#/components/schemas/IdempotencyKeyValue";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/SetPayoutLimitsRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PayoutSettingsMutationResponse";
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/SetPayoutLimitsBadRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PayoutSettingsAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/SetPayoutLimitsForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "409": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PayoutSettingsConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "422": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PayoutSettingsIdempotencyConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "500": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PayoutSettingsUnexpectedErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {};
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PayoutSettingsPolicyUnavailableErrorEnvelope";
             };
           };
         };
@@ -115888,6 +117666,129 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "setPayoutBTAgingSpec": {
+    readonly "request": {
+      readonly "fortyEightHourly": {
+        readonly "bt_aging_spec": {
+          readonly "id": "bt_aging_spec_48_hourly";
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "fortyEightHourlySelected": {
+          readonly "settings": {
+            readonly "limits": {
+              readonly "amount": {
+                readonly "ghs": {
+                  readonly "min": {
+                    readonly "value": 25000;
+                  };
+                  readonly "max": {
+                    readonly "value": 500000;
+                  };
+                };
+              };
+            };
+            readonly "schedule": {
+              readonly "id": "PAYOUT_SCHEDULE_AUTOMATIC_DAILY_11_20_2025";
+              readonly "name": "daily";
+              readonly "type": "automatic";
+              readonly "interval": "daily";
+              readonly "schedule_on": "09:00";
+              readonly "description": "Daily automatic payout schedule.";
+              readonly "spec": {
+                readonly "public_id": "bt_aging_spec_48_hourly";
+                readonly "t_plus": "48h";
+                readonly "label": "48_hours";
+                readonly "abide": "strictly";
+              };
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "unsupportedIdentifier": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "payout_bt_aging_spec_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "message": "payout ageing specification is invalid";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "403": {
+        readonly "policyDenied": {
+          readonly "error": {
+            readonly "cause": "capability_unsupported";
+            readonly "code": "payout_bt_aging_spec_not_authorized";
+            readonly "fix_code": "satisfy_precondition";
+            readonly "type": "configuration_error";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
+  readonly "setPayoutLimits": {
+    readonly "request": {
+      readonly "ghanaCediRange": {
+        readonly "limits": {
+          readonly "amount": {
+            readonly "ghs": {
+              readonly "min": 25000;
+              readonly "max": 500000;
+            };
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "ghanaCediRangeUpdated": {
+          readonly "settings": {
+            readonly "limits": {
+              readonly "amount": {
+                readonly "ghs": {
+                  readonly "min": {
+                    readonly "value": 25000;
+                  };
+                  readonly "max": {
+                    readonly "value": 500000;
+                  };
+                };
+              };
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "invalidRange": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "payout_limits_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "message": "payout limits are invalid";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "403": {
+        readonly "policyDenied": {
+          readonly "error": {
+            readonly "cause": "capability_unsupported";
+            readonly "code": "payout_limits_not_authorized";
+            readonly "fix_code": "satisfy_precondition";
+            readonly "type": "configuration_error";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
   readonly "tokenizePaymentMethod": {
     readonly "responses": {
       readonly "200": {
@@ -116513,198 +118414,201 @@ type _ConstraintProof179 = Assert<
   ConstraintsWellFormed<Schema<"PayoutAmountLimits">, readonly [SchemaConstraintSites["PayoutAmountLimits"]["/"][0]]>
 >;
 type _ConstraintProof180 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PayoutAmountLimitsInput">, readonly [SchemaConstraintSites["PayoutAmountLimitsInput"]["/"][0]]>
 >;
 type _ConstraintProof181 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][0]]>
 >;
 type _ConstraintProof182 = Assert<
-  ConstraintsWellFormed<Schema<"PolicyAmountRange">, readonly [SchemaConstraintSites["PolicyAmountRange"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][1]]>
 >;
 type _ConstraintProof183 = Assert<
-  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PolicyAmountRange">, readonly [SchemaConstraintSites["PolicyAmountRange"]["/"][0]]>
 >;
 type _ConstraintProof184 = Assert<
-  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][0]]>
 >;
 type _ConstraintProof185 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PricePageResponse">, "/page">, readonly [SchemaConstraintSites["PricePageResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][1]]>
 >;
 type _ConstraintProof186 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"PricePageResponse">, "/page">, readonly [SchemaConstraintSites["PricePageResponse"]["/page"][0]]>
 >;
 type _ConstraintProof187 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][0]]>
 >;
 type _ConstraintProof188 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][1]]>
 >;
 type _ConstraintProof189 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][2]]>
 >;
 type _ConstraintProof190 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][0]]>
 >;
 type _ConstraintProof191 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][1]]>
 >;
 type _ConstraintProof192 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][2]]>
 >;
 type _ConstraintProof193 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][3]]>
 >;
 type _ConstraintProof194 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][4]]>
 >;
 type _ConstraintProof195 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][5]]>
 >;
 type _ConstraintProof196 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][6]]>
 >;
 type _ConstraintProof197 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][7]]>
 >;
 type _ConstraintProof198 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][8]]>
 >;
 type _ConstraintProof199 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][9]]>
 >;
 type _ConstraintProof200 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PurchaseIntent">, "/quantity">, readonly [SchemaConstraintSites["PurchaseIntent"]["/quantity"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][10]]>
 >;
 type _ConstraintProof201 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"PurchaseIntent">, "/quantity">, readonly [SchemaConstraintSites["PurchaseIntent"]["/quantity"][0]]>
 >;
 type _ConstraintProof202 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][0]]>
 >;
 type _ConstraintProof203 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][1]]>
 >;
 type _ConstraintProof204 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][2]]>
 >;
 type _ConstraintProof205 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][3]]>
 >;
 type _ConstraintProof206 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][4]]>
 >;
 type _ConstraintProof207 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][5]]>
 >;
 type _ConstraintProof208 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][6]]>
 >;
 type _ConstraintProof209 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][7]]>
 >;
 type _ConstraintProof210 = Assert<
-  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][8]]>
 >;
 type _ConstraintProof211 = Assert<
-  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][0]]>
 >;
 type _ConstraintProof212 = Assert<
-  ConstraintsWellFormed<Schema<"RefundPage">, readonly [SchemaConstraintSites["RefundPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][1]]>
 >;
 type _ConstraintProof213 = Assert<
-  ConstraintsWellFormed<Schema<"ResourceSearchPage">, readonly [SchemaConstraintSites["ResourceSearchPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"RefundPage">, readonly [SchemaConstraintSites["RefundPage"]["/"][0]]>
 >;
 type _ConstraintProof214 = Assert<
-  ConstraintsWellFormed<Schema<"ResourceSearchSort">, readonly [SchemaConstraintSites["ResourceSearchSort"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"ResourceSearchPage">, readonly [SchemaConstraintSites["ResourceSearchPage"]["/"][0]]>
 >;
 type _ConstraintProof215 = Assert<
-  ConstraintsWellFormed<Schema<"ScheduleCreationDetail">, readonly [SchemaConstraintSites["ScheduleCreationDetail"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"ResourceSearchSort">, readonly [SchemaConstraintSites["ResourceSearchSort"]["/"][0]]>
 >;
 type _ConstraintProof216 = Assert<
-  ConstraintsWellFormed<Schema<"ScheduleDetail">, readonly [SchemaConstraintSites["ScheduleDetail"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"ScheduleCreationDetail">, readonly [SchemaConstraintSites["ScheduleCreationDetail"]["/"][0]]>
 >;
 type _ConstraintProof217 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"ScheduleDetail">, readonly [SchemaConstraintSites["ScheduleDetail"]["/"][0]]>
 >;
 type _ConstraintProof218 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][0]]>
 >;
 type _ConstraintProof219 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][1]]>
 >;
 type _ConstraintProof220 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][2]]>
 >;
 type _ConstraintProof221 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][3]]>
 >;
 type _ConstraintProof222 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][4]]>
 >;
 type _ConstraintProof223 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][5]]>
 >;
 type _ConstraintProof224 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][0]]>
 >;
 type _ConstraintProof225 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][1]]>
 >;
 type _ConstraintProof226 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyUsagePage">, readonly [SchemaConstraintSites["SecretKeyUsagePage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][2]]>
 >;
 type _ConstraintProof227 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"UpdatePurchaseIntentRequestFields">, "/quantity">, readonly [SchemaConstraintSites["UpdatePurchaseIntentRequestFields"]["/quantity"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKeyUsagePage">, readonly [SchemaConstraintSites["SecretKeyUsagePage"]["/"][0]]>
 >;
 type _ConstraintProof228 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"UpdatePurchaseIntentRequestFields">, "/quantity">, readonly [SchemaConstraintSites["UpdatePurchaseIntentRequestFields"]["/quantity"][0]]>
 >;
 type _ConstraintProof229 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][0]]>
 >;
 type _ConstraintProof230 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempts">, readonly [SchemaConstraintSites["UploadRequestAttempts"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][1]]>
 >;
 type _ConstraintProof231 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestConstraints">, readonly [SchemaConstraintSites["UploadRequestConstraints"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"UploadRequestAttempts">, readonly [SchemaConstraintSites["UploadRequestAttempts"]["/"][0]]>
 >;
 type _ConstraintProof232 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"UploadRequestConstraints">, readonly [SchemaConstraintSites["UploadRequestConstraints"]["/"][0]]>
 >;
 type _ConstraintProof233 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][0]]>
 >;
 type _ConstraintProof234 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][1]]>
 >;
 type _ConstraintProof235 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][2]]>
 >;
 type _ConstraintProof236 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][3]]>
 >;
 type _ConstraintProof237 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][4]]>
 >;
 type _ConstraintProof238 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][5]]>
 >;
 type _ConstraintProof239 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][6]]>
 >;
 type _ConstraintProof240 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][7]]>
 >;
 type _ConstraintProof241 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][8]]>
 >;
 type _ConstraintProof242 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][9]]>
 >;
 type _ConstraintProof243 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestPage">, readonly [SchemaConstraintSites["UploadRequestPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][10]]>
 >;
 type _ConstraintProof244 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestPage">, readonly [SchemaConstraintSites["UploadRequestPage"]["/"][0]]>
+>;
+type _ConstraintProof245 = Assert<
   ConstraintsWellFormed<Schema<"UploadRequestReview">, readonly [SchemaConstraintSites["UploadRequestReview"]["/"][0]]>
 >;
 
@@ -117467,110 +119371,117 @@ type _RelationProof107 = Assert<
 >;
 type _RelationProof108 = Assert<
   RelationWellFormed<
+    RequestBody<"setPayoutBTAgingSpec", "application/json">,
+    ResponseBody<"setPayoutBTAgingSpec", "200", "application/json">,
+    ResponseRelation<"setPayoutBTAgingSpec", "200", "application/json">
+  >
+>;
+type _RelationProof109 = Assert<
+  RelationWellFormed<
     RequestBody<"setPayoutDestinations", "application/json">,
     ResponseBody<"setPayoutDestinations", "200", "application/json">,
     ResponseRelation<"setPayoutDestinations", "200", "application/json">
   >
 >;
-type _RelationProof109 = Assert<
+type _RelationProof110 = Assert<
   RelationWellFormed<
     RequestBody<"tokenizePaymentMethod", "application/json">,
     ResponseBody<"tokenizePaymentMethod", "200", "application/json">,
     ResponseRelation<"tokenizePaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof110 = Assert<
+type _RelationProof111 = Assert<
   RelationWellFormed<
     RequestBody<"unarchivePaymentMethod", "application/json">,
     ResponseBody<"unarchivePaymentMethod", "200", "application/json">,
     ResponseRelation<"unarchivePaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof111 = Assert<
+type _RelationProof112 = Assert<
   RelationWellFormed<
     RequestBody<"unpublishProduct", "application/json">,
     ResponseBody<"unpublishProduct", "200", "application/json">,
     ResponseRelation<"unpublishProduct", "200", "application/json">
   >
 >;
-type _RelationProof112 = Assert<
+type _RelationProof113 = Assert<
   RelationWellFormed<
     RequestBody<"updateApplication", "application/json">,
     ResponseBody<"updateApplication", "200", "application/json">,
     ResponseRelation<"updateApplication", "200", "application/json">
   >
 >;
-type _RelationProof113 = Assert<
+type _RelationProof114 = Assert<
   RelationWellFormed<
     RequestBody<"updateCustomer", "application/json">,
     ResponseBody<"updateCustomer", "200", "application/json">,
     ResponseRelation<"updateCustomer", "200", "application/json">
   >
 >;
-type _RelationProof114 = Assert<
+type _RelationProof115 = Assert<
   RelationWellFormed<
     RequestBody<"updateFinancialAccount", "application/json">,
     ResponseBody<"updateFinancialAccount", "200", "application/json">,
     ResponseRelation<"updateFinancialAccount", "200", "application/json">
   >
 >;
-type _RelationProof115 = Assert<
+type _RelationProof116 = Assert<
   RelationWellFormed<
     RequestBody<"updateMessageTemplate", "application/json">,
     ResponseBody<"updateMessageTemplate", "200", "application/json">,
     ResponseRelation<"updateMessageTemplate", "200", "application/json">
   >
 >;
-type _RelationProof116 = Assert<
+type _RelationProof117 = Assert<
   RelationWellFormed<
     RequestBody<"updateOperatingPolicy", "application/json">,
     ResponseBody<"updateOperatingPolicy", "200", "application/json">,
     ResponseRelation<"updateOperatingPolicy", "200", "application/json">
   >
 >;
-type _RelationProof117 = Assert<
+type _RelationProof118 = Assert<
   RelationWellFormed<
     RequestBody<"updateOrder", "application/json">,
     ResponseBody<"updateOrder", "200", "application/json">,
     ResponseRelation<"updateOrder", "200", "application/json">
   >
 >;
-type _RelationProof118 = Assert<
+type _RelationProof119 = Assert<
   RelationWellFormed<
     RequestBody<"updatePaymentMethod", "application/json">,
     ResponseBody<"updatePaymentMethod", "200", "application/json">,
     ResponseRelation<"updatePaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof119 = Assert<
+type _RelationProof120 = Assert<
   RelationWellFormed<
     RequestBody<"updatePrice", "application/json">,
     ResponseBody<"updatePrice", "200", "application/json">,
     ResponseRelation<"updatePrice", "200", "application/json">
   >
 >;
-type _RelationProof120 = Assert<
+type _RelationProof121 = Assert<
   RelationWellFormed<
     RequestBody<"updateProduct", "application/json">,
     ResponseBody<"updateProduct", "200", "application/json">,
     ResponseRelation<"updateProduct", "200", "application/json">
   >
 >;
-type _RelationProof121 = Assert<
+type _RelationProof122 = Assert<
   RelationWellFormed<
     RequestBody<"updatePurchaseIntent", "application/json">,
     ResponseBody<"updatePurchaseIntent", "200", "application/json">,
     ResponseRelation<"updatePurchaseIntent", "200", "application/json">
   >
 >;
-type _RelationProof122 = Assert<
+type _RelationProof123 = Assert<
   RelationWellFormed<
     RequestBody<"updateSecretKey", "application/json">,
     ResponseBody<"updateSecretKey", "200", "application/json">,
     ResponseRelation<"updateSecretKey", "200", "application/json">
   >
 >;
-type _RelationProof123 = Assert<
+type _RelationProof124 = Assert<
   RelationWellFormed<
     RequestBody<"verifyOTP", "application/json">,
     ResponseBody<"verifyOTP", "200", "application/json">,

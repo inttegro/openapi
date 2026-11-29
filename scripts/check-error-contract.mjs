@@ -21,7 +21,7 @@ const expectedEnums = new Map([
   ["ErrorCause", 28],
   ["ErrorType", 18],
   ["ErrorFixCode", 16],
-  ["ErrorCode", 312],
+  ["ErrorCode", 318],
   ["ErrorDocumentationURL", 17],
 ]);
 
@@ -40,6 +40,10 @@ for (const code of [
   "invalid_request_parameter",
   "payment_method_invalid",
   "payment_transition_conflict",
+  "payout_bt_aging_spec_invalid",
+  "payout_limits_not_authorized",
+  "payout_policy_unavailable",
+  "payout_settings_conflict",
   "product_not_found",
   "purchase_intent_variant_invalid",
   "request_failed",
@@ -76,7 +80,7 @@ for (const url of schemas.ErrorDocumentationURL.enum) {
 
 const error = schemas.Error;
 const machineFields = ["cause", "code", "fix_code", "type", "url"];
-assert.equal(error.oneOf?.length, 46, "Error must preserve every authoritative public tuple group");
+assert.equal(error.oneOf?.length, 50, "Error must preserve every authoritative public tuple group");
 
 const coveredCodes = new Set();
 let tupleCount = 0;
@@ -96,7 +100,7 @@ for (const [index, variant] of error.oneOf.entries()) {
     tupleCount += 1;
   }
 }
-assert.equal(tupleCount, 327, "public error tuple inventory changed");
+assert.equal(tupleCount, 333, "public error tuple inventory changed");
 assert.deepEqual([...coveredCodes].sort(), schemas.ErrorCode.enum, "Error variants do not cover every public code");
 
 const propertyRefs = {

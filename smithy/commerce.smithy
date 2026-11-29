@@ -33,14 +33,14 @@ structure untagged {}
 
 
 @collectionVersion(
-"0.1.0-beta102"
+"0.1.0-beta103"
 )
 @auth([
     httpBearerAuth
 ])
 @httpBearerAuth
 service Inttegro {
-    version: "0.1.0-beta102"
+    version: "0.1.0-beta103"
     operations: [
         activatePaymentMethod
         activatePrice
@@ -160,7 +160,9 @@ service Inttegro {
         sendChime
         sendOrderInvoice
         sendOrderReceipt
+        setPayoutBTAgingSpec
         setPayoutDestinations
+        setPayoutLimits
         streamFileContents
         tokenizePaymentMethod
         unarchivePaymentMethod
@@ -5230,6 +5232,117 @@ operation sendOrderReceipt {
     ]
 }
 
+/// Select the public balance-transaction ageing specification used to determine payout eligibility.
+/// The identifier must be canonical and must match the authenticated application's current operating
+/// policy. This changes only the active schedule specification; cadence and all other settings remain
+/// unchanged. Reapplying the active identifier is an idempotent success.
+///
+@http(
+    method: "POST"
+    uri: "/payouts/set_bt_aging_spec"
+    code: 200
+)
+@tags([
+    "Payouts"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "bindings": [
+                    {
+                        "from": "/bt_aging_spec/id",
+                        "to": "/settings/schedule/spec/public_id"
+                    }
+                ],
+                "rules": [
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/schedule/spec/abide": "strictly",
+                                "/settings/schedule/spec/label": "immediate",
+                                "/settings/schedule/spec/t_plus": "0h"
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "bt_aging_spec_immediate",
+                                    "request": "/bt_aging_spec/id"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/schedule/spec/abide": "strictly",
+                                "/settings/schedule/spec/label": "24_hours",
+                                "/settings/schedule/spec/t_plus": "24h"
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "bt_aging_spec_24_hourly",
+                                    "request": "/bt_aging_spec/id"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/schedule/spec/abide": "strictly",
+                                "/settings/schedule/spec/label": "48_hours",
+                                "/settings/schedule/spec/t_plus": "48h"
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "bt_aging_spec_48_hourly",
+                                    "request": "/bt_aging_spec/id"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/schedule/spec/abide": "strictly",
+                                "/settings/schedule/spec/label": "168_hours",
+                                "/settings/schedule/spec/t_plus": "168h"
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "bt_aging_spec_168_hourly",
+                                    "request": "/bt_aging_spec/id"
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    }
+)
+operation setPayoutBTAgingSpec {
+    input: setPayoutBTAgingSpecInput
+    output: setPayoutBTAgingSpec200
+    errors: [
+        setPayoutBTAgingSpec400
+        setPayoutBTAgingSpec401
+        setPayoutBTAgingSpec403
+        setPayoutBTAgingSpec409
+        setPayoutBTAgingSpec422
+        setPayoutBTAgingSpec500
+        setPayoutBTAgingSpec503
+    ]
+}
+
 /// Configure which financial account should be used for payouts in each currency.
 /// This endpoint accepts a map of currency codes to financial account IDs. Each financial
 /// account must be owned by your application, have push operations enabled, and its currency
@@ -5264,6 +5377,33 @@ operation setPayoutDestinations {
         setPayoutDestinations400
         setPayoutDestinations401
         setPayoutDestinations500
+    ]
+}
+
+/// Patch application-specific payout amount limits for one or more currencies. Every supplied
+/// range uses integral minor units, must be contained by both Inttegro's platform bounds and the
+/// authenticated application's current operating policy, and is validated before any range is saved.
+/// Currencies omitted from the request retain their current ranges.
+///
+@http(
+    method: "POST"
+    uri: "/payouts/set_limits"
+    code: 200
+)
+@tags([
+    "Payouts"
+])
+operation setPayoutLimits {
+    input: setPayoutLimitsInput
+    output: setPayoutLimits200
+    errors: [
+        setPayoutLimits400
+        setPayoutLimits401
+        setPayoutLimits403
+        setPayoutLimits409
+        setPayoutLimits422
+        setPayoutLimits500
+        setPayoutLimits503
     ]
 }
 
@@ -26218,6 +26358,34 @@ structure PayoutAmountLimits {
     max: PayoutLimitValue
 }
 
+/// Inclusive payout amount range expressed in integral minor units.
+@simileConstraints(
+[
+        {
+            "ordered": {
+                "paths": [
+                    "/min",
+                    "/max"
+                ]
+            }
+        }
+    ]
+)
+structure PayoutAmountLimitsInput {
+    @range(
+        min: 25000
+        max: 9999999
+    )
+    @required
+    min: Long
+    @range(
+        min: 25000
+        max: 9999999
+    )
+    @required
+    max: Long
+}
+
 /// A historical view of one balance transaction's contribution to a payout. Released contributions remain present so clients can inspect the payout's original composition.
 @simileConstraints(
 [
@@ -26261,6 +26429,11 @@ structure PayoutBalanceTransactionallocatedAmount with [AmountMixin] {}
 
 structure PayoutBalanceTransactionamount with [AmountMixin] {}
 
+structure PayoutBTAgingSpecSelection {
+    @required
+    id: PayoutBTAgingSpecSelectionid
+}
+
 /// Stable, caller-safe information and guidance for a canceled payout.
 @mixin
 structure PayoutCancellation {
@@ -26276,6 +26449,19 @@ structure PayoutCancellation {
 
 /// Caller-safe explanation and next step for a canceled payout. Present only when `status` is `canceled`.
 structure PayoutcancellationSchema with [PayoutCancellation] {}
+
+/// Canonical public balance-transaction ageing tuple emitted by Upper.
+@mixin
+structure PayoutCanonicalBTAgingSpec {
+    @required
+    abide: PayoutCanonicalBTAgingSpecabide
+    @required
+    public_id: PayoutCanonicalBTAgingSpecpublicId
+    @required
+    label: PayoutCanonicalBTAgingSpeclabel
+    @required
+    t_plus: PayoutCanonicalBTAgingSpectPlus
+}
 
 /// Immutable debit created once a payout succeeds.
 structure PayoutDebitBalanceTransaction {
@@ -26354,7 +26540,8 @@ structure PayoutfailureSchema with [PayoutFailure] {}
 /// A payout limit in the currency's smallest unit. The enclosing map key identifies the currency.
 structure PayoutLimitValue {
     @range(
-        min: 1
+        min: 25000
+        max: 9999999
     )
     @required
     value: Long
@@ -26839,10 +27026,74 @@ structure PayoutSearchResponsesearchallOf1resultsItem with [ResourceSearchResult
 
 structure PayoutSearchResponsesearchallOf1resultsItemallOf1resource with [ResourceSearchResourceReferenceMixin] {}
 
+structure PayoutSettingsAuthenticationErrorEnvelope with [ErrorEnvelope] {}
+
+structure PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure PayoutSettingsConflictErrorEnvelope with [ErrorEnvelope] {}
+
+structure PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure PayoutSettingsIdempotencyConflictErrorEnvelope with [ErrorEnvelope] {}
+
 /// Platform limits applied to payouts.
 structure PayoutSettingsLimits {
     @required
     amount: PayoutSettingsLimitsamount
+}
+
+/// Inclusive payout amount ranges for currencies Upper currently supports for payouts.
+structure PayoutSettingsLimitsamount {
+    @required
+    ghs: PayoutAmountLimits
 }
 
 /// Complete payout settings read model
@@ -26878,32 +27129,8 @@ structure PayoutSettingsLookupSchedule {
     type: String
 }
 
-/// Rules that determine when balance transactions become eligible for payout.
-structure PayoutSettingsLookupScheduleAgingSpec {
-    /// How strictly the aging period is applied.
-    @required
-    abide: String
-    /// Public identifier for the balance transaction aging specification.
-    @dataExamples([
-    {
-        "json": "bt_aging_spec_168_hourly"
-    }
-])
-    @pattern("^bt_aging_spec_")
-    @required
-    public_id: String
-    /// Human-readable aging rule label.
-    @required
-    label: String
-    /// Required transaction age.
-    @dataExamples([
-    {
-        "json": "168h"
-    }
-])
-    @required
-    t_plus: String
-}
+/// Canonical ageing tuple returned by payout-settings lookup.
+structure PayoutSettingsLookupScheduleAgingSpec with [PayoutCanonicalBTAgingSpec] {}
 
 /// Payout settings fields returned after a mutation
 structure PayoutSettingsMutation {
@@ -26945,29 +27172,64 @@ structure PayoutSettingsMutationSchedule {
     type: String
 }
 
-/// Public payout schedule specification returned after a settings mutation.
-structure PayoutSettingsMutationScheduleSpec {
+/// Canonical ageing tuple returned after a payout-settings mutation.
+structure PayoutSettingsMutationScheduleSpec with [PayoutCanonicalBTAgingSpec] {}
+
+structure PayoutSettingsPolicyUnavailableErrorEnvelope with [ErrorEnvelope] {}
+
+structure PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0 {
     @required
-    abide: String
-    /// Public identifier for the balance transaction aging specification.
-    @dataExamples([
-    {
-        "json": "bt_aging_spec_168_hourly"
-    }
-])
-    @pattern("^bt_aging_spec_")
+    cause: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0cause
     @required
-    public_id: String
+    code: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0code
     @required
-    label: String
-    @dataExamples([
-    {
-        "json": "168h"
-    }
-])
+    fix_code: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode
     @required
-    t_plus: String
+    type: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0url
 }
+
+structure PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2 {
+    @required
+    cause: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2cause
+    @required
+    code: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2code
+    @required
+    fix_code: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2fixCode
+    @required
+    type: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2type
+    @required
+    url: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2url
+}
+
+structure PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3 {
+    @required
+    cause: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3cause
+    @required
+    code: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3code
+    @required
+    fix_code: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3fixCode
+    @required
+    type: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3type
+    @required
+    url: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3url
+}
+
+structure PayoutSettingsUnexpectedErrorEnvelope with [ErrorEnvelope] {}
 
 structure PendingReviewApplicationCapability {
     @required
@@ -30714,10 +30976,196 @@ structure SendChimeRequestrequestMeta {
 /// Unique key to prevent duplicate sends
 structure SendChimeRequestrequestMetaidempotencyKey {}
 
+structure SetPayoutBTAgingSpecBadRequestErrorEnvelope with [ErrorEnvelope] {}
+
+structure SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2 {
+    @required
+    cause: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2cause
+    @required
+    code: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2code
+    @required
+    fix_code: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2fixCode
+    @required
+    type: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2type
+    @required
+    url: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2url
+}
+
+structure SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3 {
+    @required
+    cause: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3cause
+    @required
+    code: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3code
+    @required
+    fix_code: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3fixCode
+    @required
+    type: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3type
+    @required
+    url: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3url
+}
+
+structure SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4 {
+    @required
+    cause: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4cause
+    @required
+    code: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4code
+    @required
+    fix_code: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4fixCode
+    @required
+    type: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4type
+    @required
+    url: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4url
+}
+
+structure SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5 {
+    @required
+    cause: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5cause
+    @required
+    code: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5code
+    @required
+    fix_code: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5fixCode
+    @required
+    type: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5type
+    @required
+    url: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5url
+}
+
+structure SetPayoutBTAgingSpecForbiddenErrorEnvelope with [ErrorEnvelope] {}
+
+/// Canonical public balance-transaction ageing specification to apply.
+structure SetPayoutBTAgingSpecRequest {
+    @required
+    bt_aging_spec: PayoutBTAgingSpecSelection
+}
+
 /// Supported payout destination assignments to update.
 structure SetPayoutDestinationsRequest {
     @required
     destinations: PayoutDestinations
+}
+
+structure SetPayoutLimitsBadRequestErrorEnvelope with [ErrorEnvelope] {}
+
+structure SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2 {
+    @required
+    cause: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2cause
+    @required
+    code: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2code
+    @required
+    fix_code: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2fixCode
+    @required
+    type: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2type
+    @required
+    url: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2url
+}
+
+structure SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3 {
+    @required
+    cause: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3cause
+    @required
+    code: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3code
+    @required
+    fix_code: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3fixCode
+    @required
+    type: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3type
+    @required
+    url: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3url
+}
+
+structure SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4 {
+    @required
+    cause: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4cause
+    @required
+    code: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4code
+    @required
+    fix_code: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4fixCode
+    @required
+    type: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4type
+    @required
+    url: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4url
+}
+
+structure SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5 {
+    @required
+    cause: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5cause
+    @required
+    code: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5code
+    @required
+    fix_code: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5fixCode
+    @required
+    type: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5type
+    @required
+    url: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5url
+}
+
+structure SetPayoutLimitsForbiddenErrorEnvelope with [ErrorEnvelope] {}
+
+/// Application-specific payout amount ranges to patch, keyed by lowercase ISO currency code.
+structure SetPayoutLimitsRequest {
+    @required
+    limits: SetPayoutLimitsRequestlimits
+}
+
+structure SetPayoutLimitsRequestlimits {
+    @required
+    amount: SetPayoutLimitsRequestlimitsamount
+}
+
+structure SetPayoutLimitsRequestlimitsamount {
+    @required
+    ghs: PayoutAmountLimitsInput
 }
 
 structure Shipping {
@@ -59379,6 +59827,93 @@ structure sendOrderReceiptInput {
     body: OrderDocumentDeliveryRequest
 }
 
+structure setPayoutBTAgingSpec200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PayoutSettingsMutationResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(400)
+structure setPayoutBTAgingSpec400 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: SetPayoutBTAgingSpecBadRequestErrorEnvelope
+}
+
+@error("client")
+@httpError(401)
+structure setPayoutBTAgingSpec401 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PayoutSettingsAuthenticationErrorEnvelope
+}
+
+@error("client")
+@httpError(403)
+structure setPayoutBTAgingSpec403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: SetPayoutBTAgingSpecForbiddenErrorEnvelope
+}
+
+@error("client")
+@httpError(409)
+structure setPayoutBTAgingSpec409 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PayoutSettingsConflictErrorEnvelope
+}
+
+@error("client")
+@httpError(422)
+structure setPayoutBTAgingSpec422 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PayoutSettingsIdempotencyConflictErrorEnvelope
+}
+
+@error("server")
+@httpError(500)
+structure setPayoutBTAgingSpec500 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PayoutSettingsUnexpectedErrorEnvelope
+}
+
+@error("server")
+@httpError(503)
+structure setPayoutBTAgingSpec503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PayoutSettingsPolicyUnavailableErrorEnvelope
+}
+
+structure setPayoutBTAgingSpecInput {
+    /// Stable key used to replay safe retries without applying the mutation twice.
+    @httpHeader("Idempotency-Key")
+    Idempotency_Key: IdempotencyKeyValue
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: SetPayoutBTAgingSpecRequest
+}
+
 structure setPayoutDestinations200 {
     @httpPayload
     @required
@@ -59572,6 +60107,93 @@ structure setPayoutDestinationsInput {
     @required
     @contentType("application/json")
     body: SetPayoutDestinationsRequest
+}
+
+structure setPayoutLimits200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PayoutSettingsMutationResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(400)
+structure setPayoutLimits400 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: SetPayoutLimitsBadRequestErrorEnvelope
+}
+
+@error("client")
+@httpError(401)
+structure setPayoutLimits401 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PayoutSettingsAuthenticationErrorEnvelope
+}
+
+@error("client")
+@httpError(403)
+structure setPayoutLimits403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: SetPayoutLimitsForbiddenErrorEnvelope
+}
+
+@error("client")
+@httpError(409)
+structure setPayoutLimits409 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PayoutSettingsConflictErrorEnvelope
+}
+
+@error("client")
+@httpError(422)
+structure setPayoutLimits422 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PayoutSettingsIdempotencyConflictErrorEnvelope
+}
+
+@error("server")
+@httpError(500)
+structure setPayoutLimits500 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PayoutSettingsUnexpectedErrorEnvelope
+}
+
+@error("server")
+@httpError(503)
+structure setPayoutLimits503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PayoutSettingsPolicyUnavailableErrorEnvelope
+}
+
+structure setPayoutLimitsInput {
+    /// Stable key used to replay safe retries without applying the mutation twice.
+    @httpHeader("Idempotency-Key")
+    Idempotency_Key: IdempotencyKeyValue
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: SetPayoutLimitsRequest
 }
 
 @httpSuccessResponses(
@@ -64631,6 +65253,26 @@ union OrderLineItem {
     OrderDiscountLineItem: OrderDiscountLineItem
 }
 
+@untagged
+union PayoutSettingsAuthenticationErrorEnvelopeallOf1error {
+    alt0: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0
+    alt1: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1
+}
+
+@untagged
+union PayoutSettingsConflictErrorEnvelopeallOf1error {
+    alt0: PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0
+    alt1: PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1
+}
+
+@untagged
+union PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1error {
+    alt0: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0
+    alt1: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1
+    alt2: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2
+    alt3: PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3
+}
+
 /// Provide either inline product data or a `product_id` reference to an existing catalog
 /// product. Catalog-backed product line items can use an explicit `price` or an existing
 /// `price_id`, or a validated `customer_selected_price`. Inttegro never falls back to a
@@ -64782,6 +65424,26 @@ union ResourceSearchFilter {
 union ReviewUploadRequestAttemptRequest {
     ReviewUploadRequestAttemptByIDRequest: ReviewUploadRequestAttemptByIDRequest
     ReviewUploadRequestAttemptByOrdinalRequest: ReviewUploadRequestAttemptByOrdinalRequest
+}
+
+@untagged
+union SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1error {
+    alt0: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0
+    alt1: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1
+    alt2: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2
+    alt3: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3
+    alt4: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4
+    alt5: SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5
+}
+
+@untagged
+union SetPayoutLimitsBadRequestErrorEnvelopeallOf1error {
+    alt0: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0
+    alt1: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1
+    alt2: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2
+    alt3: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3
+    alt4: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4
+    alt5: SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5
 }
 
 @untagged
@@ -68378,12 +69040,6 @@ map MessageHeaders {
 map NonEmptyCustomData {
     key: String
     value: String
-}
-
-/// Inclusive payout amount ranges keyed by lowercase ISO currency code.
-map PayoutSettingsLimitsamount {
-    key: String
-    value: PayoutAmountLimits
 }
 
 /// Named string measurements or descriptors for a product dimension.
@@ -73567,8 +74223,14 @@ enum ErrorCode {
     payment_method_owner_address_country_required
     payment_refresh_failed
     payment_transition_conflict
+    payout_bt_aging_spec_invalid
+    payout_bt_aging_spec_not_authorized
+    payout_limits_invalid
+    payout_limits_not_authorized
     payout_not_found
+    payout_policy_unavailable
     payout_restricted
+    payout_settings_conflict
     payouts_search_invalid
     payouts_search_response_unsafe
     payouts_search_unavailable
@@ -74299,11 +74961,44 @@ enum PayoutBalanceTransactionstatus {
     released
 }
 
+/// Canonical public identifier. Internal identifiers and derived fields are not accepted.
+enum PayoutBTAgingSpecSelectionid {
+    bt_aging_spec_immediate
+    bt_aging_spec_24_hourly
+    bt_aging_spec_48_hourly
+    bt_aging_spec_168_hourly
+}
+
 /// Stable category describing why the payout was canceled.
 enum PayoutCancellationreason {
     requested
     no_eligible_funds
     unknown
+}
+
+enum PayoutCanonicalBTAgingSpecabide {
+    strictly
+}
+
+enum PayoutCanonicalBTAgingSpeclabel {
+    immediate
+    n24_hours = "24_hours"
+    n48_hours = "48_hours"
+    n168_hours = "168_hours"
+}
+
+enum PayoutCanonicalBTAgingSpecpublicId {
+    bt_aging_spec_immediate
+    bt_aging_spec_24_hourly
+    bt_aging_spec_48_hourly
+    bt_aging_spec_168_hourly
+}
+
+enum PayoutCanonicalBTAgingSpectPlus {
+    n0h = "0h"
+    n24h = "24h"
+    n48h = "48h"
+    n168h = "168h"
 }
 
 enum PayoutDebitBalanceTransactiontype {
@@ -74328,6 +75023,166 @@ enum PayoutSearchResponsesearchallOf1resourceTypesItem {
 
 enum PayoutSearchResponsesearchallOf1resultsItemallOf1resourceallOf1type {
     payout
+}
+
+enum PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0cause {
+    authentication_failed
+}
+
+enum PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0code {
+    authentication_failed
+}
+
+enum PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    authenticate_request
+}
+
+enum PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0type {
+    authentication_error
+}
+
+enum PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomec_authentication_failed = "https://studio.inttegro.com/e/c-authentication_failed"
+}
+
+enum PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1cause {
+    authentication_failed
+}
+
+enum PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1code {
+    endpoint_authentication_required
+}
+
+enum PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    authenticate_request
+}
+
+enum PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1type {
+    authentication_error
+}
+
+enum PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0cause {
+    idempotency_in_progress
+}
+
+enum PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0code {
+    idempotency_key_in_progress
+}
+
+enum PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    repeat_same_request
+}
+
+enum PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0type {
+    idempotency_error
+}
+
+enum PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1cause {
+    resource_locked
+}
+
+enum PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1code {
+    payout_settings_conflict
+}
+
+enum PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    refresh_resource_state
+}
+
+enum PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1type {
+    resource_lock
+}
+
+enum PayoutSettingsConflictErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0cause {
+    dependency_unavailable
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0code {
+    idempotency_storage_unavailable
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    repeat_same_request
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0type {
+    idempotency_error
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1cause {
+    service_unavailable
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1code {
+    idempotency_key_generation_failed
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    repeat_same_request
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1type {
+    idempotency_error
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2cause {
+    dependency_unavailable
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2code {
+    payout_policy_unavailable
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2fixCode {
+    retry_with_backoff
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2type {
+    transient_error
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt2url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3cause {
+    service_unavailable
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3code {
+    endpoint_unavailable
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3fixCode {
+    repeat_same_request
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3type {
+    transient_error
+}
+
+enum PayoutSettingsPolicyUnavailableErrorEnvelopeallOf1erroroneOfalt3url {
+    httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
 /// Current payout lifecycle state
@@ -74673,6 +75528,276 @@ enum SecretKeytokenType {
 enum SecretKeyUsageRowauthResult {
     succeeded
     failed
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0cause {
+    invalid_request_parameter
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0code {
+    idempotency_key_invalid
+    idempotency_key_mismatch
+    idempotency_key_unsupported
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    change_request_parameters
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0type {
+    idempotency_error
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1cause {
+    invalid_request_body
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1code {
+    invalid_request_body
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    change_request_parameters
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1type {
+    invalid_request
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2cause {
+    invalid_request_parameter
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2code {
+    invalid_request_parameter
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    unexpected_request_parameter
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2fixCode {
+    change_request_parameters
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2type {
+    invalid_request_parameter
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt2url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3cause {
+    invalid_request_parameter
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3code {
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    unexpected_request_parameter
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3fixCode {
+    change_request_parameters
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3type {
+    invalid_request_parameter
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt3url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4cause {
+    missing_request_parameter
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4code {
+    missing_request_parameter
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4fixCode {
+    change_request_parameters
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4type {
+    invalid_request_parameter
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt4url {
+    httpsstudiointtegrocomec_missing_request_parameter = "https://studio.inttegro.com/e/c-missing_request_parameter"
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5cause {
+    invalid_request_parameter
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5code {
+    payout_bt_aging_spec_invalid
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5fixCode {
+    change_request_parameters
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5type {
+    invalid_request_parameter
+}
+
+enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt5url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0cause {
+    invalid_request_parameter
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0code {
+    idempotency_key_invalid
+    idempotency_key_mismatch
+    idempotency_key_unsupported
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    change_request_parameters
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0type {
+    idempotency_error
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1cause {
+    invalid_request_body
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1code {
+    invalid_request_body
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    change_request_parameters
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1type {
+    invalid_request
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2cause {
+    invalid_request_parameter
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2code {
+    invalid_request_parameter
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    unexpected_request_parameter
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2fixCode {
+    change_request_parameters
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2type {
+    invalid_request_parameter
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt2url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3cause {
+    invalid_request_parameter
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3code {
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    unexpected_request_parameter
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3fixCode {
+    change_request_parameters
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3type {
+    invalid_request_parameter
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt3url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4cause {
+    missing_request_parameter
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4code {
+    missing_request_parameter
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4fixCode {
+    change_request_parameters
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4type {
+    invalid_request_parameter
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt4url {
+    httpsstudiointtegrocomec_missing_request_parameter = "https://studio.inttegro.com/e/c-missing_request_parameter"
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5cause {
+    invalid_request_parameter
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5code {
+    payout_limits_invalid
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5fixCode {
+    change_request_parameters
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5type {
+    invalid_request_parameter
+}
+
+enum SetPayoutLimitsBadRequestErrorEnvelopeallOf1erroroneOfalt5url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
 /// Line item type discriminator

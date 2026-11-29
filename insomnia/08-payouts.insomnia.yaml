@@ -167,6 +167,66 @@ collection:
             "ghs": "{{ financial_account_id }}"
           }
         }
+  - name: Set payout limits
+    url: '{{ base_url }}/payouts/set_limits'
+    method: POST
+    meta:
+      id: req_c03486aec92044b6a39d9020e304317d
+      description: 'Patch the supported GHS payout limits and verify the returned platform-bounded minor-unit values.'
+    headers:
+    - name: Content-Type
+      value: application/json
+    - name: Idempotency-Key
+      value: '{{ idempotency_key }}'
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "limits": {
+            "amount": {
+              "ghs": {"min": 25000, "max": 500000}
+            }
+          }
+        }
+    scripts:
+      afterResponse: |-
+        if (insomnia.response.code >= 200 && insomnia.response.code < 300) {
+          const range = insomnia.response.json()?.settings?.limits?.amount?.ghs;
+          insomnia.test('Returns the persisted effective payout range', () => {
+            insomnia.expect(range?.min?.value).to.equal(25000);
+            insomnia.expect(range?.max?.value).to.equal(500000);
+          });
+        }
+  - name: Set payout balance-transaction ageing specification
+    url: '{{ base_url }}/payouts/set_bt_aging_spec'
+    method: POST
+    meta:
+      id: req_f2d93c5d6a7b42f0a2900d67264474c8
+      description: 'OpenAPI operation: POST /payouts/set_bt_aging_spec'
+    headers:
+    - name: Content-Type
+      value: application/json
+    - name: Idempotency-Key
+      value: '{{ idempotency_key }}'
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "bt_aging_spec": {
+            "id": "bt_aging_spec_48_hourly"
+          }
+        }
+    scripts:
+      afterResponse: |-
+        if (insomnia.response.code >= 200 && insomnia.response.code < 300) {
+          const spec = insomnia.response.json()?.settings?.schedule?.spec;
+          insomnia.test('Returns the selected canonical public specification tuple', () => {
+            insomnia.expect(spec?.public_id).to.equal('bt_aging_spec_48_hourly');
+            insomnia.expect(spec?.t_plus).to.equal('48h');
+            insomnia.expect(spec?.label).to.equal('48_hours');
+            insomnia.expect(spec?.abide).to.equal('strictly');
+          });
+        }
   - name: Disable automatic payouts
     url: '{{ base_url }}/payouts/disable'
     method: POST

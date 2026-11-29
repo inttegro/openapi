@@ -7,6 +7,7 @@ export const relationExceptions = new Map([
   ["lookupApplication", "the empty request returns the authenticated application"],
   ["lookupBalances", "the empty request returns authentication-scoped balances"],
   ["getPayoutSettings", "the empty request returns authentication-scoped payout settings"],
+  ["setPayoutLimits", "dynamic currency maps require transforming scalar request bounds into nested response amount values"],
   ["enableAutomaticPayouts", "the empty request enables server-configured automatic payout settings"],
   ["pageSecretKeys", "page aliases, zero defaults, and the upper size cap require a conditional numeric transform"],
   ["createFile", "Simile does not currently compile request-response relations for multipart bodies"],

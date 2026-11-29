@@ -54,7 +54,7 @@ try {
     "clean-room service description retained a path into the provider monorepo",
   );
   const description = JSON.parse(descriptionOutput);
-  assert.equal(description.operationCount, 135, "clean-room composition lost public operations");
+  assert.equal(description.operationCount, 137, "clean-room composition lost public operations");
 
   runSimile([
     "register",

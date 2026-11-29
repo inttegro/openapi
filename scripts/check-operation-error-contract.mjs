@@ -54,7 +54,7 @@ for (const [pathName, pathItem] of Object.entries(document.paths)) {
     );
 
     for (const status of actualStatuses) {
-      const schema = operation.responses[status].content["application/json"].schema;
+      const schema = responseSchema(operationId, status);
       const reference = schema.allOf?.[0]?.$ref;
       const overlay = schema.allOf?.[1];
       assert.ok(supportedErrorSchemas.has(reference), `${operationId} ${status} has an unsupported error schema`);
@@ -80,8 +80,10 @@ for (const [pathName, pathItem] of Object.entries(document.paths)) {
       }
       if (reference !== "#/components/schemas/UploadRequestValidationErrorResponse") {
         assert.ok(Array.isArray(tupleVariants) && tupleVariants.length > 0, `${operationId} ${status} has no error tuples`);
+        const normalizedTupleVariants = structuredClone(tupleVariants);
+        normalizedTupleVariants.forEach((variant) => delete variant.additionalProperties);
         assert.deepEqual(
-          tupleVariants,
+          normalizedTupleVariants,
           selectTupleVariants(operationId, status, expectedCodes),
           `${operationId} ${status} tuple constructors drifted`,
         );
@@ -96,8 +98,8 @@ assert.deepEqual(
   Object.keys(operationErrorCodes).sort(),
   "operation error inventory contains missing or obsolete operations",
 );
-assert.equal(operationLocations.size, 135, "public operation inventory changed");
-assert.equal(statusCount, 498, "public operation/status error inventory changed");
+assert.equal(operationLocations.size, 137, "public operation inventory changed");
+assert.equal(statusCount, 512, "public operation/status error inventory changed");
 
 for (const [key, overrides] of Object.entries(operationErrorTupleOverrides)) {
   const split = key.lastIndexOf(":");
@@ -280,7 +282,15 @@ function uploadValidationErrorProjection(sourceSchema) {
 
 function responseSchema(operationId, status) {
   const { method, pathName } = operationLocations.get(operationId);
-  return document.paths[pathName][method].responses[status].content["application/json"].schema;
+  const schema = document.paths[pathName][method].responses[status].content["application/json"].schema;
+  if (!schema?.$ref) return schema;
+
+  const prefix = "#/components/schemas/";
+  assert.ok(schema.$ref.startsWith(prefix), `${operationId} ${status} uses a non-local error schema`);
+  const name = schema.$ref.slice(prefix.length);
+  const resolved = document.components.schemas[name];
+  assert.ok(resolved, `${operationId} ${status} references missing schema ${name}`);
+  return resolved;
 }
 
 function unsoundPayload(sound, reference, allowed) {

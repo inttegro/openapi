@@ -1434,6 +1434,268 @@ paths:
                                 allOf:
                                     - $ref: './common.yml#/components/schemas/Error'
                                     - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [unknown] }, code: { enum: [request_failed] }, fix_code: { enum: [contact_customer_support] }, type: { enum: [unknown_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+    /payouts/set_limits:
+        post:
+            summary: Set payout limits
+            description: |
+                Patch application-specific payout amount limits for one or more currencies. Every supplied
+                range uses integral minor units, must be contained by both Inttegro's platform bounds and the
+                authenticated application's current operating policy, and is validated before any range is saved.
+                Currencies omitted from the request retain their current ranges.
+            operationId: setPayoutLimits
+            tags:
+                - Payouts
+            parameters:
+                - $ref: './common.yml#/components/parameters/IdempotencyKey'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SetPayoutLimitsRequest'
+                        examples:
+                            ghanaCediRange:
+                                summary: Patch the Ghana cedi payout range
+                                value:
+                                    limits:
+                                        amount:
+                                            ghs: { min: 25000, max: 500000 }
+            responses:
+                '200':
+                    description: Payout limits updated successfully
+                    headers:
+                        X-Request-Id:
+                            $ref: './common.yml#/components/headers/RequestId'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PayoutSettingsMutationResponse'
+                            # Why: the request uses scalar minor units while the response wraps each value in
+                            # an amount object. The current relation grammar cannot project dynamic map values
+                            # through that public shape transformation, so the named outcome remains authoritative.
+                            examples:
+                                ghanaCediRangeUpdated:
+                                    summary: Updated effective payout settings
+                                    value:
+                                        settings:
+                                            limits:
+                                                amount:
+                                                    ghs:
+                                                        min: { value: 25000 }
+                                                        max: { value: 500000 }
+                '400':
+                    description: Invalid payout limit request
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SetPayoutLimitsBadRequestErrorEnvelope'
+                            examples:
+                                invalidRange:
+                                    value:
+                                        error:
+                                            cause: invalid_request_parameter
+                                            code: payout_limits_invalid
+                                            fix_code: change_request_parameters
+                                            message: payout limits are invalid
+                                            type: invalid_request_parameter
+                                            url: https://studio.inttegro.com/errors
+                '401':
+                    description: Unauthorized - missing or invalid authentication
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PayoutSettingsAuthenticationErrorEnvelope'
+                '403':
+                    description: The authenticated application has no applicable payout-limit authorization, or the requested limits exceed it
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SetPayoutLimitsForbiddenErrorEnvelope'
+                            examples:
+                                policyDenied:
+                                    value:
+                                        error:
+                                            cause: capability_unsupported
+                                            code: payout_limits_not_authorized
+                                            fix_code: satisfy_precondition
+                                            type: configuration_error
+                                            url: https://studio.inttegro.com/errors
+                '409':
+                    description: Payout settings changed concurrently or the same idempotent operation is still running
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PayoutSettingsConflictErrorEnvelope'
+                '422':
+                    description: The idempotency key was already used for a different accepted operation
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PayoutSettingsIdempotencyConflictErrorEnvelope'
+                '503':
+                    description: Authoritative operating-policy evidence is temporarily unavailable or structurally unusable
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PayoutSettingsPolicyUnavailableErrorEnvelope'
+                '500':
+                    description: Payout settings update failed unexpectedly
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PayoutSettingsUnexpectedErrorEnvelope'
+    /payouts/set_bt_aging_spec:
+        post:
+            summary: Set payout balance-transaction ageing specification
+            description: |
+                Select the public balance-transaction ageing specification used to determine payout eligibility.
+                The identifier must be canonical and must match the authenticated application's current operating
+                policy. This changes only the active schedule specification; cadence and all other settings remain
+                unchanged. Reapplying the active identifier is an idempotent success.
+            operationId: setPayoutBTAgingSpec
+            tags:
+                - Payouts
+            parameters:
+                - $ref: './common.yml#/components/parameters/IdempotencyKey'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SetPayoutBTAgingSpecRequest'
+                        examples:
+                            fortyEightHourly:
+                                summary: Select the 48-hour specification
+                                value:
+                                    bt_aging_spec:
+                                        id: bt_aging_spec_48_hourly
+            responses:
+                '200':
+                    description: Payout balance-transaction ageing specification updated successfully
+                    headers:
+                        X-Request-Id:
+                            $ref: './common.yml#/components/headers/RequestId'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PayoutSettingsMutationResponse'
+                            # Why: a synthesized success must expose the exact canonical public spec selected by the caller.
+                            x-simile-from-request:
+                                bindings:
+                                    - { from: /bt_aging_spec/id, to: /settings/schedule/spec/public_id }
+                                # Why: each public identifier names one immutable Upper tuple; setting the
+                                # remaining fields from the same request branch makes synthesis reachable.
+                                rules:
+                                    - when:
+                                          all: [{ request: /bt_aging_spec/id, equals: bt_aging_spec_immediate }]
+                                      then:
+                                          set:
+                                              /settings/schedule/spec/t_plus: 0h
+                                              /settings/schedule/spec/label: immediate
+                                              /settings/schedule/spec/abide: strictly
+                                    - when:
+                                          all: [{ request: /bt_aging_spec/id, equals: bt_aging_spec_24_hourly }]
+                                      then:
+                                          set:
+                                              /settings/schedule/spec/t_plus: 24h
+                                              /settings/schedule/spec/label: 24_hours
+                                              /settings/schedule/spec/abide: strictly
+                                    - when:
+                                          all: [{ request: /bt_aging_spec/id, equals: bt_aging_spec_48_hourly }]
+                                      then:
+                                          set:
+                                              /settings/schedule/spec/t_plus: 48h
+                                              /settings/schedule/spec/label: 48_hours
+                                              /settings/schedule/spec/abide: strictly
+                                    - when:
+                                          all: [{ request: /bt_aging_spec/id, equals: bt_aging_spec_168_hourly }]
+                                      then:
+                                          set:
+                                              /settings/schedule/spec/t_plus: 168h
+                                              /settings/schedule/spec/label: 168_hours
+                                              /settings/schedule/spec/abide: strictly
+                            examples:
+                                fortyEightHourlySelected:
+                                    value:
+                                        settings:
+                                            limits:
+                                                amount:
+                                                    ghs:
+                                                        min: { value: 25000 }
+                                                        max: { value: 500000 }
+                                            schedule:
+                                                id: PAYOUT_SCHEDULE_AUTOMATIC_DAILY_11_20_2025
+                                                name: daily
+                                                type: automatic
+                                                interval: daily
+                                                schedule_on: 09:00
+                                                description: Daily automatic payout schedule.
+                                                spec:
+                                                    public_id: bt_aging_spec_48_hourly
+                                                    t_plus: 48h
+                                                    label: 48_hours
+                                                    abide: strictly
+                '400':
+                    description: Invalid balance-transaction ageing specification request
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SetPayoutBTAgingSpecBadRequestErrorEnvelope'
+                            examples:
+                                unsupportedIdentifier:
+                                    value:
+                                        error:
+                                            cause: invalid_request_parameter
+                                            code: payout_bt_aging_spec_invalid
+                                            fix_code: change_request_parameters
+                                            message: payout ageing specification is invalid
+                                            type: invalid_request_parameter
+                                            url: https://studio.inttegro.com/errors
+                '401':
+                    description: Unauthorized - missing or invalid authentication
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PayoutSettingsAuthenticationErrorEnvelope'
+                '403':
+                    description: The authenticated application has no applicable payout-ageing authorization, or the selected specification exceeds it
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SetPayoutBTAgingSpecForbiddenErrorEnvelope'
+                            examples:
+                                policyDenied:
+                                    value:
+                                        error:
+                                            cause: capability_unsupported
+                                            code: payout_bt_aging_spec_not_authorized
+                                            fix_code: satisfy_precondition
+                                            type: configuration_error
+                                            url: https://studio.inttegro.com/errors
+                '409':
+                    description: Payout settings changed concurrently or the same idempotent operation is still running
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PayoutSettingsConflictErrorEnvelope'
+                '422':
+                    description: The idempotency key was already used for a different accepted operation
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PayoutSettingsIdempotencyConflictErrorEnvelope'
+                '503':
+                    description: Authoritative operating-policy evidence is temporarily unavailable or structurally unusable
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PayoutSettingsPolicyUnavailableErrorEnvelope'
+                '500':
+                    description: Payout settings update failed unexpectedly
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PayoutSettingsUnexpectedErrorEnvelope'
     /payouts/settings:
         post:
             summary: Get payout settings
@@ -3640,31 +3902,9 @@ components:
                     type: boolean
                     description: Whether creating a new payout attempt may succeed without changing the destination or request.
         PayoutSettingsLookupScheduleAgingSpec:
-            type: object
-            description: Rules that determine when balance transactions become eligible for payout.
-            additionalProperties: false
-            required:
-                - abide
-                - public_id
-                - label
-                - t_plus
-            properties:
-                abide:
-                    type: string
-                    description: How strictly the aging period is applied.
-                public_id:
-                    type: string
-                    # Public serializers always emit this resource with the bt_aging_spec_ type prefix.
-                    pattern: '^bt_aging_spec_'
-                    description: Public identifier for the balance transaction aging specification.
-                    example: "bt_aging_spec_168_hourly"
-                label:
-                    type: string
-                    description: Human-readable aging rule label.
-                t_plus:
-                    type: string
-                    description: Required transaction age.
-                    example: "168h"
+            description: Canonical ageing tuple returned by payout-settings lookup.
+            allOf:
+                - $ref: '#/components/schemas/PayoutCanonicalBTAgingSpec'
         PayoutSettingsLookupSchedule:
             type: object
             description: Active payout schedule returned when settings are retrieved.
@@ -3715,10 +3955,13 @@ components:
             properties:
                 amount:
                     type: object
-                    description: Inclusive payout amount ranges keyed by lowercase ISO currency code.
+                    description: Inclusive payout amount ranges for currencies Upper currently supports for payouts.
                     minProperties: 1
-                    additionalProperties:
-                        $ref: '#/components/schemas/PayoutAmountLimits'
+                    additionalProperties: false
+                    required: [ghs]
+                    properties:
+                        ghs:
+                            $ref: '#/components/schemas/PayoutAmountLimits'
         PayoutAmountLimits:
             type: object
             description: Inclusive payout amount range. Values use the currency's smallest unit.
@@ -3746,30 +3989,53 @@ components:
                 value:
                     type: integer
                     format: int64
-                    minimum: 1
-        PayoutSettingsMutationScheduleSpec:
+                    minimum: 25000
+                    maximum: 9999999
+        PayoutCanonicalBTAgingSpec:
+            description: Canonical public balance-transaction ageing tuple emitted by Upper.
             type: object
-            description: Public payout schedule specification returned after a settings mutation.
             additionalProperties: false
-            required:
-                - abide
-                - public_id
-                - label
-                - t_plus
+            required: [abide, public_id, label, t_plus]
             properties:
-                abide:
-                    type: string
+                abide: { type: string, enum: [strictly] }
                 public_id:
                     type: string
-                    # Public serializers always emit this resource with the bt_aging_spec_ type prefix.
-                    pattern: '^bt_aging_spec_'
-                    description: Public identifier for the balance transaction aging specification.
-                    example: "bt_aging_spec_168_hourly"
-                label:
-                    type: string
-                t_plus:
-                    type: string
-                    example: "168h"
+                    enum: [bt_aging_spec_immediate, bt_aging_spec_24_hourly, bt_aging_spec_48_hourly, bt_aging_spec_168_hourly]
+                label: { type: string, enum: [immediate, 24_hours, 48_hours, 168_hours] }
+                t_plus: { type: string, enum: [0h, 24h, 48h, 168h] }
+            oneOf:
+                - type: object
+                  required: [abide, public_id, label, t_plus]
+                  properties:
+                      abide: { type: string, enum: [strictly] }
+                      public_id: { type: string, enum: [bt_aging_spec_immediate] }
+                      label: { type: string, enum: [immediate] }
+                      t_plus: { type: string, enum: [0h] }
+                - type: object
+                  required: [abide, public_id, label, t_plus]
+                  properties:
+                      abide: { type: string, enum: [strictly] }
+                      public_id: { type: string, enum: [bt_aging_spec_24_hourly] }
+                      label: { type: string, enum: [24_hours] }
+                      t_plus: { type: string, enum: [24h] }
+                - type: object
+                  required: [abide, public_id, label, t_plus]
+                  properties:
+                      abide: { type: string, enum: [strictly] }
+                      public_id: { type: string, enum: [bt_aging_spec_48_hourly] }
+                      label: { type: string, enum: [48_hours] }
+                      t_plus: { type: string, enum: [48h] }
+                - type: object
+                  required: [abide, public_id, label, t_plus]
+                  properties:
+                      abide: { type: string, enum: [strictly] }
+                      public_id: { type: string, enum: [bt_aging_spec_168_hourly] }
+                      label: { type: string, enum: [168_hours] }
+                      t_plus: { type: string, enum: [168h] }
+        PayoutSettingsMutationScheduleSpec:
+            description: Canonical ageing tuple returned after a payout-settings mutation.
+            allOf:
+                - $ref: '#/components/schemas/PayoutCanonicalBTAgingSpec'
         PayoutSettingsMutationSchedule:
             type: object
             description: Updated payout schedule returned after a settings mutation.
@@ -3851,6 +4117,189 @@ components:
             properties:
                 destinations:
                     $ref: '#/components/schemas/PayoutDestinations'
+        SetPayoutLimitsRequest:
+            type: object
+            description: Application-specific payout amount ranges to patch, keyed by lowercase ISO currency code.
+            additionalProperties: false
+            required:
+                - limits
+            properties:
+                limits:
+                    type: object
+                    additionalProperties: false
+                    required:
+                        - amount
+                    properties:
+                        amount:
+                            type: object
+                            minProperties: 1
+                            additionalProperties: false
+                            required: [ghs]
+                            properties:
+                                ghs:
+                                    $ref: '#/components/schemas/PayoutAmountLimitsInput'
+        PayoutAmountLimitsInput:
+            type: object
+            description: Inclusive payout amount range expressed in integral minor units.
+            additionalProperties: false
+            required:
+                - min
+                - max
+            # Why: callers cannot submit an interval whose lower bound exceeds its upper bound.
+            x-simile-constraints:
+                - ordered:
+                      paths: [/min, /max]
+            properties:
+                min:
+                    type: integer
+                    format: int64
+                    minimum: 25000
+                    maximum: 9999999
+                max:
+                    type: integer
+                    format: int64
+                    minimum: 25000
+                    maximum: 9999999
+        SetPayoutBTAgingSpecRequest:
+            type: object
+            description: Canonical public balance-transaction ageing specification to apply.
+            additionalProperties: false
+            required:
+                - bt_aging_spec
+            properties:
+                bt_aging_spec:
+                    $ref: '#/components/schemas/PayoutBTAgingSpecSelection'
+        PayoutBTAgingSpecSelection:
+            type: object
+            additionalProperties: false
+            required:
+                - id
+            properties:
+                id:
+                    type: string
+                    description: Canonical public identifier. Internal identifiers and derived fields are not accepted.
+                    pattern: '^bt_aging_spec_'
+                    enum:
+                        - bt_aging_spec_immediate
+                        - bt_aging_spec_24_hourly
+                        - bt_aging_spec_48_hourly
+                        - bt_aging_spec_168_hourly
+                    example: bt_aging_spec_48_hourly
+        PayoutSettingsAuthenticationErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [authentication_failed] }, code: { enum: [authentication_failed] }, fix_code: { enum: [authenticate_request] }, type: { enum: [authentication_error] }, url: { enum: ["https://studio.inttegro.com/e/c-authentication_failed"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [authentication_failed] }, code: { enum: [endpoint_authentication_required] }, fix_code: { enum: [authenticate_request] }, type: { enum: [authentication_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+        SetPayoutLimitsBadRequestErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [idempotency_key_invalid, idempotency_key_mismatch, idempotency_key_unsupported] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_body] }, code: { enum: [invalid_request_body] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [invalid_request_parameter, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [missing_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/c-missing_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [payout_limits_invalid] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+        SetPayoutBTAgingSpecBadRequestErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [idempotency_key_invalid, idempotency_key_mismatch, idempotency_key_unsupported] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_body] }, code: { enum: [invalid_request_body] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [invalid_request_parameter, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [missing_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/c-missing_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [payout_bt_aging_spec_invalid] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+        SetPayoutLimitsForbiddenErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          type: object
+                          additionalProperties: true
+                          required: [cause, code, fix_code, type, url]
+                          properties:
+                              cause: { enum: [capability_unsupported] }
+                              code: { enum: [payout_limits_not_authorized] }
+                              fix_code: { enum: [satisfy_precondition] }
+                              type: { enum: [configuration_error] }
+                              url: { enum: ["https://studio.inttegro.com/errors"] }
+        SetPayoutBTAgingSpecForbiddenErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          type: object
+                          additionalProperties: true
+                          required: [cause, code, fix_code, type, url]
+                          properties:
+                              cause: { enum: [capability_unsupported] }
+                              code: { enum: [payout_bt_aging_spec_not_authorized] }
+                              fix_code: { enum: [satisfy_precondition] }
+                              type: { enum: [configuration_error] }
+                              url: { enum: ["https://studio.inttegro.com/errors"] }
+        PayoutSettingsConflictErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [idempotency_in_progress] }, code: { enum: [idempotency_key_in_progress] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [resource_locked] }, code: { enum: [payout_settings_conflict] }, fix_code: { enum: [refresh_resource_state] }, type: { enum: [resource_lock] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+        PayoutSettingsIdempotencyConflictErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          type: object
+                          additionalProperties: true
+                          required: [cause, code, fix_code, type, url]
+                          properties:
+                              cause: { enum: [idempotency_conflict] }
+                              code: { enum: [idempotency_key_conflict] }
+                              fix_code: { enum: [use_new_idempotency_key] }
+                              type: { enum: [idempotency_error] }
+                              url: { enum: ["https://studio.inttegro.com/errors"] }
+        PayoutSettingsPolicyUnavailableErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [dependency_unavailable] }, code: { enum: [idempotency_storage_unavailable] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [idempotency_key_generation_failed] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [dependency_unavailable] }, code: { enum: [payout_policy_unavailable] }, fix_code: { enum: [retry_with_backoff] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [endpoint_unavailable] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/e/t-transient_error"] } } }
+        PayoutSettingsUnexpectedErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          type: object
+                          additionalProperties: true
+                          required: [cause, code, fix_code, type, url]
+                          properties:
+                              cause: { enum: [unknown] }
+                              code: { enum: [request_failed] }
+                              fix_code: { enum: [contact_customer_support] }
+                              type: { enum: [unknown_error] }
+                              url: { enum: ["https://studio.inttegro.com/errors"] }
         PagePayoutsRequest:
             type: object
             description: Pagination parameters for payouts.
@@ -4036,14 +4485,13 @@ components:
                 - $ref: '#/components/schemas/PayoutSettingsMutationResponse'
             example:
                 settings:
-                    id: "ps_1234567890abcdef"
                     limits:
                         amount:
                             ghs:
                                 min:
-                                    value: 100
+                                    value: 25000
                                 max:
-                                    value: 100000000
+                                    value: 9999999
                     schedule:
                         id: "PAYOUT_SCHEDULE_MANUAL_11_21_2025"
                         name: "manual"
@@ -4054,7 +4502,7 @@ components:
                         spec:
                             public_id: "bt_aging_spec_168_hourly"
                             t_plus: "168h"
-                            label: "manual"
+                            label: "168_hours"
                             abide: "strictly"
                     destinations:
                         ghs: "fa_1234567890abcdef"

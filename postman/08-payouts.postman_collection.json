@@ -2,7 +2,7 @@
   "info": {
     "name": "Inttegro API — Payouts",
     "description": "Configure, schedule, retrieve, and cancel payouts. Uses the shared Inttegro API global environment.\n\nGenerated from insomnia/08-payouts.insomnia.yaml. Edit the Insomnia source and run npm run postman:generate.",
-    "version": "0.1.0-beta102",
+    "version": "0.1.0-beta103",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -237,6 +237,104 @@
               }
             }
           }
+        },
+        {
+          "name": "Set payout limits",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payouts/set_limits"
+            },
+            "description": "Patch the supported GHS payout limits and verify the returned platform-bounded minor-unit values.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limits\": {\n    \"amount\": {\n      \"ghs\": {\"min\": 25000, \"max\": 500000}\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const range = pm.response.json()?.settings?.limits?.amount?.ghs;",
+                  "  pm.test('Returns the persisted effective payout range', () => {",
+                  "    pm.expect(range?.min?.value).to.equal(25000);",
+                  "    pm.expect(range?.max?.value).to.equal(500000);",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Set payout balance-transaction ageing specification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payouts/set_bt_aging_spec"
+            },
+            "description": "OpenAPI operation: POST /payouts/set_bt_aging_spec",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bt_aging_spec\": {\n    \"id\": \"bt_aging_spec_48_hourly\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const spec = pm.response.json()?.settings?.schedule?.spec;",
+                  "  pm.test('Returns the selected canonical public specification tuple', () => {",
+                  "    pm.expect(spec?.public_id).to.equal('bt_aging_spec_48_hourly');",
+                  "    pm.expect(spec?.t_plus).to.equal('48h');",
+                  "    pm.expect(spec?.label).to.equal('48_hours');",
+                  "    pm.expect(spec?.abide).to.equal('strictly');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Disable automatic payouts",

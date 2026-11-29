@@ -960,8 +960,14 @@ components:
                 - payment_method_owner_address_country_required
                 - payment_refresh_failed
                 - payment_transition_conflict
+                - payout_bt_aging_spec_invalid
+                - payout_bt_aging_spec_not_authorized
+                - payout_limits_invalid
+                - payout_limits_not_authorized
                 - payout_not_found
+                - payout_policy_unavailable
                 - payout_restricted
+                - payout_settings_conflict
                 - payouts_search_invalid
                 - payouts_search_response_unsafe
                 - payouts_search_unavailable
@@ -1656,6 +1662,38 @@ components:
                   properties:
                       cause: { enum: [request_timeout] }
                       code: { enum: [request_timeout] }
+                      fix_code: { enum: [retry_with_backoff] }
+                      type: { enum: [transient_error] }
+                      url: { enum: ["https://studio.inttegro.com/errors"] }
+                - type: object
+                  required: [cause, code, fix_code, type, url]
+                  properties:
+                      cause: { enum: [invalid_request_parameter] }
+                      code: { enum: [payout_bt_aging_spec_invalid, payout_limits_invalid] }
+                      fix_code: { enum: [change_request_parameters] }
+                      type: { enum: [invalid_request_parameter] }
+                      url: { enum: ["https://studio.inttegro.com/errors"] }
+                - type: object
+                  required: [cause, code, fix_code, type, url]
+                  properties:
+                      cause: { enum: [capability_unsupported] }
+                      code: { enum: [payout_bt_aging_spec_not_authorized, payout_limits_not_authorized] }
+                      fix_code: { enum: [satisfy_precondition] }
+                      type: { enum: [configuration_error] }
+                      url: { enum: ["https://studio.inttegro.com/errors"] }
+                - type: object
+                  required: [cause, code, fix_code, type, url]
+                  properties:
+                      cause: { enum: [resource_locked] }
+                      code: { enum: [payout_settings_conflict] }
+                      fix_code: { enum: [refresh_resource_state] }
+                      type: { enum: [resource_lock] }
+                      url: { enum: ["https://studio.inttegro.com/errors"] }
+                - type: object
+                  required: [cause, code, fix_code, type, url]
+                  properties:
+                      cause: { enum: [dependency_unavailable] }
+                      code: { enum: [payout_policy_unavailable] }
                       fix_code: { enum: [retry_with_backoff] }
                       type: { enum: [transient_error] }
                       url: { enum: ["https://studio.inttegro.com/errors"] }
