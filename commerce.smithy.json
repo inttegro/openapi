@@ -12498,6 +12498,9 @@
                         "smithy.api#documentation": "Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors."
                     }
                 },
+                "parameters": {
+                    "target": "com.inttegro.api#Errorparameters"
+                },
                 "cause": {
                     "target": "com.inttegro.api#ErrorcauseSchema"
                 },
@@ -12660,6 +12663,26 @@
             "members": {},
             "traits": {
                 "smithy.api#documentation": "Machine-readable suggestion for how to resolve the error (e.g., \"retry_with_exponential_backoff\", \"change_request_parameters\")."
+            }
+        },
+        "com.inttegro.api#Errorparameters": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#String"
+            },
+            "traits": {
+                "com.inttegro.api#dataExamples": [
+                    {
+                        "json": [
+                            "line_items[0].quantity"
+                        ]
+                    }
+                ],
+                "smithy.api#documentation": "Public request parameter paths involved in the failure. Nested objects use dot notation and array members include their zero-based index.",
+                "smithy.api#length": {
+                    "min": 1
+                },
+                "smithy.api#uniqueItems": {}
             }
         },
         "com.inttegro.api#ErrortypeSchema": {
@@ -17074,7 +17097,7 @@
         },
         "com.inttegro.api#Inttegro": {
             "type": "service",
-            "version": "0.1.0-beta100",
+            "version": "0.1.0-beta102",
             "operations": [
                 {
                     "target": "com.inttegro.api#activatePaymentMethod"
@@ -17483,7 +17506,7 @@
                 }
             ],
             "traits": {
-                "com.inttegro.api#collectionVersion": "0.1.0-beta100",
+                "com.inttegro.api#collectionVersion": "0.1.0-beta102",
                 "smithy.api#auth": [
                     "smithy.api#httpBearerAuth"
                 ],
@@ -29552,6 +29575,15 @@
                             "paths": [
                                 "/initiated_at",
                                 "/scheduled_at",
+                                "/execute_after"
+                            ]
+                        }
+                    },
+                    {
+                        "ordered": {
+                            "paths": [
+                                "/initiated_at",
+                                "/scheduled_at",
                                 "/sent_at",
                                 "/succeeded_at"
                             ]
@@ -30442,6 +30474,15 @@
             },
             "traits": {
                 "com.inttegro.api#simileConstraints": [
+                    {
+                        "ordered": {
+                            "paths": [
+                                "/initiated_at",
+                                "/scheduled_at",
+                                "/execute_after"
+                            ]
+                        }
+                    },
                     {
                         "ordered": {
                             "paths": [
@@ -207820,6 +207861,14 @@
                                 {
                                     "from": "/destination_id",
                                     "to": "/payout/destination_id"
+                                },
+                                {
+                                    "from": "/execute_after",
+                                    "to": "/payout/execute_after"
+                                },
+                                {
+                                    "from": "/max_amount",
+                                    "to": "/payout/max_amount/value"
                                 },
                                 {
                                     "from": "/reference",

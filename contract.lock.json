@@ -1,11 +1,11 @@
 {
   "version": 5,
-  "collection_version": "0.1.0-beta101",
-  "openapi_sha256": "34be3bdbc67d6550f1295f9940c7f4ce610b4571f8c5256bad404a8ab79088f3",
-  "smithy_sha256": "22774b68f1e16995bf3b93c60fd6db3652b856b1a1da3bef4c3317d35e09d926",
-  "typescript_sha256": "930b61987413730d2c3da0948898657ef8f8f728ca56b47790215b517f0e0288",
-  "insomnia_sha256": "fa49eb13f450713e6f6611a47f324718287e4eb3618811f6dd8c86a167b8f04d",
-  "postman_sha256": "ef0ee63a990184d8a8bdf592f1fa8d5f2d0aedb0810e4b637468819d66cc8085",
+  "collection_version": "0.1.0-beta102",
+  "openapi_sha256": "67fa0be2aa408d9d44ca5bbe7b96ef963620f9f43acc457b61dad7eea4d18aee",
+  "smithy_sha256": "39b493174886fe5c5d4e69d205a8ad62143e0efd6fa7f9dc69463d0471880421",
+  "typescript_sha256": "7bf33a5b8000c60fed6509882ecdd030a0262f5db2132094d72a9fb0f22542b0",
+  "insomnia_sha256": "a7811b0925dae764813ab18023635e6756696c03caec73c37b8b76f814cbba7e",
+  "postman_sha256": "4a7d2dd61ff81b3e6d84642a5c3f91ca3f97eb82d55af471ed3ac72090e34084",
   "operation_count": 135,
   "insomnia_request_count": 135,
   "postman_request_count": 135

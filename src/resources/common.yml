@@ -1784,6 +1784,14 @@ components:
                     type: string
                     description: Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.
                     example: "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
+                parameters:
+                    type: array
+                    minItems: 1
+                    uniqueItems: true
+                    items:
+                        type: string
+                    description: Public request parameter paths involved in the failure. Nested objects use dot notation and array members include their zero-based index.
+                    example: ["line_items[0].quantity"]
                 cause:
                     allOf:
                         - $ref: '#/components/schemas/ErrorCause'

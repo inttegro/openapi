@@ -1,5 +1,5 @@
 // Internal compiler IR generated from commerce.yml; DO NOT EDIT OR PUBLISH AS THE TYPESCRIPT CONTRACT.
-// OpenAPI SHA-256: 34be3bdbc67d6550f1295f9940c7f4ce610b4571f8c5256bad404a8ab79088f3
+// OpenAPI SHA-256: 67fa0be2aa408d9d44ca5bbe7b96ef963620f9f43acc457b61dad7eea4d18aee
 // This file contains declarations only and emits no JavaScript.
 
 import type {
@@ -10,8 +10,8 @@ import type {
   RelationWellFormed,
 } from "./proof-kernel";
 
-export type CollectionVersion = "0.1.0-beta101";
-export type SourceOpenApiSha256 = "34be3bdbc67d6550f1295f9940c7f4ce610b4571f8c5256bad404a8ab79088f3";
+export type CollectionVersion = "0.1.0-beta102";
+export type SourceOpenApiSha256 = "67fa0be2aa408d9d44ca5bbe7b96ef963620f9f43acc457b61dad7eea4d18aee";
 export type OperationCount = 135;
 export type SchemaCount = 603;
 export type ConstraintCount = 245;
@@ -8441,6 +8441,14 @@ export interface SchemaDefinitions {
       };
       readonly "detail": {
         readonly "type": "string";
+      };
+      readonly "parameters": {
+        readonly "type": "array";
+        readonly "minItems": 1;
+        readonly "uniqueItems": true;
+        readonly "items": {
+          readonly "type": "string";
+        };
       };
       readonly "cause": {
         readonly "allOf": readonly [

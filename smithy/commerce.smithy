@@ -33,14 +33,14 @@ structure untagged {}
 
 
 @collectionVersion(
-"0.1.0-beta101"
+"0.1.0-beta102"
 )
 @auth([
     httpBearerAuth
 ])
 @httpBearerAuth
 service Inttegro {
-    version: "0.1.0-beta101"
+    version: "0.1.0-beta102"
     operations: [
         activatePaymentMethod
         activatePrice
@@ -4768,6 +4768,14 @@ operation scheduleChime {
                     {
                         "from": "/destination_id",
                         "to": "/payout/destination_id"
+                    },
+                    {
+                        "from": "/execute_after",
+                        "to": "/payout/execute_after"
+                    },
+                    {
+                        "from": "/max_amount",
+                        "to": "/payout/max_amount/value"
                     },
                     {
                         "from": "/reference",
@@ -16325,6 +16333,7 @@ structure ErrorMixin {
     }
 ])
     detail: String
+    parameters: Errorparameters
     cause: ErrorcauseSchema
     @required
     type: ErrortypeSchema
@@ -25845,6 +25854,15 @@ structure PayOrderRequest {
                 "paths": [
                     "/initiated_at",
                     "/scheduled_at",
+                    "/execute_after"
+                ]
+            }
+        },
+        {
+            "ordered": {
+                "paths": [
+                    "/initiated_at",
+                    "/scheduled_at",
                     "/sent_at",
                     "/succeeded_at"
                 ]
@@ -26347,6 +26365,15 @@ structure PayoutmaxAmount with [AmountMixin] {}
 /// A payout scheduled from your Inttegro balance to a destination financial account
 @simileConstraints(
 [
+        {
+            "ordered": {
+                "paths": [
+                    "/initiated_at",
+                    "/scheduled_at",
+                    "/execute_after"
+                ]
+            }
+        },
         {
             "ordered": {
                 "paths": [
@@ -67721,6 +67748,22 @@ list CustomerSelectedAmountParamssuggestedAmounts {
 /// Convenient choices, not an allow-list
 list CustomerSelectedAmountsuggestedAmounts {
     member: SuggestedAmount
+}
+
+/// Public request parameter paths involved in the failure. Nested objects use dot notation and array members include their zero-based index.
+@dataExamples([
+    {
+        "json": [
+            "line_items[0].quantity"
+        ]
+    }
+])
+@length(
+    min: 1
+)
+@uniqueItems
+list Errorparameters {
+    member: String
 }
 
 list FileLinkAccessallowedOrigins {

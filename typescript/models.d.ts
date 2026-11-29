@@ -1555,6 +1555,8 @@ export type Error = Closed<{
   readonly "fix_code"?: ErrorFixCode;
   /** Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors. */
   readonly "detail"?: string;
+  /** Public request parameter paths involved in the failure. Nested objects use dot notation and array members include their zero-based index. */
+  readonly "parameters"?: readonly (string)[];
   /** Stable category describing the reason for failure, such as invalid input, an unmet precondition, or a state conflict. */
   readonly "cause"?: ErrorCause;
   /** Broad error category to help clients determine retry strategies (e.g., "invalid_request_parameter", "transient_error"). */
