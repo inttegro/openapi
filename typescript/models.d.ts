@@ -3674,7 +3674,7 @@ export type PageUploadRequestsRequest = (Closed<{
 export type PaymentBalanceTransaction = Closed<{
   /** All current pending and completed allocations. Released allocations are omitted. */
   readonly "allocations": readonly (BalanceTransactionAllocation)[];
-  readonly "amount": BalanceTransactionAmount;
+  readonly "amount": PaymentBalanceTransactionAmount;
   /** Amount still available for a refund or payout. */
   readonly "available_amount": BalanceTransactionAmount;
   readonly "available_at"?: DateTime;
@@ -3688,17 +3688,24 @@ export type PaymentBalanceTransaction = Closed<{
   readonly "payment_id": `py_${string}`;
   /** Legacy payout owning the whole transaction remainder. New integrations should inspect `allocations`. @deprecated */
   readonly "payout_id"?: `po_${string}`;
-  readonly "payout_configuration"?: Closed<{
-    readonly "enable_fx": false;
-    readonly "destination": Closed<{
-      readonly "financial_account_id": `fa_${string}`;
-    }>;
-  }>;
   /** Amount temporarily unavailable because a refund or payout is unresolved. */
   readonly "pending_amount": BalanceTransactionAmount;
   /** Amount permanently consumed by completed refund and payout allocations. */
   readonly "spent_amount": BalanceTransactionAmount;
   readonly "type": "payment";
+}>;
+
+export type PaymentBalanceTransactionAmount = Closed<{
+  /** Portion still available for a refund or payout, in the currency's smallest unit. */
+  readonly "available": number;
+  /** Currency code as stored on the payment balance transaction. */
+  readonly "currency": string;
+  /** Portion temporarily committed to unresolved refunds or payouts, in the currency's smallest unit. */
+  readonly "pending": number;
+  /** Portion permanently consumed by completed refunds or payouts, in the currency's smallest unit. */
+  readonly "spent": number;
+  /** Original payment amount in the currency's smallest unit. */
+  readonly "value": number;
 }>;
 
 export type PaymentMethodAddressInput = Closed<{

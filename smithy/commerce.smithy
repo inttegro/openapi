@@ -33,14 +33,14 @@ structure untagged {}
 
 
 @collectionVersion(
-"0.1.0-beta103"
+"0.1.0-beta104"
 )
 @auth([
     httpBearerAuth
 ])
 @httpBearerAuth
 service Inttegro {
-    version: "0.1.0-beta103"
+    version: "0.1.0-beta104"
     operations: [
         activatePaymentMethod
         activatePrice
@@ -24306,6 +24306,30 @@ structure PageUploadRequestsRequest {
             }
         },
         {
+            "equal": {
+                "paths": [
+                    "/amount/available",
+                    "/available_amount/value"
+                ]
+            }
+        },
+        {
+            "equal": {
+                "paths": [
+                    "/amount/pending",
+                    "/pending_amount/value"
+                ]
+            }
+        },
+        {
+            "equal": {
+                "paths": [
+                    "/amount/spent",
+                    "/spent_amount/value"
+                ]
+            }
+        },
+        {
             "equation": {
                 "target": "/amount/value",
                 "value": {
@@ -24329,7 +24353,7 @@ structure PaymentBalanceTransaction {
     @required
     allocations: PaymentBalanceTransactionallocations
     @required
-    amount: BalanceTransactionAmount
+    amount: PaymentBalanceTransactionAmount
     @required
     available_amount: PaymentBalanceTransactionavailableAmount
     @timestampFormat("date-time")
@@ -24375,28 +24399,54 @@ structure PaymentBalanceTransaction {
 ])
     @pattern("^po_")
     payout_id: String
-    payout_configuration: PaymentBalanceTransactionpayoutConfiguration
     @required
     pending_amount: PaymentBalanceTransactionpendingAmount
     @required
     spent_amount: PaymentBalanceTransactionspentAmount
 }
 
+structure PaymentBalanceTransactionAmount {
+    /// Portion still available for a refund or payout, in the currency's smallest unit.
+    @range(
+        min: 0
+    )
+    @required
+    available: Integer
+    /// Currency code as stored on the payment balance transaction.
+    @dataExamples([
+    {
+        "json": "GHS"
+    }
+])
+    @required
+    currency: String
+    /// Portion temporarily committed to unresolved refunds or payouts, in the currency's smallest unit.
+    @range(
+        min: 0
+    )
+    @required
+    pending: Integer
+    /// Portion permanently consumed by completed refunds or payouts, in the currency's smallest unit.
+    @range(
+        min: 0
+    )
+    @required
+    spent: Integer
+    /// Original payment amount in the currency's smallest unit.
+    @dataExamples([
+    {
+        "json": 20000
+    }
+])
+    @range(
+        min: 0
+    )
+    @required
+    value: Integer
+}
+
 /// Amount still available for a refund or payout.
 structure PaymentBalanceTransactionavailableAmount with [BalanceTransactionAmountMixin] {}
-
-structure PaymentBalanceTransactionpayoutConfiguration {
-    @required
-    enable_fx: Boolean
-    @required
-    destination: PaymentBalanceTransactionpayoutConfigurationdestination
-}
-
-structure PaymentBalanceTransactionpayoutConfigurationdestination {
-    @pattern("^fa_")
-    @required
-    financial_account_id: String
-}
 
 /// Amount temporarily unavailable because a refund or payout is unresolved.
 structure PaymentBalanceTransactionpendingAmount with [BalanceTransactionAmountMixin] {}

@@ -228,6 +228,9 @@ export interface SchemaSoundness {
   ];
   readonly "PaymentBalanceTransaction": readonly [
     EqualFields<PaymentBalanceTransaction, readonly [readonly ["amount", "currency"], readonly ["available_amount", "currency"], readonly ["pending_amount", "currency"], readonly ["spent_amount", "currency"]]>,
+    EqualFields<PaymentBalanceTransaction, readonly [readonly ["amount", "available"], readonly ["available_amount", "value"]]>,
+    EqualFields<PaymentBalanceTransaction, readonly [readonly ["amount", "pending"], readonly ["pending_amount", "value"]]>,
+    EqualFields<PaymentBalanceTransaction, readonly [readonly ["amount", "spent"], readonly ["spent_amount", "value"]]>,
     Equation<PaymentBalanceTransaction, readonly ["amount", "value"], Add<readonly [Field<PaymentBalanceTransaction, readonly ["available_amount", "value"]>, Field<PaymentBalanceTransaction, readonly ["pending_amount", "value"]>, Field<PaymentBalanceTransaction, readonly ["spent_amount", "value"]>]>>,
   ];
   readonly "PaymentMethodObject": readonly [

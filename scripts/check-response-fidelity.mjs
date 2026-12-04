@@ -18,8 +18,9 @@ assertPayoutLifecycleResponses();
 assertBoundedSecretKeyPage();
 assertOperatingPolicyUpdateRelation();
 assertTokenizationRelation();
+assertBalanceTransactionResponses();
 
-console.log("Response fidelity verified for shipment, document delivery, payouts, Buy links, key pages, policies, and tokenization");
+console.log("Response fidelity verified for shipment, document delivery, payouts, balance transactions, Buy links, key pages, policies, and tokenization");
 
 function assertClosedShipmentUnion() {
   const shipment = schemas.ProductShipment;
@@ -211,6 +212,251 @@ function assertTokenizationRelation() {
       constraint.template?.value === "****{/last4}"),
     "tokenized mobile-money account must remain derived from its safe last-four display",
   );
+}
+
+function assertBalanceTransactionResponses() {
+  const paymentAmount = schemas.PaymentBalanceTransactionAmount;
+  assert.equal(paymentAmount.additionalProperties, false);
+  assert.deepEqual(
+    new Set(paymentAmount.required),
+    new Set(["available", "currency", "pending", "spent", "value"]),
+  );
+  assert.equal(
+    schemas.PaymentBalanceTransaction.properties.amount.$ref,
+    "#/components/schemas/PaymentBalanceTransactionAmount",
+  );
+  assert.equal(
+    Object.hasOwn(schemas.PaymentBalanceTransaction.properties, "payout_configuration"),
+    false,
+    "balance-transaction lookup and page serializers do not emit payout_configuration",
+  );
+  assert.equal(
+    schemas.RefundBalanceTransaction.properties.amount.$ref,
+    "#/components/schemas/BalanceTransactionAmount",
+  );
+  assert.equal(
+    schemas.PayoutDebitBalanceTransaction.properties.amount.$ref,
+    "#/components/schemas/BalanceTransactionAmount",
+  );
+
+  const payment = {
+    allocations: [
+      {
+        completed_at: "2026-12-04T16:00:30Z",
+        created_at: "2026-12-04T16:00:00Z",
+        id: "bta_zero",
+        refund: {
+          amount: { currency: "GHS", value: 0 },
+          id: "rf_zero",
+        },
+        status: "completed",
+        type: "refund",
+        updated_at: "2026-12-04T16:00:30Z",
+      },
+    ],
+    amount: { available: 20000, currency: "GHS", pending: 0, spent: 0, value: 20000 },
+    available_amount: { currency: "GHS", value: 20000 },
+    created_at: "2026-12-04T16:00:00Z",
+    id: "bt_payment",
+    order_id: "or_order",
+    payment_id: "py_payment",
+    pending_amount: { currency: "GHS", value: 0 },
+    spent_amount: { currency: "GHS", value: 0 },
+    type: "payment",
+  };
+  const refund = {
+    amount: { currency: "GHS", value: 500 },
+    created_at: "2026-12-04T16:01:00Z",
+    id: "bt_refund",
+    order_id: "or_order",
+    refund_id: "rf_refund",
+    type: "refund",
+  };
+  const payout = {
+    amount: { currency: "GHS", value: 12500 },
+    created_at: "2026-12-04T16:02:00Z",
+    id: "bt_payout",
+    payout_id: "po_payout",
+    type: "payout",
+  };
+
+  assertContractFixture(
+    "BalanceTransactionResponse",
+    { transaction: payment },
+    "payment lookup response with a zero-valued allocation and zero pending/spent values",
+  );
+  assertContractFixture(
+    "BalanceTransactionPageResponse",
+    { page: { number: 1, size: 3, transactions: [payment, refund, payout] } },
+    "mixed payment, refund, and payout page response",
+  );
+
+  const mismatchedPayment = structuredClone(payment);
+  mismatchedPayment.amount.available = 19999;
+  assertContractFixtureRejected(
+    "PaymentBalanceTransaction",
+    mismatchedPayment,
+    "payment nested available amount must match the legacy money value",
+  );
+
+  const broadenedRefund = structuredClone(refund);
+  broadenedRefund.amount.available = 500;
+  assertContractFixtureRejected(
+    "RefundBalanceTransaction",
+    broadenedRefund,
+    "refund amount must retain its closed currency/value shape",
+  );
+
+  const broadenedPayout = structuredClone(payout);
+  broadenedPayout.amount.spent = 12500;
+  assertContractFixtureRejected(
+    "PayoutDebitBalanceTransaction",
+    broadenedPayout,
+    "payout amount must retain its closed currency/value shape",
+  );
+}
+
+function assertContractFixture(schemaName, value, label) {
+  assert.deepEqual(validateContractValue(value, schemas[schemaName], label), []);
+}
+
+function assertContractFixtureRejected(schemaName, value, label) {
+  assert.notDeepEqual(validateContractValue(value, schemas[schemaName], label), []);
+}
+
+function validateContractValue(value, inputSchema, location) {
+  const schema = materializeContractSchema(inputSchema);
+
+  if (schema.oneOf?.length) {
+    const matches = schema.oneOf.filter(
+      (branch) => validateContractValue(value, branch, location).length === 0,
+    );
+    return matches.length === 1
+      ? []
+      : [`${location} matched ${matches.length} oneOf branches`];
+  }
+  if (schema.enum && !schema.enum.includes(value)) {
+    return [`${location} is not an allowed value`];
+  }
+
+  const expectedType = schema.type ?? (schema.properties ? "object" : undefined);
+  if (expectedType === "object") {
+    if (!isPlainObject(value)) return [`${location} must be an object`];
+    const errors = [];
+    for (const required of schema.required ?? []) {
+      if (!Object.hasOwn(value, required)) errors.push(`${location}.${required} is required`);
+    }
+    for (const [name, child] of Object.entries(value)) {
+      if (schema.properties?.[name]) {
+        errors.push(...validateContractValue(child, schema.properties[name], `${location}.${name}`));
+      } else if (schema.additionalProperties === false) {
+        errors.push(`${location}.${name} is not allowed`);
+      }
+    }
+    errors.push(...validateContractConstraints(value, schema, location));
+    return errors;
+  }
+  if (expectedType === "array") {
+    if (!Array.isArray(value)) return [`${location} must be an array`];
+    return value.flatMap((item, index) =>
+      validateContractValue(item, schema.items ?? {}, `${location}[${index}]`),
+    );
+  }
+  if (expectedType === "integer") {
+    if (!Number.isInteger(value)) return [`${location} must be an integer`];
+    if (schema.minimum !== undefined && value < schema.minimum) {
+      return [`${location} must be at least ${schema.minimum}`];
+    }
+  }
+  if (expectedType === "string") {
+    if (typeof value !== "string") return [`${location} must be a string`];
+    if (schema.pattern && !new RegExp(schema.pattern).test(value)) {
+      return [`${location} must match ${schema.pattern}`];
+    }
+  }
+  return [];
+}
+
+function validateContractConstraints(value, schema, location) {
+  const errors = [];
+  for (const constraint of schema["x-simile-constraints"] ?? []) {
+    if (constraint.equal) {
+      const selected = constraint.equal.paths.map((path) => contractPointer(value, path));
+      if (!selected.every((candidate) => Object.is(candidate, selected[0]))) {
+        errors.push(`${location} violates equality across ${constraint.equal.paths.join(", ")}`);
+      }
+    }
+    if (constraint.equation) {
+      const target = contractPointer(value, constraint.equation.target);
+      const computed = contractExpression(value, constraint.equation.value);
+      if (!Object.is(target, computed)) {
+        errors.push(`${location}${constraint.equation.target} must equal ${computed}`);
+      }
+    }
+  }
+  return errors;
+}
+
+function contractExpression(value, expression) {
+  if (expression.path) return contractPointer(value, expression.path);
+  if (expression.literal !== undefined) return expression.literal;
+  if (expression.add) {
+    return expression.add.reduce((sum, operand) => sum + contractExpression(value, operand), 0);
+  }
+  throw new Error(`Unsupported contract expression ${JSON.stringify(expression)}`);
+}
+
+function contractPointer(value, pointer) {
+  return pointer
+    .slice(1)
+    .split("/")
+    .map((segment) => segment.replaceAll("~1", "/").replaceAll("~0", "~"))
+    .reduce((current, segment) => current?.[segment], value);
+}
+
+function materializeContractSchema(inputSchema, seen = new Set()) {
+  if (!isPlainObject(inputSchema)) return inputSchema ?? {};
+  let schema = { ...inputSchema };
+  if (schema.$ref) {
+    if (seen.has(schema.$ref)) return {};
+    schema = mergeContractSchemas(
+      materializeContractSchema(resolveContractRef(schema.$ref), new Set(seen).add(schema.$ref)),
+      { ...schema, $ref: undefined },
+    );
+  }
+  if (schema.allOf) {
+    const base = { ...schema };
+    delete base.allOf;
+    schema = schema.allOf.reduce(
+      (merged, part) => mergeContractSchemas(merged, materializeContractSchema(part, seen)),
+      base,
+    );
+  }
+  return schema;
+}
+
+function mergeContractSchemas(left, right) {
+  const merged = { ...left, ...right };
+  if (left.properties || right.properties) {
+    merged.properties = { ...(left.properties ?? {}), ...(right.properties ?? {}) };
+  }
+  if (left.required || right.required) {
+    merged.required = [...new Set([...(left.required ?? []), ...(right.required ?? [])])];
+  }
+  return merged;
+}
+
+function resolveContractRef(reference) {
+  assert.ok(reference.startsWith("#/"), `unsupported contract reference ${reference}`);
+  return reference
+    .slice(2)
+    .split("/")
+    .map((segment) => segment.replaceAll("~1", "/").replaceAll("~0", "~"))
+    .reduce((value, segment) => value?.[segment], document);
+}
+
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
 function operationResponseRefinement(path, status) {

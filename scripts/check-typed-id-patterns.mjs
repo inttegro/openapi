@@ -109,7 +109,6 @@ export const typedIdentifierPatterns = [
   [["PaymentBalanceTransaction", "properties", "order_id"], "or"],
   [["PaymentBalanceTransaction", "properties", "payment_id"], "py"],
   [["PaymentBalanceTransaction", "properties", "payout_id"], "po"],
-  [["PaymentBalanceTransaction", "properties", "payout_configuration", "properties", "destination", "properties", "financial_account_id"], "fa"],
   [["RefundBalanceTransaction", "properties", "id"], "bt"],
   [["RefundBalanceTransaction", "properties", "order_id"], "or"],
   [["RefundBalanceTransaction", "properties", "refund_id"], "rf"],

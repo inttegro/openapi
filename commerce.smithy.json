@@ -17133,7 +17133,7 @@
         },
         "com.inttegro.api#Inttegro": {
             "type": "service",
-            "version": "0.1.0-beta103",
+            "version": "0.1.0-beta104",
             "operations": [
                 {
                     "target": "com.inttegro.api#activatePaymentMethod"
@@ -17548,7 +17548,7 @@
                 }
             ],
             "traits": {
-                "com.inttegro.api#collectionVersion": "0.1.0-beta103",
+                "com.inttegro.api#collectionVersion": "0.1.0-beta104",
                 "smithy.api#auth": [
                     "smithy.api#httpBearerAuth"
                 ],
@@ -27147,7 +27147,7 @@
                     }
                 },
                 "amount": {
-                    "target": "com.inttegro.api#BalanceTransactionAmount",
+                    "target": "com.inttegro.api#PaymentBalanceTransactionAmount",
                     "traits": {
                         "smithy.api#required": {}
                     }
@@ -27233,9 +27233,6 @@
                         "smithy.api#pattern": "^po_"
                     }
                 },
-                "payout_configuration": {
-                    "target": "com.inttegro.api#PaymentBalanceTransactionpayoutConfiguration"
-                },
                 "pending_amount": {
                     "target": "com.inttegro.api#PaymentBalanceTransactionpendingAmount",
                     "traits": {
@@ -27262,6 +27259,30 @@
                         }
                     },
                     {
+                        "equal": {
+                            "paths": [
+                                "/amount/available",
+                                "/available_amount/value"
+                            ]
+                        }
+                    },
+                    {
+                        "equal": {
+                            "paths": [
+                                "/amount/pending",
+                                "/pending_amount/value"
+                            ]
+                        }
+                    },
+                    {
+                        "equal": {
+                            "paths": [
+                                "/amount/spent",
+                                "/spent_amount/value"
+                            ]
+                        }
+                    },
+                    {
                         "equation": {
                             "target": "/amount/value",
                             "value": {
@@ -27280,6 +27301,68 @@
                         }
                     }
                 ]
+            }
+        },
+        "com.inttegro.api#PaymentBalanceTransactionAmount": {
+            "type": "structure",
+            "members": {
+                "available": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Portion still available for a refund or payout, in the currency's smallest unit.",
+                        "smithy.api#range": {
+                            "min": 0
+                        },
+                        "smithy.api#required": {}
+                    }
+                },
+                "currency": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "GHS"
+                            }
+                        ],
+                        "smithy.api#documentation": "Currency code as stored on the payment balance transaction.",
+                        "smithy.api#required": {}
+                    }
+                },
+                "pending": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Portion temporarily committed to unresolved refunds or payouts, in the currency's smallest unit.",
+                        "smithy.api#range": {
+                            "min": 0
+                        },
+                        "smithy.api#required": {}
+                    }
+                },
+                "spent": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Portion permanently consumed by completed refunds or payouts, in the currency's smallest unit.",
+                        "smithy.api#range": {
+                            "min": 0
+                        },
+                        "smithy.api#required": {}
+                    }
+                },
+                "value": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": 20000
+                            }
+                        ],
+                        "smithy.api#documentation": "Original payment amount in the currency's smallest unit.",
+                        "smithy.api#range": {
+                            "min": 0
+                        },
+                        "smithy.api#required": {}
+                    }
+                }
             }
         },
         "com.inttegro.api#PaymentBalanceTransactionallocations": {
@@ -27301,35 +27384,6 @@
             "members": {},
             "traits": {
                 "smithy.api#documentation": "Amount still available for a refund or payout."
-            }
-        },
-        "com.inttegro.api#PaymentBalanceTransactionpayoutConfiguration": {
-            "type": "structure",
-            "members": {
-                "enable_fx": {
-                    "target": "smithy.api#Boolean",
-                    "traits": {
-                        "smithy.api#required": {}
-                    }
-                },
-                "destination": {
-                    "target": "com.inttegro.api#PaymentBalanceTransactionpayoutConfigurationdestination",
-                    "traits": {
-                        "smithy.api#required": {}
-                    }
-                }
-            }
-        },
-        "com.inttegro.api#PaymentBalanceTransactionpayoutConfigurationdestination": {
-            "type": "structure",
-            "members": {
-                "financial_account_id": {
-                    "target": "smithy.api#String",
-                    "traits": {
-                        "smithy.api#pattern": "^fa_",
-                        "smithy.api#required": {}
-                    }
-                }
             }
         },
         "com.inttegro.api#PaymentBalanceTransactionpendingAmount": {

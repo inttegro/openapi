@@ -2417,6 +2417,32 @@ components:
                     minimum: 0
                     description: Unsigned amount in the currency's smallest unit
                     example: 20000
+        PaymentBalanceTransactionAmount:
+            type: object
+            additionalProperties: false
+            required: [available, currency, pending, spent, value]
+            properties:
+                available:
+                    type: integer
+                    minimum: 0
+                    description: Portion still available for a refund or payout, in the currency's smallest unit.
+                currency:
+                    type: string
+                    description: Currency code as stored on the payment balance transaction.
+                    example: GHS
+                pending:
+                    type: integer
+                    minimum: 0
+                    description: Portion temporarily committed to unresolved refunds or payouts, in the currency's smallest unit.
+                spent:
+                    type: integer
+                    minimum: 0
+                    description: Portion permanently consumed by completed refunds or payouts, in the currency's smallest unit.
+                value:
+                    type: integer
+                    minimum: 0
+                    description: Original payment amount in the currency's smallest unit.
+                    example: 20000
         BalanceTransactionAllocationStatus:
             type: string
             description: Public effect of an allocation on the source payment balance transaction. Internal reservation and reconciliation states are not exposed.
@@ -2652,6 +2678,14 @@ components:
                           - /available_amount/currency
                           - /pending_amount/currency
                           - /spent_amount/currency
+                # Why: Upper retains the legacy money objects for published clients while
+                # exposing the same allocation partition as integers on amount.
+                - equal:
+                      paths: [/amount/available, /available_amount/value]
+                - equal:
+                      paths: [/amount/pending, /pending_amount/value]
+                - equal:
+                      paths: [/amount/spent, /spent_amount/value]
                 - equation:
                       target: /amount/value
                       value:
@@ -2669,7 +2703,7 @@ components:
                     items:
                         $ref: '#/components/schemas/BalanceTransactionAllocation'
                 amount:
-                    $ref: '#/components/schemas/BalanceTransactionAmount'
+                    $ref: '#/components/schemas/PaymentBalanceTransactionAmount'
                 available_amount:
                     allOf:
                         - $ref: '#/components/schemas/BalanceTransactionAmount'
@@ -2712,23 +2746,6 @@ components:
                     deprecated: true
                     description: Legacy payout owning the whole transaction remainder. New integrations should inspect `allocations`.
                     example: po_zyxwvutsrqponmlkjihgfedcbaABCDEFGHIJKLMN
-                payout_configuration:
-                    type: object
-                    additionalProperties: false
-                    required: [enable_fx, destination]
-                    properties:
-                        enable_fx:
-                            type: boolean
-                            enum: [false]
-                        destination:
-                            type: object
-                            additionalProperties: false
-                            required: [financial_account_id]
-                            properties:
-                                financial_account_id:
-                                    type: string
-                                    # Public serializers always emit this resource with the fa_ type prefix.
-                                    pattern: '^fa_'
                 pending_amount:
                     allOf:
                         - $ref: '#/components/schemas/BalanceTransactionAmount'

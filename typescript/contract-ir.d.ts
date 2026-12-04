@@ -1,5 +1,5 @@
 // Internal compiler IR generated from commerce.yml; DO NOT EDIT OR PUBLISH AS THE TYPESCRIPT CONTRACT.
-// OpenAPI SHA-256: 03f547930a1b4ee1b75bc05f5eb47cc1c5d2a442fecb0c67fc34f1ea5b689e79
+// OpenAPI SHA-256: da88afa66d3dcb57eac833a1db6c0473d0819eb3f33c9331b988b4a98bb2d02a
 // This file contains declarations only and emits no JavaScript.
 
 import type {
@@ -10,11 +10,11 @@ import type {
   RelationWellFormed,
 } from "./proof-kernel";
 
-export type CollectionVersion = "0.1.0-beta103";
-export type SourceOpenApiSha256 = "03f547930a1b4ee1b75bc05f5eb47cc1c5d2a442fecb0c67fc34f1ea5b689e79";
+export type CollectionVersion = "0.1.0-beta104";
+export type SourceOpenApiSha256 = "da88afa66d3dcb57eac833a1db6c0473d0819eb3f33c9331b988b4a98bb2d02a";
 export type OperationCount = 137;
-export type SchemaCount = 617;
-export type ConstraintCount = 246;
+export type SchemaCount = 618;
+export type ConstraintCount = 249;
 export type ResponseRelationCount = 125;
 
 /** Closed OpenAPI schema algebra. InferSchema turns a node into its payload type. */
@@ -16278,6 +16278,30 @@ export interface SchemaDefinitions {
         };
       },
       {
+        readonly "equal": {
+          readonly "paths": readonly [
+            "/amount/available",
+            "/available_amount/value",
+          ];
+        };
+      },
+      {
+        readonly "equal": {
+          readonly "paths": readonly [
+            "/amount/pending",
+            "/pending_amount/value",
+          ];
+        };
+      },
+      {
+        readonly "equal": {
+          readonly "paths": readonly [
+            "/amount/spent",
+            "/spent_amount/value",
+          ];
+        };
+      },
+      {
         readonly "equation": {
           readonly "target": "/amount/value";
           readonly "value": {
@@ -16304,7 +16328,7 @@ export interface SchemaDefinitions {
         };
       };
       readonly "amount": {
-        readonly "$ref": "#/components/schemas/BalanceTransactionAmount";
+        readonly "$ref": "#/components/schemas/PaymentBalanceTransactionAmount";
       };
       readonly "available_amount": {
         readonly "allOf": readonly [
@@ -16348,35 +16372,6 @@ export interface SchemaDefinitions {
         readonly "pattern": "^po_";
         readonly "deprecated": true;
       };
-      readonly "payout_configuration": {
-        readonly "type": "object";
-        readonly "additionalProperties": false;
-        readonly "required": readonly [
-          "enable_fx",
-          "destination",
-        ];
-        readonly "properties": {
-          readonly "enable_fx": {
-            readonly "type": "boolean";
-            readonly "enum": readonly [
-              false,
-            ];
-          };
-          readonly "destination": {
-            readonly "type": "object";
-            readonly "additionalProperties": false;
-            readonly "required": readonly [
-              "financial_account_id",
-            ];
-            readonly "properties": {
-              readonly "financial_account_id": {
-                readonly "type": "string";
-                readonly "pattern": "^fa_";
-              };
-            };
-          };
-        };
-      };
       readonly "pending_amount": {
         readonly "allOf": readonly [
           {
@@ -16396,6 +16391,38 @@ export interface SchemaDefinitions {
         readonly "enum": readonly [
           "payment",
         ];
+      };
+    };
+  };
+  readonly "PaymentBalanceTransactionAmount": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "available",
+      "currency",
+      "pending",
+      "spent",
+      "value",
+    ];
+    readonly "properties": {
+      readonly "available": {
+        readonly "type": "integer";
+        readonly "minimum": 0;
+      };
+      readonly "currency": {
+        readonly "type": "string";
+      };
+      readonly "pending": {
+        readonly "type": "integer";
+        readonly "minimum": 0;
+      };
+      readonly "spent": {
+        readonly "type": "integer";
+        readonly "minimum": 0;
+      };
+      readonly "value": {
+        readonly "type": "integer";
+        readonly "minimum": 0;
       };
     };
   };
@@ -28622,6 +28649,30 @@ export interface SchemaConstraintSites {
             "/available_amount/currency",
             "/pending_amount/currency",
             "/spent_amount/currency",
+          ];
+        };
+      },
+      {
+        readonly "equal": {
+          readonly "paths": readonly [
+            "/amount/available",
+            "/available_amount/value",
+          ];
+        };
+      },
+      {
+        readonly "equal": {
+          readonly "paths": readonly [
+            "/amount/pending",
+            "/pending_amount/value",
+          ];
+        };
+      },
+      {
+        readonly "equal": {
+          readonly "paths": readonly [
+            "/amount/spent",
+            "/spent_amount/value",
           ];
         };
       },
@@ -118318,297 +118369,306 @@ type _ConstraintProof147 = Assert<
   ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][1]]>
 >;
 type _ConstraintProof148 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][2]]>
 >;
 type _ConstraintProof149 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][3]]>
 >;
 type _ConstraintProof150 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][4]]>
 >;
 type _ConstraintProof151 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][0]]>
 >;
 type _ConstraintProof152 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][1]]>
 >;
 type _ConstraintProof153 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][2]]>
 >;
 type _ConstraintProof154 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][3]]>
 >;
 type _ConstraintProof155 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][4]]>
 >;
 type _ConstraintProof156 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][5]]>
 >;
 type _ConstraintProof157 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][6]]>
 >;
 type _ConstraintProof158 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][7]]>
 >;
 type _ConstraintProof159 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][11]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][8]]>
 >;
 type _ConstraintProof160 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][12]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][9]]>
 >;
 type _ConstraintProof161 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][13]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][10]]>
 >;
 type _ConstraintProof162 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][14]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][11]]>
 >;
 type _ConstraintProof163 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodObject">, "/mobile_money">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/mobile_money"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][12]]>
 >;
 type _ConstraintProof164 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodPageResponse">, "/page">, readonly [SchemaConstraintSites["PaymentMethodPageResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][13]]>
 >;
 type _ConstraintProof165 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][14]]>
 >;
 type _ConstraintProof166 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][1]]>
+  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodObject">, "/mobile_money">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/mobile_money"][0]]>
 >;
 type _ConstraintProof167 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodPageResponse">, "/page">, readonly [SchemaConstraintSites["PaymentMethodPageResponse"]["/page"][0]]>
 >;
 type _ConstraintProof168 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][0]]>
 >;
 type _ConstraintProof169 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][1]]>
 >;
 type _ConstraintProof170 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][2]]>
 >;
 type _ConstraintProof171 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][3]]>
 >;
 type _ConstraintProof172 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][4]]>
 >;
 type _ConstraintProof173 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][5]]>
 >;
 type _ConstraintProof174 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][6]]>
 >;
 type _ConstraintProof175 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][7]]>
 >;
 type _ConstraintProof176 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][11]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][8]]>
 >;
 type _ConstraintProof177 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][12]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][9]]>
 >;
 type _ConstraintProof178 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][13]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][10]]>
 >;
 type _ConstraintProof179 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutAmountLimits">, readonly [SchemaConstraintSites["PayoutAmountLimits"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][11]]>
 >;
 type _ConstraintProof180 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutAmountLimitsInput">, readonly [SchemaConstraintSites["PayoutAmountLimitsInput"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][12]]>
 >;
 type _ConstraintProof181 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][13]]>
 >;
 type _ConstraintProof182 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PayoutAmountLimits">, readonly [SchemaConstraintSites["PayoutAmountLimits"]["/"][0]]>
 >;
 type _ConstraintProof183 = Assert<
-  ConstraintsWellFormed<Schema<"PolicyAmountRange">, readonly [SchemaConstraintSites["PolicyAmountRange"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PayoutAmountLimitsInput">, readonly [SchemaConstraintSites["PayoutAmountLimitsInput"]["/"][0]]>
 >;
 type _ConstraintProof184 = Assert<
-  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][0]]>
 >;
 type _ConstraintProof185 = Assert<
-  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][1]]>
 >;
 type _ConstraintProof186 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PricePageResponse">, "/page">, readonly [SchemaConstraintSites["PricePageResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"PolicyAmountRange">, readonly [SchemaConstraintSites["PolicyAmountRange"]["/"][0]]>
 >;
 type _ConstraintProof187 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][0]]>
 >;
 type _ConstraintProof188 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][1]]>
 >;
 type _ConstraintProof189 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"PricePageResponse">, "/page">, readonly [SchemaConstraintSites["PricePageResponse"]["/page"][0]]>
 >;
 type _ConstraintProof190 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][0]]>
 >;
 type _ConstraintProof191 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][1]]>
 >;
 type _ConstraintProof192 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][2]]>
 >;
 type _ConstraintProof193 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][0]]>
 >;
 type _ConstraintProof194 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][1]]>
 >;
 type _ConstraintProof195 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][2]]>
 >;
 type _ConstraintProof196 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][3]]>
 >;
 type _ConstraintProof197 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][4]]>
 >;
 type _ConstraintProof198 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][5]]>
 >;
 type _ConstraintProof199 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][6]]>
 >;
 type _ConstraintProof200 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][7]]>
 >;
 type _ConstraintProof201 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PurchaseIntent">, "/quantity">, readonly [SchemaConstraintSites["PurchaseIntent"]["/quantity"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][8]]>
 >;
 type _ConstraintProof202 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][9]]>
 >;
 type _ConstraintProof203 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][10]]>
 >;
 type _ConstraintProof204 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"PurchaseIntent">, "/quantity">, readonly [SchemaConstraintSites["PurchaseIntent"]["/quantity"][0]]>
 >;
 type _ConstraintProof205 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][0]]>
 >;
 type _ConstraintProof206 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][1]]>
 >;
 type _ConstraintProof207 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][2]]>
 >;
 type _ConstraintProof208 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][3]]>
 >;
 type _ConstraintProof209 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][4]]>
 >;
 type _ConstraintProof210 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][5]]>
 >;
 type _ConstraintProof211 = Assert<
-  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][6]]>
 >;
 type _ConstraintProof212 = Assert<
-  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][7]]>
 >;
 type _ConstraintProof213 = Assert<
-  ConstraintsWellFormed<Schema<"RefundPage">, readonly [SchemaConstraintSites["RefundPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][8]]>
 >;
 type _ConstraintProof214 = Assert<
-  ConstraintsWellFormed<Schema<"ResourceSearchPage">, readonly [SchemaConstraintSites["ResourceSearchPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][0]]>
 >;
 type _ConstraintProof215 = Assert<
-  ConstraintsWellFormed<Schema<"ResourceSearchSort">, readonly [SchemaConstraintSites["ResourceSearchSort"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][1]]>
 >;
 type _ConstraintProof216 = Assert<
-  ConstraintsWellFormed<Schema<"ScheduleCreationDetail">, readonly [SchemaConstraintSites["ScheduleCreationDetail"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"RefundPage">, readonly [SchemaConstraintSites["RefundPage"]["/"][0]]>
 >;
 type _ConstraintProof217 = Assert<
-  ConstraintsWellFormed<Schema<"ScheduleDetail">, readonly [SchemaConstraintSites["ScheduleDetail"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"ResourceSearchPage">, readonly [SchemaConstraintSites["ResourceSearchPage"]["/"][0]]>
 >;
 type _ConstraintProof218 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"ResourceSearchSort">, readonly [SchemaConstraintSites["ResourceSearchSort"]["/"][0]]>
 >;
 type _ConstraintProof219 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"ScheduleCreationDetail">, readonly [SchemaConstraintSites["ScheduleCreationDetail"]["/"][0]]>
 >;
 type _ConstraintProof220 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"ScheduleDetail">, readonly [SchemaConstraintSites["ScheduleDetail"]["/"][0]]>
 >;
 type _ConstraintProof221 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][0]]>
 >;
 type _ConstraintProof222 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][1]]>
 >;
 type _ConstraintProof223 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][2]]>
 >;
 type _ConstraintProof224 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][3]]>
 >;
 type _ConstraintProof225 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][4]]>
 >;
 type _ConstraintProof226 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][5]]>
 >;
 type _ConstraintProof227 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyUsagePage">, readonly [SchemaConstraintSites["SecretKeyUsagePage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][0]]>
 >;
 type _ConstraintProof228 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"UpdatePurchaseIntentRequestFields">, "/quantity">, readonly [SchemaConstraintSites["UpdatePurchaseIntentRequestFields"]["/quantity"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][1]]>
 >;
 type _ConstraintProof229 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][2]]>
 >;
 type _ConstraintProof230 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"SecretKeyUsagePage">, readonly [SchemaConstraintSites["SecretKeyUsagePage"]["/"][0]]>
 >;
 type _ConstraintProof231 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempts">, readonly [SchemaConstraintSites["UploadRequestAttempts"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"UpdatePurchaseIntentRequestFields">, "/quantity">, readonly [SchemaConstraintSites["UpdatePurchaseIntentRequestFields"]["/quantity"][0]]>
 >;
 type _ConstraintProof232 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestConstraints">, readonly [SchemaConstraintSites["UploadRequestConstraints"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][0]]>
 >;
 type _ConstraintProof233 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][1]]>
 >;
 type _ConstraintProof234 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"UploadRequestAttempts">, readonly [SchemaConstraintSites["UploadRequestAttempts"]["/"][0]]>
 >;
 type _ConstraintProof235 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"UploadRequestConstraints">, readonly [SchemaConstraintSites["UploadRequestConstraints"]["/"][0]]>
 >;
 type _ConstraintProof236 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][0]]>
 >;
 type _ConstraintProof237 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][1]]>
 >;
 type _ConstraintProof238 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][2]]>
 >;
 type _ConstraintProof239 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][3]]>
 >;
 type _ConstraintProof240 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][4]]>
 >;
 type _ConstraintProof241 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][5]]>
 >;
 type _ConstraintProof242 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][6]]>
 >;
 type _ConstraintProof243 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][7]]>
 >;
 type _ConstraintProof244 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestPage">, readonly [SchemaConstraintSites["UploadRequestPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][8]]>
 >;
 type _ConstraintProof245 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][9]]>
+>;
+type _ConstraintProof246 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][10]]>
+>;
+type _ConstraintProof247 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestPage">, readonly [SchemaConstraintSites["UploadRequestPage"]["/"][0]]>
+>;
+type _ConstraintProof248 = Assert<
   ConstraintsWellFormed<Schema<"UploadRequestReview">, readonly [SchemaConstraintSites["UploadRequestReview"]["/"][0]]>
 >;
 
