@@ -14,7 +14,7 @@ export interface OrdersOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: string; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -108,6 +108,14 @@ export interface OrdersOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
       readonly "500": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -120,6 +128,14 @@ export interface OrdersOperations {
             readonly "type": "unknown_error";
             readonly "url": "https://studio.inttegro.com/errors";
           };
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextUnavailableError;
         };
       };
     };
@@ -183,13 +199,13 @@ export interface OrdersOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.Error & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.Error & {
   readonly "cause": "unknown";
   readonly "code": "request_failed";
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/errors";
-} };
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableError };
   };
   readonly "completeOrder": {
     readonly method: "POST";
@@ -198,7 +214,7 @@ export interface OrdersOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: string; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -292,6 +308,14 @@ export interface OrdersOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
       readonly "409": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -324,6 +348,14 @@ export interface OrdersOperations {
             readonly "type": "unknown_error";
             readonly "url": "https://studio.inttegro.com/errors";
           };
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextUnavailableError;
         };
       };
     };
@@ -387,7 +419,7 @@ export interface OrdersOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.Error & (({
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.Error & (({
   readonly "cause": "idempotency_in_progress";
   readonly "code": "idempotency_key_in_progress";
   readonly "fix_code": "repeat_same_request";
@@ -405,7 +437,7 @@ export interface OrdersOperations {
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/errors";
-} };
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableError };
   };
   readonly "confirmPayment": {
     readonly method: "POST";
@@ -414,7 +446,7 @@ export interface OrdersOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: string; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -512,6 +544,14 @@ export interface OrdersOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "409": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -556,7 +596,7 @@ export interface OrdersOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.OrderErrorResponse & (({
+          readonly "application/json": ((Output.OrderErrorResponse & (({
             readonly "error"?: ({
               readonly "cause": "dependency_unavailable";
               readonly "code": "idempotency_storage_unavailable";
@@ -582,7 +622,7 @@ export interface OrdersOperations {
               readonly "type": "transient_error";
               readonly "url": "https://studio.inttegro.com/errors";
             });
-          }));
+          }))) | Output.ApplicationContextUnavailableErrorEnvelope);
         };
       };
     };
@@ -650,7 +690,7 @@ export interface OrdersOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.OrderErrorResponse & (({
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.OrderErrorResponse & (({
   readonly "error"?: ({
     readonly "cause": "idempotency_in_progress";
     readonly "code": "idempotency_key_in_progress";
@@ -672,7 +712,7 @@ export interface OrdersOperations {
     readonly "type": "unknown_error";
     readonly "url": "https://studio.inttegro.com/errors";
   };
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.OrderErrorResponse & (({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.OrderErrorResponse & (({
   readonly "error"?: ({
     readonly "cause": "dependency_unavailable";
     readonly "code": "idempotency_storage_unavailable";
@@ -698,7 +738,7 @@ export interface OrdersOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) };
+}))) | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
   readonly "createOrder": {
     readonly method: "POST";
@@ -707,7 +747,7 @@ export interface OrdersOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -801,6 +841,14 @@ export interface OrdersOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
       readonly "409": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -847,7 +895,7 @@ export interface OrdersOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.Error & (({
+          readonly "application/json": ((Output.Error & (({
             readonly "cause": "dependency_unavailable";
             readonly "code": "idempotency_storage_unavailable";
             readonly "fix_code": "repeat_same_request";
@@ -871,7 +919,7 @@ export interface OrdersOperations {
             readonly "fix_code": "repeat_same_request";
             readonly "type": "transient_error";
             readonly "url": "https://studio.inttegro.com/errors";
-          }))));
+          }))))) | Output.ApplicationContextUnavailableError);
         };
       };
     };
@@ -935,7 +983,7 @@ export interface OrdersOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.Error & (({
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.Error & (({
   readonly "cause": "idempotency_in_progress";
   readonly "code": "idempotency_key_in_progress";
   readonly "fix_code": "repeat_same_request";
@@ -959,7 +1007,7 @@ export interface OrdersOperations {
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/errors";
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.Error & (({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.Error & (({
   readonly "cause": "dependency_unavailable";
   readonly "code": "idempotency_storage_unavailable";
   readonly "fix_code": "repeat_same_request";
@@ -983,7 +1031,7 @@ export interface OrdersOperations {
   readonly "fix_code": "repeat_same_request";
   readonly "type": "transient_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})))) };
+}))))) | Output.ApplicationContextUnavailableError) };
   };
   readonly "finalizeOrder": {
     readonly method: "POST";
@@ -992,7 +1040,7 @@ export interface OrdersOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: string; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -1080,6 +1128,14 @@ export interface OrdersOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
       readonly "500": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -1100,7 +1156,7 @@ export interface OrdersOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.Error & (({
+          readonly "application/json": ((Output.Error & (({
             readonly "cause": "dependency_unavailable";
             readonly "code": "idempotency_storage_unavailable";
             readonly "fix_code": "repeat_same_request";
@@ -1118,7 +1174,7 @@ export interface OrdersOperations {
             readonly "fix_code": "repeat_same_request";
             readonly "type": "transient_error";
             readonly "url": "https://studio.inttegro.com/e/t-transient_error";
-          }));
+          }))) | Output.ApplicationContextUnavailableError);
         };
       };
     };
@@ -1176,13 +1232,13 @@ export interface OrdersOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.Error & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.Error & {
   readonly "cause": "unknown";
   readonly "code": "request_failed";
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/errors";
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.Error & (({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.Error & (({
   readonly "cause": "dependency_unavailable";
   readonly "code": "idempotency_storage_unavailable";
   readonly "fix_code": "repeat_same_request";
@@ -1200,7 +1256,7 @@ export interface OrdersOperations {
   readonly "fix_code": "repeat_same_request";
   readonly "type": "transient_error";
   readonly "url": "https://studio.inttegro.com/e/t-transient_error";
-})) };
+}))) | Output.ApplicationContextUnavailableError) };
   };
   readonly "lookupOrder": {
     readonly method: "POST";
@@ -1209,7 +1265,7 @@ export interface OrdersOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -1303,6 +1359,22 @@ export interface OrdersOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextUnavailableError;
+        };
+      };
     };
     readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.OrderResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.Error & (((({
   readonly "cause": "invalid_request_parameter";
@@ -1364,7 +1436,7 @@ export interface OrdersOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) };
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableError };
   };
   readonly "pageOrders": {
     readonly method: "POST";
@@ -1373,7 +1445,7 @@ export interface OrdersOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -1461,6 +1533,14 @@ export interface OrdersOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
       readonly "500": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -1481,7 +1561,7 @@ export interface OrdersOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.Error & (({
+          readonly "application/json": ((Output.Error & (({
             readonly "cause": "dependency_unavailable";
             readonly "code": "idempotency_storage_unavailable";
             readonly "fix_code": "repeat_same_request";
@@ -1505,7 +1585,7 @@ export interface OrdersOperations {
             readonly "fix_code": "repeat_same_request";
             readonly "type": "transient_error";
             readonly "url": "https://studio.inttegro.com/errors";
-          }));
+          }))) | Output.ApplicationContextUnavailableError);
         };
       };
     };
@@ -1563,13 +1643,13 @@ export interface OrdersOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.Error & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.Error & {
   readonly "cause": "unknown";
   readonly "code": "request_failed";
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/errors";
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.Error & (({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.Error & (({
   readonly "cause": "dependency_unavailable";
   readonly "code": "idempotency_storage_unavailable";
   readonly "fix_code": "repeat_same_request";
@@ -1593,7 +1673,7 @@ export interface OrdersOperations {
   readonly "fix_code": "repeat_same_request";
   readonly "type": "transient_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) };
+}))) | Output.ApplicationContextUnavailableError) };
   };
   readonly "payOrder": {
     readonly method: "POST";
@@ -1602,7 +1682,7 @@ export interface OrdersOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: string; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -1696,6 +1776,14 @@ export interface OrdersOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
       readonly "409": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -1736,7 +1824,7 @@ export interface OrdersOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.Error & (({
+          readonly "application/json": ((Output.Error & (({
             readonly "cause": "dependency_unavailable";
             readonly "code": "idempotency_storage_unavailable";
             readonly "fix_code": "repeat_same_request";
@@ -1760,7 +1848,7 @@ export interface OrdersOperations {
             readonly "fix_code": "repeat_same_request";
             readonly "type": "transient_error";
             readonly "url": "https://studio.inttegro.com/errors";
-          }))));
+          }))))) | Output.ApplicationContextUnavailableError);
         };
       };
     };
@@ -1824,7 +1912,7 @@ export interface OrdersOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.Error & (({
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.Error & (({
   readonly "cause": "idempotency_in_progress";
   readonly "code": "idempotency_key_in_progress";
   readonly "fix_code": "repeat_same_request";
@@ -1842,7 +1930,7 @@ export interface OrdersOperations {
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/errors";
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.Error & (({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.Error & (({
   readonly "cause": "dependency_unavailable";
   readonly "code": "idempotency_storage_unavailable";
   readonly "fix_code": "repeat_same_request";
@@ -1866,7 +1954,7 @@ export interface OrdersOperations {
   readonly "fix_code": "repeat_same_request";
   readonly "type": "transient_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})))) };
+}))))) | Output.ApplicationContextUnavailableError) };
   };
   readonly "requestConfirmation": {
     readonly method: "POST";
@@ -1875,7 +1963,7 @@ export interface OrdersOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: string; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -1973,6 +2061,14 @@ export interface OrdersOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "500": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -1993,7 +2089,7 @@ export interface OrdersOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.OrderErrorResponse & (({
+          readonly "application/json": ((Output.OrderErrorResponse & (({
             readonly "error"?: ({
               readonly "cause": "dependency_unavailable";
               readonly "code": "idempotency_storage_unavailable";
@@ -2019,7 +2115,7 @@ export interface OrdersOperations {
               readonly "type": "transient_error";
               readonly "url": "https://studio.inttegro.com/errors";
             });
-          }));
+          }))) | Output.ApplicationContextUnavailableErrorEnvelope);
         };
       };
     };
@@ -2087,13 +2183,13 @@ export interface OrdersOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.Error & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.Error & {
   readonly "cause": "unknown";
   readonly "code": "request_failed";
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/errors";
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.OrderErrorResponse & (({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.OrderErrorResponse & (({
   readonly "error"?: ({
     readonly "cause": "dependency_unavailable";
     readonly "code": "idempotency_storage_unavailable";
@@ -2119,7 +2215,7 @@ export interface OrdersOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) };
+}))) | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
   readonly "searchOrders": {
     readonly method: "POST";
@@ -2128,7 +2224,7 @@ export interface OrdersOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -2218,11 +2314,19 @@ export interface OrdersOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "503": {
         readonly headers: {
         };
         readonly content: {
-          readonly "application/json": Output.ErrorEnvelope & (({
+          readonly "application/json": ((Output.ErrorEnvelope & (({
             readonly "error"?: ({
               readonly "cause": "dependency_unavailable";
               readonly "code": "idempotency_storage_unavailable";
@@ -2248,7 +2352,7 @@ export interface OrdersOperations {
               readonly "type": "transient_error";
               readonly "url": "https://studio.inttegro.com/errors";
             })));
-          }));
+          }))) | Output.ApplicationContextUnavailableErrorEnvelope);
         };
       };
     };
@@ -2310,7 +2414,7 @@ export interface OrdersOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.ErrorEnvelope & (({
   readonly "error"?: ({
     readonly "cause": "dependency_unavailable";
     readonly "code": "idempotency_storage_unavailable";
@@ -2336,7 +2440,7 @@ export interface OrdersOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";
   })));
-})) };
+}))) | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
   readonly "sendOrderInvoice": {
     readonly method: "POST";
@@ -2345,7 +2449,7 @@ export interface OrdersOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: string; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -2465,6 +2569,14 @@ export interface OrdersOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
       readonly "500": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -2485,7 +2597,7 @@ export interface OrdersOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.OrderDocumentDeliveryErrorResponse & (({
+          readonly "application/json": ((Output.OrderDocumentDeliveryErrorResponse & (({
             readonly "error"?: ({
               readonly "cause": "dependency_unavailable";
               readonly "code": "idempotency_storage_unavailable";
@@ -2511,7 +2623,7 @@ export interface OrdersOperations {
               readonly "type": "transient_error";
               readonly "url": "https://studio.inttegro.com/e/t-transient_error";
             });
-          }));
+          }))) | Output.ApplicationContextUnavailableErrorEnvelope);
         };
       };
     };
@@ -2593,13 +2705,13 @@ export interface OrdersOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.Error & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.Error & {
   readonly "cause": "unknown";
   readonly "code": "request_failed";
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/errors";
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.OrderDocumentDeliveryErrorResponse & (({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.OrderDocumentDeliveryErrorResponse & (({
   readonly "error"?: ({
     readonly "cause": "dependency_unavailable";
     readonly "code": "idempotency_storage_unavailable";
@@ -2625,7 +2737,7 @@ export interface OrdersOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/e/t-transient_error";
   });
-})) };
+}))) | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
   readonly "sendOrderReceipt": {
     readonly method: "POST";
@@ -2634,7 +2746,7 @@ export interface OrdersOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: string; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -2754,6 +2866,14 @@ export interface OrdersOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
       readonly "500": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -2774,7 +2894,7 @@ export interface OrdersOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.OrderDocumentDeliveryErrorResponse & (({
+          readonly "application/json": ((Output.OrderDocumentDeliveryErrorResponse & (({
             readonly "error"?: ({
               readonly "cause": "dependency_unavailable";
               readonly "code": "idempotency_storage_unavailable";
@@ -2800,7 +2920,7 @@ export interface OrdersOperations {
               readonly "type": "transient_error";
               readonly "url": "https://studio.inttegro.com/e/t-transient_error";
             });
-          }));
+          }))) | Output.ApplicationContextUnavailableErrorEnvelope);
         };
       };
     };
@@ -2882,13 +3002,13 @@ export interface OrdersOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.Error & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.Error & {
   readonly "cause": "unknown";
   readonly "code": "request_failed";
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/errors";
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.OrderDocumentDeliveryErrorResponse & (({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.OrderDocumentDeliveryErrorResponse & (({
   readonly "error"?: ({
     readonly "cause": "dependency_unavailable";
     readonly "code": "idempotency_storage_unavailable";
@@ -2914,7 +3034,7 @@ export interface OrdersOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/e/t-transient_error";
   });
-})) };
+}))) | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
   readonly "updateOrder": {
     readonly method: "POST";
@@ -2923,7 +3043,7 @@ export interface OrdersOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: string; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -3023,6 +3143,22 @@ export interface OrdersOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextUnavailableError;
+        };
+      };
     };
     readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.OrderResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.Error & (((({
   readonly "cause": "precondition_unmet";
@@ -3090,7 +3226,7 @@ export interface OrdersOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) };
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableError };
   };
 }
 

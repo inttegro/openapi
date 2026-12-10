@@ -14,7 +14,7 @@ export interface ChimesOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -112,6 +112,14 @@ export interface ChimesOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "404": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -188,7 +196,7 @@ export interface ChimesOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.ErrorEnvelope & (({
+          readonly "application/json": ((Output.ErrorEnvelope & (({
             readonly "error"?: ({
               readonly "cause": "dependency_unavailable";
               readonly "code": "idempotency_storage_unavailable";
@@ -214,7 +222,7 @@ export interface ChimesOperations {
               readonly "type": "transient_error";
               readonly "url": "https://studio.inttegro.com/errors";
             })));
-          }));
+          }))) | Output.ApplicationContextUnavailableErrorEnvelope);
         };
       };
     };
@@ -282,7 +290,7 @@ export interface ChimesOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
   readonly "error"?: {
     readonly "cause": "invalid_request_parameter";
     readonly "code": "message_template_not_found";
@@ -320,7 +328,7 @@ export interface ChimesOperations {
     readonly "type": "unknown_error";
     readonly "url": "https://studio.inttegro.com/errors";
   };
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.ErrorEnvelope & (({
   readonly "error"?: ({
     readonly "cause": "dependency_unavailable";
     readonly "code": "idempotency_storage_unavailable";
@@ -346,7 +354,7 @@ export interface ChimesOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";
   })));
-})) };
+}))) | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
   readonly "lookupChime": {
     readonly method: "POST";
@@ -355,7 +363,7 @@ export interface ChimesOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -441,6 +449,14 @@ export interface ChimesOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "422": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -461,6 +477,14 @@ export interface ChimesOperations {
               readonly "url": "https://studio.inttegro.com/errors";
             });
           }));
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextUnavailableErrorEnvelope;
         };
       };
     };
@@ -516,7 +540,7 @@ export interface ChimesOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
   readonly "error"?: ({
     readonly "cause": "invalid_request_parameter";
     readonly "code": "chime_not_found";
@@ -530,7 +554,7 @@ export interface ChimesOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) };
+})) } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableErrorEnvelope };
   };
   readonly "lookupChimeSettings": {
     readonly method: "POST";
@@ -539,7 +563,7 @@ export interface ChimesOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: null;
@@ -618,6 +642,22 @@ export interface ChimesOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextUnavailableErrorEnvelope;
+        };
+      };
     };
     readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.ChimeSettingsResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
   readonly "error"?: ({
@@ -671,7 +711,7 @@ export interface ChimesOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) };
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableErrorEnvelope };
   };
   readonly "pageChimes": {
     readonly method: "POST";
@@ -680,7 +720,7 @@ export interface ChimesOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -766,6 +806,14 @@ export interface ChimesOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "422": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -787,7 +835,7 @@ export interface ChimesOperations {
           readonly "X-Request-Id"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.ErrorEnvelope & (({
+          readonly "application/json": ((Output.ErrorEnvelope & (({
             readonly "error"?: ({
               readonly "cause": "service_unavailable";
               readonly "code": "endpoint_unavailable";
@@ -801,7 +849,7 @@ export interface ChimesOperations {
               readonly "type": "transient_error";
               readonly "url": "https://studio.inttegro.com/errors";
             });
-          }));
+          }))) | Output.ApplicationContextUnavailableErrorEnvelope);
         };
       };
     };
@@ -857,7 +905,7 @@ export interface ChimesOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
   readonly "error"?: {
     readonly "cause": "service_unavailable";
     readonly "code": "chime_page_failed";
@@ -865,7 +913,7 @@ export interface ChimesOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";
   };
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.ErrorEnvelope & (({
   readonly "error"?: ({
     readonly "cause": "service_unavailable";
     readonly "code": "endpoint_unavailable";
@@ -879,7 +927,7 @@ export interface ChimesOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) };
+}))) | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
   readonly "scheduleChime": {
     readonly method: "POST";
@@ -888,7 +936,7 @@ export interface ChimesOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -986,6 +1034,14 @@ export interface ChimesOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "404": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -1062,7 +1118,7 @@ export interface ChimesOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.ErrorEnvelope & (({
+          readonly "application/json": ((Output.ErrorEnvelope & (({
             readonly "error"?: ({
               readonly "cause": "dependency_unavailable";
               readonly "code": "idempotency_storage_unavailable";
@@ -1088,7 +1144,7 @@ export interface ChimesOperations {
               readonly "type": "transient_error";
               readonly "url": "https://studio.inttegro.com/errors";
             })));
-          }));
+          }))) | Output.ApplicationContextUnavailableErrorEnvelope);
         };
       };
     };
@@ -1156,7 +1212,7 @@ export interface ChimesOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
   readonly "error"?: {
     readonly "cause": "invalid_request_parameter";
     readonly "code": "message_template_not_found";
@@ -1194,7 +1250,7 @@ export interface ChimesOperations {
     readonly "type": "unknown_error";
     readonly "url": "https://studio.inttegro.com/errors";
   };
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.ErrorEnvelope & (({
   readonly "error"?: ({
     readonly "cause": "dependency_unavailable";
     readonly "code": "idempotency_storage_unavailable";
@@ -1220,7 +1276,7 @@ export interface ChimesOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";
   })));
-})) };
+}))) | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
   readonly "sendChime": {
     readonly method: "POST";
@@ -1229,7 +1285,7 @@ export interface ChimesOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -1327,6 +1383,14 @@ export interface ChimesOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "404": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -1419,7 +1483,7 @@ export interface ChimesOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.ErrorEnvelope & (({
+          readonly "application/json": ((Output.ErrorEnvelope & (({
             readonly "error"?: ({
               readonly "cause": "dependency_unavailable";
               readonly "code": "idempotency_storage_unavailable";
@@ -1445,7 +1509,7 @@ export interface ChimesOperations {
               readonly "type": "transient_error";
               readonly "url": "https://studio.inttegro.com/errors";
             })));
-          }));
+          }))) | Output.ApplicationContextUnavailableErrorEnvelope);
         };
       };
     };
@@ -1513,7 +1577,7 @@ export interface ChimesOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
   readonly "error"?: {
     readonly "cause": "invalid_request_parameter";
     readonly "code": "message_template_not_found";
@@ -1559,7 +1623,7 @@ export interface ChimesOperations {
     readonly "type": "unknown_error";
     readonly "url": "https://studio.inttegro.com/errors";
   };
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.ErrorEnvelope & (({
   readonly "error"?: ({
     readonly "cause": "dependency_unavailable";
     readonly "code": "idempotency_storage_unavailable";
@@ -1585,7 +1649,7 @@ export interface ChimesOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";
   })));
-})) };
+}))) | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
 }
 

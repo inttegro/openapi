@@ -14,7 +14,7 @@ export interface OtpOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -106,6 +106,14 @@ export interface OtpOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "422": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -138,6 +146,14 @@ export interface OtpOperations {
               readonly "url": "https://studio.inttegro.com/errors";
             });
           }));
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextUnavailableErrorEnvelope;
         };
       };
     };
@@ -199,7 +215,7 @@ export interface OtpOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
   readonly "error"?: ({
     readonly "cause": "idempotency_conflict";
     readonly "code": "idempotency_key_conflict";
@@ -225,7 +241,7 @@ export interface OtpOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) };
+})) } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableErrorEnvelope };
   };
   readonly "lookupOTP": {
     readonly method: "POST";
@@ -234,7 +250,7 @@ export interface OtpOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -320,6 +336,14 @@ export interface OtpOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "422": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -340,6 +364,14 @@ export interface OtpOperations {
               readonly "url": "https://studio.inttegro.com/errors";
             });
           }));
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextUnavailableErrorEnvelope;
         };
       };
     };
@@ -395,7 +427,7 @@ export interface OtpOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
   readonly "error"?: ({
     readonly "cause": "invalid_request_parameter";
     readonly "code": "otp_transaction_not_found";
@@ -409,7 +441,7 @@ export interface OtpOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) };
+})) } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableErrorEnvelope };
   };
   readonly "verifyOTP": {
     readonly method: "POST";
@@ -418,7 +450,7 @@ export interface OtpOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -510,6 +542,14 @@ export interface OtpOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "422": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -542,6 +582,14 @@ export interface OtpOperations {
               readonly "url": "https://studio.inttegro.com/errors";
             });
           }));
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextUnavailableErrorEnvelope;
         };
       };
     };
@@ -603,7 +651,7 @@ export interface OtpOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
   readonly "error"?: ((({
     readonly "cause": "precondition_unmet";
     readonly "code": ("otp_max_verification_attempts_exceeded" | "otp_transaction_canceled" | "otp_transaction_expired");
@@ -629,7 +677,7 @@ export interface OtpOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) };
+})) } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableErrorEnvelope };
   };
 }
 

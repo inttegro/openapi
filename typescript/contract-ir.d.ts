@@ -1,5 +1,5 @@
 // Internal compiler IR generated from commerce.yml; DO NOT EDIT OR PUBLISH AS THE TYPESCRIPT CONTRACT.
-// OpenAPI SHA-256: da88afa66d3dcb57eac833a1db6c0473d0819eb3f33c9331b988b4a98bb2d02a
+// OpenAPI SHA-256: 278d633d4e1a072b7007e37fafe1d4e161499c86faed5d4357e5d3451d994e6a
 // This file contains declarations only and emits no JavaScript.
 
 import type {
@@ -10,10 +10,10 @@ import type {
   RelationWellFormed,
 } from "./proof-kernel";
 
-export type CollectionVersion = "0.1.0-beta104";
-export type SourceOpenApiSha256 = "da88afa66d3dcb57eac833a1db6c0473d0819eb3f33c9331b988b4a98bb2d02a";
+export type CollectionVersion = "0.1.0-beta105";
+export type SourceOpenApiSha256 = "278d633d4e1a072b7007e37fafe1d4e161499c86faed5d4357e5d3451d994e6a";
 export type OperationCount = 137;
-export type SchemaCount = 618;
+export type SchemaCount = 623;
 export type ConstraintCount = 249;
 export type ResponseRelationCount = 125;
 
@@ -314,6 +314,130 @@ export interface SchemaDefinitions {
         readonly "items": {
           readonly "$ref": "#/components/schemas/ApplicationCapabilityRequirement";
         };
+      };
+    };
+  };
+  readonly "ApplicationContextForbiddenError": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "message",
+      "detail",
+      "cause",
+      "code",
+      "fix_code",
+      "type",
+      "url",
+    ];
+    readonly "properties": {
+      readonly "message": {
+        readonly "enum": readonly [
+          "application context is not authorized",
+        ];
+      };
+      readonly "detail": {
+        readonly "enum": readonly [
+          "the requested application context could not be authorized",
+        ];
+      };
+      readonly "cause": {
+        readonly "enum": readonly [
+          "authorization_failed",
+        ];
+      };
+      readonly "code": {
+        readonly "enum": readonly [
+          "application_context_forbidden",
+        ];
+      };
+      readonly "fix_code": {
+        readonly "enum": readonly [
+          "use_authorized_credentials",
+        ];
+      };
+      readonly "type": {
+        readonly "enum": readonly [
+          "authorization_error",
+        ];
+      };
+      readonly "url": {
+        readonly "enum": readonly [
+          "https://studio.inttegro.com/e/c-authorization_failed",
+        ];
+      };
+    };
+  };
+  readonly "ApplicationContextForbiddenErrorEnvelope": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "error",
+    ];
+    readonly "properties": {
+      readonly "error": {
+        readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+      };
+    };
+  };
+  readonly "ApplicationContextUnavailableError": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "message",
+      "detail",
+      "cause",
+      "code",
+      "fix_code",
+      "type",
+      "url",
+    ];
+    readonly "properties": {
+      readonly "message": {
+        readonly "enum": readonly [
+          "application context authorization is temporarily unavailable",
+        ];
+      };
+      readonly "detail": {
+        readonly "enum": readonly [
+          "retry the same request later",
+        ];
+      };
+      readonly "cause": {
+        readonly "enum": readonly [
+          "service_unavailable",
+        ];
+      };
+      readonly "code": {
+        readonly "enum": readonly [
+          "application_context_unavailable",
+        ];
+      };
+      readonly "fix_code": {
+        readonly "enum": readonly [
+          "repeat_same_request",
+        ];
+      };
+      readonly "type": {
+        readonly "enum": readonly [
+          "transient_error",
+        ];
+      };
+      readonly "url": {
+        readonly "enum": readonly [
+          "https://studio.inttegro.com/e/t-transient_error",
+        ];
+      };
+    };
+  };
+  readonly "ApplicationContextUnavailableErrorEnvelope": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "error",
+    ];
+    readonly "properties": {
+      readonly "error": {
+        readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
       };
     };
   };
@@ -8666,6 +8790,8 @@ export interface SchemaDefinitions {
   readonly "ErrorCode": {
     readonly "type": "string";
     readonly "enum": readonly [
+      "application_context_forbidden",
+      "application_context_unavailable",
       "application_create_failed",
       "application_create_unavailable",
       "application_lookup_failed",
@@ -23450,6 +23576,41 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "SecretKeyUsageDelegation": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "properties": {
+      readonly "actor_app_id": {
+        readonly "type": "string";
+        readonly "minLength": 5;
+        readonly "maxLength": 132;
+        readonly "pattern": "^app_[A-Za-z0-9]+$";
+      };
+      readonly "subject_app_id": {
+        readonly "type": "string";
+        readonly "minLength": 5;
+        readonly "maxLength": 132;
+        readonly "pattern": "^app_[A-Za-z0-9]+$";
+      };
+      readonly "relationship_id": {
+        readonly "type": "string";
+        readonly "minLength": 8;
+        readonly "maxLength": 135;
+        readonly "pattern": "^apprel_[A-Za-z0-9]+$";
+      };
+      readonly "decision_id": {
+        readonly "type": "string";
+        readonly "minLength": 1;
+        readonly "maxLength": 128;
+      };
+      readonly "route": {
+        readonly "type": "string";
+        readonly "minLength": 1;
+        readonly "maxLength": 256;
+      };
+    };
+  };
   readonly "SecretKeyUsagePage": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -23552,6 +23713,11 @@ export interface SchemaDefinitions {
         readonly "type": "string";
         readonly "pattern": "^sk_";
       };
+      readonly "request_id": {
+        readonly "type": "string";
+        readonly "minLength": 1;
+        readonly "maxLength": 256;
+      };
       readonly "occurred_at": {
         readonly "type": "string";
         readonly "format": "date-time";
@@ -23562,6 +23728,9 @@ export interface SchemaDefinitions {
           "succeeded",
           "failed",
         ];
+      };
+      readonly "delegation": {
+        readonly "$ref": "#/components/schemas/SecretKeyUsageDelegation";
       };
     };
   };
@@ -30319,6 +30488,17 @@ export interface OperationDefinitions {
     ];
     readonly "parameters": readonly [
       {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
         readonly "required": false;
@@ -30812,6 +30992,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -30869,6 +31065,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "activatePrice": {
@@ -30878,6 +31090,17 @@ export interface OperationDefinitions {
       "Prices",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -31327,6 +31550,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -31500,6 +31739,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "addProductPrice": {
@@ -31509,6 +31764,17 @@ export interface OperationDefinitions {
       "Products",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -31978,6 +32244,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -32187,6 +32469,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "archiveMessageTemplate": {
@@ -32196,6 +32494,17 @@ export interface OperationDefinitions {
       "Message Templates",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -32656,6 +32965,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -32734,166 +33059,173 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "message_template_update_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "message_template_update_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -32909,6 +33241,17 @@ export interface OperationDefinitions {
       "Payment Methods",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -33403,6 +33746,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -33460,6 +33819,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "archivePrice": {
@@ -33469,6 +33844,17 @@ export interface OperationDefinitions {
       "Prices",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -33918,6 +34304,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -34090,6 +34492,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "archiveProduct": {
@@ -34099,6 +34517,17 @@ export interface OperationDefinitions {
       "Products",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -34548,6 +34977,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -34721,6 +35166,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "broadcastChime": {
@@ -34730,6 +35191,17 @@ export interface OperationDefinitions {
       "Chimes",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -35240,6 +35712,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -35545,167 +36033,174 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "chime_broadcast_failed",
+                                    "sms_sender_id_authorization_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "chime_broadcast_failed",
-                                "sms_sender_id_authorization_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -35721,6 +36216,17 @@ export interface OperationDefinitions {
       "Broadcasts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -36174,6 +36680,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -36388,6 +36910,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
     };
   };
   readonly "cancelOrder": {
@@ -36397,6 +36935,17 @@ export interface OperationDefinitions {
       "Orders",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -36886,6 +37435,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -36943,6 +37508,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "cancelPayout": {
@@ -36952,6 +37533,17 @@ export interface OperationDefinitions {
       "Payouts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -37427,6 +38019,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -37484,6 +38092,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "cancelPurchaseIntent": {
@@ -37493,6 +38117,17 @@ export interface OperationDefinitions {
       "Purchase Intents",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -38014,6 +38649,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -38128,6 +38779,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "cancelRefund": {
@@ -38137,6 +38804,17 @@ export interface OperationDefinitions {
       "Refunds",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -38596,6 +39274,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -38901,166 +39595,173 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "refund_cancel_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "refund_cancel_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -39076,6 +39777,17 @@ export interface OperationDefinitions {
       "Schedules",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -39529,6 +40241,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -39743,6 +40471,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
     };
   };
   readonly "cancelUploadRequest": {
@@ -39752,6 +40496,17 @@ export interface OperationDefinitions {
       "File upload requests",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -40195,6 +40950,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -40366,199 +41137,206 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "dependency_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_storage_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "dependency_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_storage_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_key_generation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_api_unavailable",
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "upload_request_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_key_generation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_api_unavailable",
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "upload_request_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -40574,6 +41352,17 @@ export interface OperationDefinitions {
       "Orders",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -41065,6 +41854,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "409": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -41216,6 +42021,22 @@ export interface OperationDefinitions {
                   };
                 },
               ];
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
             };
           };
         };
@@ -42045,6 +42866,17 @@ export interface OperationDefinitions {
     ];
     readonly "parameters": readonly [
       {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
         readonly "required": false;
@@ -42542,6 +43374,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "409": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -42723,166 +43571,173 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/OrderErrorResponse";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/OrderErrorResponse";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "payment_refresh_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "payment_refresh_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -42898,6 +43753,17 @@ export interface OperationDefinitions {
       "Financial Accounts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -43362,6 +44228,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -43430,124 +44312,131 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/Error";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "dependency_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_storage_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/Error";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "dependency_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_storage_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_key_generation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_key_generation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -44201,6 +45090,17 @@ export interface OperationDefinitions {
     ];
     readonly "parameters": readonly [
       {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
         readonly "required": false;
@@ -44677,6 +45577,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -44832,6 +45748,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "createFile": {
@@ -44841,6 +45773,17 @@ export interface OperationDefinitions {
       "Files",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -45248,6 +46191,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "409": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -45362,125 +46321,132 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_api_unavailable",
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_api_unavailable",
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -45496,6 +46462,17 @@ export interface OperationDefinitions {
       "File links",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -45987,6 +46964,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -46060,198 +47053,205 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "dependency_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_storage_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "dependency_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_storage_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_key_generation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_link_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_key_generation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_link_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -46267,6 +47267,17 @@ export interface OperationDefinitions {
       "Financial Accounts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -46731,6 +47742,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -46799,124 +47826,131 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/Error";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "dependency_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_storage_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/Error";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "dependency_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_storage_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_key_generation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_key_generation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -46932,6 +47966,17 @@ export interface OperationDefinitions {
       "Message Templates",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -47425,6 +48470,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "503": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -47441,166 +48502,173 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "message_template_create_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "message_template_create_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -48883,7 +49951,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Orders",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -49505,6 +50585,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "409": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -49713,166 +50809,173 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/Error";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "dependency_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_storage_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/Error";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "dependency_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_storage_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_key_generation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "confirmation_request_failed",
+                                "order_customer_resolution_unavailable",
+                                "order_finalize_failed",
+                                "order_payment_create_failed",
+                                "order_payment_execution_failed",
+                                "payment_refresh_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_key_generation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "confirmation_request_failed",
-                            "order_customer_resolution_unavailable",
-                            "order_finalize_failed",
-                            "order_payment_create_failed",
-                            "order_payment_execution_failed",
-                            "payment_refresh_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -49888,6 +50991,17 @@ export interface OperationDefinitions {
       "Prices",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -50357,6 +51471,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -50529,6 +51659,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "createProduct": {
@@ -50538,6 +51684,17 @@ export interface OperationDefinitions {
       "Products",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -51058,6 +52215,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -51195,6 +52368,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "createPurchaseIntent": {
@@ -51204,6 +52393,17 @@ export interface OperationDefinitions {
       "Purchase Intents",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -51753,6 +52953,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -51869,6 +53085,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "createRefund": {
@@ -51878,6 +53110,17 @@ export interface OperationDefinitions {
       "Refunds",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -52401,6 +53644,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "409": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -52644,166 +53903,173 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "refund_create_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "refund_create_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -52819,6 +54085,17 @@ export interface OperationDefinitions {
       "File upload requests",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -53324,6 +54601,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "409": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -53475,199 +54768,206 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "dependency_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_storage_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "dependency_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_storage_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_key_generation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_api_unavailable",
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "upload_request_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_key_generation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_api_unavailable",
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "upload_request_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -53683,6 +54983,17 @@ export interface OperationDefinitions {
       "Prices",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -54132,6 +55443,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -54305,6 +55632,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "deleteFile": {
@@ -54314,6 +55657,17 @@ export interface OperationDefinitions {
       "Files",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -54757,6 +56111,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -54928,199 +56298,206 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "dependency_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_storage_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "dependency_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_storage_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_key_generation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_api_unavailable",
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_key_generation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_api_unavailable",
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -55916,6 +57293,17 @@ export interface OperationDefinitions {
     ];
     readonly "parameters": readonly [
       {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
         readonly "required": false;
@@ -56378,6 +57766,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -56435,6 +57839,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "disableFinancialAccountPull": {
@@ -56444,6 +57864,17 @@ export interface OperationDefinitions {
       "Financial Accounts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -56887,6 +58318,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -56944,6 +58391,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "disableFinancialAccountPush": {
@@ -56953,6 +58416,17 @@ export interface OperationDefinitions {
       "Financial Accounts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -57396,6 +58870,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -57453,6 +58943,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "disactivatePaymentMethod": {
@@ -57462,6 +58968,17 @@ export interface OperationDefinitions {
       "Payment Methods",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -57956,6 +59473,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -58013,6 +59546,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "disconnectFinancialAccount": {
@@ -58022,6 +59571,17 @@ export interface OperationDefinitions {
       "Financial Accounts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -58502,6 +60062,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -58559,6 +60135,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "enableAutomaticPayouts": {
@@ -58568,6 +60160,17 @@ export interface OperationDefinitions {
       "Payouts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -59003,6 +60606,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -59060,6 +60679,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "enableFinancialAccountPull": {
@@ -59069,6 +60704,17 @@ export interface OperationDefinitions {
       "Financial Accounts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -59512,6 +61158,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -59569,6 +61231,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "enableFinancialAccountPush": {
@@ -59578,6 +61256,17 @@ export interface OperationDefinitions {
       "Financial Accounts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -60021,6 +61710,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -60078,6 +61783,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "finalizeOrder": {
@@ -60087,6 +61808,17 @@ export interface OperationDefinitions {
       "Orders",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -60531,6 +62263,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -60604,124 +62352,131 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/Error";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "dependency_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_storage_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/Error";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "dependency_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_storage_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_key_generation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_key_generation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -61602,7 +63357,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Payment Methods",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -61990,6 +63757,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -62047,6 +63830,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "getPayoutSettings": {
@@ -62055,7 +63854,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Payouts",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -62482,6 +64293,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -62539,6 +64366,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "initiateOTP": {
@@ -62548,6 +64391,17 @@ export interface OperationDefinitions {
       "OTP",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -63018,6 +64872,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -63192,6 +65062,22 @@ export interface OperationDefinitions {
                   };
                 },
               ];
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
             };
           };
         };
@@ -64726,7 +66612,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Balances",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -65124,6 +67022,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -65186,6 +67100,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupBalanceTransaction": {
@@ -65194,7 +67124,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Balance Transactions",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -65600,6 +67542,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -65662,6 +67620,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupBroadcast": {
@@ -65670,7 +67644,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Broadcasts",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -66076,6 +68062,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -66175,6 +68177,22 @@ export interface OperationDefinitions {
                   };
                 },
               ];
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
             };
           };
         };
@@ -67555,7 +69573,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Chimes",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -67961,6 +69991,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -68064,6 +70110,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupChimeSettings": {
@@ -68072,7 +70134,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Chimes",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "responses": {
       readonly "200": {
         readonly "headers": {
@@ -68448,6 +70522,38 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupCustomer": {
@@ -68456,7 +70562,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Customers",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -68852,6 +70970,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -68966,6 +71100,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupFile": {
@@ -68974,7 +71124,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Files",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -69370,6 +71532,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -69443,125 +71621,132 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_api_unavailable",
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_api_unavailable",
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -69576,7 +71761,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "File links",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -69972,6 +72169,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -70045,124 +72258,131 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_link_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_link_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -70177,7 +72397,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Financial Accounts",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -70612,6 +72844,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -70669,6 +72917,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupMessageTemplate": {
@@ -70677,7 +72941,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Message Templates",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -71084,6 +73360,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -71142,6 +73434,22 @@ export interface OperationDefinitions {
                   };
                 },
               ];
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
             };
           };
         };
@@ -72145,7 +74453,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Orders",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -72618,6 +74938,38 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupOTP": {
@@ -72626,7 +74978,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "OTP",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -73032,6 +75396,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -73135,6 +75515,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupPaymentMethod": {
@@ -73143,7 +75539,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Payment Methods",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -73539,6 +75947,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -73596,6 +76020,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupPayout": {
@@ -73604,7 +76044,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Payouts",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -74039,6 +76491,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -74096,6 +76564,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupPrice": {
@@ -74104,7 +76588,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Prices",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -74500,6 +76996,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -74598,6 +77110,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupProduct": {
@@ -74606,7 +77134,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Products",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -75002,6 +77542,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -75100,6 +77656,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupPurchaseIntent": {
@@ -75108,7 +77680,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Purchase Intents",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "security": readonly [
       {},
       {
@@ -75453,6 +78037,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -75567,6 +78167,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupRefund": {
@@ -75575,7 +78191,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Refunds",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -76020,6 +78648,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -76144,6 +78788,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
     };
   };
   readonly "lookupSchedule": {
@@ -76152,7 +78812,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Schedules",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -76558,6 +79230,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -76657,6 +79345,22 @@ export interface OperationDefinitions {
                   };
                 },
               ];
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
             };
           };
         };
@@ -77741,7 +80445,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "File upload requests",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -78137,6 +80853,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -78210,125 +80942,132 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_api_unavailable",
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_api_unavailable",
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "upload_request_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "upload_request_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -78954,7 +81693,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Balance Transactions",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -79360,6 +82111,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -79418,6 +82185,22 @@ export interface OperationDefinitions {
                   };
                 },
               ];
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
             };
           };
         };
@@ -80251,7 +83034,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Chimes",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -80658,6 +83453,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -80731,92 +83542,99 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "customer_resolution_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "customer_resolution_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -80831,7 +83649,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Customers",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -81227,6 +84057,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -81341,6 +84187,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "pageFileLinks": {
@@ -81349,7 +84211,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "File links",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -81745,6 +84619,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "503": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -81761,124 +84651,131 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_link_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_link_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -81893,7 +84790,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Files",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -82289,6 +85198,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "503": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -82305,125 +85230,132 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_api_unavailable",
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_api_unavailable",
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -82438,7 +85370,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Financial Accounts",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -82873,6 +85817,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -82930,6 +85890,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "pageMessageTemplates": {
@@ -82938,7 +85914,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Message Templates",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -83346,6 +86334,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -83404,6 +86408,22 @@ export interface OperationDefinitions {
                   };
                 },
               ];
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
             };
           };
         };
@@ -84237,7 +87257,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Orders",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -84673,6 +87705,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -84746,161 +87794,168 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/Error";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "dependency_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_storage_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/Error";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "dependency_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_storage_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_key_generation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "orders_page_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_key_generation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "orders_page_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -84915,7 +87970,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Payment Methods",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -85330,6 +88397,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -85387,6 +88470,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "pagePayouts": {
@@ -85395,7 +88494,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Payouts",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -85830,6 +88941,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -85887,6 +89014,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "pagePrices": {
@@ -85895,7 +89038,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Prices",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -86309,6 +89464,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -86366,6 +89537,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "pageProducts": {
@@ -86374,7 +89561,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Products",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -86771,6 +89970,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -86828,6 +90043,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "pagePurchaseIntents": {
@@ -86836,7 +90067,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Purchase Intents",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -87272,6 +90515,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -87386,6 +90645,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "pageRefunds": {
@@ -87394,7 +90669,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Refunds",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -87839,6 +91126,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -87917,166 +91220,173 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "refund_page_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "refund_page_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -88599,7 +91909,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "File upload requests",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -88995,6 +92317,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "503": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -89011,125 +92349,132 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_api_unavailable",
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_api_unavailable",
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "upload_request_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "upload_request_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -90020,6 +93365,17 @@ export interface OperationDefinitions {
     ];
     readonly "parameters": readonly [
       {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
         readonly "required": false;
@@ -90512,6 +93868,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "409": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -90683,162 +94055,169 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/Error";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "dependency_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_storage_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/Error";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "dependency_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_storage_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_key_generation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "confirmation_request_failed",
+                                "payment_refresh_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_key_generation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "confirmation_request_failed",
-                            "payment_refresh_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -90854,6 +94233,17 @@ export interface OperationDefinitions {
       "Message Templates",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -91315,6 +94705,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -91496,166 +94902,173 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "message_template_update_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "message_template_update_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -91671,6 +95084,17 @@ export interface OperationDefinitions {
       "Products",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -92120,6 +95544,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -92294,6 +95734,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "reconcileFileReferences": {
@@ -92303,6 +95759,17 @@ export interface OperationDefinitions {
       "File references",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -92758,6 +96225,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "409": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -92898,166 +96381,173 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "file_reference_reconcile_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "contact_customer_support",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/f-contact_customer_support",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "file_reference_reconcile_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "contact_customer_support",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/f-contact_customer_support",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -93073,6 +96563,17 @@ export interface OperationDefinitions {
       "Financial Accounts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -93516,6 +97017,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -93573,6 +97090,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "renderMessageTemplatePreview": {
@@ -93581,7 +97114,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Message Templates",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -94028,6 +97573,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -94148,6 +97709,22 @@ export interface OperationDefinitions {
                   };
                 },
               ];
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
             };
           };
         };
@@ -94969,6 +98546,17 @@ export interface OperationDefinitions {
     ];
     readonly "parameters": readonly [
       {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
         readonly "required": false;
@@ -95459,6 +99047,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -95532,166 +99136,173 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/OrderErrorResponse";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/OrderErrorResponse";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "confirmation_request_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "confirmation_request_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -95707,6 +99318,17 @@ export interface OperationDefinitions {
       "File upload requests",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -96150,6 +99772,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -96321,199 +99959,206 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "dependency_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_storage_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "dependency_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_storage_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_key_generation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_api_unavailable",
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "upload_request_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_key_generation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_api_unavailable",
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "upload_request_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -96529,6 +100174,17 @@ export interface OperationDefinitions {
       "File links",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -96972,6 +100628,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -97045,198 +100717,205 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "dependency_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_storage_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "dependency_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_storage_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_key_generation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_link_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_key_generation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_link_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -97252,6 +100931,17 @@ export interface OperationDefinitions {
       "Chimes",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -97770,6 +101460,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -98075,167 +101781,174 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "chime_schedule_failed",
+                                    "sms_sender_id_authorization_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "chime_schedule_failed",
-                                "sms_sender_id_authorization_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -98251,6 +101964,17 @@ export interface OperationDefinitions {
       "Payouts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -98773,6 +102497,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -98830,6 +102570,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "searchCustomers": {
@@ -98838,7 +102594,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Customers",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -99242,98 +103010,121 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "503": {
         readonly "headers": {};
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "customers_search_response_unsafe",
+                                    "customers_search_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "customers_search_response_unsafe",
-                                "customers_search_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -99348,7 +103139,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Financial Accounts",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -99791,172 +103594,195 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "503": {
         readonly "headers": {};
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "financial_accounts_search_response_unsafe",
+                                    "financial_accounts_search_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "financial_accounts_search_response_unsafe",
-                                "financial_accounts_search_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -99971,7 +103797,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Orders",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -100414,172 +104252,195 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "503": {
         readonly "headers": {};
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "orders_search_response_unsafe",
+                                    "orders_search_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "orders_search_response_unsafe",
-                                "orders_search_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -100594,7 +104455,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Payouts",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -101037,172 +104910,195 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "503": {
         readonly "headers": {};
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "payouts_search_response_unsafe",
+                                    "payouts_search_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "payouts_search_response_unsafe",
-                                "payouts_search_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -101217,7 +105113,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Products",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -101621,98 +105529,121 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "503": {
         readonly "headers": {};
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "products_search_response_unsafe",
+                                    "products_search_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "products_search_response_unsafe",
-                                "products_search_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -102485,6 +106416,17 @@ export interface OperationDefinitions {
     ];
     readonly "parameters": readonly [
       {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
         readonly "required": false;
@@ -103011,6 +106953,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -103378,169 +107336,176 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "chime_cooldown_unavailable",
+                                    "chime_send_failed",
+                                    "customer_resolution_unavailable",
+                                    "sms_sender_id_authorization_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "chime_cooldown_unavailable",
-                                "chime_send_failed",
-                                "customer_resolution_unavailable",
-                                "sms_sender_id_authorization_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -103556,6 +107521,17 @@ export interface OperationDefinitions {
       "Orders",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -104176,6 +108152,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -104249,168 +108241,175 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/OrderDocumentDeliveryErrorResponse";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/OrderDocumentDeliveryErrorResponse";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "order_delivery_auth_failed",
+                                    "order_delivery_failed",
+                                    "order_delivery_history_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "retry_with_backoff",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "order_delivery_auth_failed",
-                                "order_delivery_failed",
-                                "order_delivery_history_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "retry_with_backoff",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -104426,6 +108425,17 @@ export interface OperationDefinitions {
       "Orders",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -105040,6 +109050,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -105113,168 +109139,175 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/OrderDocumentDeliveryErrorResponse";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/OrderDocumentDeliveryErrorResponse";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "order_delivery_auth_failed",
+                                    "order_delivery_failed",
+                                    "order_delivery_history_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "retry_with_backoff",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "order_delivery_auth_failed",
-                                "order_delivery_failed",
-                                "order_delivery_history_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "retry_with_backoff",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -105290,6 +109323,17 @@ export interface OperationDefinitions {
       "Payouts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -105429,7 +109473,14 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "$ref": "#/components/schemas/SetPayoutBTAgingSpecForbiddenErrorEnvelope";
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/SetPayoutBTAgingSpecForbiddenErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+                },
+              ];
             };
           };
         };
@@ -105469,7 +109520,14 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "$ref": "#/components/schemas/PayoutSettingsPolicyUnavailableErrorEnvelope";
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/PayoutSettingsPolicyUnavailableErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+                },
+              ];
             };
           };
         };
@@ -105483,6 +109541,17 @@ export interface OperationDefinitions {
       "Payouts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -105926,6 +109995,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -105983,6 +110068,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "setPayoutLimits": {
@@ -105992,6 +110093,17 @@ export interface OperationDefinitions {
       "Payouts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -106053,7 +110165,14 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "$ref": "#/components/schemas/SetPayoutLimitsForbiddenErrorEnvelope";
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/SetPayoutLimitsForbiddenErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+                },
+              ];
             };
           };
         };
@@ -106093,7 +110212,14 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "$ref": "#/components/schemas/PayoutSettingsPolicyUnavailableErrorEnvelope";
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/PayoutSettingsPolicyUnavailableErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+                },
+              ];
             };
           };
         };
@@ -106106,7 +110232,19 @@ export interface OperationDefinitions {
     readonly "tags": readonly [
       "Files",
     ];
-    readonly "parameters": readonly [];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
     readonly "request": {
       readonly "required": true;
       readonly "content": {
@@ -106511,6 +110649,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -106813,125 +110967,132 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/FileApiError";
-                },
-                {
-                  readonly "oneOf": readonly [
+                  readonly "allOf": readonly [
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_api_unavailable",
-                            "file_metadata_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/f-contact_customer_support",
-                          ];
-                        };
-                      };
+                      readonly "$ref": "#/components/schemas/FileApiError";
                     },
                     {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_api_unavailable",
+                                "file_metadata_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/f-contact_customer_support",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "unknown",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "file_operation_failed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "contact_customer_support",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "unknown_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-unknown_error",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "service_unavailable",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "endpoint_unavailable",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "transient_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-transient_error",
-                          ];
-                        };
-                      };
-                    },
-                    {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
-                      ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "unknown",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "file_operation_failed",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "contact_customer_support",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "unknown_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/e/t-unknown_error",
-                          ];
-                        };
-                      };
                     },
                   ];
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
                 },
               ];
             };
@@ -106947,6 +111108,17 @@ export interface OperationDefinitions {
       "Payment Methods",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -107398,6 +111570,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -107496,6 +111684,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "unarchivePaymentMethod": {
@@ -107505,6 +111709,17 @@ export interface OperationDefinitions {
       "Payment Methods",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -107993,6 +112208,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -108050,6 +112281,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "unpublishProduct": {
@@ -108059,6 +112306,17 @@ export interface OperationDefinitions {
       "Products",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -108508,6 +112766,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -108678,6 +112952,22 @@ export interface OperationDefinitions {
                   ];
                 },
               ];
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
             };
           };
         };
@@ -109300,6 +113590,17 @@ export interface OperationDefinitions {
     ];
     readonly "parameters": readonly [
       {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
         readonly "required": false;
@@ -109778,6 +114079,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -109933,6 +114250,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "updateFinancialAccount": {
@@ -109942,6 +114275,17 @@ export interface OperationDefinitions {
       "Financial Accounts",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -110405,6 +114749,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "500": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -110462,6 +114822,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "updateMessageTemplate": {
@@ -110471,6 +114847,17 @@ export interface OperationDefinitions {
       "Message Templates",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -110962,6 +115349,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -111143,166 +115546,173 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "allOf": readonly [
+              readonly "oneOf": readonly [
                 {
-                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                  readonly "allOf": readonly [
+                    {
+                      readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "properties": {
+                        readonly "error": {
+                          readonly "oneOf": readonly [
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "dependency_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_storage_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "idempotency_key_generation_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "idempotency_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "endpoint_unavailable",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/e/t-transient_error",
+                                  ];
+                                };
+                              };
+                            },
+                            {
+                              readonly "type": "object";
+                              readonly "required": readonly [
+                                "cause",
+                                "code",
+                                "fix_code",
+                                "type",
+                                "url",
+                              ];
+                              readonly "properties": {
+                                readonly "cause": {
+                                  readonly "enum": readonly [
+                                    "service_unavailable",
+                                  ];
+                                };
+                                readonly "code": {
+                                  readonly "enum": readonly [
+                                    "message_template_update_failed",
+                                  ];
+                                };
+                                readonly "fix_code": {
+                                  readonly "enum": readonly [
+                                    "repeat_same_request",
+                                  ];
+                                };
+                                readonly "type": {
+                                  readonly "enum": readonly [
+                                    "transient_error",
+                                  ];
+                                };
+                                readonly "url": {
+                                  readonly "enum": readonly [
+                                    "https://studio.inttegro.com/errors",
+                                  ];
+                                };
+                              };
+                            },
+                          ];
+                        };
+                      };
+                    },
+                  ];
                 },
                 {
-                  readonly "type": "object";
-                  readonly "properties": {
-                    readonly "error": {
-                      readonly "oneOf": readonly [
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "dependency_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_storage_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "idempotency_key_generation_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "idempotency_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "endpoint_unavailable",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/e/t-transient_error",
-                              ];
-                            };
-                          };
-                        },
-                        {
-                          readonly "type": "object";
-                          readonly "required": readonly [
-                            "cause",
-                            "code",
-                            "fix_code",
-                            "type",
-                            "url",
-                          ];
-                          readonly "properties": {
-                            readonly "cause": {
-                              readonly "enum": readonly [
-                                "service_unavailable",
-                              ];
-                            };
-                            readonly "code": {
-                              readonly "enum": readonly [
-                                "message_template_update_failed",
-                              ];
-                            };
-                            readonly "fix_code": {
-                              readonly "enum": readonly [
-                                "repeat_same_request",
-                              ];
-                            };
-                            readonly "type": {
-                              readonly "enum": readonly [
-                                "transient_error",
-                              ];
-                            };
-                            readonly "url": {
-                              readonly "enum": readonly [
-                                "https://studio.inttegro.com/errors",
-                              ];
-                            };
-                          };
-                        },
-                      ];
-                    };
-                  };
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
             };
@@ -112636,6 +117046,17 @@ export interface OperationDefinitions {
     ];
     readonly "parameters": readonly [
       {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
         readonly "required": false;
@@ -113217,6 +117638,38 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "updatePaymentMethod": {
@@ -113226,6 +117679,17 @@ export interface OperationDefinitions {
       "Payment Methods",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -113743,6 +118207,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -113800,6 +118280,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "updatePrice": {
@@ -113809,6 +118305,17 @@ export interface OperationDefinitions {
       "Prices",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -114260,6 +118767,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -114397,6 +118920,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "updateProduct": {
@@ -114406,6 +118945,17 @@ export interface OperationDefinitions {
       "Products",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -114881,6 +119431,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -115060,6 +119626,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
     };
   };
   readonly "updatePurchaseIntent": {
@@ -115069,6 +119651,17 @@ export interface OperationDefinitions {
       "Purchase Intents",
     ];
     readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
       {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
@@ -115563,6 +120156,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenError";
+            };
+          };
+        };
+      };
       readonly "404": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -115673,6 +120282,22 @@ export interface OperationDefinitions {
                   };
                 },
               ];
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
             };
           };
         };
@@ -116470,6 +121095,17 @@ export interface OperationDefinitions {
     ];
     readonly "parameters": readonly [
       {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
         readonly "name": "Idempotency-Key";
         readonly "in": "header";
         readonly "required": false;
@@ -116930,6 +121566,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "422": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -117109,6 +121761,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
     };
   };
 }
@@ -117162,6 +121830,304 @@ export type ResponseRelation<
 
 /** Named examples are literal witness types, not runtime values. */
 export interface OperationExamples {
+  readonly "activatePaymentMethod": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "activatePrice": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "addProductPrice": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "archiveMessageTemplate": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "archivePaymentMethod": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "archivePrice": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "archiveProduct": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "broadcastChime": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "cancelBroadcast": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "cancelOrder": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "cancelPayout": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
   readonly "cancelPurchaseIntent": {
     readonly "responses": {
       readonly "200": {
@@ -117188,6 +122154,330 @@ export interface OperationExamples {
             readonly "usage": {
               readonly "multi_use": true;
             };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "cancelRefund": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "cancelSchedule": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "cancelUploadRequest": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "completeOrder": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "confirmPayment": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "connectFinancialAccount": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "createCustomer": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "createFile": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "createFileLink": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "createFinancialAccount": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "createMessageTemplate": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
           };
         };
       };
@@ -117429,6 +122719,54 @@ export interface OperationExamples {
           readonly "url": "https://studio.inttegro.com/errors";
         };
       };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "createPrice": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
     };
   };
   readonly "createProduct": {
@@ -117445,6 +122783,17 @@ export interface OperationExamples {
           };
         };
       };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
       readonly "422": {
         readonly "gallery_too_large": {
           readonly "cause": "invalid_request_parameter";
@@ -117452,6 +122801,17 @@ export interface OperationExamples {
           readonly "fix_code": "change_request_parameters";
           readonly "type": "invalid_request_parameter";
           readonly "url": "https://studio.inttegro.com/errors";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
         };
       };
     };
@@ -117500,6 +122860,28 @@ export interface OperationExamples {
           readonly "url": "https://studio.inttegro.com/errors";
         };
       };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
     };
   };
   readonly "createRefund": {
@@ -117513,6 +122895,870 @@ export interface OperationExamples {
             readonly "type": "invalid_request_parameter";
             readonly "url": "https://studio.inttegro.com/errors";
           };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "createUploadRequest": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "deactivatePrice": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "deleteFile": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "disableAutomaticPayouts": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "disableFinancialAccountPull": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "disableFinancialAccountPush": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "disactivatePaymentMethod": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "disconnectFinancialAccount": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "enableAutomaticPayouts": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "enableFinancialAccountPull": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "enableFinancialAccountPush": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "finalizeOrder": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "getPaymentMethodSettings": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "getPayoutSettings": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "initiateOTP": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "lookupBalances": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "lookupBalanceTransaction": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "lookupBroadcast": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "lookupChime": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "lookupChimeSettings": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "lookupCustomer": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "lookupFile": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "lookupFileLink": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "lookupFinancialAccount": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "lookupMessageTemplate": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "lookupOrder": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "lookupOTP": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "lookupPaymentMethod": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "lookupPayout": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "lookupPrice": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "lookupProduct": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
         };
       };
     };
@@ -117545,6 +123791,800 @@ export interface OperationExamples {
           };
         };
       };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "lookupRefund": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "lookupSchedule": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "lookupUploadRequest": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "pageBalanceTransactions": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "pageChimes": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "pageCustomers": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "pageFileLinks": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "pageFiles": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "pageFinancialAccounts": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "pageMessageTemplates": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "pageOrders": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "pagePaymentMethods": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "pagePayouts": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "pagePrices": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "pageProducts": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "pagePurchaseIntents": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "pageRefunds": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "pageUploadRequests": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "payOrder": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "publishMessageTemplate": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "publishProduct": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "reconcileFileReferences": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "reconnectFinancialAccount": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "renderMessageTemplatePreview": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "requestConfirmation": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "reviewUploadRequestAttempt": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "revokeFileLink": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "scheduleChime": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
     };
   };
   readonly "schedulePayout": {
@@ -117558,10 +124598,195 @@ export interface OperationExamples {
           readonly "url": "https://studio.inttegro.com/errors";
         };
       };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "searchCustomers": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "searchFinancialAccounts": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "searchOrders": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "searchPayouts": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "searchProducts": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
     };
   };
   readonly "sendChime": {
     readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
       readonly "429": {
         readonly "cooldown_active": {
           readonly "error": {
@@ -117570,6 +124795,19 @@ export interface OperationExamples {
             readonly "fix_code": "satisfy_precondition";
             readonly "type": "bad_request";
             readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
           };
         };
       };
@@ -117640,6 +124878,30 @@ export interface OperationExamples {
             readonly "initiated_at": "2026-11-20T10:00:00Z";
             readonly "sealed_at": "2026-11-20T10:00:30Z";
             readonly "status": "requires_payment";
+          };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
           };
         };
       };
@@ -117715,6 +124977,30 @@ export interface OperationExamples {
           };
         };
       };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
     };
   };
   readonly "setPayoutBTAgingSpec": {
@@ -117780,6 +125066,56 @@ export interface OperationExamples {
             readonly "url": "https://studio.inttegro.com/errors";
           };
         };
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "setPayoutDestinations": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
       };
     };
   };
@@ -117837,6 +125173,56 @@ export interface OperationExamples {
             readonly "url": "https://studio.inttegro.com/errors";
           };
         };
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "streamFileContents": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
       };
     };
   };
@@ -117868,6 +125254,162 @@ export interface OperationExamples {
           readonly "url": "https://studio.inttegro.com/errors";
         };
       };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "unarchivePaymentMethod": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "unpublishProduct": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "updateCustomer": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "updateFinancialAccount": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "updateMessageTemplate": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
     };
   };
   readonly "updateOperatingPolicy": {
@@ -117886,6 +125428,110 @@ export interface OperationExamples {
             readonly "version": 2;
             readonly "version_created_at": "2026-11-20T10:00:00Z";
           };
+        };
+      };
+    };
+  };
+  readonly "updateOrder": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "updatePaymentMethod": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "updatePrice": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "updateProduct": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
         };
       };
     };
@@ -117916,6 +125562,58 @@ export interface OperationExamples {
             readonly "usage": {
               readonly "multi_use": true;
             };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "message": "application context is not authorized";
+          readonly "detail": "the requested application context could not be authorized";
+          readonly "cause": "authorization_failed";
+          readonly "code": "application_context_forbidden";
+          readonly "fix_code": "use_authorized_credentials";
+          readonly "type": "authorization_error";
+          readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "message": "application context authorization is temporarily unavailable";
+          readonly "detail": "retry the same request later";
+          readonly "cause": "service_unavailable";
+          readonly "code": "application_context_unavailable";
+          readonly "fix_code": "repeat_same_request";
+          readonly "type": "transient_error";
+          readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "verifyOTP": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
           };
         };
       };

@@ -14,7 +14,7 @@ export interface FileReferencesOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -106,6 +106,14 @@ export interface FileReferencesOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "409": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -144,7 +152,7 @@ export interface FileReferencesOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.ErrorEnvelope & (({
+          readonly "application/json": ((Output.ErrorEnvelope & (({
             readonly "error"?: ({
               readonly "cause": "dependency_unavailable";
               readonly "code": "idempotency_storage_unavailable";
@@ -170,7 +178,7 @@ export interface FileReferencesOperations {
               readonly "type": "transient_error";
               readonly "url": "https://studio.inttegro.com/e/t-transient_error";
             });
-          }));
+          }))) | Output.ApplicationContextUnavailableErrorEnvelope);
         };
       };
     };
@@ -232,7 +240,7 @@ export interface FileReferencesOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
   readonly "error"?: {
     readonly "cause": "idempotency_in_progress";
     readonly "code": "idempotency_key_in_progress";
@@ -248,7 +256,7 @@ export interface FileReferencesOperations {
     readonly "type": "idempotency_error";
     readonly "url": "https://studio.inttegro.com/errors";
   };
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.ErrorEnvelope & (({
   readonly "error"?: ({
     readonly "cause": "dependency_unavailable";
     readonly "code": "idempotency_storage_unavailable";
@@ -274,7 +282,7 @@ export interface FileReferencesOperations {
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/e/t-transient_error";
   });
-})) };
+}))) | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
 }
 

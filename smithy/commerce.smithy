@@ -33,14 +33,14 @@ structure untagged {}
 
 
 @collectionVersion(
-"0.1.0-beta104"
+"0.1.0-beta105"
 )
 @auth([
     httpBearerAuth
 ])
 @httpBearerAuth
 service Inttegro {
-    version: "0.1.0-beta104"
+    version: "0.1.0-beta105"
     operations: [
         activatePaymentMethod
         activatePrice
@@ -219,7 +219,9 @@ operation activatePaymentMethod {
     errors: [
         activatePaymentMethod400
         activatePaymentMethod401
+        activatePaymentMethod403
         activatePaymentMethod404
+        activatePaymentMethod503
     ]
 }
 
@@ -264,7 +266,9 @@ operation activatePrice {
     errors: [
         activatePrice400
         activatePrice401
+        activatePrice403
         activatePrice422
+        activatePrice503
     ]
 }
 
@@ -330,7 +334,9 @@ operation addProductPrice {
     errors: [
         addProductPrice400
         addProductPrice401
+        addProductPrice403
         addProductPrice422
+        addProductPrice503
     ]
 }
 
@@ -369,6 +375,7 @@ operation archiveMessageTemplate {
     errors: [
         archiveMessageTemplate400
         archiveMessageTemplate401
+        archiveMessageTemplate403
         archiveMessageTemplate404
         archiveMessageTemplate503
     ]
@@ -412,7 +419,9 @@ operation archivePaymentMethod {
     errors: [
         archivePaymentMethod400
         archivePaymentMethod401
+        archivePaymentMethod403
         archivePaymentMethod404
+        archivePaymentMethod503
     ]
 }
 
@@ -453,7 +462,9 @@ operation archivePrice {
     errors: [
         archivePrice400
         archivePrice401
+        archivePrice403
         archivePrice422
+        archivePrice503
     ]
 }
 
@@ -495,7 +506,9 @@ operation archiveProduct {
     errors: [
         archiveProduct400
         archiveProduct401
+        archiveProduct403
         archiveProduct422
+        archiveProduct503
     ]
 }
 
@@ -532,6 +545,7 @@ operation broadcastChime {
     errors: [
         broadcastChime400
         broadcastChime401
+        broadcastChime403
         broadcastChime404
         broadcastChime409
         broadcastChime422
@@ -569,7 +583,9 @@ operation cancelBroadcast {
     errors: [
         cancelBroadcast400
         cancelBroadcast401
+        cancelBroadcast403
         cancelBroadcast422
+        cancelBroadcast503
     ]
 }
 
@@ -610,7 +626,9 @@ operation cancelOrder {
     errors: [
         cancelOrder400
         cancelOrder401
+        cancelOrder403
         cancelOrder500
+        cancelOrder503
     ]
 }
 
@@ -646,7 +664,9 @@ operation cancelPayout {
     errors: [
         cancelPayout400
         cancelPayout401
+        cancelPayout403
         cancelPayout500
+        cancelPayout503
     ]
 }
 
@@ -695,8 +715,10 @@ operation cancelPurchaseIntent {
     errors: [
         cancelPurchaseIntent400
         cancelPurchaseIntent401
+        cancelPurchaseIntent403
         cancelPurchaseIntent404
         cancelPurchaseIntent500
+        cancelPurchaseIntent503
     ]
 }
 
@@ -741,6 +763,7 @@ operation cancelRefund {
     errors: [
         cancelRefund400
         cancelRefund401
+        cancelRefund403
         cancelRefund404
         cancelRefund409
         cancelRefund422
@@ -778,7 +801,9 @@ operation cancelSchedule {
     errors: [
         cancelSchedule400
         cancelSchedule401
+        cancelSchedule403
         cancelSchedule422
+        cancelSchedule503
     ]
 }
 
@@ -811,6 +836,7 @@ operation cancelUploadRequest {
     errors: [
         cancelUploadRequest400
         cancelUploadRequest401
+        cancelUploadRequest403
         cancelUploadRequest404
         cancelUploadRequest409
         cancelUploadRequest503
@@ -860,8 +886,10 @@ operation completeOrder {
     errors: [
         completeOrder400
         completeOrder401
+        completeOrder403
         completeOrder409
         completeOrder500
+        completeOrder503
     ]
 }
 
@@ -936,6 +964,7 @@ operation confirmPayment {
     errors: [
         confirmPayment400
         confirmPayment401
+        confirmPayment403
         confirmPayment409
         confirmPayment500
         confirmPayment503
@@ -991,6 +1020,7 @@ operation connectFinancialAccount {
     errors: [
         connectFinancialAccount400
         connectFinancialAccount401
+        connectFinancialAccount403
         connectFinancialAccount500
         connectFinancialAccount503
     ]
@@ -1099,8 +1129,10 @@ operation createCustomer {
     errors: [
         createCustomer400
         createCustomer401
+        createCustomer403
         createCustomer422
         createCustomer500
+        createCustomer503
     ]
 }
 
@@ -1120,6 +1152,7 @@ operation createFile {
     errors: [
         createFile400
         createFile401
+        createFile403
         createFile409
         createFile503
     ]
@@ -1200,6 +1233,7 @@ operation createFileLink {
     errors: [
         createFileLink400
         createFileLink401
+        createFileLink403
         createFileLink404
         createFileLink503
     ]
@@ -1254,6 +1288,7 @@ operation createFinancialAccount {
     errors: [
         createFinancialAccount400
         createFinancialAccount401
+        createFinancialAccount403
         createFinancialAccount500
         createFinancialAccount503
     ]
@@ -1328,6 +1363,7 @@ operation createMessageTemplate {
     errors: [
         createMessageTemplate400
         createMessageTemplate401
+        createMessageTemplate403
         createMessageTemplate503
     ]
 }
@@ -1631,6 +1667,7 @@ operation createOrder {
     errors: [
         createOrder400
         createOrder401
+        createOrder403
         createOrder409
         createOrder500
         createOrder503
@@ -1702,7 +1739,9 @@ operation createPrice {
     errors: [
         createPrice400
         createPrice401
+        createPrice403
         createPrice422
+        createPrice503
     ]
 }
 
@@ -1823,7 +1862,9 @@ operation createProduct {
     errors: [
         createProduct400
         createProduct401
+        createProduct403
         createProduct422
+        createProduct503
     ]
 }
 
@@ -1899,8 +1940,10 @@ operation createPurchaseIntent {
     errors: [
         createPurchaseIntent400
         createPurchaseIntent401
+        createPurchaseIntent403
         createPurchaseIntent404
         createPurchaseIntent500
+        createPurchaseIntent503
     ]
 }
 
@@ -1958,6 +2001,7 @@ operation createRefund {
     errors: [
         createRefund400
         createRefund401
+        createRefund403
         createRefund409
         createRefund422
         createRefund500
@@ -2054,6 +2098,7 @@ operation createUploadRequest {
     errors: [
         createUploadRequest400
         createUploadRequest401
+        createUploadRequest403
         createUploadRequest409
         createUploadRequest503
     ]
@@ -2100,7 +2145,9 @@ operation deactivatePrice {
     errors: [
         deactivatePrice400
         deactivatePrice401
+        deactivatePrice403
         deactivatePrice422
+        deactivatePrice503
     ]
 }
 
@@ -2133,6 +2180,7 @@ operation deleteFile {
     errors: [
         deleteFile400
         deleteFile401
+        deleteFile403
         deleteFile404
         deleteFile409
         deleteFile503
@@ -2229,7 +2277,9 @@ operation disableAutomaticPayouts {
     errors: [
         disableAutomaticPayouts400
         disableAutomaticPayouts401
+        disableAutomaticPayouts403
         disableAutomaticPayouts500
+        disableAutomaticPayouts503
     ]
 }
 
@@ -2262,7 +2312,9 @@ operation disableFinancialAccountPull {
     errors: [
         disableFinancialAccountPull400
         disableFinancialAccountPull401
+        disableFinancialAccountPull403
         disableFinancialAccountPull500
+        disableFinancialAccountPull503
     ]
 }
 
@@ -2295,7 +2347,9 @@ operation disableFinancialAccountPush {
     errors: [
         disableFinancialAccountPush400
         disableFinancialAccountPush401
+        disableFinancialAccountPush403
         disableFinancialAccountPush500
+        disableFinancialAccountPush503
     ]
 }
 
@@ -2336,7 +2390,9 @@ operation disactivatePaymentMethod {
     errors: [
         disactivatePaymentMethod400
         disactivatePaymentMethod401
+        disactivatePaymentMethod403
         disactivatePaymentMethod404
+        disactivatePaymentMethod503
     ]
 }
 
@@ -2369,7 +2425,9 @@ operation disconnectFinancialAccount {
     errors: [
         disconnectFinancialAccount400
         disconnectFinancialAccount401
+        disconnectFinancialAccount403
         disconnectFinancialAccount500
+        disconnectFinancialAccount503
     ]
 }
 
@@ -2391,7 +2449,9 @@ operation enableAutomaticPayouts {
     errors: [
         enableAutomaticPayouts400
         enableAutomaticPayouts401
+        enableAutomaticPayouts403
         enableAutomaticPayouts500
+        enableAutomaticPayouts503
     ]
 }
 
@@ -2424,7 +2484,9 @@ operation enableFinancialAccountPull {
     errors: [
         enableFinancialAccountPull400
         enableFinancialAccountPull401
+        enableFinancialAccountPull403
         enableFinancialAccountPull500
+        enableFinancialAccountPull503
     ]
 }
 
@@ -2457,7 +2519,9 @@ operation enableFinancialAccountPush {
     errors: [
         enableFinancialAccountPush400
         enableFinancialAccountPush401
+        enableFinancialAccountPush403
         enableFinancialAccountPush500
+        enableFinancialAccountPush503
     ]
 }
 
@@ -2498,6 +2562,7 @@ operation finalizeOrder {
     errors: [
         finalizeOrder400
         finalizeOrder401
+        finalizeOrder403
         finalizeOrder500
         finalizeOrder503
     ]
@@ -2585,7 +2650,9 @@ operation getPaymentMethodSettings {
     errors: [
         getPaymentMethodSettings400
         getPaymentMethodSettings401
+        getPaymentMethodSettings403
         getPaymentMethodSettings422
+        getPaymentMethodSettings503
     ]
 }
 
@@ -2606,7 +2673,9 @@ operation getPayoutSettings {
     errors: [
         getPayoutSettings400
         getPayoutSettings401
+        getPayoutSettings403
         getPayoutSettings500
+        getPayoutSettings503
     ]
 }
 
@@ -2659,7 +2728,9 @@ operation initiateOTP {
     errors: [
         initiateOTP400
         initiateOTP401
+        initiateOTP403
         initiateOTP422
+        initiateOTP503
     ]
 }
 
@@ -2750,7 +2821,9 @@ operation lookupBalances {
     errors: [
         lookupBalances400
         lookupBalances401
+        lookupBalances403
         lookupBalances422
+        lookupBalances503
     ]
 }
 
@@ -2783,7 +2856,9 @@ operation lookupBalanceTransaction {
     errors: [
         lookupBalanceTransaction400
         lookupBalanceTransaction401
+        lookupBalanceTransaction403
         lookupBalanceTransaction422
+        lookupBalanceTransaction503
     ]
 }
 
@@ -2815,7 +2890,9 @@ operation lookupBroadcast {
     errors: [
         lookupBroadcast400
         lookupBroadcast401
+        lookupBroadcast403
         lookupBroadcast422
+        lookupBroadcast503
     ]
 }
 
@@ -2928,7 +3005,9 @@ operation lookupChime {
     errors: [
         lookupChime400
         lookupChime401
+        lookupChime403
         lookupChime422
+        lookupChime503
     ]
 }
 
@@ -2942,11 +3021,13 @@ operation lookupChime {
     "Chimes"
 ])
 operation lookupChimeSettings {
-    input: Unit
+    input: lookupChimeSettingsInput
     output: lookupChimeSettings200
     errors: [
         lookupChimeSettings400
         lookupChimeSettings401
+        lookupChimeSettings403
+        lookupChimeSettings503
     ]
 }
 
@@ -2978,8 +3059,10 @@ operation lookupCustomer {
     errors: [
         lookupCustomer400
         lookupCustomer401
+        lookupCustomer403
         lookupCustomer404
         lookupCustomer500
+        lookupCustomer503
     ]
 }
 
@@ -3012,6 +3095,7 @@ operation lookupFile {
     errors: [
         lookupFile400
         lookupFile401
+        lookupFile403
         lookupFile404
         lookupFile503
     ]
@@ -3046,6 +3130,7 @@ operation lookupFileLink {
     errors: [
         lookupFileLink400
         lookupFileLink401
+        lookupFileLink403
         lookupFileLink404
         lookupFileLink503
     ]
@@ -3080,7 +3165,9 @@ operation lookupFinancialAccount {
     errors: [
         lookupFinancialAccount400
         lookupFinancialAccount401
+        lookupFinancialAccount403
         lookupFinancialAccount500
+        lookupFinancialAccount503
     ]
 }
 
@@ -3113,7 +3200,9 @@ operation lookupMessageTemplate {
     errors: [
         lookupMessageTemplate400
         lookupMessageTemplate401
+        lookupMessageTemplate403
         lookupMessageTemplate404
+        lookupMessageTemplate503
     ]
 }
 
@@ -3188,6 +3277,8 @@ operation lookupOrder {
     errors: [
         lookupOrder400
         lookupOrder401
+        lookupOrder403
+        lookupOrder503
     ]
 }
 
@@ -3222,7 +3313,9 @@ operation lookupOTP {
     errors: [
         lookupOTP400
         lookupOTP401
+        lookupOTP403
         lookupOTP422
+        lookupOTP503
     ]
 }
 
@@ -3258,7 +3351,9 @@ operation lookupPaymentMethod {
     errors: [
         lookupPaymentMethod400
         lookupPaymentMethod401
+        lookupPaymentMethod403
         lookupPaymentMethod404
+        lookupPaymentMethod503
     ]
 }
 
@@ -3294,7 +3389,9 @@ operation lookupPayout {
     errors: [
         lookupPayout400
         lookupPayout401
+        lookupPayout403
         lookupPayout500
+        lookupPayout503
     ]
 }
 
@@ -3329,7 +3426,9 @@ operation lookupPrice {
     errors: [
         lookupPrice400
         lookupPrice401
+        lookupPrice403
         lookupPrice422
+        lookupPrice503
     ]
 }
 
@@ -3364,7 +3463,9 @@ operation lookupProduct {
     errors: [
         lookupProduct400
         lookupProduct401
+        lookupProduct403
         lookupProduct422
+        lookupProduct503
     ]
 }
 
@@ -3402,8 +3503,10 @@ operation lookupPurchaseIntent {
     output: lookupPurchaseIntent200
     errors: [
         lookupPurchaseIntent400
+        lookupPurchaseIntent403
         lookupPurchaseIntent404
         lookupPurchaseIntent500
+        lookupPurchaseIntent503
     ]
 }
 
@@ -3436,8 +3539,10 @@ operation lookupRefund {
     errors: [
         lookupRefund400
         lookupRefund401
+        lookupRefund403
         lookupRefund404
         lookupRefund500
+        lookupRefund503
     ]
 }
 
@@ -3469,7 +3574,9 @@ operation lookupSchedule {
     errors: [
         lookupSchedule400
         lookupSchedule401
+        lookupSchedule403
         lookupSchedule422
+        lookupSchedule503
     ]
 }
 
@@ -3506,7 +3613,7 @@ operation lookupSecretKey {
     ]
 }
 
-/// Retrieves recent authentication outcomes for a secret key owned by the authenticated application. Each activity row contains only the key ID, event time, and outcome; bearer tokens are never returned.
+/// Retrieves recent authentication outcomes for a secret key owned by the authenticated application. A row can include its request identifier and public application-delegation attribution when available; bearer tokens are never returned.
 @http(
     method: "POST"
     uri: "/keys/usage"
@@ -3568,6 +3675,7 @@ operation lookupUploadRequest {
     errors: [
         lookupUploadRequest400
         lookupUploadRequest401
+        lookupUploadRequest403
         lookupUploadRequest404
         lookupUploadRequest503
     ]
@@ -3629,7 +3737,9 @@ operation pageBalanceTransactions {
     errors: [
         pageBalanceTransactions400
         pageBalanceTransactions401
+        pageBalanceTransactions403
         pageBalanceTransactions422
+        pageBalanceTransactions503
     ]
 }
 
@@ -3706,6 +3816,7 @@ operation pageChimes {
     errors: [
         pageChimes400
         pageChimes401
+        pageChimes403
         pageChimes422
         pageChimes503
     ]
@@ -3740,8 +3851,10 @@ operation pageCustomers {
     errors: [
         pageCustomers400
         pageCustomers401
+        pageCustomers403
         pageCustomers422
         pageCustomers500
+        pageCustomers503
     ]
 }
 
@@ -3774,6 +3887,7 @@ operation pageFileLinks {
     errors: [
         pageFileLinks400
         pageFileLinks401
+        pageFileLinks403
         pageFileLinks503
     ]
 }
@@ -3807,6 +3921,7 @@ operation pageFiles {
     errors: [
         pageFiles400
         pageFiles401
+        pageFiles403
         pageFiles503
     ]
 }
@@ -3840,7 +3955,9 @@ operation pageFinancialAccounts {
     errors: [
         pageFinancialAccounts400
         pageFinancialAccounts401
+        pageFinancialAccounts403
         pageFinancialAccounts500
+        pageFinancialAccounts503
     ]
 }
 
@@ -3876,7 +3993,9 @@ operation pageMessageTemplates {
     errors: [
         pageMessageTemplates400
         pageMessageTemplates401
+        pageMessageTemplates403
         pageMessageTemplates404
+        pageMessageTemplates503
     ]
 }
 
@@ -3955,6 +4074,7 @@ operation pageOrders {
     errors: [
         pageOrders400
         pageOrders401
+        pageOrders403
         pageOrders500
         pageOrders503
     ]
@@ -4014,7 +4134,9 @@ operation pagePaymentMethods {
     errors: [
         pagePaymentMethods400
         pagePaymentMethods401
+        pagePaymentMethods403
         pagePaymentMethods422
+        pagePaymentMethods503
     ]
 }
 
@@ -4047,7 +4169,9 @@ operation pagePayouts {
     errors: [
         pagePayouts400
         pagePayouts401
+        pagePayouts403
         pagePayouts500
+        pagePayouts503
     ]
 }
 
@@ -4104,7 +4228,9 @@ operation pagePrices {
     errors: [
         pagePrices400
         pagePrices401
+        pagePrices403
         pagePrices422
+        pagePrices503
     ]
 }
 
@@ -4140,7 +4266,9 @@ operation pageProducts {
     errors: [
         pageProducts400
         pageProducts401
+        pageProducts403
         pageProducts422
+        pageProducts503
     ]
 }
 
@@ -4177,8 +4305,10 @@ operation pagePurchaseIntents {
     errors: [
         pagePurchaseIntents400
         pagePurchaseIntents401
+        pagePurchaseIntents403
         pagePurchaseIntents404
         pagePurchaseIntents500
+        pagePurchaseIntents503
     ]
 }
 
@@ -4211,6 +4341,7 @@ operation pageRefunds {
     errors: [
         pageRefunds400
         pageRefunds401
+        pageRefunds403
         pageRefunds500
         pageRefunds503
     ]
@@ -4263,6 +4394,7 @@ operation pageUploadRequests {
     errors: [
         pageUploadRequests400
         pageUploadRequests401
+        pageUploadRequests403
         pageUploadRequests503
     ]
 }
@@ -4367,6 +4499,7 @@ operation payOrder {
     errors: [
         payOrder400
         payOrder401
+        payOrder403
         payOrder409
         payOrder500
         payOrder503
@@ -4408,6 +4541,7 @@ operation publishMessageTemplate {
     errors: [
         publishMessageTemplate400
         publishMessageTemplate401
+        publishMessageTemplate403
         publishMessageTemplate404
         publishMessageTemplate409
         publishMessageTemplate503
@@ -4451,7 +4585,9 @@ operation publishProduct {
     errors: [
         publishProduct400
         publishProduct401
+        publishProduct403
         publishProduct422
+        publishProduct503
     ]
 }
 
@@ -4486,6 +4622,7 @@ operation reconcileFileReferences {
     errors: [
         reconcileFileReferences400
         reconcileFileReferences401
+        reconcileFileReferences403
         reconcileFileReferences409
         reconcileFileReferences422
         reconcileFileReferences503
@@ -4521,7 +4658,9 @@ operation reconnectFinancialAccount {
     errors: [
         reconnectFinancialAccount400
         reconnectFinancialAccount401
+        reconnectFinancialAccount403
         reconnectFinancialAccount500
+        reconnectFinancialAccount503
     ]
 }
 
@@ -4554,8 +4693,10 @@ operation renderMessageTemplatePreview {
     errors: [
         renderMessageTemplatePreview400
         renderMessageTemplatePreview401
+        renderMessageTemplatePreview403
         renderMessageTemplatePreview404
         renderMessageTemplatePreview409
+        renderMessageTemplatePreview503
     ]
 }
 
@@ -4626,6 +4767,7 @@ operation requestConfirmation {
     errors: [
         requestConfirmation400
         requestConfirmation401
+        requestConfirmation403
         requestConfirmation500
         requestConfirmation503
     ]
@@ -4660,6 +4802,7 @@ operation reviewUploadRequestAttempt {
     errors: [
         reviewUploadRequestAttempt400
         reviewUploadRequestAttempt401
+        reviewUploadRequestAttempt403
         reviewUploadRequestAttempt404
         reviewUploadRequestAttempt409
         reviewUploadRequestAttempt503
@@ -4695,6 +4838,7 @@ operation revokeFileLink {
     errors: [
         revokeFileLink400
         revokeFileLink401
+        revokeFileLink403
         revokeFileLink404
         revokeFileLink503
     ]
@@ -4741,6 +4885,7 @@ operation scheduleChime {
     errors: [
         scheduleChime400
         scheduleChime401
+        scheduleChime403
         scheduleChime404
         scheduleChime409
         scheduleChime422
@@ -4794,7 +4939,9 @@ operation schedulePayout {
     errors: [
         schedulePayout400
         schedulePayout401
+        schedulePayout403
         schedulePayout500
+        schedulePayout503
     ]
 }
 
@@ -4839,6 +4986,7 @@ operation searchCustomers {
     errors: [
         searchCustomers400
         searchCustomers401
+        searchCustomers403
         searchCustomers503
     ]
 }
@@ -4884,6 +5032,7 @@ operation searchFinancialAccounts {
     errors: [
         searchFinancialAccounts400
         searchFinancialAccounts401
+        searchFinancialAccounts403
         searchFinancialAccounts503
     ]
 }
@@ -4929,6 +5078,7 @@ operation searchOrders {
     errors: [
         searchOrders400
         searchOrders401
+        searchOrders403
         searchOrders503
     ]
 }
@@ -4974,6 +5124,7 @@ operation searchPayouts {
     errors: [
         searchPayouts400
         searchPayouts401
+        searchPayouts403
         searchPayouts503
     ]
 }
@@ -5020,6 +5171,7 @@ operation searchProducts {
     errors: [
         searchProducts400
         searchProducts401
+        searchProducts403
         searchProducts503
     ]
 }
@@ -5114,6 +5266,7 @@ operation sendChime {
     errors: [
         sendChime400
         sendChime401
+        sendChime403
         sendChime404
         sendChime409
         sendChime422
@@ -5173,6 +5326,7 @@ operation sendOrderInvoice {
     errors: [
         sendOrderInvoice400
         sendOrderInvoice401
+        sendOrderInvoice403
         sendOrderInvoice500
         sendOrderInvoice503
     ]
@@ -5227,6 +5381,7 @@ operation sendOrderReceipt {
     errors: [
         sendOrderReceipt400
         sendOrderReceipt401
+        sendOrderReceipt403
         sendOrderReceipt500
         sendOrderReceipt503
     ]
@@ -5376,7 +5531,9 @@ operation setPayoutDestinations {
     errors: [
         setPayoutDestinations400
         setPayoutDestinations401
+        setPayoutDestinations403
         setPayoutDestinations500
+        setPayoutDestinations503
     ]
 }
 
@@ -5422,6 +5579,7 @@ operation streamFileContents {
     errors: [
         streamFileContents400
         streamFileContents401
+        streamFileContents403
         streamFileContents404
         streamFileContents422
         streamFileContents424
@@ -5472,7 +5630,9 @@ operation tokenizePaymentMethod {
     errors: [
         tokenizePaymentMethod400
         tokenizePaymentMethod401
+        tokenizePaymentMethod403
         tokenizePaymentMethod422
+        tokenizePaymentMethod503
     ]
 }
 
@@ -5508,7 +5668,9 @@ operation unarchivePaymentMethod {
     errors: [
         unarchivePaymentMethod400
         unarchivePaymentMethod401
+        unarchivePaymentMethod403
         unarchivePaymentMethod404
+        unarchivePaymentMethod503
     ]
 }
 
@@ -5549,7 +5711,9 @@ operation unpublishProduct {
     errors: [
         unpublishProduct400
         unpublishProduct401
+        unpublishProduct403
         unpublishProduct422
+        unpublishProduct503
     ]
 }
 
@@ -5658,8 +5822,10 @@ operation updateCustomer {
     errors: [
         updateCustomer400
         updateCustomer401
+        updateCustomer403
         updateCustomer422
         updateCustomer500
+        updateCustomer503
     ]
 }
 
@@ -5712,7 +5878,9 @@ operation updateFinancialAccount {
     errors: [
         updateFinancialAccount400
         updateFinancialAccount401
+        updateFinancialAccount403
         updateFinancialAccount500
+        updateFinancialAccount503
     ]
 }
 
@@ -5783,6 +5951,7 @@ operation updateMessageTemplate {
     errors: [
         updateMessageTemplate400
         updateMessageTemplate401
+        updateMessageTemplate403
         updateMessageTemplate404
         updateMessageTemplate409
         updateMessageTemplate503
@@ -6042,6 +6211,8 @@ operation updateOrder {
     errors: [
         updateOrder400
         updateOrder401
+        updateOrder403
+        updateOrder503
     ]
 }
 
@@ -6125,7 +6296,9 @@ operation updatePaymentMethod {
     errors: [
         updatePaymentMethod400
         updatePaymentMethod401
+        updatePaymentMethod403
         updatePaymentMethod404
+        updatePaymentMethod503
     ]
 }
 
@@ -6169,7 +6342,9 @@ operation updatePrice {
     errors: [
         updatePrice400
         updatePrice401
+        updatePrice403
         updatePrice422
+        updatePrice503
     ]
 }
 
@@ -6239,7 +6414,9 @@ operation updateProduct {
     errors: [
         updateProduct400
         updateProduct401
+        updateProduct403
         updateProduct422
+        updateProduct503
     ]
 }
 
@@ -6288,8 +6465,10 @@ operation updatePurchaseIntent {
     errors: [
         updatePurchaseIntent400
         updatePurchaseIntent401
+        updatePurchaseIntent403
         updatePurchaseIntent404
         updatePurchaseIntent500
+        updatePurchaseIntent503
     ]
 }
 
@@ -6372,7 +6551,9 @@ operation verifyOTP {
     errors: [
         verifyOTP400
         verifyOTP401
+        verifyOTP403
         verifyOTP422
+        verifyOTP503
     ]
 }
 
@@ -6557,6 +6738,22 @@ structure activatePaymentMethod401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure activatePaymentMethod403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure activatePaymentMethod404 {
     @httpPayload
@@ -6574,7 +6771,34 @@ structure activatePaymentMethod404 {
 
 structure activatePaymentMethod404body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure activatePaymentMethod503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure activatePaymentMethodInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying activation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -6752,6 +6976,22 @@ structure activatePrice401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure activatePrice403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure activatePrice422 {
     @httpPayload
@@ -6821,7 +7061,34 @@ structure activatePrice422bodyallOf1oneOfalt3 {
     url: activatePrice422bodyallOf1oneOfalt3url
 }
 
+@error("server")
+@httpError(503)
+structure activatePrice503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure activatePriceInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -6999,6 +7266,22 @@ structure addProductPrice401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure addProductPrice403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure addProductPrice422 {
     @httpPayload
@@ -7081,7 +7364,34 @@ structure addProductPrice422bodyallOf1oneOfalt4 {
     url: addProductPrice422bodyallOf1oneOfalt4url
 }
 
+@error("server")
+@httpError(503)
+structure addProductPrice503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure addProductPriceInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -7259,6 +7569,22 @@ structure archiveMessageTemplate401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure archiveMessageTemplate403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure archiveMessageTemplate404 {
     @httpPayload
@@ -7312,61 +7638,72 @@ structure archiveMessageTemplate503 {
     Retry_After: String
 }
 
-structure archiveMessageTemplate503body with [ErrorEnvelope] {}
+structure archiveMessageTemplate503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure archiveMessageTemplate503bodyallOf1erroroneOfalt0 {
+structure archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: archiveMessageTemplate503bodyallOf1erroroneOfalt0cause
+    cause: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: archiveMessageTemplate503bodyallOf1erroroneOfalt0code
+    code: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: archiveMessageTemplate503bodyallOf1erroroneOfalt0fixCode
+    fix_code: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: archiveMessageTemplate503bodyallOf1erroroneOfalt0type
+    type: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: archiveMessageTemplate503bodyallOf1erroroneOfalt0url
+    url: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure archiveMessageTemplate503bodyallOf1erroroneOfalt1 {
+structure archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: archiveMessageTemplate503bodyallOf1erroroneOfalt1cause
+    cause: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: archiveMessageTemplate503bodyallOf1erroroneOfalt1code
+    code: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: archiveMessageTemplate503bodyallOf1erroroneOfalt1fixCode
+    fix_code: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: archiveMessageTemplate503bodyallOf1erroroneOfalt1type
+    type: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: archiveMessageTemplate503bodyallOf1erroroneOfalt1url
+    url: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure archiveMessageTemplate503bodyallOf1erroroneOfalt2 {
+structure archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: archiveMessageTemplate503bodyallOf1erroroneOfalt2cause
+    cause: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: archiveMessageTemplate503bodyallOf1erroroneOfalt2code
+    code: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: archiveMessageTemplate503bodyallOf1erroroneOfalt2fixCode
+    fix_code: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: archiveMessageTemplate503bodyallOf1erroroneOfalt2type
+    type: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: archiveMessageTemplate503bodyallOf1erroroneOfalt2url
+    url: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure archiveMessageTemplate503bodyallOf1erroroneOfalt3 {
+structure archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: archiveMessageTemplate503bodyallOf1erroroneOfalt3cause
+    cause: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: archiveMessageTemplate503bodyallOf1erroroneOfalt3code
+    code: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: archiveMessageTemplate503bodyallOf1erroroneOfalt3fixCode
+    fix_code: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: archiveMessageTemplate503bodyallOf1erroroneOfalt3type
+    type: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: archiveMessageTemplate503bodyallOf1erroroneOfalt3url
+    url: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure archiveMessageTemplateInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -7557,6 +7894,22 @@ structure archivePaymentMethod401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure archivePaymentMethod403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure archivePaymentMethod404 {
     @httpPayload
@@ -7574,7 +7927,34 @@ structure archivePaymentMethod404 {
 
 structure archivePaymentMethod404body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure archivePaymentMethod503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure archivePaymentMethodInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying archival twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -7752,6 +8132,22 @@ structure archivePrice401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure archivePrice403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure archivePrice422 {
     @httpPayload
@@ -7821,7 +8217,34 @@ structure archivePrice422bodyallOf1oneOfalt3 {
     url: archivePrice422bodyallOf1oneOfalt3url
 }
 
+@error("server")
+@httpError(503)
+structure archivePrice503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure archivePriceInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without archiving the price twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -7999,6 +8422,22 @@ structure archiveProduct401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure archiveProduct403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure archiveProduct422 {
     @httpPayload
@@ -8068,7 +8507,34 @@ structure archiveProduct422bodyallOf1oneOfalt3 {
     url: archiveProduct422bodyallOf1oneOfalt3url
 }
 
+@error("server")
+@httpError(503)
+structure archiveProduct503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure archiveProductInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -8259,6 +8725,22 @@ structure broadcastChime401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure broadcastChime403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure broadcastChime404 {
     @httpPayload
@@ -8418,61 +8900,72 @@ structure broadcastChime503 {
     Retry_After: String
 }
 
-structure broadcastChime503body with [ErrorEnvelope] {}
+structure broadcastChime503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure broadcastChime503bodyallOf1erroroneOfalt0 {
+structure broadcastChime503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: broadcastChime503bodyallOf1erroroneOfalt0cause
+    cause: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: broadcastChime503bodyallOf1erroroneOfalt0code
+    code: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: broadcastChime503bodyallOf1erroroneOfalt0fixCode
+    fix_code: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: broadcastChime503bodyallOf1erroroneOfalt0type
+    type: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: broadcastChime503bodyallOf1erroroneOfalt0url
+    url: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure broadcastChime503bodyallOf1erroroneOfalt1 {
+structure broadcastChime503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: broadcastChime503bodyallOf1erroroneOfalt1cause
+    cause: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: broadcastChime503bodyallOf1erroroneOfalt1code
+    code: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: broadcastChime503bodyallOf1erroroneOfalt1fixCode
+    fix_code: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: broadcastChime503bodyallOf1erroroneOfalt1type
+    type: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: broadcastChime503bodyallOf1erroroneOfalt1url
+    url: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure broadcastChime503bodyallOf1erroroneOfalt2 {
+structure broadcastChime503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: broadcastChime503bodyallOf1erroroneOfalt2cause
+    cause: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: broadcastChime503bodyallOf1erroroneOfalt2code
+    code: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: broadcastChime503bodyallOf1erroroneOfalt2fixCode
+    fix_code: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: broadcastChime503bodyallOf1erroroneOfalt2type
+    type: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: broadcastChime503bodyallOf1erroroneOfalt2url
+    url: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure broadcastChime503bodyallOf1erroroneOfalt3 {
+structure broadcastChime503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: broadcastChime503bodyallOf1erroroneOfalt3cause
+    cause: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: broadcastChime503bodyallOf1erroroneOfalt3code
+    code: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: broadcastChime503bodyallOf1erroroneOfalt3fixCode
+    fix_code: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: broadcastChime503bodyallOf1erroroneOfalt3type
+    type: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: broadcastChime503bodyallOf1erroroneOfalt3url
+    url: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure broadcastChimeInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -8650,6 +9143,22 @@ structure cancelBroadcast401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure cancelBroadcast403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure cancelBroadcast422 {
     @httpPayload
@@ -8732,7 +9241,34 @@ structure cancelBroadcast422bodyallOf1erroroneOfalt4 {
     url: cancelBroadcast422bodyallOf1erroroneOfalt4url
 }
 
+@error("server")
+@httpError(503)
+structure cancelBroadcast503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure cancelBroadcastInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -8922,6 +9458,22 @@ structure cancelOrder401bodyallOf1oneOfalt1 {
     url: cancelOrder401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure cancelOrder403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure cancelOrder500 {
@@ -8940,7 +9492,34 @@ structure cancelOrder500 {
 
 structure cancelOrder500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure cancelOrder503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure cancelOrderInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without canceling the order twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -9121,6 +9700,22 @@ structure cancelPayout401bodyallOf1oneOfalt1 {
     url: cancelPayout401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure cancelPayout403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure cancelPayout500 {
@@ -9139,7 +9734,34 @@ structure cancelPayout500 {
 
 structure cancelPayout500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure cancelPayout503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure cancelPayoutInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -9334,6 +9956,22 @@ structure cancelPurchaseIntent401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure cancelPurchaseIntent403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure cancelPurchaseIntent404 {
     @httpPayload
@@ -9369,7 +10007,34 @@ structure cancelPurchaseIntent500 {
 
 structure cancelPurchaseIntent500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure cancelPurchaseIntent503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure cancelPurchaseIntentInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying cancellation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -9547,6 +10212,22 @@ structure cancelRefund401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure cancelRefund403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure cancelRefund404 {
     @httpPayload
@@ -9706,61 +10387,72 @@ structure cancelRefund503 {
     Retry_After: String
 }
 
-structure cancelRefund503body with [ErrorEnvelope] {}
+structure cancelRefund503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure cancelRefund503bodyallOf1erroroneOfalt0 {
+structure cancelRefund503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: cancelRefund503bodyallOf1erroroneOfalt0cause
+    cause: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: cancelRefund503bodyallOf1erroroneOfalt0code
+    code: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: cancelRefund503bodyallOf1erroroneOfalt0fixCode
+    fix_code: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: cancelRefund503bodyallOf1erroroneOfalt0type
+    type: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: cancelRefund503bodyallOf1erroroneOfalt0url
+    url: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure cancelRefund503bodyallOf1erroroneOfalt1 {
+structure cancelRefund503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: cancelRefund503bodyallOf1erroroneOfalt1cause
+    cause: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: cancelRefund503bodyallOf1erroroneOfalt1code
+    code: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: cancelRefund503bodyallOf1erroroneOfalt1fixCode
+    fix_code: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: cancelRefund503bodyallOf1erroroneOfalt1type
+    type: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: cancelRefund503bodyallOf1erroroneOfalt1url
+    url: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure cancelRefund503bodyallOf1erroroneOfalt2 {
+structure cancelRefund503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: cancelRefund503bodyallOf1erroroneOfalt2cause
+    cause: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: cancelRefund503bodyallOf1erroroneOfalt2code
+    code: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: cancelRefund503bodyallOf1erroroneOfalt2fixCode
+    fix_code: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: cancelRefund503bodyallOf1erroroneOfalt2type
+    type: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: cancelRefund503bodyallOf1erroroneOfalt2url
+    url: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure cancelRefund503bodyallOf1erroroneOfalt3 {
+structure cancelRefund503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: cancelRefund503bodyallOf1erroroneOfalt3cause
+    cause: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: cancelRefund503bodyallOf1erroroneOfalt3code
+    code: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: cancelRefund503bodyallOf1erroroneOfalt3fixCode
+    fix_code: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: cancelRefund503bodyallOf1erroroneOfalt3type
+    type: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: cancelRefund503bodyallOf1erroroneOfalt3url
+    url: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure cancelRefundInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -9938,6 +10630,22 @@ structure cancelSchedule401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure cancelSchedule403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure cancelSchedule422 {
     @httpPayload
@@ -10020,7 +10728,34 @@ structure cancelSchedule422bodyallOf1erroroneOfalt4 {
     url: cancelSchedule422bodyallOf1erroroneOfalt4url
 }
 
+@error("server")
+@httpError(503)
+structure cancelSchedule503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure cancelScheduleInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -10252,6 +10987,22 @@ structure cancelUploadRequest401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure cancelUploadRequest403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure cancelUploadRequest404 {
     @httpPayload
@@ -10390,12 +11141,12 @@ structure cancelUploadRequest503 {
     Retry_After: String
 }
 
-structure cancelUploadRequest503body with [
+structure cancelUploadRequest503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply cancelUploadRequest503body$message {
+apply cancelUploadRequest503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -10404,7 +11155,7 @@ apply cancelUploadRequest503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply cancelUploadRequest503body$detail {
+apply cancelUploadRequest503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -10413,78 +11164,89 @@ apply cancelUploadRequest503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply cancelUploadRequest503body$type @required
+apply cancelUploadRequest503bodyoneOfalt0$type @required
 
-apply cancelUploadRequest503body$code @required
+apply cancelUploadRequest503bodyoneOfalt0$code @required
 
-apply cancelUploadRequest503body$url @required
+apply cancelUploadRequest503bodyoneOfalt0$url @required
 
-structure cancelUploadRequest503bodyallOf1oneOfalt0 {
+structure cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: cancelUploadRequest503bodyallOf1oneOfalt0cause
+    cause: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: cancelUploadRequest503bodyallOf1oneOfalt0code
+    code: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: cancelUploadRequest503bodyallOf1oneOfalt0fixCode
+    fix_code: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: cancelUploadRequest503bodyallOf1oneOfalt0type
+    type: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: cancelUploadRequest503bodyallOf1oneOfalt0url
+    url: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure cancelUploadRequest503bodyallOf1oneOfalt1 {
+structure cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: cancelUploadRequest503bodyallOf1oneOfalt1cause
+    cause: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: cancelUploadRequest503bodyallOf1oneOfalt1code
+    code: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: cancelUploadRequest503bodyallOf1oneOfalt1fixCode
+    fix_code: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: cancelUploadRequest503bodyallOf1oneOfalt1type
+    type: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: cancelUploadRequest503bodyallOf1oneOfalt1url
+    url: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure cancelUploadRequest503bodyallOf1oneOfalt2 {
+structure cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: cancelUploadRequest503bodyallOf1oneOfalt2cause
+    cause: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: cancelUploadRequest503bodyallOf1oneOfalt2code
+    code: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: cancelUploadRequest503bodyallOf1oneOfalt2fixCode
+    fix_code: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: cancelUploadRequest503bodyallOf1oneOfalt2type
+    type: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: cancelUploadRequest503bodyallOf1oneOfalt2url
+    url: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt2url
 }
 
-structure cancelUploadRequest503bodyallOf1oneOfalt3 {
+structure cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt3 {
     @required
-    cause: cancelUploadRequest503bodyallOf1oneOfalt3cause
+    cause: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt3cause
     @required
-    code: cancelUploadRequest503bodyallOf1oneOfalt3code
+    code: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt3code
     @required
-    fix_code: cancelUploadRequest503bodyallOf1oneOfalt3fixCode
+    fix_code: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt3fixCode
     @required
-    type: cancelUploadRequest503bodyallOf1oneOfalt3type
+    type: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt3type
     @required
-    url: cancelUploadRequest503bodyallOf1oneOfalt3url
+    url: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt3url
 }
 
-structure cancelUploadRequest503bodyallOf1oneOfalt4 {
+structure cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4 {
     @required
-    cause: cancelUploadRequest503bodyallOf1oneOfalt4cause
+    cause: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4cause
     @required
-    code: cancelUploadRequest503bodyallOf1oneOfalt4code
+    code: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4code
     @required
-    fix_code: cancelUploadRequest503bodyallOf1oneOfalt4fixCode
+    fix_code: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4fixCode
     @required
-    type: cancelUploadRequest503bodyallOf1oneOfalt4type
+    type: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4type
     @required
-    url: cancelUploadRequest503bodyallOf1oneOfalt4url
+    url: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4url
 }
 
 structure cancelUploadRequestInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -10675,6 +11437,22 @@ structure completeOrder401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure completeOrder403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(409)
 structure completeOrder409 {
     @httpPayload
@@ -10736,7 +11514,34 @@ structure completeOrder500 {
 
 structure completeOrder500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure completeOrder503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure completeOrderInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without completing the order twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -10999,6 +11804,50 @@ structure ApplicationCapabilityRequirement {
 structure ApplicationCapabilityRequirements {
     @required
     currently_due: ApplicationCapabilityRequirementscurrentlyDue
+}
+
+structure ApplicationContextForbiddenError {
+    @required
+    message: ApplicationContextForbiddenErrormessage
+    @required
+    detail: ApplicationContextForbiddenErrordetail
+    @required
+    cause: ApplicationContextForbiddenErrorcause
+    @required
+    code: ApplicationContextForbiddenErrorcode
+    @required
+    fix_code: ApplicationContextForbiddenErrorfixCode
+    @required
+    type: ApplicationContextForbiddenErrortype
+    @required
+    url: ApplicationContextForbiddenErrorurl
+}
+
+structure ApplicationContextForbiddenErrorEnvelope {
+    @required
+    error: ApplicationContextForbiddenError
+}
+
+structure ApplicationContextUnavailableError {
+    @required
+    message: ApplicationContextUnavailableErrormessage
+    @required
+    detail: ApplicationContextUnavailableErrordetail
+    @required
+    cause: ApplicationContextUnavailableErrorcause
+    @required
+    code: ApplicationContextUnavailableErrorcode
+    @required
+    fix_code: ApplicationContextUnavailableErrorfixCode
+    @required
+    type: ApplicationContextUnavailableErrortype
+    @required
+    url: ApplicationContextUnavailableErrorurl
+}
+
+structure ApplicationContextUnavailableErrorEnvelope {
+    @required
+    error: ApplicationContextUnavailableError
 }
 
 /// Immutable operating policy snapshot applied to the application.
@@ -30875,6 +31724,68 @@ structure SecretKeyPage {
     keys: SecretKeyPagekeys
 }
 
+/// Public attribution for an authentication performed by one application for another.
+structure SecretKeyUsageDelegation {
+    /// Application whose credential authorized the request.
+    @dataExamples([
+    {
+        "json": "app_parentExample7Q2m9K4v"
+    }
+])
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    actor_app_id: String
+    /// Application whose resources were selected for the request.
+    @dataExamples([
+    {
+        "json": "app_childExample8R3n5L6w"
+    }
+])
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    subject_app_id: String
+    /// Public application relationship used to authorize the request.
+    @dataExamples([
+    {
+        "json": "apprel_example2xC7k9gK5yQnZ4w8"
+    }
+])
+    @length(
+        min: 8
+        max: 135
+    )
+    @pattern("^apprel_[A-Za-z0-9]+$")
+    relationship_id: String
+    /// Stable public identifier for the authorization decision.
+    @dataExamples([
+    {
+        "json": "pad_0123456789abcdef01234567"
+    }
+])
+    @length(
+        min: 1
+        max: 128
+    )
+    decision_id: String
+    /// Public API route authorized for the delegated request.
+    @dataExamples([
+    {
+        "json": "/orders/lookup"
+    }
+])
+    @length(
+        min: 1
+        max: 256
+    )
+    route: String
+}
+
 @simileConstraints(
 [
         {
@@ -30957,11 +31868,23 @@ structure SecretKeyUsageRow {
     @pattern("^sk_")
     @required
     secret_key_id: String
+    /// Request identifier associated with this authentication outcome, when recorded.
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @length(
+        min: 1
+        max: 256
+    )
+    request_id: String
     @required
     @timestampFormat("date-time")
     occurred_at: Timestamp
     @required
     auth_result: SecretKeyUsageRowauthResult
+    delegation: SecretKeyUsageDelegation
 }
 
 /// Request to send a chime to a recipient.
@@ -33705,6 +34628,22 @@ structure confirmPayment401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure confirmPayment403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(409)
 structure confirmPayment409 {
     @httpPayload
@@ -33802,61 +34741,72 @@ structure confirmPayment503 {
     Retry_After: String
 }
 
-structure confirmPayment503body with [OrderErrorResponse] {}
+structure confirmPayment503bodyoneOfalt0 with [OrderErrorResponse] {}
 
-structure confirmPayment503bodyallOf1erroroneOfalt0 {
+structure confirmPayment503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: confirmPayment503bodyallOf1erroroneOfalt0cause
+    cause: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: confirmPayment503bodyallOf1erroroneOfalt0code
+    code: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: confirmPayment503bodyallOf1erroroneOfalt0fixCode
+    fix_code: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: confirmPayment503bodyallOf1erroroneOfalt0type
+    type: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: confirmPayment503bodyallOf1erroroneOfalt0url
+    url: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure confirmPayment503bodyallOf1erroroneOfalt1 {
+structure confirmPayment503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: confirmPayment503bodyallOf1erroroneOfalt1cause
+    cause: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: confirmPayment503bodyallOf1erroroneOfalt1code
+    code: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: confirmPayment503bodyallOf1erroroneOfalt1fixCode
+    fix_code: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: confirmPayment503bodyallOf1erroroneOfalt1type
+    type: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: confirmPayment503bodyallOf1erroroneOfalt1url
+    url: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure confirmPayment503bodyallOf1erroroneOfalt2 {
+structure confirmPayment503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: confirmPayment503bodyallOf1erroroneOfalt2cause
+    cause: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: confirmPayment503bodyallOf1erroroneOfalt2code
+    code: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: confirmPayment503bodyallOf1erroroneOfalt2fixCode
+    fix_code: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: confirmPayment503bodyallOf1erroroneOfalt2type
+    type: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: confirmPayment503bodyallOf1erroroneOfalt2url
+    url: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure confirmPayment503bodyallOf1erroroneOfalt3 {
+structure confirmPayment503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: confirmPayment503bodyallOf1erroroneOfalt3cause
+    cause: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: confirmPayment503bodyallOf1erroroneOfalt3code
+    code: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: confirmPayment503bodyallOf1erroroneOfalt3fixCode
+    fix_code: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: confirmPayment503bodyallOf1erroroneOfalt3type
+    type: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: confirmPayment503bodyallOf1erroroneOfalt3url
+    url: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure confirmPaymentInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without confirming the payment twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -34033,6 +34983,22 @@ structure connectFinancialAccount401bodyallOf1oneOfalt1 {
     url: connectFinancialAccount401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure connectFinancialAccount403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure connectFinancialAccount500 {
@@ -34067,48 +35033,59 @@ structure connectFinancialAccount503 {
     X_Request_Id: String
 }
 
-structure connectFinancialAccount503body with [ErrorMixin] {}
+structure connectFinancialAccount503bodyoneOfalt0 with [ErrorMixin] {}
 
-structure connectFinancialAccount503bodyallOf1oneOfalt0 {
+structure connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: connectFinancialAccount503bodyallOf1oneOfalt0cause
+    cause: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: connectFinancialAccount503bodyallOf1oneOfalt0code
+    code: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: connectFinancialAccount503bodyallOf1oneOfalt0fixCode
+    fix_code: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: connectFinancialAccount503bodyallOf1oneOfalt0type
+    type: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: connectFinancialAccount503bodyallOf1oneOfalt0url
+    url: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure connectFinancialAccount503bodyallOf1oneOfalt1 {
+structure connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: connectFinancialAccount503bodyallOf1oneOfalt1cause
+    cause: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: connectFinancialAccount503bodyallOf1oneOfalt1code
+    code: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: connectFinancialAccount503bodyallOf1oneOfalt1fixCode
+    fix_code: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: connectFinancialAccount503bodyallOf1oneOfalt1type
+    type: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: connectFinancialAccount503bodyallOf1oneOfalt1url
+    url: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure connectFinancialAccount503bodyallOf1oneOfalt2 {
+structure connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: connectFinancialAccount503bodyallOf1oneOfalt2cause
+    cause: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: connectFinancialAccount503bodyallOf1oneOfalt2code
+    code: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: connectFinancialAccount503bodyallOf1oneOfalt2fixCode
+    fix_code: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: connectFinancialAccount503bodyallOf1oneOfalt2type
+    type: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: connectFinancialAccount503bodyallOf1oneOfalt2url
+    url: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt2url
 }
 
 structure connectFinancialAccountInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -34525,6 +35502,22 @@ structure createCustomer401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure createCustomer403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure createCustomer422 {
     @httpPayload
@@ -34586,7 +35579,34 @@ structure createCustomer500 {
 
 structure createCustomer500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure createCustomer503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure createCustomerInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -34805,6 +35825,22 @@ structure createFile401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure createFile403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(409)
 structure createFile409 {
     @httpPayload
@@ -34898,12 +35934,12 @@ structure createFile503 {
     Retry_After: String
 }
 
-structure createFile503body with [
+structure createFile503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply createFile503body$message {
+apply createFile503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -34912,7 +35948,7 @@ apply createFile503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply createFile503body$detail {
+apply createFile503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -34921,52 +35957,63 @@ apply createFile503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply createFile503body$type @required
+apply createFile503bodyoneOfalt0$type @required
 
-apply createFile503body$code @required
+apply createFile503bodyoneOfalt0$code @required
 
-apply createFile503body$url @required
+apply createFile503bodyoneOfalt0$url @required
 
-structure createFile503bodyallOf1oneOfalt0 {
+structure createFile503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: createFile503bodyallOf1oneOfalt0cause
+    cause: createFile503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: createFile503bodyallOf1oneOfalt0code
+    code: createFile503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: createFile503bodyallOf1oneOfalt0fixCode
+    fix_code: createFile503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: createFile503bodyallOf1oneOfalt0type
+    type: createFile503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: createFile503bodyallOf1oneOfalt0url
+    url: createFile503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure createFile503bodyallOf1oneOfalt1 {
+structure createFile503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: createFile503bodyallOf1oneOfalt1cause
+    cause: createFile503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: createFile503bodyallOf1oneOfalt1code
+    code: createFile503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: createFile503bodyallOf1oneOfalt1fixCode
+    fix_code: createFile503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: createFile503bodyallOf1oneOfalt1type
+    type: createFile503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: createFile503bodyallOf1oneOfalt1url
+    url: createFile503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure createFile503bodyallOf1oneOfalt2 {
+structure createFile503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: createFile503bodyallOf1oneOfalt2cause
+    cause: createFile503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: createFile503bodyallOf1oneOfalt2code
+    code: createFile503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: createFile503bodyallOf1oneOfalt2fixCode
+    fix_code: createFile503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: createFile503bodyallOf1oneOfalt2type
+    type: createFile503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: createFile503bodyallOf1oneOfalt2url
+    url: createFile503bodyoneOfalt0allOf1oneOfalt2url
 }
 
 structure createFileInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -35198,6 +36245,22 @@ structure createFileLink401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure createFileLink403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure createFileLink404 {
     @httpPayload
@@ -35265,12 +36328,12 @@ structure createFileLink503 {
     Retry_After: String
 }
 
-structure createFileLink503body with [
+structure createFileLink503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply createFileLink503body$message {
+apply createFileLink503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -35279,7 +36342,7 @@ apply createFileLink503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply createFileLink503body$detail {
+apply createFileLink503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -35288,78 +36351,89 @@ apply createFileLink503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply createFileLink503body$type @required
+apply createFileLink503bodyoneOfalt0$type @required
 
-apply createFileLink503body$code @required
+apply createFileLink503bodyoneOfalt0$code @required
 
-apply createFileLink503body$url @required
+apply createFileLink503bodyoneOfalt0$url @required
 
-structure createFileLink503bodyallOf1oneOfalt0 {
+structure createFileLink503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: createFileLink503bodyallOf1oneOfalt0cause
+    cause: createFileLink503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: createFileLink503bodyallOf1oneOfalt0code
+    code: createFileLink503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: createFileLink503bodyallOf1oneOfalt0fixCode
+    fix_code: createFileLink503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: createFileLink503bodyallOf1oneOfalt0type
+    type: createFileLink503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: createFileLink503bodyallOf1oneOfalt0url
+    url: createFileLink503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure createFileLink503bodyallOf1oneOfalt1 {
+structure createFileLink503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: createFileLink503bodyallOf1oneOfalt1cause
+    cause: createFileLink503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: createFileLink503bodyallOf1oneOfalt1code
+    code: createFileLink503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: createFileLink503bodyallOf1oneOfalt1fixCode
+    fix_code: createFileLink503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: createFileLink503bodyallOf1oneOfalt1type
+    type: createFileLink503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: createFileLink503bodyallOf1oneOfalt1url
+    url: createFileLink503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure createFileLink503bodyallOf1oneOfalt2 {
+structure createFileLink503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: createFileLink503bodyallOf1oneOfalt2cause
+    cause: createFileLink503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: createFileLink503bodyallOf1oneOfalt2code
+    code: createFileLink503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: createFileLink503bodyallOf1oneOfalt2fixCode
+    fix_code: createFileLink503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: createFileLink503bodyallOf1oneOfalt2type
+    type: createFileLink503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: createFileLink503bodyallOf1oneOfalt2url
+    url: createFileLink503bodyoneOfalt0allOf1oneOfalt2url
 }
 
-structure createFileLink503bodyallOf1oneOfalt3 {
+structure createFileLink503bodyoneOfalt0allOf1oneOfalt3 {
     @required
-    cause: createFileLink503bodyallOf1oneOfalt3cause
+    cause: createFileLink503bodyoneOfalt0allOf1oneOfalt3cause
     @required
-    code: createFileLink503bodyallOf1oneOfalt3code
+    code: createFileLink503bodyoneOfalt0allOf1oneOfalt3code
     @required
-    fix_code: createFileLink503bodyallOf1oneOfalt3fixCode
+    fix_code: createFileLink503bodyoneOfalt0allOf1oneOfalt3fixCode
     @required
-    type: createFileLink503bodyallOf1oneOfalt3type
+    type: createFileLink503bodyoneOfalt0allOf1oneOfalt3type
     @required
-    url: createFileLink503bodyallOf1oneOfalt3url
+    url: createFileLink503bodyoneOfalt0allOf1oneOfalt3url
 }
 
-structure createFileLink503bodyallOf1oneOfalt4 {
+structure createFileLink503bodyoneOfalt0allOf1oneOfalt4 {
     @required
-    cause: createFileLink503bodyallOf1oneOfalt4cause
+    cause: createFileLink503bodyoneOfalt0allOf1oneOfalt4cause
     @required
-    code: createFileLink503bodyallOf1oneOfalt4code
+    code: createFileLink503bodyoneOfalt0allOf1oneOfalt4code
     @required
-    fix_code: createFileLink503bodyallOf1oneOfalt4fixCode
+    fix_code: createFileLink503bodyoneOfalt0allOf1oneOfalt4fixCode
     @required
-    type: createFileLink503bodyallOf1oneOfalt4type
+    type: createFileLink503bodyoneOfalt0allOf1oneOfalt4type
     @required
-    url: createFileLink503bodyallOf1oneOfalt4url
+    url: createFileLink503bodyoneOfalt0allOf1oneOfalt4url
 }
 
 structure createFileLinkInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -35536,6 +36610,22 @@ structure createFinancialAccount401bodyallOf1oneOfalt1 {
     url: createFinancialAccount401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure createFinancialAccount403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure createFinancialAccount500 {
@@ -35570,48 +36660,59 @@ structure createFinancialAccount503 {
     X_Request_Id: String
 }
 
-structure createFinancialAccount503body with [ErrorMixin] {}
+structure createFinancialAccount503bodyoneOfalt0 with [ErrorMixin] {}
 
-structure createFinancialAccount503bodyallOf1oneOfalt0 {
+structure createFinancialAccount503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: createFinancialAccount503bodyallOf1oneOfalt0cause
+    cause: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: createFinancialAccount503bodyallOf1oneOfalt0code
+    code: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: createFinancialAccount503bodyallOf1oneOfalt0fixCode
+    fix_code: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: createFinancialAccount503bodyallOf1oneOfalt0type
+    type: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: createFinancialAccount503bodyallOf1oneOfalt0url
+    url: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure createFinancialAccount503bodyallOf1oneOfalt1 {
+structure createFinancialAccount503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: createFinancialAccount503bodyallOf1oneOfalt1cause
+    cause: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: createFinancialAccount503bodyallOf1oneOfalt1code
+    code: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: createFinancialAccount503bodyallOf1oneOfalt1fixCode
+    fix_code: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: createFinancialAccount503bodyallOf1oneOfalt1type
+    type: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: createFinancialAccount503bodyallOf1oneOfalt1url
+    url: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure createFinancialAccount503bodyallOf1oneOfalt2 {
+structure createFinancialAccount503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: createFinancialAccount503bodyallOf1oneOfalt2cause
+    cause: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: createFinancialAccount503bodyallOf1oneOfalt2code
+    code: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: createFinancialAccount503bodyallOf1oneOfalt2fixCode
+    fix_code: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: createFinancialAccount503bodyallOf1oneOfalt2type
+    type: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: createFinancialAccount503bodyallOf1oneOfalt2url
+    url: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt2url
 }
 
 structure createFinancialAccountInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -35788,6 +36889,22 @@ structure createMessageTemplate401bodyallOf1erroroneOfalt1 {
     url: createMessageTemplate401bodyallOf1erroroneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure createMessageTemplate403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(503)
 structure createMessageTemplate503 {
@@ -35811,61 +36928,72 @@ structure createMessageTemplate503 {
     Retry_After: String
 }
 
-structure createMessageTemplate503body with [ErrorEnvelope] {}
+structure createMessageTemplate503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure createMessageTemplate503bodyallOf1erroroneOfalt0 {
+structure createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: createMessageTemplate503bodyallOf1erroroneOfalt0cause
+    cause: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: createMessageTemplate503bodyallOf1erroroneOfalt0code
+    code: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: createMessageTemplate503bodyallOf1erroroneOfalt0fixCode
+    fix_code: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: createMessageTemplate503bodyallOf1erroroneOfalt0type
+    type: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: createMessageTemplate503bodyallOf1erroroneOfalt0url
+    url: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure createMessageTemplate503bodyallOf1erroroneOfalt1 {
+structure createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: createMessageTemplate503bodyallOf1erroroneOfalt1cause
+    cause: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: createMessageTemplate503bodyallOf1erroroneOfalt1code
+    code: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: createMessageTemplate503bodyallOf1erroroneOfalt1fixCode
+    fix_code: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: createMessageTemplate503bodyallOf1erroroneOfalt1type
+    type: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: createMessageTemplate503bodyallOf1erroroneOfalt1url
+    url: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure createMessageTemplate503bodyallOf1erroroneOfalt2 {
+structure createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: createMessageTemplate503bodyallOf1erroroneOfalt2cause
+    cause: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: createMessageTemplate503bodyallOf1erroroneOfalt2code
+    code: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: createMessageTemplate503bodyallOf1erroroneOfalt2fixCode
+    fix_code: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: createMessageTemplate503bodyallOf1erroroneOfalt2type
+    type: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: createMessageTemplate503bodyallOf1erroroneOfalt2url
+    url: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure createMessageTemplate503bodyallOf1erroroneOfalt3 {
+structure createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: createMessageTemplate503bodyallOf1erroroneOfalt3cause
+    cause: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: createMessageTemplate503bodyallOf1erroroneOfalt3code
+    code: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: createMessageTemplate503bodyallOf1erroroneOfalt3fixCode
+    fix_code: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: createMessageTemplate503bodyallOf1erroroneOfalt3type
+    type: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: createMessageTemplate503bodyallOf1erroroneOfalt3url
+    url: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure createMessageTemplateInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -36481,6 +37609,22 @@ structure createOrder401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure createOrder403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(409)
 structure createOrder409 {
     @httpPayload
@@ -36578,61 +37722,72 @@ structure createOrder503 {
     Retry_After: String
 }
 
-structure createOrder503body with [ErrorMixin] {}
+structure createOrder503bodyoneOfalt0 with [ErrorMixin] {}
 
-structure createOrder503bodyallOf1oneOfalt0 {
+structure createOrder503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: createOrder503bodyallOf1oneOfalt0cause
+    cause: createOrder503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: createOrder503bodyallOf1oneOfalt0code
+    code: createOrder503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: createOrder503bodyallOf1oneOfalt0fixCode
+    fix_code: createOrder503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: createOrder503bodyallOf1oneOfalt0type
+    type: createOrder503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: createOrder503bodyallOf1oneOfalt0url
+    url: createOrder503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure createOrder503bodyallOf1oneOfalt1 {
+structure createOrder503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: createOrder503bodyallOf1oneOfalt1cause
+    cause: createOrder503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: createOrder503bodyallOf1oneOfalt1code
+    code: createOrder503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: createOrder503bodyallOf1oneOfalt1fixCode
+    fix_code: createOrder503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: createOrder503bodyallOf1oneOfalt1type
+    type: createOrder503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: createOrder503bodyallOf1oneOfalt1url
+    url: createOrder503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure createOrder503bodyallOf1oneOfalt2 {
+structure createOrder503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: createOrder503bodyallOf1oneOfalt2cause
+    cause: createOrder503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: createOrder503bodyallOf1oneOfalt2code
+    code: createOrder503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: createOrder503bodyallOf1oneOfalt2fixCode
+    fix_code: createOrder503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: createOrder503bodyallOf1oneOfalt2type
+    type: createOrder503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: createOrder503bodyallOf1oneOfalt2url
+    url: createOrder503bodyoneOfalt0allOf1oneOfalt2url
 }
 
-structure createOrder503bodyallOf1oneOfalt3 {
+structure createOrder503bodyoneOfalt0allOf1oneOfalt3 {
     @required
-    cause: createOrder503bodyallOf1oneOfalt3cause
+    cause: createOrder503bodyoneOfalt0allOf1oneOfalt3cause
     @required
-    code: createOrder503bodyallOf1oneOfalt3code
+    code: createOrder503bodyoneOfalt0allOf1oneOfalt3code
     @required
-    fix_code: createOrder503bodyallOf1oneOfalt3fixCode
+    fix_code: createOrder503bodyoneOfalt0allOf1oneOfalt3fixCode
     @required
-    type: createOrder503bodyallOf1oneOfalt3type
+    type: createOrder503bodyoneOfalt0allOf1oneOfalt3type
     @required
-    url: createOrder503bodyallOf1oneOfalt3url
+    url: createOrder503bodyoneOfalt0allOf1oneOfalt3url
 }
 
 structure createOrderInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -36807,6 +37962,22 @@ structure createPrice401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure createPrice403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure createPrice422 {
     @httpPayload
@@ -36876,7 +38047,34 @@ structure createPrice422bodyallOf1oneOfalt3 {
     url: createPrice422bodyallOf1oneOfalt3url
 }
 
+@error("server")
+@httpError(503)
+structure createPrice503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure createPriceInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -37054,6 +38252,22 @@ structure createProduct401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure createProduct403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure createProduct422 {
     @httpPayload
@@ -37110,7 +38324,34 @@ structure createProduct422bodyallOf1oneOfalt2 {
     url: createProduct422bodyallOf1oneOfalt2url
 }
 
+@error("server")
+@httpError(503)
+structure createProduct503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure createProductInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -37305,6 +38546,22 @@ structure createPurchaseIntent401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure createPurchaseIntent403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure createPurchaseIntent404 {
     @httpPayload
@@ -37340,7 +38597,34 @@ structure createPurchaseIntent500 {
 
 structure createPurchaseIntent500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure createPurchaseIntent503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure createPurchaseIntentInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without creating a duplicate Buy link.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -37531,6 +38815,22 @@ structure createRefund401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure createRefund403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(409)
 structure createRefund409 {
     @httpPayload
@@ -37659,61 +38959,72 @@ structure createRefund503 {
     Retry_After: String
 }
 
-structure createRefund503body with [ErrorEnvelope] {}
+structure createRefund503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure createRefund503bodyallOf1erroroneOfalt0 {
+structure createRefund503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: createRefund503bodyallOf1erroroneOfalt0cause
+    cause: createRefund503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: createRefund503bodyallOf1erroroneOfalt0code
+    code: createRefund503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: createRefund503bodyallOf1erroroneOfalt0fixCode
+    fix_code: createRefund503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: createRefund503bodyallOf1erroroneOfalt0type
+    type: createRefund503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: createRefund503bodyallOf1erroroneOfalt0url
+    url: createRefund503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure createRefund503bodyallOf1erroroneOfalt1 {
+structure createRefund503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: createRefund503bodyallOf1erroroneOfalt1cause
+    cause: createRefund503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: createRefund503bodyallOf1erroroneOfalt1code
+    code: createRefund503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: createRefund503bodyallOf1erroroneOfalt1fixCode
+    fix_code: createRefund503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: createRefund503bodyallOf1erroroneOfalt1type
+    type: createRefund503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: createRefund503bodyallOf1erroroneOfalt1url
+    url: createRefund503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure createRefund503bodyallOf1erroroneOfalt2 {
+structure createRefund503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: createRefund503bodyallOf1erroroneOfalt2cause
+    cause: createRefund503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: createRefund503bodyallOf1erroroneOfalt2code
+    code: createRefund503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: createRefund503bodyallOf1erroroneOfalt2fixCode
+    fix_code: createRefund503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: createRefund503bodyallOf1erroroneOfalt2type
+    type: createRefund503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: createRefund503bodyallOf1erroroneOfalt2url
+    url: createRefund503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure createRefund503bodyallOf1erroroneOfalt3 {
+structure createRefund503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: createRefund503bodyallOf1erroroneOfalt3cause
+    cause: createRefund503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: createRefund503bodyallOf1erroroneOfalt3code
+    code: createRefund503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: createRefund503bodyallOf1erroroneOfalt3fixCode
+    fix_code: createRefund503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: createRefund503bodyallOf1erroroneOfalt3type
+    type: createRefund503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: createRefund503bodyallOf1erroroneOfalt3url
+    url: createRefund503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure createRefundInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -37945,6 +39256,22 @@ structure createUploadRequest401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure createUploadRequest403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(409)
 structure createUploadRequest409 {
     @httpPayload
@@ -38051,12 +39378,12 @@ structure createUploadRequest503 {
     Retry_After: String
 }
 
-structure createUploadRequest503body with [
+structure createUploadRequest503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply createUploadRequest503body$message {
+apply createUploadRequest503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -38065,7 +39392,7 @@ apply createUploadRequest503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply createUploadRequest503body$detail {
+apply createUploadRequest503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -38074,78 +39401,89 @@ apply createUploadRequest503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply createUploadRequest503body$type @required
+apply createUploadRequest503bodyoneOfalt0$type @required
 
-apply createUploadRequest503body$code @required
+apply createUploadRequest503bodyoneOfalt0$code @required
 
-apply createUploadRequest503body$url @required
+apply createUploadRequest503bodyoneOfalt0$url @required
 
-structure createUploadRequest503bodyallOf1oneOfalt0 {
+structure createUploadRequest503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: createUploadRequest503bodyallOf1oneOfalt0cause
+    cause: createUploadRequest503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: createUploadRequest503bodyallOf1oneOfalt0code
+    code: createUploadRequest503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: createUploadRequest503bodyallOf1oneOfalt0fixCode
+    fix_code: createUploadRequest503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: createUploadRequest503bodyallOf1oneOfalt0type
+    type: createUploadRequest503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: createUploadRequest503bodyallOf1oneOfalt0url
+    url: createUploadRequest503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure createUploadRequest503bodyallOf1oneOfalt1 {
+structure createUploadRequest503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: createUploadRequest503bodyallOf1oneOfalt1cause
+    cause: createUploadRequest503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: createUploadRequest503bodyallOf1oneOfalt1code
+    code: createUploadRequest503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: createUploadRequest503bodyallOf1oneOfalt1fixCode
+    fix_code: createUploadRequest503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: createUploadRequest503bodyallOf1oneOfalt1type
+    type: createUploadRequest503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: createUploadRequest503bodyallOf1oneOfalt1url
+    url: createUploadRequest503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure createUploadRequest503bodyallOf1oneOfalt2 {
+structure createUploadRequest503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: createUploadRequest503bodyallOf1oneOfalt2cause
+    cause: createUploadRequest503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: createUploadRequest503bodyallOf1oneOfalt2code
+    code: createUploadRequest503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: createUploadRequest503bodyallOf1oneOfalt2fixCode
+    fix_code: createUploadRequest503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: createUploadRequest503bodyallOf1oneOfalt2type
+    type: createUploadRequest503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: createUploadRequest503bodyallOf1oneOfalt2url
+    url: createUploadRequest503bodyoneOfalt0allOf1oneOfalt2url
 }
 
-structure createUploadRequest503bodyallOf1oneOfalt3 {
+structure createUploadRequest503bodyoneOfalt0allOf1oneOfalt3 {
     @required
-    cause: createUploadRequest503bodyallOf1oneOfalt3cause
+    cause: createUploadRequest503bodyoneOfalt0allOf1oneOfalt3cause
     @required
-    code: createUploadRequest503bodyallOf1oneOfalt3code
+    code: createUploadRequest503bodyoneOfalt0allOf1oneOfalt3code
     @required
-    fix_code: createUploadRequest503bodyallOf1oneOfalt3fixCode
+    fix_code: createUploadRequest503bodyoneOfalt0allOf1oneOfalt3fixCode
     @required
-    type: createUploadRequest503bodyallOf1oneOfalt3type
+    type: createUploadRequest503bodyoneOfalt0allOf1oneOfalt3type
     @required
-    url: createUploadRequest503bodyallOf1oneOfalt3url
+    url: createUploadRequest503bodyoneOfalt0allOf1oneOfalt3url
 }
 
-structure createUploadRequest503bodyallOf1oneOfalt4 {
+structure createUploadRequest503bodyoneOfalt0allOf1oneOfalt4 {
     @required
-    cause: createUploadRequest503bodyallOf1oneOfalt4cause
+    cause: createUploadRequest503bodyoneOfalt0allOf1oneOfalt4cause
     @required
-    code: createUploadRequest503bodyallOf1oneOfalt4code
+    code: createUploadRequest503bodyoneOfalt0allOf1oneOfalt4code
     @required
-    fix_code: createUploadRequest503bodyallOf1oneOfalt4fixCode
+    fix_code: createUploadRequest503bodyoneOfalt0allOf1oneOfalt4fixCode
     @required
-    type: createUploadRequest503bodyallOf1oneOfalt4type
+    type: createUploadRequest503bodyoneOfalt0allOf1oneOfalt4type
     @required
-    url: createUploadRequest503bodyallOf1oneOfalt4url
+    url: createUploadRequest503bodyoneOfalt0allOf1oneOfalt4url
 }
 
 structure createUploadRequestInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -38323,6 +39661,22 @@ structure deactivatePrice401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure deactivatePrice403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure deactivatePrice422 {
     @httpPayload
@@ -38392,7 +39746,34 @@ structure deactivatePrice422bodyallOf1oneOfalt3 {
     url: deactivatePrice422bodyallOf1oneOfalt3url
 }
 
+@error("server")
+@httpError(503)
+structure deactivatePrice503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure deactivatePriceInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -38624,6 +40005,22 @@ structure deleteFile401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure deleteFile403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure deleteFile404 {
     @httpPayload
@@ -38762,12 +40159,12 @@ structure deleteFile503 {
     Retry_After: String
 }
 
-structure deleteFile503body with [
+structure deleteFile503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply deleteFile503body$message {
+apply deleteFile503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -38776,7 +40173,7 @@ apply deleteFile503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply deleteFile503body$detail {
+apply deleteFile503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -38785,78 +40182,89 @@ apply deleteFile503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply deleteFile503body$type @required
+apply deleteFile503bodyoneOfalt0$type @required
 
-apply deleteFile503body$code @required
+apply deleteFile503bodyoneOfalt0$code @required
 
-apply deleteFile503body$url @required
+apply deleteFile503bodyoneOfalt0$url @required
 
-structure deleteFile503bodyallOf1oneOfalt0 {
+structure deleteFile503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: deleteFile503bodyallOf1oneOfalt0cause
+    cause: deleteFile503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: deleteFile503bodyallOf1oneOfalt0code
+    code: deleteFile503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: deleteFile503bodyallOf1oneOfalt0fixCode
+    fix_code: deleteFile503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: deleteFile503bodyallOf1oneOfalt0type
+    type: deleteFile503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: deleteFile503bodyallOf1oneOfalt0url
+    url: deleteFile503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure deleteFile503bodyallOf1oneOfalt1 {
+structure deleteFile503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: deleteFile503bodyallOf1oneOfalt1cause
+    cause: deleteFile503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: deleteFile503bodyallOf1oneOfalt1code
+    code: deleteFile503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: deleteFile503bodyallOf1oneOfalt1fixCode
+    fix_code: deleteFile503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: deleteFile503bodyallOf1oneOfalt1type
+    type: deleteFile503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: deleteFile503bodyallOf1oneOfalt1url
+    url: deleteFile503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure deleteFile503bodyallOf1oneOfalt2 {
+structure deleteFile503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: deleteFile503bodyallOf1oneOfalt2cause
+    cause: deleteFile503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: deleteFile503bodyallOf1oneOfalt2code
+    code: deleteFile503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: deleteFile503bodyallOf1oneOfalt2fixCode
+    fix_code: deleteFile503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: deleteFile503bodyallOf1oneOfalt2type
+    type: deleteFile503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: deleteFile503bodyallOf1oneOfalt2url
+    url: deleteFile503bodyoneOfalt0allOf1oneOfalt2url
 }
 
-structure deleteFile503bodyallOf1oneOfalt3 {
+structure deleteFile503bodyoneOfalt0allOf1oneOfalt3 {
     @required
-    cause: deleteFile503bodyallOf1oneOfalt3cause
+    cause: deleteFile503bodyoneOfalt0allOf1oneOfalt3cause
     @required
-    code: deleteFile503bodyallOf1oneOfalt3code
+    code: deleteFile503bodyoneOfalt0allOf1oneOfalt3code
     @required
-    fix_code: deleteFile503bodyallOf1oneOfalt3fixCode
+    fix_code: deleteFile503bodyoneOfalt0allOf1oneOfalt3fixCode
     @required
-    type: deleteFile503bodyallOf1oneOfalt3type
+    type: deleteFile503bodyoneOfalt0allOf1oneOfalt3type
     @required
-    url: deleteFile503bodyallOf1oneOfalt3url
+    url: deleteFile503bodyoneOfalt0allOf1oneOfalt3url
 }
 
-structure deleteFile503bodyallOf1oneOfalt4 {
+structure deleteFile503bodyoneOfalt0allOf1oneOfalt4 {
     @required
-    cause: deleteFile503bodyallOf1oneOfalt4cause
+    cause: deleteFile503bodyoneOfalt0allOf1oneOfalt4cause
     @required
-    code: deleteFile503bodyallOf1oneOfalt4code
+    code: deleteFile503bodyoneOfalt0allOf1oneOfalt4code
     @required
-    fix_code: deleteFile503bodyallOf1oneOfalt4fixCode
+    fix_code: deleteFile503bodyoneOfalt0allOf1oneOfalt4fixCode
     @required
-    type: deleteFile503bodyallOf1oneOfalt4type
+    type: deleteFile503bodyoneOfalt0allOf1oneOfalt4type
     @required
-    url: deleteFile503bodyallOf1oneOfalt4url
+    url: deleteFile503bodyoneOfalt0allOf1oneOfalt4url
 }
 
 structure deleteFileInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -39336,6 +40744,22 @@ structure disableAutomaticPayouts401bodyallOf1oneOfalt1 {
     url: disableAutomaticPayouts401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure disableAutomaticPayouts403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure disableAutomaticPayouts500 {
@@ -39354,7 +40778,34 @@ structure disableAutomaticPayouts500 {
 
 structure disableAutomaticPayouts500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure disableAutomaticPayouts503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure disableAutomaticPayoutsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -39531,6 +40982,22 @@ structure disableFinancialAccountPull401bodyallOf1oneOfalt1 {
     url: disableFinancialAccountPull401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure disableFinancialAccountPull403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure disableFinancialAccountPull500 {
@@ -39549,7 +41016,34 @@ structure disableFinancialAccountPull500 {
 
 structure disableFinancialAccountPull500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure disableFinancialAccountPull503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure disableFinancialAccountPullInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -39726,6 +41220,22 @@ structure disableFinancialAccountPush401bodyallOf1oneOfalt1 {
     url: disableFinancialAccountPush401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure disableFinancialAccountPush403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure disableFinancialAccountPush500 {
@@ -39744,7 +41254,34 @@ structure disableFinancialAccountPush500 {
 
 structure disableFinancialAccountPush500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure disableFinancialAccountPush503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure disableFinancialAccountPushInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -39935,6 +41472,22 @@ structure disactivatePaymentMethod401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure disactivatePaymentMethod403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure disactivatePaymentMethod404 {
     @httpPayload
@@ -39952,7 +41505,34 @@ structure disactivatePaymentMethod404 {
 
 structure disactivatePaymentMethod404body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure disactivatePaymentMethod503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure disactivatePaymentMethodInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying deactivation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -40142,6 +41722,22 @@ structure disconnectFinancialAccount401bodyallOf1oneOfalt1 {
     url: disconnectFinancialAccount401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure disconnectFinancialAccount403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure disconnectFinancialAccount500 {
@@ -40160,7 +41756,34 @@ structure disconnectFinancialAccount500 {
 
 structure disconnectFinancialAccount500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure disconnectFinancialAccount503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure disconnectFinancialAccountInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -40337,6 +41960,22 @@ structure enableAutomaticPayouts401bodyallOf1oneOfalt1 {
     url: enableAutomaticPayouts401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure enableAutomaticPayouts403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure enableAutomaticPayouts500 {
@@ -40355,7 +41994,34 @@ structure enableAutomaticPayouts500 {
 
 structure enableAutomaticPayouts500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure enableAutomaticPayouts503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure enableAutomaticPayoutsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -40532,6 +42198,22 @@ structure enableFinancialAccountPull401bodyallOf1oneOfalt1 {
     url: enableFinancialAccountPull401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure enableFinancialAccountPull403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure enableFinancialAccountPull500 {
@@ -40550,7 +42232,34 @@ structure enableFinancialAccountPull500 {
 
 structure enableFinancialAccountPull500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure enableFinancialAccountPull503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure enableFinancialAccountPullInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -40727,6 +42436,22 @@ structure enableFinancialAccountPush401bodyallOf1oneOfalt1 {
     url: enableFinancialAccountPush401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure enableFinancialAccountPush403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure enableFinancialAccountPush500 {
@@ -40745,7 +42470,34 @@ structure enableFinancialAccountPush500 {
 
 structure enableFinancialAccountPush500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure enableFinancialAccountPush503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure enableFinancialAccountPushInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -40922,6 +42674,22 @@ structure finalizeOrder401bodyallOf1oneOfalt1 {
     url: finalizeOrder401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure finalizeOrder403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure finalizeOrder500 {
@@ -40963,48 +42731,59 @@ structure finalizeOrder503 {
     Retry_After: String
 }
 
-structure finalizeOrder503body with [ErrorMixin] {}
+structure finalizeOrder503bodyoneOfalt0 with [ErrorMixin] {}
 
-structure finalizeOrder503bodyallOf1oneOfalt0 {
+structure finalizeOrder503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: finalizeOrder503bodyallOf1oneOfalt0cause
+    cause: finalizeOrder503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: finalizeOrder503bodyallOf1oneOfalt0code
+    code: finalizeOrder503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: finalizeOrder503bodyallOf1oneOfalt0fixCode
+    fix_code: finalizeOrder503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: finalizeOrder503bodyallOf1oneOfalt0type
+    type: finalizeOrder503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: finalizeOrder503bodyallOf1oneOfalt0url
+    url: finalizeOrder503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure finalizeOrder503bodyallOf1oneOfalt1 {
+structure finalizeOrder503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: finalizeOrder503bodyallOf1oneOfalt1cause
+    cause: finalizeOrder503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: finalizeOrder503bodyallOf1oneOfalt1code
+    code: finalizeOrder503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: finalizeOrder503bodyallOf1oneOfalt1fixCode
+    fix_code: finalizeOrder503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: finalizeOrder503bodyallOf1oneOfalt1type
+    type: finalizeOrder503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: finalizeOrder503bodyallOf1oneOfalt1url
+    url: finalizeOrder503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure finalizeOrder503bodyallOf1oneOfalt2 {
+structure finalizeOrder503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: finalizeOrder503bodyallOf1oneOfalt2cause
+    cause: finalizeOrder503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: finalizeOrder503bodyallOf1oneOfalt2code
+    code: finalizeOrder503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: finalizeOrder503bodyallOf1oneOfalt2fixCode
+    fix_code: finalizeOrder503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: finalizeOrder503bodyallOf1oneOfalt2type
+    type: finalizeOrder503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: finalizeOrder503bodyallOf1oneOfalt2url
+    url: finalizeOrder503bodyoneOfalt0allOf1oneOfalt2url
 }
 
 structure finalizeOrderInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without finalizing the order twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -41620,6 +43399,22 @@ structure getPaymentMethodSettings401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure getPaymentMethodSettings403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure getPaymentMethodSettings422 {
     @httpPayload
@@ -41637,7 +43432,34 @@ structure getPaymentMethodSettings422 {
 
 structure getPaymentMethodSettings422body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure getPaymentMethodSettings503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure getPaymentMethodSettingsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -41811,6 +43633,22 @@ structure getPayoutSettings401bodyallOf1oneOfalt1 {
     url: getPayoutSettings401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure getPayoutSettings403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure getPayoutSettings500 {
@@ -41829,7 +43667,34 @@ structure getPayoutSettings500 {
 
 structure getPayoutSettings500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure getPayoutSettings503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure getPayoutSettingsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -42004,6 +43869,22 @@ structure initiateOTP401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure initiateOTP403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure initiateOTP422 {
     @httpPayload
@@ -42073,7 +43954,34 @@ structure initiateOTP422bodyallOf1erroroneOfalt3 {
     url: initiateOTP422bodyallOf1erroroneOfalt3url
 }
 
+@error("server")
+@httpError(503)
+structure initiateOTP503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure initiateOTPInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -42848,6 +44756,22 @@ structure lookupBalances401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupBalances403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure lookupBalances422 {
     @httpPayload
@@ -42878,7 +44802,34 @@ structure lookupBalances422bodyallOf1error {
     url: lookupBalances422bodyallOf1errorurl
 }
 
+@error("server")
+@httpError(503)
+structure lookupBalances503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupBalancesInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -43040,6 +44991,22 @@ structure lookupBalanceTransaction401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupBalanceTransaction403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure lookupBalanceTransaction422 {
     @httpPayload
@@ -43070,7 +45037,34 @@ structure lookupBalanceTransaction422bodyallOf1error {
     url: lookupBalanceTransaction422bodyallOf1errorurl
 }
 
+@error("server")
+@httpError(503)
+structure lookupBalanceTransaction503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupBalanceTransactionInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -43232,6 +45226,22 @@ structure lookupBroadcast401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupBroadcast403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure lookupBroadcast422 {
     @httpPayload
@@ -43275,7 +45285,34 @@ structure lookupBroadcast422bodyallOf1erroroneOfalt1 {
     url: lookupBroadcast422bodyallOf1erroroneOfalt1url
 }
 
+@error("server")
+@httpError(503)
+structure lookupBroadcast503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupBroadcastInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -43945,6 +45982,22 @@ structure lookupChime401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupChime403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure lookupChime422 {
     @httpPayload
@@ -43988,7 +46041,34 @@ structure lookupChime422bodyallOf1erroroneOfalt1 {
     url: lookupChime422bodyallOf1erroroneOfalt1url
 }
 
+@error("server")
+@httpError(503)
+structure lookupChime503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupChimeInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -44133,6 +46213,52 @@ structure lookupChimeSettings401bodyallOf1erroroneOfalt1 {
     type: lookupChimeSettings401bodyallOf1erroroneOfalt1type
     @required
     url: lookupChimeSettings401bodyallOf1erroroneOfalt1url
+}
+
+@error("client")
+@httpError(403)
+structure lookupChimeSettings403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(503)
+structure lookupChimeSettings503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+structure lookupChimeSettingsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
 }
 
 structure lookupCustomer200 {
@@ -44290,6 +46416,22 @@ structure lookupCustomer401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupCustomer403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure lookupCustomer404 {
     @httpPayload
@@ -44325,7 +46467,34 @@ structure lookupCustomer500 {
 
 structure lookupCustomer500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure lookupCustomer503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupCustomerInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -44541,6 +46710,22 @@ structure lookupFile401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupFile403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure lookupFile404 {
     @httpPayload
@@ -44608,12 +46793,12 @@ structure lookupFile503 {
     Retry_After: String
 }
 
-structure lookupFile503body with [
+structure lookupFile503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply lookupFile503body$message {
+apply lookupFile503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -44622,7 +46807,7 @@ apply lookupFile503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply lookupFile503body$detail {
+apply lookupFile503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -44631,52 +46816,63 @@ apply lookupFile503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply lookupFile503body$type @required
+apply lookupFile503bodyoneOfalt0$type @required
 
-apply lookupFile503body$code @required
+apply lookupFile503bodyoneOfalt0$code @required
 
-apply lookupFile503body$url @required
+apply lookupFile503bodyoneOfalt0$url @required
 
-structure lookupFile503bodyallOf1oneOfalt0 {
+structure lookupFile503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: lookupFile503bodyallOf1oneOfalt0cause
+    cause: lookupFile503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: lookupFile503bodyallOf1oneOfalt0code
+    code: lookupFile503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: lookupFile503bodyallOf1oneOfalt0fixCode
+    fix_code: lookupFile503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: lookupFile503bodyallOf1oneOfalt0type
+    type: lookupFile503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: lookupFile503bodyallOf1oneOfalt0url
+    url: lookupFile503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure lookupFile503bodyallOf1oneOfalt1 {
+structure lookupFile503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: lookupFile503bodyallOf1oneOfalt1cause
+    cause: lookupFile503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: lookupFile503bodyallOf1oneOfalt1code
+    code: lookupFile503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: lookupFile503bodyallOf1oneOfalt1fixCode
+    fix_code: lookupFile503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: lookupFile503bodyallOf1oneOfalt1type
+    type: lookupFile503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: lookupFile503bodyallOf1oneOfalt1url
+    url: lookupFile503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure lookupFile503bodyallOf1oneOfalt2 {
+structure lookupFile503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: lookupFile503bodyallOf1oneOfalt2cause
+    cause: lookupFile503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: lookupFile503bodyallOf1oneOfalt2code
+    code: lookupFile503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: lookupFile503bodyallOf1oneOfalt2fixCode
+    fix_code: lookupFile503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: lookupFile503bodyallOf1oneOfalt2type
+    type: lookupFile503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: lookupFile503bodyallOf1oneOfalt2url
+    url: lookupFile503bodyoneOfalt0allOf1oneOfalt2url
 }
 
 structure lookupFileInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -44892,6 +47088,22 @@ structure lookupFileLink401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupFileLink403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure lookupFileLink404 {
     @httpPayload
@@ -44959,12 +47171,12 @@ structure lookupFileLink503 {
     Retry_After: String
 }
 
-structure lookupFileLink503body with [
+structure lookupFileLink503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply lookupFileLink503body$message {
+apply lookupFileLink503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -44973,7 +47185,7 @@ apply lookupFileLink503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply lookupFileLink503body$detail {
+apply lookupFileLink503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -44982,52 +47194,63 @@ apply lookupFileLink503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply lookupFileLink503body$type @required
+apply lookupFileLink503bodyoneOfalt0$type @required
 
-apply lookupFileLink503body$code @required
+apply lookupFileLink503bodyoneOfalt0$code @required
 
-apply lookupFileLink503body$url @required
+apply lookupFileLink503bodyoneOfalt0$url @required
 
-structure lookupFileLink503bodyallOf1oneOfalt0 {
+structure lookupFileLink503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: lookupFileLink503bodyallOf1oneOfalt0cause
+    cause: lookupFileLink503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: lookupFileLink503bodyallOf1oneOfalt0code
+    code: lookupFileLink503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: lookupFileLink503bodyallOf1oneOfalt0fixCode
+    fix_code: lookupFileLink503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: lookupFileLink503bodyallOf1oneOfalt0type
+    type: lookupFileLink503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: lookupFileLink503bodyallOf1oneOfalt0url
+    url: lookupFileLink503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure lookupFileLink503bodyallOf1oneOfalt1 {
+structure lookupFileLink503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: lookupFileLink503bodyallOf1oneOfalt1cause
+    cause: lookupFileLink503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: lookupFileLink503bodyallOf1oneOfalt1code
+    code: lookupFileLink503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: lookupFileLink503bodyallOf1oneOfalt1fixCode
+    fix_code: lookupFileLink503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: lookupFileLink503bodyallOf1oneOfalt1type
+    type: lookupFileLink503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: lookupFileLink503bodyallOf1oneOfalt1url
+    url: lookupFileLink503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure lookupFileLink503bodyallOf1oneOfalt2 {
+structure lookupFileLink503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: lookupFileLink503bodyallOf1oneOfalt2cause
+    cause: lookupFileLink503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: lookupFileLink503bodyallOf1oneOfalt2code
+    code: lookupFileLink503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: lookupFileLink503bodyallOf1oneOfalt2fixCode
+    fix_code: lookupFileLink503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: lookupFileLink503bodyallOf1oneOfalt2type
+    type: lookupFileLink503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: lookupFileLink503bodyallOf1oneOfalt2url
+    url: lookupFileLink503bodyoneOfalt0allOf1oneOfalt2url
 }
 
 structure lookupFileLinkInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -45201,6 +47424,22 @@ structure lookupFinancialAccount401bodyallOf1oneOfalt1 {
     url: lookupFinancialAccount401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure lookupFinancialAccount403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure lookupFinancialAccount500 {
@@ -45219,7 +47458,34 @@ structure lookupFinancialAccount500 {
 
 structure lookupFinancialAccount500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure lookupFinancialAccount503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupFinancialAccountInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -45381,6 +47647,22 @@ structure lookupMessageTemplate401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupMessageTemplate403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure lookupMessageTemplate404 {
     @httpPayload
@@ -45411,7 +47693,34 @@ structure lookupMessageTemplate404bodyallOf1error {
     url: lookupMessageTemplate404bodyallOf1errorurl
 }
 
+@error("server")
+@httpError(503)
+structure lookupMessageTemplate503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupMessageTemplateInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -45958,7 +48267,50 @@ structure lookupOrder401bodyallOf1oneOfalt1 {
     url: lookupOrder401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure lookupOrder403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(503)
+structure lookupOrder503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupOrderInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -46120,6 +48472,22 @@ structure lookupOTP401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupOTP403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure lookupOTP422 {
     @httpPayload
@@ -46163,7 +48531,34 @@ structure lookupOTP422bodyallOf1erroroneOfalt1 {
     url: lookupOTP422bodyallOf1erroroneOfalt1url
 }
 
+@error("server")
+@httpError(503)
+structure lookupOTP503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupOTPInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -46325,6 +48720,22 @@ structure lookupPaymentMethod401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupPaymentMethod403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure lookupPaymentMethod404 {
     @httpPayload
@@ -46342,7 +48753,34 @@ structure lookupPaymentMethod404 {
 
 structure lookupPaymentMethod404body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure lookupPaymentMethod503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupPaymentMethodInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -46516,6 +48954,22 @@ structure lookupPayout401bodyallOf1oneOfalt1 {
     url: lookupPayout401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure lookupPayout403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure lookupPayout500 {
@@ -46534,7 +48988,34 @@ structure lookupPayout500 {
 
 structure lookupPayout500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure lookupPayout503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupPayoutInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -46696,6 +49177,22 @@ structure lookupPrice401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupPrice403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure lookupPrice422 {
     @httpPayload
@@ -46739,7 +49236,34 @@ structure lookupPrice422bodyallOf1oneOfalt1 {
     url: lookupPrice422bodyallOf1oneOfalt1url
 }
 
+@error("server")
+@httpError(503)
+structure lookupPrice503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupPriceInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -46901,6 +49425,22 @@ structure lookupProduct401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupProduct403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure lookupProduct422 {
     @httpPayload
@@ -46944,7 +49484,34 @@ structure lookupProduct422bodyallOf1oneOfalt1 {
     url: lookupProduct422bodyallOf1oneOfalt1url
 }
 
+@error("server")
+@httpError(503)
+structure lookupProduct503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupProductInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -47075,6 +49642,22 @@ structure lookupPurchaseIntent400bodyallOf1oneOfalt6 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupPurchaseIntent403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure lookupPurchaseIntent404 {
     @httpPayload
@@ -47110,7 +49693,34 @@ structure lookupPurchaseIntent500 {
 
 structure lookupPurchaseIntent500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure lookupPurchaseIntent503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupPurchaseIntentInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -47285,6 +49895,22 @@ structure lookupRefund401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupRefund403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure lookupRefund404 {
     @httpPayload
@@ -47346,7 +49972,34 @@ structure lookupRefund500bodyallOf1error {
     url: lookupRefund500bodyallOf1errorurl
 }
 
+@error("server")
+@httpError(503)
+structure lookupRefund503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupRefundInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -47508,6 +50161,22 @@ structure lookupSchedule401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupSchedule403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure lookupSchedule422 {
     @httpPayload
@@ -47551,7 +50220,34 @@ structure lookupSchedule422bodyallOf1erroroneOfalt1 {
     url: lookupSchedule422bodyallOf1erroroneOfalt1url
 }
 
+@error("server")
+@httpError(503)
+structure lookupSchedule503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure lookupScheduleInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -48177,6 +50873,22 @@ structure lookupUploadRequest401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure lookupUploadRequest403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure lookupUploadRequest404 {
     @httpPayload
@@ -48244,12 +50956,12 @@ structure lookupUploadRequest503 {
     Retry_After: String
 }
 
-structure lookupUploadRequest503body with [
+structure lookupUploadRequest503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply lookupUploadRequest503body$message {
+apply lookupUploadRequest503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -48258,7 +50970,7 @@ apply lookupUploadRequest503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply lookupUploadRequest503body$detail {
+apply lookupUploadRequest503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -48267,52 +50979,63 @@ apply lookupUploadRequest503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply lookupUploadRequest503body$type @required
+apply lookupUploadRequest503bodyoneOfalt0$type @required
 
-apply lookupUploadRequest503body$code @required
+apply lookupUploadRequest503bodyoneOfalt0$code @required
 
-apply lookupUploadRequest503body$url @required
+apply lookupUploadRequest503bodyoneOfalt0$url @required
 
-structure lookupUploadRequest503bodyallOf1oneOfalt0 {
+structure lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: lookupUploadRequest503bodyallOf1oneOfalt0cause
+    cause: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: lookupUploadRequest503bodyallOf1oneOfalt0code
+    code: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: lookupUploadRequest503bodyallOf1oneOfalt0fixCode
+    fix_code: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: lookupUploadRequest503bodyallOf1oneOfalt0type
+    type: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: lookupUploadRequest503bodyallOf1oneOfalt0url
+    url: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure lookupUploadRequest503bodyallOf1oneOfalt1 {
+structure lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: lookupUploadRequest503bodyallOf1oneOfalt1cause
+    cause: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: lookupUploadRequest503bodyallOf1oneOfalt1code
+    code: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: lookupUploadRequest503bodyallOf1oneOfalt1fixCode
+    fix_code: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: lookupUploadRequest503bodyallOf1oneOfalt1type
+    type: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: lookupUploadRequest503bodyallOf1oneOfalt1url
+    url: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure lookupUploadRequest503bodyallOf1oneOfalt2 {
+structure lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: lookupUploadRequest503bodyallOf1oneOfalt2cause
+    cause: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: lookupUploadRequest503bodyallOf1oneOfalt2code
+    code: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: lookupUploadRequest503bodyallOf1oneOfalt2fixCode
+    fix_code: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: lookupUploadRequest503bodyallOf1oneOfalt2type
+    type: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: lookupUploadRequest503bodyallOf1oneOfalt2url
+    url: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt2url
 }
 
 structure lookupUploadRequestInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -48917,6 +51640,22 @@ structure pageBalanceTransactions401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure pageBalanceTransactions403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure pageBalanceTransactions422 {
     @httpPayload
@@ -48947,7 +51686,34 @@ structure pageBalanceTransactions422bodyallOf1error {
     url: pageBalanceTransactions422bodyallOf1errorurl
 }
 
+@error("server")
+@httpError(503)
+structure pageBalanceTransactions503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure pageBalanceTransactionsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -49406,6 +52172,22 @@ structure pageChimes401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure pageChimes403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure pageChimes422 {
     @httpPayload
@@ -49452,35 +52234,46 @@ structure pageChimes503 {
     X_Request_Id: String
 }
 
-structure pageChimes503body with [ErrorEnvelope] {}
+structure pageChimes503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure pageChimes503bodyallOf1erroroneOfalt0 {
+structure pageChimes503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: pageChimes503bodyallOf1erroroneOfalt0cause
+    cause: pageChimes503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: pageChimes503bodyallOf1erroroneOfalt0code
+    code: pageChimes503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: pageChimes503bodyallOf1erroroneOfalt0fixCode
+    fix_code: pageChimes503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: pageChimes503bodyallOf1erroroneOfalt0type
+    type: pageChimes503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: pageChimes503bodyallOf1erroroneOfalt0url
+    url: pageChimes503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure pageChimes503bodyallOf1erroroneOfalt1 {
+structure pageChimes503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: pageChimes503bodyallOf1erroroneOfalt1cause
+    cause: pageChimes503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: pageChimes503bodyallOf1erroroneOfalt1code
+    code: pageChimes503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: pageChimes503bodyallOf1erroroneOfalt1fixCode
+    fix_code: pageChimes503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: pageChimes503bodyallOf1erroroneOfalt1type
+    type: pageChimes503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: pageChimes503bodyallOf1erroroneOfalt1url
+    url: pageChimes503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
 structure pageChimesInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -49642,6 +52435,22 @@ structure pageCustomers401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure pageCustomers403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure pageCustomers422 {
     @httpPayload
@@ -49677,7 +52486,34 @@ structure pageCustomers500 {
 
 structure pageCustomers500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure pageCustomers503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure pageCustomersInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -49892,6 +52728,22 @@ structure pageFileLinks401bodyallOf1oneOfalt1 {
     url: pageFileLinks401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure pageFileLinks403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(503)
 structure pageFileLinks503 {
@@ -49915,12 +52767,12 @@ structure pageFileLinks503 {
     Retry_After: String
 }
 
-structure pageFileLinks503body with [
+structure pageFileLinks503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply pageFileLinks503body$message {
+apply pageFileLinks503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -49929,7 +52781,7 @@ apply pageFileLinks503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply pageFileLinks503body$detail {
+apply pageFileLinks503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -49938,52 +52790,63 @@ apply pageFileLinks503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply pageFileLinks503body$type @required
+apply pageFileLinks503bodyoneOfalt0$type @required
 
-apply pageFileLinks503body$code @required
+apply pageFileLinks503bodyoneOfalt0$code @required
 
-apply pageFileLinks503body$url @required
+apply pageFileLinks503bodyoneOfalt0$url @required
 
-structure pageFileLinks503bodyallOf1oneOfalt0 {
+structure pageFileLinks503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: pageFileLinks503bodyallOf1oneOfalt0cause
+    cause: pageFileLinks503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: pageFileLinks503bodyallOf1oneOfalt0code
+    code: pageFileLinks503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: pageFileLinks503bodyallOf1oneOfalt0fixCode
+    fix_code: pageFileLinks503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: pageFileLinks503bodyallOf1oneOfalt0type
+    type: pageFileLinks503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: pageFileLinks503bodyallOf1oneOfalt0url
+    url: pageFileLinks503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure pageFileLinks503bodyallOf1oneOfalt1 {
+structure pageFileLinks503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: pageFileLinks503bodyallOf1oneOfalt1cause
+    cause: pageFileLinks503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: pageFileLinks503bodyallOf1oneOfalt1code
+    code: pageFileLinks503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: pageFileLinks503bodyallOf1oneOfalt1fixCode
+    fix_code: pageFileLinks503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: pageFileLinks503bodyallOf1oneOfalt1type
+    type: pageFileLinks503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: pageFileLinks503bodyallOf1oneOfalt1url
+    url: pageFileLinks503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure pageFileLinks503bodyallOf1oneOfalt2 {
+structure pageFileLinks503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: pageFileLinks503bodyallOf1oneOfalt2cause
+    cause: pageFileLinks503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: pageFileLinks503bodyallOf1oneOfalt2code
+    code: pageFileLinks503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: pageFileLinks503bodyallOf1oneOfalt2fixCode
+    fix_code: pageFileLinks503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: pageFileLinks503bodyallOf1oneOfalt2type
+    type: pageFileLinks503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: pageFileLinks503bodyallOf1oneOfalt2url
+    url: pageFileLinks503bodyoneOfalt0allOf1oneOfalt2url
 }
 
 structure pageFileLinksInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -50198,6 +53061,22 @@ structure pageFiles401bodyallOf1oneOfalt1 {
     url: pageFiles401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure pageFiles403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(503)
 structure pageFiles503 {
@@ -50221,12 +53100,12 @@ structure pageFiles503 {
     Retry_After: String
 }
 
-structure pageFiles503body with [
+structure pageFiles503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply pageFiles503body$message {
+apply pageFiles503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -50235,7 +53114,7 @@ apply pageFiles503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply pageFiles503body$detail {
+apply pageFiles503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -50244,52 +53123,63 @@ apply pageFiles503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply pageFiles503body$type @required
+apply pageFiles503bodyoneOfalt0$type @required
 
-apply pageFiles503body$code @required
+apply pageFiles503bodyoneOfalt0$code @required
 
-apply pageFiles503body$url @required
+apply pageFiles503bodyoneOfalt0$url @required
 
-structure pageFiles503bodyallOf1oneOfalt0 {
+structure pageFiles503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: pageFiles503bodyallOf1oneOfalt0cause
+    cause: pageFiles503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: pageFiles503bodyallOf1oneOfalt0code
+    code: pageFiles503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: pageFiles503bodyallOf1oneOfalt0fixCode
+    fix_code: pageFiles503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: pageFiles503bodyallOf1oneOfalt0type
+    type: pageFiles503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: pageFiles503bodyallOf1oneOfalt0url
+    url: pageFiles503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure pageFiles503bodyallOf1oneOfalt1 {
+structure pageFiles503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: pageFiles503bodyallOf1oneOfalt1cause
+    cause: pageFiles503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: pageFiles503bodyallOf1oneOfalt1code
+    code: pageFiles503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: pageFiles503bodyallOf1oneOfalt1fixCode
+    fix_code: pageFiles503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: pageFiles503bodyallOf1oneOfalt1type
+    type: pageFiles503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: pageFiles503bodyallOf1oneOfalt1url
+    url: pageFiles503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure pageFiles503bodyallOf1oneOfalt2 {
+structure pageFiles503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: pageFiles503bodyallOf1oneOfalt2cause
+    cause: pageFiles503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: pageFiles503bodyallOf1oneOfalt2code
+    code: pageFiles503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: pageFiles503bodyallOf1oneOfalt2fixCode
+    fix_code: pageFiles503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: pageFiles503bodyallOf1oneOfalt2type
+    type: pageFiles503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: pageFiles503bodyallOf1oneOfalt2url
+    url: pageFiles503bodyoneOfalt0allOf1oneOfalt2url
 }
 
 structure pageFilesInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -50463,6 +53353,22 @@ structure pageFinancialAccounts401bodyallOf1oneOfalt1 {
     url: pageFinancialAccounts401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure pageFinancialAccounts403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure pageFinancialAccounts500 {
@@ -50481,7 +53387,34 @@ structure pageFinancialAccounts500 {
 
 structure pageFinancialAccounts500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure pageFinancialAccounts503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure pageFinancialAccountsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -50643,6 +53576,22 @@ structure pageMessageTemplates401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure pageMessageTemplates403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure pageMessageTemplates404 {
     @httpPayload
@@ -50673,7 +53622,34 @@ structure pageMessageTemplates404bodyallOf1error {
     url: pageMessageTemplates404bodyallOf1errorurl
 }
 
+@error("server")
+@httpError(503)
+structure pageMessageTemplates503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure pageMessageTemplatesInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -51144,6 +54120,22 @@ structure pageOrders401bodyallOf1oneOfalt1 {
     url: pageOrders401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure pageOrders403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure pageOrders500 {
@@ -51185,61 +54177,72 @@ structure pageOrders503 {
     Retry_After: String
 }
 
-structure pageOrders503body with [ErrorMixin] {}
+structure pageOrders503bodyoneOfalt0 with [ErrorMixin] {}
 
-structure pageOrders503bodyallOf1oneOfalt0 {
+structure pageOrders503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: pageOrders503bodyallOf1oneOfalt0cause
+    cause: pageOrders503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: pageOrders503bodyallOf1oneOfalt0code
+    code: pageOrders503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: pageOrders503bodyallOf1oneOfalt0fixCode
+    fix_code: pageOrders503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: pageOrders503bodyallOf1oneOfalt0type
+    type: pageOrders503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: pageOrders503bodyallOf1oneOfalt0url
+    url: pageOrders503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure pageOrders503bodyallOf1oneOfalt1 {
+structure pageOrders503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: pageOrders503bodyallOf1oneOfalt1cause
+    cause: pageOrders503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: pageOrders503bodyallOf1oneOfalt1code
+    code: pageOrders503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: pageOrders503bodyallOf1oneOfalt1fixCode
+    fix_code: pageOrders503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: pageOrders503bodyallOf1oneOfalt1type
+    type: pageOrders503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: pageOrders503bodyallOf1oneOfalt1url
+    url: pageOrders503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure pageOrders503bodyallOf1oneOfalt2 {
+structure pageOrders503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: pageOrders503bodyallOf1oneOfalt2cause
+    cause: pageOrders503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: pageOrders503bodyallOf1oneOfalt2code
+    code: pageOrders503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: pageOrders503bodyallOf1oneOfalt2fixCode
+    fix_code: pageOrders503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: pageOrders503bodyallOf1oneOfalt2type
+    type: pageOrders503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: pageOrders503bodyallOf1oneOfalt2url
+    url: pageOrders503bodyoneOfalt0allOf1oneOfalt2url
 }
 
-structure pageOrders503bodyallOf1oneOfalt3 {
+structure pageOrders503bodyoneOfalt0allOf1oneOfalt3 {
     @required
-    cause: pageOrders503bodyallOf1oneOfalt3cause
+    cause: pageOrders503bodyoneOfalt0allOf1oneOfalt3cause
     @required
-    code: pageOrders503bodyallOf1oneOfalt3code
+    code: pageOrders503bodyoneOfalt0allOf1oneOfalt3code
     @required
-    fix_code: pageOrders503bodyallOf1oneOfalt3fixCode
+    fix_code: pageOrders503bodyoneOfalt0allOf1oneOfalt3fixCode
     @required
-    type: pageOrders503bodyallOf1oneOfalt3type
+    type: pageOrders503bodyoneOfalt0allOf1oneOfalt3type
     @required
-    url: pageOrders503bodyallOf1oneOfalt3url
+    url: pageOrders503bodyoneOfalt0allOf1oneOfalt3url
 }
 
 structure pageOrdersInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -51401,6 +54404,22 @@ structure pagePaymentMethods401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure pagePaymentMethods403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure pagePaymentMethods422 {
     @httpPayload
@@ -51418,7 +54437,34 @@ structure pagePaymentMethods422 {
 
 structure pagePaymentMethods422body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure pagePaymentMethods503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure pagePaymentMethodsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -51592,6 +54638,22 @@ structure pagePayouts401bodyallOf1oneOfalt1 {
     url: pagePayouts401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure pagePayouts403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure pagePayouts500 {
@@ -51610,7 +54672,34 @@ structure pagePayouts500 {
 
 structure pagePayouts500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure pagePayouts503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure pagePayoutsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -51772,6 +54861,22 @@ structure pagePrices401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure pagePrices403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure pagePrices422 {
     @httpPayload
@@ -51789,7 +54894,34 @@ structure pagePrices422 {
 
 structure pagePrices422body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure pagePrices503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure pagePricesInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -51951,6 +55083,22 @@ structure pageProducts401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure pageProducts403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure pageProducts422 {
     @httpPayload
@@ -51968,7 +55116,34 @@ structure pageProducts422 {
 
 structure pageProducts422body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure pageProducts503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure pageProductsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -52143,6 +55318,22 @@ structure pagePurchaseIntents401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure pagePurchaseIntents403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure pagePurchaseIntents404 {
     @httpPayload
@@ -52178,7 +55369,34 @@ structure pagePurchaseIntents500 {
 
 structure pagePurchaseIntents500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure pagePurchaseIntents503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure pagePurchaseIntentsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -52352,6 +55570,22 @@ structure pageRefunds401bodyallOf1erroroneOfalt1 {
     url: pageRefunds401bodyallOf1erroroneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure pageRefunds403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure pageRefunds500 {
@@ -52406,61 +55640,72 @@ structure pageRefunds503 {
     Retry_After: String
 }
 
-structure pageRefunds503body with [ErrorEnvelope] {}
+structure pageRefunds503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure pageRefunds503bodyallOf1erroroneOfalt0 {
+structure pageRefunds503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: pageRefunds503bodyallOf1erroroneOfalt0cause
+    cause: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: pageRefunds503bodyallOf1erroroneOfalt0code
+    code: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: pageRefunds503bodyallOf1erroroneOfalt0fixCode
+    fix_code: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: pageRefunds503bodyallOf1erroroneOfalt0type
+    type: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: pageRefunds503bodyallOf1erroroneOfalt0url
+    url: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure pageRefunds503bodyallOf1erroroneOfalt1 {
+structure pageRefunds503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: pageRefunds503bodyallOf1erroroneOfalt1cause
+    cause: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: pageRefunds503bodyallOf1erroroneOfalt1code
+    code: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: pageRefunds503bodyallOf1erroroneOfalt1fixCode
+    fix_code: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: pageRefunds503bodyallOf1erroroneOfalt1type
+    type: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: pageRefunds503bodyallOf1erroroneOfalt1url
+    url: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure pageRefunds503bodyallOf1erroroneOfalt2 {
+structure pageRefunds503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: pageRefunds503bodyallOf1erroroneOfalt2cause
+    cause: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: pageRefunds503bodyallOf1erroroneOfalt2code
+    code: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: pageRefunds503bodyallOf1erroroneOfalt2fixCode
+    fix_code: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: pageRefunds503bodyallOf1erroroneOfalt2type
+    type: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: pageRefunds503bodyallOf1erroroneOfalt2url
+    url: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure pageRefunds503bodyallOf1erroroneOfalt3 {
+structure pageRefunds503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: pageRefunds503bodyallOf1erroroneOfalt3cause
+    cause: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: pageRefunds503bodyallOf1erroroneOfalt3code
+    code: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: pageRefunds503bodyallOf1erroroneOfalt3fixCode
+    fix_code: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: pageRefunds503bodyallOf1erroroneOfalt3type
+    type: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: pageRefunds503bodyallOf1erroroneOfalt3url
+    url: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure pageRefundsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -52875,6 +56120,22 @@ structure pageUploadRequests401bodyallOf1oneOfalt1 {
     url: pageUploadRequests401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure pageUploadRequests403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(503)
 structure pageUploadRequests503 {
@@ -52898,12 +56159,12 @@ structure pageUploadRequests503 {
     Retry_After: String
 }
 
-structure pageUploadRequests503body with [
+structure pageUploadRequests503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply pageUploadRequests503body$message {
+apply pageUploadRequests503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -52912,7 +56173,7 @@ apply pageUploadRequests503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply pageUploadRequests503body$detail {
+apply pageUploadRequests503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -52921,52 +56182,63 @@ apply pageUploadRequests503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply pageUploadRequests503body$type @required
+apply pageUploadRequests503bodyoneOfalt0$type @required
 
-apply pageUploadRequests503body$code @required
+apply pageUploadRequests503bodyoneOfalt0$code @required
 
-apply pageUploadRequests503body$url @required
+apply pageUploadRequests503bodyoneOfalt0$url @required
 
-structure pageUploadRequests503bodyallOf1oneOfalt0 {
+structure pageUploadRequests503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: pageUploadRequests503bodyallOf1oneOfalt0cause
+    cause: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: pageUploadRequests503bodyallOf1oneOfalt0code
+    code: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: pageUploadRequests503bodyallOf1oneOfalt0fixCode
+    fix_code: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: pageUploadRequests503bodyallOf1oneOfalt0type
+    type: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: pageUploadRequests503bodyallOf1oneOfalt0url
+    url: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure pageUploadRequests503bodyallOf1oneOfalt1 {
+structure pageUploadRequests503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: pageUploadRequests503bodyallOf1oneOfalt1cause
+    cause: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: pageUploadRequests503bodyallOf1oneOfalt1code
+    code: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: pageUploadRequests503bodyallOf1oneOfalt1fixCode
+    fix_code: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: pageUploadRequests503bodyallOf1oneOfalt1type
+    type: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: pageUploadRequests503bodyallOf1oneOfalt1url
+    url: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure pageUploadRequests503bodyallOf1oneOfalt2 {
+structure pageUploadRequests503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: pageUploadRequests503bodyallOf1oneOfalt2cause
+    cause: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: pageUploadRequests503bodyallOf1oneOfalt2code
+    code: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: pageUploadRequests503bodyallOf1oneOfalt2fixCode
+    fix_code: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: pageUploadRequests503bodyallOf1oneOfalt2type
+    type: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: pageUploadRequests503bodyallOf1oneOfalt2url
+    url: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt2url
 }
 
 structure pageUploadRequestsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -53496,6 +56768,22 @@ structure payOrder401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure payOrder403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(409)
 structure payOrder409 {
     @httpPayload
@@ -53580,61 +56868,72 @@ structure payOrder503 {
     Retry_After: String
 }
 
-structure payOrder503body with [ErrorMixin] {}
+structure payOrder503bodyoneOfalt0 with [ErrorMixin] {}
 
-structure payOrder503bodyallOf1oneOfalt0 {
+structure payOrder503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: payOrder503bodyallOf1oneOfalt0cause
+    cause: payOrder503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: payOrder503bodyallOf1oneOfalt0code
+    code: payOrder503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: payOrder503bodyallOf1oneOfalt0fixCode
+    fix_code: payOrder503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: payOrder503bodyallOf1oneOfalt0type
+    type: payOrder503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: payOrder503bodyallOf1oneOfalt0url
+    url: payOrder503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure payOrder503bodyallOf1oneOfalt1 {
+structure payOrder503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: payOrder503bodyallOf1oneOfalt1cause
+    cause: payOrder503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: payOrder503bodyallOf1oneOfalt1code
+    code: payOrder503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: payOrder503bodyallOf1oneOfalt1fixCode
+    fix_code: payOrder503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: payOrder503bodyallOf1oneOfalt1type
+    type: payOrder503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: payOrder503bodyallOf1oneOfalt1url
+    url: payOrder503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure payOrder503bodyallOf1oneOfalt2 {
+structure payOrder503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: payOrder503bodyallOf1oneOfalt2cause
+    cause: payOrder503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: payOrder503bodyallOf1oneOfalt2code
+    code: payOrder503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: payOrder503bodyallOf1oneOfalt2fixCode
+    fix_code: payOrder503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: payOrder503bodyallOf1oneOfalt2type
+    type: payOrder503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: payOrder503bodyallOf1oneOfalt2url
+    url: payOrder503bodyoneOfalt0allOf1oneOfalt2url
 }
 
-structure payOrder503bodyallOf1oneOfalt3 {
+structure payOrder503bodyoneOfalt0allOf1oneOfalt3 {
     @required
-    cause: payOrder503bodyallOf1oneOfalt3cause
+    cause: payOrder503bodyoneOfalt0allOf1oneOfalt3cause
     @required
-    code: payOrder503bodyallOf1oneOfalt3code
+    code: payOrder503bodyoneOfalt0allOf1oneOfalt3code
     @required
-    fix_code: payOrder503bodyallOf1oneOfalt3fixCode
+    fix_code: payOrder503bodyoneOfalt0allOf1oneOfalt3fixCode
     @required
-    type: payOrder503bodyallOf1oneOfalt3type
+    type: payOrder503bodyoneOfalt0allOf1oneOfalt3type
     @required
-    url: payOrder503bodyallOf1oneOfalt3url
+    url: payOrder503bodyoneOfalt0allOf1oneOfalt3url
 }
 
 structure payOrderInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without initiating payment twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -53812,6 +57111,22 @@ structure publishMessageTemplate401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure publishMessageTemplate403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure publishMessageTemplate404 {
     @httpPayload
@@ -53909,61 +57224,72 @@ structure publishMessageTemplate503 {
     Retry_After: String
 }
 
-structure publishMessageTemplate503body with [ErrorEnvelope] {}
+structure publishMessageTemplate503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure publishMessageTemplate503bodyallOf1erroroneOfalt0 {
+structure publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: publishMessageTemplate503bodyallOf1erroroneOfalt0cause
+    cause: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: publishMessageTemplate503bodyallOf1erroroneOfalt0code
+    code: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: publishMessageTemplate503bodyallOf1erroroneOfalt0fixCode
+    fix_code: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: publishMessageTemplate503bodyallOf1erroroneOfalt0type
+    type: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: publishMessageTemplate503bodyallOf1erroroneOfalt0url
+    url: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure publishMessageTemplate503bodyallOf1erroroneOfalt1 {
+structure publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: publishMessageTemplate503bodyallOf1erroroneOfalt1cause
+    cause: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: publishMessageTemplate503bodyallOf1erroroneOfalt1code
+    code: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: publishMessageTemplate503bodyallOf1erroroneOfalt1fixCode
+    fix_code: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: publishMessageTemplate503bodyallOf1erroroneOfalt1type
+    type: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: publishMessageTemplate503bodyallOf1erroroneOfalt1url
+    url: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure publishMessageTemplate503bodyallOf1erroroneOfalt2 {
+structure publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: publishMessageTemplate503bodyallOf1erroroneOfalt2cause
+    cause: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: publishMessageTemplate503bodyallOf1erroroneOfalt2code
+    code: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: publishMessageTemplate503bodyallOf1erroroneOfalt2fixCode
+    fix_code: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: publishMessageTemplate503bodyallOf1erroroneOfalt2type
+    type: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: publishMessageTemplate503bodyallOf1erroroneOfalt2url
+    url: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure publishMessageTemplate503bodyallOf1erroroneOfalt3 {
+structure publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: publishMessageTemplate503bodyallOf1erroroneOfalt3cause
+    cause: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: publishMessageTemplate503bodyallOf1erroroneOfalt3code
+    code: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: publishMessageTemplate503bodyallOf1erroroneOfalt3fixCode
+    fix_code: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: publishMessageTemplate503bodyallOf1erroroneOfalt3type
+    type: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: publishMessageTemplate503bodyallOf1erroroneOfalt3url
+    url: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure publishMessageTemplateInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -54141,6 +57467,22 @@ structure publishProduct401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure publishProduct403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure publishProduct422 {
     @httpPayload
@@ -54210,7 +57552,34 @@ structure publishProduct422bodyallOf1oneOfalt3 {
     url: publishProduct422bodyallOf1oneOfalt3url
 }
 
+@error("server")
+@httpError(503)
+structure publishProduct503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure publishProductInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -54388,6 +57757,22 @@ structure reconcileFileReferences401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure reconcileFileReferences403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(409)
 structure reconcileFileReferences409 {
     @httpPayload
@@ -54472,61 +57857,72 @@ structure reconcileFileReferences503 {
     Retry_After: String
 }
 
-structure reconcileFileReferences503body with [ErrorEnvelope] {}
+structure reconcileFileReferences503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure reconcileFileReferences503bodyallOf1erroroneOfalt0 {
+structure reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: reconcileFileReferences503bodyallOf1erroroneOfalt0cause
+    cause: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: reconcileFileReferences503bodyallOf1erroroneOfalt0code
+    code: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: reconcileFileReferences503bodyallOf1erroroneOfalt0fixCode
+    fix_code: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: reconcileFileReferences503bodyallOf1erroroneOfalt0type
+    type: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: reconcileFileReferences503bodyallOf1erroroneOfalt0url
+    url: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure reconcileFileReferences503bodyallOf1erroroneOfalt1 {
+structure reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: reconcileFileReferences503bodyallOf1erroroneOfalt1cause
+    cause: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: reconcileFileReferences503bodyallOf1erroroneOfalt1code
+    code: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: reconcileFileReferences503bodyallOf1erroroneOfalt1fixCode
+    fix_code: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: reconcileFileReferences503bodyallOf1erroroneOfalt1type
+    type: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: reconcileFileReferences503bodyallOf1erroroneOfalt1url
+    url: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure reconcileFileReferences503bodyallOf1erroroneOfalt2 {
+structure reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: reconcileFileReferences503bodyallOf1erroroneOfalt2cause
+    cause: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: reconcileFileReferences503bodyallOf1erroroneOfalt2code
+    code: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: reconcileFileReferences503bodyallOf1erroroneOfalt2fixCode
+    fix_code: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: reconcileFileReferences503bodyallOf1erroroneOfalt2type
+    type: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: reconcileFileReferences503bodyallOf1erroroneOfalt2url
+    url: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure reconcileFileReferences503bodyallOf1erroroneOfalt3 {
+structure reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: reconcileFileReferences503bodyallOf1erroroneOfalt3cause
+    cause: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: reconcileFileReferences503bodyallOf1erroroneOfalt3code
+    code: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: reconcileFileReferences503bodyallOf1erroroneOfalt3fixCode
+    fix_code: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: reconcileFileReferences503bodyallOf1erroroneOfalt3type
+    type: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: reconcileFileReferences503bodyallOf1erroroneOfalt3url
+    url: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure reconcileFileReferencesInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -54703,6 +58099,22 @@ structure reconnectFinancialAccount401bodyallOf1oneOfalt1 {
     url: reconnectFinancialAccount401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure reconnectFinancialAccount403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure reconnectFinancialAccount500 {
@@ -54721,7 +58133,34 @@ structure reconnectFinancialAccount500 {
 
 structure reconnectFinancialAccount500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure reconnectFinancialAccount503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure reconnectFinancialAccountInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -54899,6 +58338,22 @@ structure renderMessageTemplatePreview401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure renderMessageTemplatePreview403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure renderMessageTemplatePreview404 {
     @httpPayload
@@ -54960,7 +58415,34 @@ structure renderMessageTemplatePreview409bodyallOf1error {
     url: renderMessageTemplatePreview409bodyallOf1errorurl
 }
 
+@error("server")
+@httpError(503)
+structure renderMessageTemplatePreview503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure renderMessageTemplatePreviewInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -55476,6 +58958,22 @@ structure requestConfirmation401bodyallOf1erroroneOfalt1 {
     url: requestConfirmation401bodyallOf1erroroneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure requestConfirmation403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure requestConfirmation500 {
@@ -55517,61 +59015,72 @@ structure requestConfirmation503 {
     Retry_After: String
 }
 
-structure requestConfirmation503body with [OrderErrorResponse] {}
+structure requestConfirmation503bodyoneOfalt0 with [OrderErrorResponse] {}
 
-structure requestConfirmation503bodyallOf1erroroneOfalt0 {
+structure requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: requestConfirmation503bodyallOf1erroroneOfalt0cause
+    cause: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: requestConfirmation503bodyallOf1erroroneOfalt0code
+    code: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: requestConfirmation503bodyallOf1erroroneOfalt0fixCode
+    fix_code: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: requestConfirmation503bodyallOf1erroroneOfalt0type
+    type: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: requestConfirmation503bodyallOf1erroroneOfalt0url
+    url: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure requestConfirmation503bodyallOf1erroroneOfalt1 {
+structure requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: requestConfirmation503bodyallOf1erroroneOfalt1cause
+    cause: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: requestConfirmation503bodyallOf1erroroneOfalt1code
+    code: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: requestConfirmation503bodyallOf1erroroneOfalt1fixCode
+    fix_code: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: requestConfirmation503bodyallOf1erroroneOfalt1type
+    type: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: requestConfirmation503bodyallOf1erroroneOfalt1url
+    url: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure requestConfirmation503bodyallOf1erroroneOfalt2 {
+structure requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: requestConfirmation503bodyallOf1erroroneOfalt2cause
+    cause: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: requestConfirmation503bodyallOf1erroroneOfalt2code
+    code: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: requestConfirmation503bodyallOf1erroroneOfalt2fixCode
+    fix_code: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: requestConfirmation503bodyallOf1erroroneOfalt2type
+    type: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: requestConfirmation503bodyallOf1erroroneOfalt2url
+    url: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure requestConfirmation503bodyallOf1erroroneOfalt3 {
+structure requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: requestConfirmation503bodyallOf1erroroneOfalt3cause
+    cause: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: requestConfirmation503bodyallOf1erroroneOfalt3code
+    code: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: requestConfirmation503bodyallOf1erroroneOfalt3fixCode
+    fix_code: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: requestConfirmation503bodyallOf1erroroneOfalt3type
+    type: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: requestConfirmation503bodyallOf1erroroneOfalt3url
+    url: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure requestConfirmationInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without sending another confirmation request.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -55803,6 +59312,22 @@ structure reviewUploadRequestAttempt401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure reviewUploadRequestAttempt403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure reviewUploadRequestAttempt404 {
     @httpPayload
@@ -55941,12 +59466,12 @@ structure reviewUploadRequestAttempt503 {
     Retry_After: String
 }
 
-structure reviewUploadRequestAttempt503body with [
+structure reviewUploadRequestAttempt503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply reviewUploadRequestAttempt503body$message {
+apply reviewUploadRequestAttempt503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -55955,7 +59480,7 @@ apply reviewUploadRequestAttempt503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply reviewUploadRequestAttempt503body$detail {
+apply reviewUploadRequestAttempt503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -55964,78 +59489,89 @@ apply reviewUploadRequestAttempt503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply reviewUploadRequestAttempt503body$type @required
+apply reviewUploadRequestAttempt503bodyoneOfalt0$type @required
 
-apply reviewUploadRequestAttempt503body$code @required
+apply reviewUploadRequestAttempt503bodyoneOfalt0$code @required
 
-apply reviewUploadRequestAttempt503body$url @required
+apply reviewUploadRequestAttempt503bodyoneOfalt0$url @required
 
-structure reviewUploadRequestAttempt503bodyallOf1oneOfalt0 {
+structure reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: reviewUploadRequestAttempt503bodyallOf1oneOfalt0cause
+    cause: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: reviewUploadRequestAttempt503bodyallOf1oneOfalt0code
+    code: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: reviewUploadRequestAttempt503bodyallOf1oneOfalt0fixCode
+    fix_code: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: reviewUploadRequestAttempt503bodyallOf1oneOfalt0type
+    type: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: reviewUploadRequestAttempt503bodyallOf1oneOfalt0url
+    url: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure reviewUploadRequestAttempt503bodyallOf1oneOfalt1 {
+structure reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: reviewUploadRequestAttempt503bodyallOf1oneOfalt1cause
+    cause: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: reviewUploadRequestAttempt503bodyallOf1oneOfalt1code
+    code: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: reviewUploadRequestAttempt503bodyallOf1oneOfalt1fixCode
+    fix_code: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: reviewUploadRequestAttempt503bodyallOf1oneOfalt1type
+    type: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: reviewUploadRequestAttempt503bodyallOf1oneOfalt1url
+    url: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure reviewUploadRequestAttempt503bodyallOf1oneOfalt2 {
+structure reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: reviewUploadRequestAttempt503bodyallOf1oneOfalt2cause
+    cause: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: reviewUploadRequestAttempt503bodyallOf1oneOfalt2code
+    code: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: reviewUploadRequestAttempt503bodyallOf1oneOfalt2fixCode
+    fix_code: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: reviewUploadRequestAttempt503bodyallOf1oneOfalt2type
+    type: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: reviewUploadRequestAttempt503bodyallOf1oneOfalt2url
+    url: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt2url
 }
 
-structure reviewUploadRequestAttempt503bodyallOf1oneOfalt3 {
+structure reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt3 {
     @required
-    cause: reviewUploadRequestAttempt503bodyallOf1oneOfalt3cause
+    cause: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt3cause
     @required
-    code: reviewUploadRequestAttempt503bodyallOf1oneOfalt3code
+    code: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt3code
     @required
-    fix_code: reviewUploadRequestAttempt503bodyallOf1oneOfalt3fixCode
+    fix_code: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt3fixCode
     @required
-    type: reviewUploadRequestAttempt503bodyallOf1oneOfalt3type
+    type: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt3type
     @required
-    url: reviewUploadRequestAttempt503bodyallOf1oneOfalt3url
+    url: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt3url
 }
 
-structure reviewUploadRequestAttempt503bodyallOf1oneOfalt4 {
+structure reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt4 {
     @required
-    cause: reviewUploadRequestAttempt503bodyallOf1oneOfalt4cause
+    cause: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt4cause
     @required
-    code: reviewUploadRequestAttempt503bodyallOf1oneOfalt4code
+    code: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt4code
     @required
-    fix_code: reviewUploadRequestAttempt503bodyallOf1oneOfalt4fixCode
+    fix_code: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt4fixCode
     @required
-    type: reviewUploadRequestAttempt503bodyallOf1oneOfalt4type
+    type: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt4type
     @required
-    url: reviewUploadRequestAttempt503bodyallOf1oneOfalt4url
+    url: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt4url
 }
 
 structure reviewUploadRequestAttemptInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -56267,6 +59803,22 @@ structure revokeFileLink401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure revokeFileLink403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure revokeFileLink404 {
     @httpPayload
@@ -56334,12 +59886,12 @@ structure revokeFileLink503 {
     Retry_After: String
 }
 
-structure revokeFileLink503body with [
+structure revokeFileLink503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply revokeFileLink503body$message {
+apply revokeFileLink503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -56348,7 +59900,7 @@ apply revokeFileLink503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply revokeFileLink503body$detail {
+apply revokeFileLink503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -56357,78 +59909,89 @@ apply revokeFileLink503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply revokeFileLink503body$type @required
+apply revokeFileLink503bodyoneOfalt0$type @required
 
-apply revokeFileLink503body$code @required
+apply revokeFileLink503bodyoneOfalt0$code @required
 
-apply revokeFileLink503body$url @required
+apply revokeFileLink503bodyoneOfalt0$url @required
 
-structure revokeFileLink503bodyallOf1oneOfalt0 {
+structure revokeFileLink503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: revokeFileLink503bodyallOf1oneOfalt0cause
+    cause: revokeFileLink503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: revokeFileLink503bodyallOf1oneOfalt0code
+    code: revokeFileLink503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: revokeFileLink503bodyallOf1oneOfalt0fixCode
+    fix_code: revokeFileLink503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: revokeFileLink503bodyallOf1oneOfalt0type
+    type: revokeFileLink503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: revokeFileLink503bodyallOf1oneOfalt0url
+    url: revokeFileLink503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure revokeFileLink503bodyallOf1oneOfalt1 {
+structure revokeFileLink503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: revokeFileLink503bodyallOf1oneOfalt1cause
+    cause: revokeFileLink503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: revokeFileLink503bodyallOf1oneOfalt1code
+    code: revokeFileLink503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: revokeFileLink503bodyallOf1oneOfalt1fixCode
+    fix_code: revokeFileLink503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: revokeFileLink503bodyallOf1oneOfalt1type
+    type: revokeFileLink503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: revokeFileLink503bodyallOf1oneOfalt1url
+    url: revokeFileLink503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure revokeFileLink503bodyallOf1oneOfalt2 {
+structure revokeFileLink503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: revokeFileLink503bodyallOf1oneOfalt2cause
+    cause: revokeFileLink503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: revokeFileLink503bodyallOf1oneOfalt2code
+    code: revokeFileLink503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: revokeFileLink503bodyallOf1oneOfalt2fixCode
+    fix_code: revokeFileLink503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: revokeFileLink503bodyallOf1oneOfalt2type
+    type: revokeFileLink503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: revokeFileLink503bodyallOf1oneOfalt2url
+    url: revokeFileLink503bodyoneOfalt0allOf1oneOfalt2url
 }
 
-structure revokeFileLink503bodyallOf1oneOfalt3 {
+structure revokeFileLink503bodyoneOfalt0allOf1oneOfalt3 {
     @required
-    cause: revokeFileLink503bodyallOf1oneOfalt3cause
+    cause: revokeFileLink503bodyoneOfalt0allOf1oneOfalt3cause
     @required
-    code: revokeFileLink503bodyallOf1oneOfalt3code
+    code: revokeFileLink503bodyoneOfalt0allOf1oneOfalt3code
     @required
-    fix_code: revokeFileLink503bodyallOf1oneOfalt3fixCode
+    fix_code: revokeFileLink503bodyoneOfalt0allOf1oneOfalt3fixCode
     @required
-    type: revokeFileLink503bodyallOf1oneOfalt3type
+    type: revokeFileLink503bodyoneOfalt0allOf1oneOfalt3type
     @required
-    url: revokeFileLink503bodyallOf1oneOfalt3url
+    url: revokeFileLink503bodyoneOfalt0allOf1oneOfalt3url
 }
 
-structure revokeFileLink503bodyallOf1oneOfalt4 {
+structure revokeFileLink503bodyoneOfalt0allOf1oneOfalt4 {
     @required
-    cause: revokeFileLink503bodyallOf1oneOfalt4cause
+    cause: revokeFileLink503bodyoneOfalt0allOf1oneOfalt4cause
     @required
-    code: revokeFileLink503bodyallOf1oneOfalt4code
+    code: revokeFileLink503bodyoneOfalt0allOf1oneOfalt4code
     @required
-    fix_code: revokeFileLink503bodyallOf1oneOfalt4fixCode
+    fix_code: revokeFileLink503bodyoneOfalt0allOf1oneOfalt4fixCode
     @required
-    type: revokeFileLink503bodyallOf1oneOfalt4type
+    type: revokeFileLink503bodyoneOfalt0allOf1oneOfalt4type
     @required
-    url: revokeFileLink503bodyallOf1oneOfalt4url
+    url: revokeFileLink503bodyoneOfalt0allOf1oneOfalt4url
 }
 
 structure revokeFileLinkInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -56619,6 +60182,22 @@ structure scheduleChime401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure scheduleChime403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure scheduleChime404 {
     @httpPayload
@@ -56778,61 +60357,72 @@ structure scheduleChime503 {
     Retry_After: String
 }
 
-structure scheduleChime503body with [ErrorEnvelope] {}
+structure scheduleChime503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure scheduleChime503bodyallOf1erroroneOfalt0 {
+structure scheduleChime503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: scheduleChime503bodyallOf1erroroneOfalt0cause
+    cause: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: scheduleChime503bodyallOf1erroroneOfalt0code
+    code: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: scheduleChime503bodyallOf1erroroneOfalt0fixCode
+    fix_code: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: scheduleChime503bodyallOf1erroroneOfalt0type
+    type: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: scheduleChime503bodyallOf1erroroneOfalt0url
+    url: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure scheduleChime503bodyallOf1erroroneOfalt1 {
+structure scheduleChime503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: scheduleChime503bodyallOf1erroroneOfalt1cause
+    cause: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: scheduleChime503bodyallOf1erroroneOfalt1code
+    code: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: scheduleChime503bodyallOf1erroroneOfalt1fixCode
+    fix_code: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: scheduleChime503bodyallOf1erroroneOfalt1type
+    type: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: scheduleChime503bodyallOf1erroroneOfalt1url
+    url: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure scheduleChime503bodyallOf1erroroneOfalt2 {
+structure scheduleChime503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: scheduleChime503bodyallOf1erroroneOfalt2cause
+    cause: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: scheduleChime503bodyallOf1erroroneOfalt2code
+    code: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: scheduleChime503bodyallOf1erroroneOfalt2fixCode
+    fix_code: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: scheduleChime503bodyallOf1erroroneOfalt2type
+    type: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: scheduleChime503bodyallOf1erroroneOfalt2url
+    url: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure scheduleChime503bodyallOf1erroroneOfalt3 {
+structure scheduleChime503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: scheduleChime503bodyallOf1erroroneOfalt3cause
+    cause: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: scheduleChime503bodyallOf1erroroneOfalt3code
+    code: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: scheduleChime503bodyallOf1erroroneOfalt3fixCode
+    fix_code: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: scheduleChime503bodyallOf1erroroneOfalt3type
+    type: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: scheduleChime503bodyallOf1erroroneOfalt3url
+    url: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure scheduleChimeInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -57026,6 +60616,22 @@ structure schedulePayout401bodyallOf1oneOfalt1 {
     url: schedulePayout401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure schedulePayout403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure schedulePayout500 {
@@ -57044,7 +60650,34 @@ structure schedulePayout500 {
 
 structure schedulePayout500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure schedulePayout503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure schedulePayoutInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -57194,6 +60827,22 @@ structure searchCustomers401bodyallOf1erroroneOfalt1 {
     url: searchCustomers401bodyallOf1erroroneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure searchCustomers403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(503)
 structure searchCustomers503 {
@@ -57203,35 +60852,46 @@ structure searchCustomers503 {
     body: searchCustomers503body
 }
 
-structure searchCustomers503body with [ErrorEnvelope] {}
+structure searchCustomers503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure searchCustomers503bodyallOf1erroroneOfalt0 {
+structure searchCustomers503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: searchCustomers503bodyallOf1erroroneOfalt0cause
+    cause: searchCustomers503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: searchCustomers503bodyallOf1erroroneOfalt0code
+    code: searchCustomers503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: searchCustomers503bodyallOf1erroroneOfalt0fixCode
+    fix_code: searchCustomers503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: searchCustomers503bodyallOf1erroroneOfalt0type
+    type: searchCustomers503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: searchCustomers503bodyallOf1erroroneOfalt0url
+    url: searchCustomers503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure searchCustomers503bodyallOf1erroroneOfalt1 {
+structure searchCustomers503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: searchCustomers503bodyallOf1erroroneOfalt1cause
+    cause: searchCustomers503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: searchCustomers503bodyallOf1erroroneOfalt1code
+    code: searchCustomers503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: searchCustomers503bodyallOf1erroroneOfalt1fixCode
+    fix_code: searchCustomers503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: searchCustomers503bodyallOf1erroroneOfalt1type
+    type: searchCustomers503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: searchCustomers503bodyallOf1erroroneOfalt1url
+    url: searchCustomers503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
 structure searchCustomersInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -57391,6 +61051,22 @@ structure searchFinancialAccounts401bodyallOf1erroroneOfalt1 {
     url: searchFinancialAccounts401bodyallOf1erroroneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure searchFinancialAccounts403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(503)
 structure searchFinancialAccounts503 {
@@ -57400,61 +61076,72 @@ structure searchFinancialAccounts503 {
     body: searchFinancialAccounts503body
 }
 
-structure searchFinancialAccounts503body with [ErrorEnvelope] {}
+structure searchFinancialAccounts503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure searchFinancialAccounts503bodyallOf1erroroneOfalt0 {
+structure searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: searchFinancialAccounts503bodyallOf1erroroneOfalt0cause
+    cause: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: searchFinancialAccounts503bodyallOf1erroroneOfalt0code
+    code: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: searchFinancialAccounts503bodyallOf1erroroneOfalt0fixCode
+    fix_code: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: searchFinancialAccounts503bodyallOf1erroroneOfalt0type
+    type: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: searchFinancialAccounts503bodyallOf1erroroneOfalt0url
+    url: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure searchFinancialAccounts503bodyallOf1erroroneOfalt1 {
+structure searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: searchFinancialAccounts503bodyallOf1erroroneOfalt1cause
+    cause: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: searchFinancialAccounts503bodyallOf1erroroneOfalt1code
+    code: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: searchFinancialAccounts503bodyallOf1erroroneOfalt1fixCode
+    fix_code: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: searchFinancialAccounts503bodyallOf1erroroneOfalt1type
+    type: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: searchFinancialAccounts503bodyallOf1erroroneOfalt1url
+    url: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure searchFinancialAccounts503bodyallOf1erroroneOfalt2 {
+structure searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: searchFinancialAccounts503bodyallOf1erroroneOfalt2cause
+    cause: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: searchFinancialAccounts503bodyallOf1erroroneOfalt2code
+    code: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: searchFinancialAccounts503bodyallOf1erroroneOfalt2fixCode
+    fix_code: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: searchFinancialAccounts503bodyallOf1erroroneOfalt2type
+    type: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: searchFinancialAccounts503bodyallOf1erroroneOfalt2url
+    url: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure searchFinancialAccounts503bodyallOf1erroroneOfalt3 {
+structure searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: searchFinancialAccounts503bodyallOf1erroroneOfalt3cause
+    cause: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: searchFinancialAccounts503bodyallOf1erroroneOfalt3code
+    code: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: searchFinancialAccounts503bodyallOf1erroroneOfalt3fixCode
+    fix_code: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: searchFinancialAccounts503bodyallOf1erroroneOfalt3type
+    type: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: searchFinancialAccounts503bodyallOf1erroroneOfalt3url
+    url: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure searchFinancialAccountsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -57614,6 +61301,22 @@ structure searchOrders401bodyallOf1erroroneOfalt1 {
     url: searchOrders401bodyallOf1erroroneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure searchOrders403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(503)
 structure searchOrders503 {
@@ -57623,61 +61326,72 @@ structure searchOrders503 {
     body: searchOrders503body
 }
 
-structure searchOrders503body with [ErrorEnvelope] {}
+structure searchOrders503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure searchOrders503bodyallOf1erroroneOfalt0 {
+structure searchOrders503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: searchOrders503bodyallOf1erroroneOfalt0cause
+    cause: searchOrders503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: searchOrders503bodyallOf1erroroneOfalt0code
+    code: searchOrders503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: searchOrders503bodyallOf1erroroneOfalt0fixCode
+    fix_code: searchOrders503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: searchOrders503bodyallOf1erroroneOfalt0type
+    type: searchOrders503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: searchOrders503bodyallOf1erroroneOfalt0url
+    url: searchOrders503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure searchOrders503bodyallOf1erroroneOfalt1 {
+structure searchOrders503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: searchOrders503bodyallOf1erroroneOfalt1cause
+    cause: searchOrders503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: searchOrders503bodyallOf1erroroneOfalt1code
+    code: searchOrders503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: searchOrders503bodyallOf1erroroneOfalt1fixCode
+    fix_code: searchOrders503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: searchOrders503bodyallOf1erroroneOfalt1type
+    type: searchOrders503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: searchOrders503bodyallOf1erroroneOfalt1url
+    url: searchOrders503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure searchOrders503bodyallOf1erroroneOfalt2 {
+structure searchOrders503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: searchOrders503bodyallOf1erroroneOfalt2cause
+    cause: searchOrders503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: searchOrders503bodyallOf1erroroneOfalt2code
+    code: searchOrders503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: searchOrders503bodyallOf1erroroneOfalt2fixCode
+    fix_code: searchOrders503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: searchOrders503bodyallOf1erroroneOfalt2type
+    type: searchOrders503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: searchOrders503bodyallOf1erroroneOfalt2url
+    url: searchOrders503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure searchOrders503bodyallOf1erroroneOfalt3 {
+structure searchOrders503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: searchOrders503bodyallOf1erroroneOfalt3cause
+    cause: searchOrders503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: searchOrders503bodyallOf1erroroneOfalt3code
+    code: searchOrders503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: searchOrders503bodyallOf1erroroneOfalt3fixCode
+    fix_code: searchOrders503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: searchOrders503bodyallOf1erroroneOfalt3type
+    type: searchOrders503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: searchOrders503bodyallOf1erroroneOfalt3url
+    url: searchOrders503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure searchOrdersInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -57837,6 +61551,22 @@ structure searchPayouts401bodyallOf1erroroneOfalt1 {
     url: searchPayouts401bodyallOf1erroroneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure searchPayouts403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(503)
 structure searchPayouts503 {
@@ -57846,61 +61576,72 @@ structure searchPayouts503 {
     body: searchPayouts503body
 }
 
-structure searchPayouts503body with [ErrorEnvelope] {}
+structure searchPayouts503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure searchPayouts503bodyallOf1erroroneOfalt0 {
+structure searchPayouts503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: searchPayouts503bodyallOf1erroroneOfalt0cause
+    cause: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: searchPayouts503bodyallOf1erroroneOfalt0code
+    code: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: searchPayouts503bodyallOf1erroroneOfalt0fixCode
+    fix_code: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: searchPayouts503bodyallOf1erroroneOfalt0type
+    type: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: searchPayouts503bodyallOf1erroroneOfalt0url
+    url: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure searchPayouts503bodyallOf1erroroneOfalt1 {
+structure searchPayouts503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: searchPayouts503bodyallOf1erroroneOfalt1cause
+    cause: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: searchPayouts503bodyallOf1erroroneOfalt1code
+    code: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: searchPayouts503bodyallOf1erroroneOfalt1fixCode
+    fix_code: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: searchPayouts503bodyallOf1erroroneOfalt1type
+    type: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: searchPayouts503bodyallOf1erroroneOfalt1url
+    url: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure searchPayouts503bodyallOf1erroroneOfalt2 {
+structure searchPayouts503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: searchPayouts503bodyallOf1erroroneOfalt2cause
+    cause: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: searchPayouts503bodyallOf1erroroneOfalt2code
+    code: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: searchPayouts503bodyallOf1erroroneOfalt2fixCode
+    fix_code: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: searchPayouts503bodyallOf1erroroneOfalt2type
+    type: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: searchPayouts503bodyallOf1erroroneOfalt2url
+    url: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure searchPayouts503bodyallOf1erroroneOfalt3 {
+structure searchPayouts503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: searchPayouts503bodyallOf1erroroneOfalt3cause
+    cause: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: searchPayouts503bodyallOf1erroroneOfalt3code
+    code: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: searchPayouts503bodyallOf1erroroneOfalt3fixCode
+    fix_code: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: searchPayouts503bodyallOf1erroroneOfalt3type
+    type: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: searchPayouts503bodyallOf1erroroneOfalt3url
+    url: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure searchPayoutsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -58047,6 +61788,22 @@ structure searchProducts401bodyallOf1erroroneOfalt1 {
     url: searchProducts401bodyallOf1erroroneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure searchProducts403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(503)
 structure searchProducts503 {
@@ -58056,35 +61813,46 @@ structure searchProducts503 {
     body: searchProducts503body
 }
 
-structure searchProducts503body with [ErrorEnvelope] {}
+structure searchProducts503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure searchProducts503bodyallOf1erroroneOfalt0 {
+structure searchProducts503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: searchProducts503bodyallOf1erroroneOfalt0cause
+    cause: searchProducts503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: searchProducts503bodyallOf1erroroneOfalt0code
+    code: searchProducts503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: searchProducts503bodyallOf1erroroneOfalt0fixCode
+    fix_code: searchProducts503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: searchProducts503bodyallOf1erroroneOfalt0type
+    type: searchProducts503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: searchProducts503bodyallOf1erroroneOfalt0url
+    url: searchProducts503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure searchProducts503bodyallOf1erroroneOfalt1 {
+structure searchProducts503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: searchProducts503bodyallOf1erroroneOfalt1cause
+    cause: searchProducts503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: searchProducts503bodyallOf1erroroneOfalt1code
+    code: searchProducts503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: searchProducts503bodyallOf1erroroneOfalt1fixCode
+    fix_code: searchProducts503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: searchProducts503bodyallOf1erroroneOfalt1type
+    type: searchProducts503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: searchProducts503bodyallOf1erroroneOfalt1url
+    url: searchProducts503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
 structure searchProductsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -58570,6 +62338,22 @@ structure sendChime401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure sendChime403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure sendChime404 {
     @httpPayload
@@ -58755,61 +62539,72 @@ structure sendChime503 {
     Retry_After: String
 }
 
-structure sendChime503body with [ErrorEnvelope] {}
+structure sendChime503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure sendChime503bodyallOf1erroroneOfalt0 {
+structure sendChime503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: sendChime503bodyallOf1erroroneOfalt0cause
+    cause: sendChime503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: sendChime503bodyallOf1erroroneOfalt0code
+    code: sendChime503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: sendChime503bodyallOf1erroroneOfalt0fixCode
+    fix_code: sendChime503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: sendChime503bodyallOf1erroroneOfalt0type
+    type: sendChime503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: sendChime503bodyallOf1erroroneOfalt0url
+    url: sendChime503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure sendChime503bodyallOf1erroroneOfalt1 {
+structure sendChime503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: sendChime503bodyallOf1erroroneOfalt1cause
+    cause: sendChime503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: sendChime503bodyallOf1erroroneOfalt1code
+    code: sendChime503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: sendChime503bodyallOf1erroroneOfalt1fixCode
+    fix_code: sendChime503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: sendChime503bodyallOf1erroroneOfalt1type
+    type: sendChime503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: sendChime503bodyallOf1erroroneOfalt1url
+    url: sendChime503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure sendChime503bodyallOf1erroroneOfalt2 {
+structure sendChime503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: sendChime503bodyallOf1erroroneOfalt2cause
+    cause: sendChime503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: sendChime503bodyallOf1erroroneOfalt2code
+    code: sendChime503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: sendChime503bodyallOf1erroroneOfalt2fixCode
+    fix_code: sendChime503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: sendChime503bodyallOf1erroroneOfalt2type
+    type: sendChime503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: sendChime503bodyallOf1erroroneOfalt2url
+    url: sendChime503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure sendChime503bodyallOf1erroroneOfalt3 {
+structure sendChime503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: sendChime503bodyallOf1erroroneOfalt3cause
+    cause: sendChime503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: sendChime503bodyallOf1erroroneOfalt3code
+    code: sendChime503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: sendChime503bodyallOf1erroroneOfalt3fixCode
+    fix_code: sendChime503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: sendChime503bodyallOf1erroroneOfalt3type
+    type: sendChime503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: sendChime503bodyallOf1erroroneOfalt3url
+    url: sendChime503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure sendChimeInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -59245,6 +63040,22 @@ structure sendOrderInvoice401bodyallOf1oneOfalt1 {
     url: sendOrderInvoice401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure sendOrderInvoice403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure sendOrderInvoice500 {
@@ -59286,61 +63097,72 @@ structure sendOrderInvoice503 {
     Retry_After: String
 }
 
-structure sendOrderInvoice503body with [OrderDocumentDeliveryErrorResponse] {}
+structure sendOrderInvoice503bodyoneOfalt0 with [OrderDocumentDeliveryErrorResponse] {}
 
-structure sendOrderInvoice503bodyallOf1erroroneOfalt0 {
+structure sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: sendOrderInvoice503bodyallOf1erroroneOfalt0cause
+    cause: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: sendOrderInvoice503bodyallOf1erroroneOfalt0code
+    code: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: sendOrderInvoice503bodyallOf1erroroneOfalt0fixCode
+    fix_code: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: sendOrderInvoice503bodyallOf1erroroneOfalt0type
+    type: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: sendOrderInvoice503bodyallOf1erroroneOfalt0url
+    url: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure sendOrderInvoice503bodyallOf1erroroneOfalt1 {
+structure sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: sendOrderInvoice503bodyallOf1erroroneOfalt1cause
+    cause: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: sendOrderInvoice503bodyallOf1erroroneOfalt1code
+    code: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: sendOrderInvoice503bodyallOf1erroroneOfalt1fixCode
+    fix_code: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: sendOrderInvoice503bodyallOf1erroroneOfalt1type
+    type: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: sendOrderInvoice503bodyallOf1erroroneOfalt1url
+    url: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure sendOrderInvoice503bodyallOf1erroroneOfalt2 {
+structure sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: sendOrderInvoice503bodyallOf1erroroneOfalt2cause
+    cause: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: sendOrderInvoice503bodyallOf1erroroneOfalt2code
+    code: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: sendOrderInvoice503bodyallOf1erroroneOfalt2fixCode
+    fix_code: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: sendOrderInvoice503bodyallOf1erroroneOfalt2type
+    type: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: sendOrderInvoice503bodyallOf1erroroneOfalt2url
+    url: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure sendOrderInvoice503bodyallOf1erroroneOfalt3 {
+structure sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: sendOrderInvoice503bodyallOf1erroroneOfalt3cause
+    cause: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: sendOrderInvoice503bodyallOf1erroroneOfalt3code
+    code: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: sendOrderInvoice503bodyallOf1erroroneOfalt3fixCode
+    fix_code: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: sendOrderInvoice503bodyallOf1erroroneOfalt3type
+    type: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: sendOrderInvoice503bodyallOf1erroroneOfalt3url
+    url: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure sendOrderInvoiceInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without sending duplicate invoice Chimes.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -59772,6 +63594,22 @@ structure sendOrderReceipt401bodyallOf1oneOfalt1 {
     url: sendOrderReceipt401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure sendOrderReceipt403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure sendOrderReceipt500 {
@@ -59813,61 +63651,72 @@ structure sendOrderReceipt503 {
     Retry_After: String
 }
 
-structure sendOrderReceipt503body with [OrderDocumentDeliveryErrorResponse] {}
+structure sendOrderReceipt503bodyoneOfalt0 with [OrderDocumentDeliveryErrorResponse] {}
 
-structure sendOrderReceipt503bodyallOf1erroroneOfalt0 {
+structure sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: sendOrderReceipt503bodyallOf1erroroneOfalt0cause
+    cause: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: sendOrderReceipt503bodyallOf1erroroneOfalt0code
+    code: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: sendOrderReceipt503bodyallOf1erroroneOfalt0fixCode
+    fix_code: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: sendOrderReceipt503bodyallOf1erroroneOfalt0type
+    type: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: sendOrderReceipt503bodyallOf1erroroneOfalt0url
+    url: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure sendOrderReceipt503bodyallOf1erroroneOfalt1 {
+structure sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: sendOrderReceipt503bodyallOf1erroroneOfalt1cause
+    cause: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: sendOrderReceipt503bodyallOf1erroroneOfalt1code
+    code: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: sendOrderReceipt503bodyallOf1erroroneOfalt1fixCode
+    fix_code: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: sendOrderReceipt503bodyallOf1erroroneOfalt1type
+    type: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: sendOrderReceipt503bodyallOf1erroroneOfalt1url
+    url: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure sendOrderReceipt503bodyallOf1erroroneOfalt2 {
+structure sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: sendOrderReceipt503bodyallOf1erroroneOfalt2cause
+    cause: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: sendOrderReceipt503bodyallOf1erroroneOfalt2code
+    code: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: sendOrderReceipt503bodyallOf1erroroneOfalt2fixCode
+    fix_code: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: sendOrderReceipt503bodyallOf1erroroneOfalt2type
+    type: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: sendOrderReceipt503bodyallOf1erroroneOfalt2url
+    url: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure sendOrderReceipt503bodyallOf1erroroneOfalt3 {
+structure sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: sendOrderReceipt503bodyallOf1erroroneOfalt3cause
+    cause: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: sendOrderReceipt503bodyallOf1erroroneOfalt3code
+    code: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: sendOrderReceipt503bodyallOf1erroroneOfalt3fixCode
+    fix_code: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: sendOrderReceipt503bodyallOf1erroroneOfalt3type
+    type: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: sendOrderReceipt503bodyallOf1erroroneOfalt3url
+    url: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure sendOrderReceiptInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without sending duplicate receipt Chimes.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -59915,7 +63764,7 @@ structure setPayoutBTAgingSpec403 {
     @httpPayload
     @required
     @contentType("application/json")
-    body: SetPayoutBTAgingSpecForbiddenErrorEnvelope
+    body: setPayoutBTAgingSpec403body
 }
 
 @error("client")
@@ -59951,10 +63800,21 @@ structure setPayoutBTAgingSpec503 {
     @httpPayload
     @required
     @contentType("application/json")
-    body: PayoutSettingsPolicyUnavailableErrorEnvelope
+    body: setPayoutBTAgingSpec503body
 }
 
 structure setPayoutBTAgingSpecInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -60131,6 +63991,22 @@ structure setPayoutDestinations401bodyallOf1oneOfalt1 {
     url: setPayoutDestinations401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure setPayoutDestinations403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure setPayoutDestinations500 {
@@ -60149,7 +64025,34 @@ structure setPayoutDestinations500 {
 
 structure setPayoutDestinations500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure setPayoutDestinations503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure setPayoutDestinationsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -60197,7 +64100,7 @@ structure setPayoutLimits403 {
     @httpPayload
     @required
     @contentType("application/json")
-    body: SetPayoutLimitsForbiddenErrorEnvelope
+    body: setPayoutLimits403body
 }
 
 @error("client")
@@ -60233,10 +64136,21 @@ structure setPayoutLimits503 {
     @httpPayload
     @required
     @contentType("application/json")
-    body: PayoutSettingsPolicyUnavailableErrorEnvelope
+    body: setPayoutLimits503body
 }
 
 structure setPayoutLimitsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -60494,6 +64408,22 @@ structure streamFileContents401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure streamFileContents403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure streamFileContents404 {
     @httpPayload
@@ -60703,12 +64633,12 @@ structure streamFileContents503 {
     Retry_After: String
 }
 
-structure streamFileContents503body with [
+structure streamFileContents503bodyoneOfalt0 with [
     ErrorMixin
     FileApiError
 ] {}
 
-apply streamFileContents503body$message {
+apply streamFileContents503bodyoneOfalt0$message {
     @dataExamples([
     {
         "json": "payment method could not be used for this order"
@@ -60717,7 +64647,7 @@ apply streamFileContents503body$message {
     @documentation("Concise, caller-safe explanation of why the request was rejected or could not finish.")
 }
 
-apply streamFileContents503body$detail {
+apply streamFileContents503bodyoneOfalt0$detail {
     @dataExamples([
     {
         "json": "the specified payment method could not be used for this order. verify that it belongs to the order customer and is active."
@@ -60726,52 +64656,63 @@ apply streamFileContents503body$detail {
     @documentation("Explanation of the relevant rule and next safe action. It never contains raw dependency, storage, or implementation errors.")
 }
 
-apply streamFileContents503body$type @required
+apply streamFileContents503bodyoneOfalt0$type @required
 
-apply streamFileContents503body$code @required
+apply streamFileContents503bodyoneOfalt0$code @required
 
-apply streamFileContents503body$url @required
+apply streamFileContents503bodyoneOfalt0$url @required
 
-structure streamFileContents503bodyallOf1oneOfalt0 {
+structure streamFileContents503bodyoneOfalt0allOf1oneOfalt0 {
     @required
-    cause: streamFileContents503bodyallOf1oneOfalt0cause
+    cause: streamFileContents503bodyoneOfalt0allOf1oneOfalt0cause
     @required
-    code: streamFileContents503bodyallOf1oneOfalt0code
+    code: streamFileContents503bodyoneOfalt0allOf1oneOfalt0code
     @required
-    fix_code: streamFileContents503bodyallOf1oneOfalt0fixCode
+    fix_code: streamFileContents503bodyoneOfalt0allOf1oneOfalt0fixCode
     @required
-    type: streamFileContents503bodyallOf1oneOfalt0type
+    type: streamFileContents503bodyoneOfalt0allOf1oneOfalt0type
     @required
-    url: streamFileContents503bodyallOf1oneOfalt0url
+    url: streamFileContents503bodyoneOfalt0allOf1oneOfalt0url
 }
 
-structure streamFileContents503bodyallOf1oneOfalt1 {
+structure streamFileContents503bodyoneOfalt0allOf1oneOfalt1 {
     @required
-    cause: streamFileContents503bodyallOf1oneOfalt1cause
+    cause: streamFileContents503bodyoneOfalt0allOf1oneOfalt1cause
     @required
-    code: streamFileContents503bodyallOf1oneOfalt1code
+    code: streamFileContents503bodyoneOfalt0allOf1oneOfalt1code
     @required
-    fix_code: streamFileContents503bodyallOf1oneOfalt1fixCode
+    fix_code: streamFileContents503bodyoneOfalt0allOf1oneOfalt1fixCode
     @required
-    type: streamFileContents503bodyallOf1oneOfalt1type
+    type: streamFileContents503bodyoneOfalt0allOf1oneOfalt1type
     @required
-    url: streamFileContents503bodyallOf1oneOfalt1url
+    url: streamFileContents503bodyoneOfalt0allOf1oneOfalt1url
 }
 
-structure streamFileContents503bodyallOf1oneOfalt2 {
+structure streamFileContents503bodyoneOfalt0allOf1oneOfalt2 {
     @required
-    cause: streamFileContents503bodyallOf1oneOfalt2cause
+    cause: streamFileContents503bodyoneOfalt0allOf1oneOfalt2cause
     @required
-    code: streamFileContents503bodyallOf1oneOfalt2code
+    code: streamFileContents503bodyoneOfalt0allOf1oneOfalt2code
     @required
-    fix_code: streamFileContents503bodyallOf1oneOfalt2fixCode
+    fix_code: streamFileContents503bodyoneOfalt0allOf1oneOfalt2fixCode
     @required
-    type: streamFileContents503bodyallOf1oneOfalt2type
+    type: streamFileContents503bodyoneOfalt0allOf1oneOfalt2type
     @required
-    url: streamFileContents503bodyallOf1oneOfalt2url
+    url: streamFileContents503bodyoneOfalt0allOf1oneOfalt2url
 }
 
 structure streamFileContentsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     @httpPayload
     @required
     @contentType("application/json")
@@ -60946,6 +64887,22 @@ structure tokenizePaymentMethod401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure tokenizePaymentMethod403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure tokenizePaymentMethod422 {
     @httpPayload
@@ -60989,7 +64946,34 @@ structure tokenizePaymentMethod422bodyallOf1oneOfalt1 {
     url: tokenizePaymentMethod422bodyallOf1oneOfalt1url
 }
 
+@error("server")
+@httpError(503)
+structure tokenizePaymentMethod503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure tokenizePaymentMethodInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without saving the payment method twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -61180,6 +65164,22 @@ structure unarchivePaymentMethod401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure unarchivePaymentMethod403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure unarchivePaymentMethod404 {
     @httpPayload
@@ -61197,7 +65197,34 @@ structure unarchivePaymentMethod404 {
 
 structure unarchivePaymentMethod404body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure unarchivePaymentMethod503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure unarchivePaymentMethodInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying unarchival twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -61375,6 +65402,22 @@ structure unpublishProduct401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure unpublishProduct403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure unpublishProduct422 {
     @httpPayload
@@ -61444,7 +65487,34 @@ structure unpublishProduct422bodyallOf1oneOfalt3 {
     url: unpublishProduct422bodyallOf1oneOfalt3url
 }
 
+@error("server")
+@httpError(503)
+structure unpublishProduct503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure unpublishProductInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -61851,6 +65921,22 @@ structure updateCustomer401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure updateCustomer403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure updateCustomer422 {
     @httpPayload
@@ -61912,7 +65998,34 @@ structure updateCustomer500 {
 
 structure updateCustomer500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure updateCustomer503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure updateCustomerInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -62089,6 +66202,22 @@ structure updateFinancialAccount401bodyallOf1oneOfalt1 {
     url: updateFinancialAccount401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure updateFinancialAccount403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 @error("server")
 @httpError(500)
 structure updateFinancialAccount500 {
@@ -62107,7 +66236,34 @@ structure updateFinancialAccount500 {
 
 structure updateFinancialAccount500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure updateFinancialAccount503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure updateFinancialAccountInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -62285,6 +66441,22 @@ structure updateMessageTemplate401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure updateMessageTemplate403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure updateMessageTemplate404 {
     @httpPayload
@@ -62382,61 +66554,72 @@ structure updateMessageTemplate503 {
     Retry_After: String
 }
 
-structure updateMessageTemplate503body with [ErrorEnvelope] {}
+structure updateMessageTemplate503bodyoneOfalt0 with [ErrorEnvelope] {}
 
-structure updateMessageTemplate503bodyallOf1erroroneOfalt0 {
+structure updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0 {
     @required
-    cause: updateMessageTemplate503bodyallOf1erroroneOfalt0cause
+    cause: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0cause
     @required
-    code: updateMessageTemplate503bodyallOf1erroroneOfalt0code
+    code: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0code
     @required
-    fix_code: updateMessageTemplate503bodyallOf1erroroneOfalt0fixCode
+    fix_code: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0fixCode
     @required
-    type: updateMessageTemplate503bodyallOf1erroroneOfalt0type
+    type: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0type
     @required
-    url: updateMessageTemplate503bodyallOf1erroroneOfalt0url
+    url: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0url
 }
 
-structure updateMessageTemplate503bodyallOf1erroroneOfalt1 {
+structure updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1 {
     @required
-    cause: updateMessageTemplate503bodyallOf1erroroneOfalt1cause
+    cause: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1cause
     @required
-    code: updateMessageTemplate503bodyallOf1erroroneOfalt1code
+    code: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1code
     @required
-    fix_code: updateMessageTemplate503bodyallOf1erroroneOfalt1fixCode
+    fix_code: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1fixCode
     @required
-    type: updateMessageTemplate503bodyallOf1erroroneOfalt1type
+    type: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1type
     @required
-    url: updateMessageTemplate503bodyallOf1erroroneOfalt1url
+    url: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1url
 }
 
-structure updateMessageTemplate503bodyallOf1erroroneOfalt2 {
+structure updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2 {
     @required
-    cause: updateMessageTemplate503bodyallOf1erroroneOfalt2cause
+    cause: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2cause
     @required
-    code: updateMessageTemplate503bodyallOf1erroroneOfalt2code
+    code: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2code
     @required
-    fix_code: updateMessageTemplate503bodyallOf1erroroneOfalt2fixCode
+    fix_code: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2fixCode
     @required
-    type: updateMessageTemplate503bodyallOf1erroroneOfalt2type
+    type: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2type
     @required
-    url: updateMessageTemplate503bodyallOf1erroroneOfalt2url
+    url: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2url
 }
 
-structure updateMessageTemplate503bodyallOf1erroroneOfalt3 {
+structure updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3 {
     @required
-    cause: updateMessageTemplate503bodyallOf1erroroneOfalt3cause
+    cause: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3cause
     @required
-    code: updateMessageTemplate503bodyallOf1erroroneOfalt3code
+    code: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3code
     @required
-    fix_code: updateMessageTemplate503bodyallOf1erroroneOfalt3fixCode
+    fix_code: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3fixCode
     @required
-    type: updateMessageTemplate503bodyallOf1erroroneOfalt3type
+    type: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3type
     @required
-    url: updateMessageTemplate503bodyallOf1erroroneOfalt3url
+    url: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3url
 }
 
 structure updateMessageTemplateInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -63075,7 +67258,50 @@ structure updateOrder401bodyallOf1oneOfalt1 {
     url: updateOrder401bodyallOf1oneOfalt1url
 }
 
+@error("client")
+@httpError(403)
+structure updateOrder403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(503)
+structure updateOrder503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure updateOrderInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the update twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -63266,6 +67492,22 @@ structure updatePaymentMethod401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure updatePaymentMethod403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure updatePaymentMethod404 {
     @httpPayload
@@ -63283,7 +67525,34 @@ structure updatePaymentMethod404 {
 
 structure updatePaymentMethod404body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure updatePaymentMethod503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure updatePaymentMethodInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the update twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -63461,6 +67730,22 @@ structure updatePrice401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure updatePrice403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure updatePrice422 {
     @httpPayload
@@ -63517,7 +67802,34 @@ structure updatePrice422bodyallOf1oneOfalt2 {
     url: updatePrice422bodyallOf1oneOfalt2url
 }
 
+@error("server")
+@httpError(503)
+structure updatePrice503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure updatePriceInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -63695,6 +68007,22 @@ structure updateProduct401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure updateProduct403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure updateProduct422 {
     @httpPayload
@@ -63764,7 +68092,34 @@ structure updateProduct422bodyallOf1oneOfalt3 {
     url: updateProduct422bodyallOf1oneOfalt3url
 }
 
+@error("server")
+@httpError(503)
+structure updateProduct503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure updateProductInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -63955,6 +68310,22 @@ structure updatePurchaseIntent401bodyallOf1oneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure updatePurchaseIntent403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(404)
 structure updatePurchaseIntent404 {
     @httpPayload
@@ -63990,7 +68361,34 @@ structure updatePurchaseIntent500 {
 
 structure updatePurchaseIntent500body with [ErrorMixin] {}
 
+@error("server")
+@httpError(503)
+structure updatePurchaseIntent503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableError
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure updatePurchaseIntentInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the update twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: String
@@ -64471,6 +68869,22 @@ structure verifyOTP401bodyallOf1erroroneOfalt1 {
 }
 
 @error("client")
+@httpError(403)
+structure verifyOTP403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextForbiddenErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
 @httpError(422)
 structure verifyOTP422 {
     @httpPayload
@@ -64540,7 +68954,34 @@ structure verifyOTP422bodyallOf1erroroneOfalt3 {
     url: verifyOTP422bodyallOf1erroroneOfalt3url
 }
 
+@error("server")
+@httpError(503)
+structure verifyOTP503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ApplicationContextUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure verifyOTPInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
     /// Stable key used to replay safe retries without applying the mutation twice.
     @httpHeader("Idempotency-Key")
     Idempotency_Key: IdempotencyKeyValue
@@ -64637,11 +69078,17 @@ union archiveMessageTemplate401bodyallOf1error {
 }
 
 @untagged
-union archiveMessageTemplate503bodyallOf1error {
-    alt0: archiveMessageTemplate503bodyallOf1erroroneOfalt0
-    alt1: archiveMessageTemplate503bodyallOf1erroroneOfalt1
-    alt2: archiveMessageTemplate503bodyallOf1erroroneOfalt2
-    alt3: archiveMessageTemplate503bodyallOf1erroroneOfalt3
+union archiveMessageTemplate503body {
+    alt0: archiveMessageTemplate503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union archiveMessageTemplate503bodyoneOfalt0allOf1error {
+    alt0: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -64737,11 +69184,17 @@ union broadcastChime409bodyallOf1error {
 }
 
 @untagged
-union broadcastChime503bodyallOf1error {
-    alt0: broadcastChime503bodyallOf1erroroneOfalt0
-    alt1: broadcastChime503bodyallOf1erroroneOfalt1
-    alt2: broadcastChime503bodyallOf1erroroneOfalt2
-    alt3: broadcastChime503bodyallOf1erroroneOfalt3
+union broadcastChime503body {
+    alt0: broadcastChime503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union broadcastChime503bodyoneOfalt0allOf1error {
+    alt0: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: broadcastChime503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -64847,11 +69300,17 @@ union cancelRefund409bodyallOf1error {
 }
 
 @untagged
-union cancelRefund503bodyallOf1error {
-    alt0: cancelRefund503bodyallOf1erroroneOfalt0
-    alt1: cancelRefund503bodyallOf1erroroneOfalt1
-    alt2: cancelRefund503bodyallOf1erroroneOfalt2
-    alt3: cancelRefund503bodyallOf1erroroneOfalt3
+union cancelRefund503body {
+    alt0: cancelRefund503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union cancelRefund503bodyoneOfalt0allOf1error {
+    alt0: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: cancelRefund503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -64904,12 +69363,18 @@ union cancelUploadRequest409bodyallOf1 {
 }
 
 @untagged
-union cancelUploadRequest503bodyallOf1 {
-    alt0: cancelUploadRequest503bodyallOf1oneOfalt0
-    alt1: cancelUploadRequest503bodyallOf1oneOfalt1
-    alt2: cancelUploadRequest503bodyallOf1oneOfalt2
-    alt3: cancelUploadRequest503bodyallOf1oneOfalt3
-    alt4: cancelUploadRequest503bodyallOf1oneOfalt4
+union cancelUploadRequest503body {
+    alt0: cancelUploadRequest503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union cancelUploadRequest503bodyoneOfalt0allOf1 {
+    alt0: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt0
+    alt1: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt1
+    alt2: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt2
+    alt3: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt3
+    alt4: cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4
 }
 
 @untagged
@@ -65547,11 +70012,17 @@ union confirmPayment409bodyallOf1error {
 }
 
 @untagged
-union confirmPayment503bodyallOf1error {
-    alt0: confirmPayment503bodyallOf1erroroneOfalt0
-    alt1: confirmPayment503bodyallOf1erroroneOfalt1
-    alt2: confirmPayment503bodyallOf1erroroneOfalt2
-    alt3: confirmPayment503bodyallOf1erroroneOfalt3
+union confirmPayment503body {
+    alt0: confirmPayment503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union confirmPayment503bodyoneOfalt0allOf1error {
+    alt0: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: confirmPayment503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -65572,10 +70043,16 @@ union connectFinancialAccount401bodyallOf1 {
 }
 
 @untagged
-union connectFinancialAccount503bodyallOf1 {
-    alt0: connectFinancialAccount503bodyallOf1oneOfalt0
-    alt1: connectFinancialAccount503bodyallOf1oneOfalt1
-    alt2: connectFinancialAccount503bodyallOf1oneOfalt2
+union connectFinancialAccount503body {
+    alt0: connectFinancialAccount503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union connectFinancialAccount503bodyoneOfalt0allOf1 {
+    alt0: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt0
+    alt1: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt1
+    alt2: connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt2
 }
 
 @untagged
@@ -65646,10 +70123,16 @@ union createFile409bodyallOf1 {
 }
 
 @untagged
-union createFile503bodyallOf1 {
-    alt0: createFile503bodyallOf1oneOfalt0
-    alt1: createFile503bodyallOf1oneOfalt1
-    alt2: createFile503bodyallOf1oneOfalt2
+union createFile503body {
+    alt0: createFile503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union createFile503bodyoneOfalt0allOf1 {
+    alt0: createFile503bodyoneOfalt0allOf1oneOfalt0
+    alt1: createFile503bodyoneOfalt0allOf1oneOfalt1
+    alt2: createFile503bodyoneOfalt0allOf1oneOfalt2
 }
 
 @untagged
@@ -65670,12 +70153,18 @@ union createFileLink401bodyallOf1 {
 }
 
 @untagged
-union createFileLink503bodyallOf1 {
-    alt0: createFileLink503bodyallOf1oneOfalt0
-    alt1: createFileLink503bodyallOf1oneOfalt1
-    alt2: createFileLink503bodyallOf1oneOfalt2
-    alt3: createFileLink503bodyallOf1oneOfalt3
-    alt4: createFileLink503bodyallOf1oneOfalt4
+union createFileLink503body {
+    alt0: createFileLink503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union createFileLink503bodyoneOfalt0allOf1 {
+    alt0: createFileLink503bodyoneOfalt0allOf1oneOfalt0
+    alt1: createFileLink503bodyoneOfalt0allOf1oneOfalt1
+    alt2: createFileLink503bodyoneOfalt0allOf1oneOfalt2
+    alt3: createFileLink503bodyoneOfalt0allOf1oneOfalt3
+    alt4: createFileLink503bodyoneOfalt0allOf1oneOfalt4
 }
 
 @untagged
@@ -65696,10 +70185,16 @@ union createFinancialAccount401bodyallOf1 {
 }
 
 @untagged
-union createFinancialAccount503bodyallOf1 {
-    alt0: createFinancialAccount503bodyallOf1oneOfalt0
-    alt1: createFinancialAccount503bodyallOf1oneOfalt1
-    alt2: createFinancialAccount503bodyallOf1oneOfalt2
+union createFinancialAccount503body {
+    alt0: createFinancialAccount503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union createFinancialAccount503bodyoneOfalt0allOf1 {
+    alt0: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt0
+    alt1: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt1
+    alt2: createFinancialAccount503bodyoneOfalt0allOf1oneOfalt2
 }
 
 @untagged
@@ -65720,11 +70215,17 @@ union createMessageTemplate401bodyallOf1error {
 }
 
 @untagged
-union createMessageTemplate503bodyallOf1error {
-    alt0: createMessageTemplate503bodyallOf1erroroneOfalt0
-    alt1: createMessageTemplate503bodyallOf1erroroneOfalt1
-    alt2: createMessageTemplate503bodyallOf1erroroneOfalt2
-    alt3: createMessageTemplate503bodyallOf1erroroneOfalt3
+union createMessageTemplate503body {
+    alt0: createMessageTemplate503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union createMessageTemplate503bodyoneOfalt0allOf1error {
+    alt0: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -65798,11 +70299,17 @@ union createOrder409bodyallOf1 {
 }
 
 @untagged
-union createOrder503bodyallOf1 {
-    alt0: createOrder503bodyallOf1oneOfalt0
-    alt1: createOrder503bodyallOf1oneOfalt1
-    alt2: createOrder503bodyallOf1oneOfalt2
-    alt3: createOrder503bodyallOf1oneOfalt3
+union createOrder503body {
+    alt0: createOrder503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union createOrder503bodyoneOfalt0allOf1 {
+    alt0: createOrder503bodyoneOfalt0allOf1oneOfalt0
+    alt1: createOrder503bodyoneOfalt0allOf1oneOfalt1
+    alt2: createOrder503bodyoneOfalt0allOf1oneOfalt2
+    alt3: createOrder503bodyoneOfalt0allOf1oneOfalt3
 }
 
 @untagged
@@ -65897,11 +70404,17 @@ union createRefund409bodyallOf1error {
 }
 
 @untagged
-union createRefund503bodyallOf1error {
-    alt0: createRefund503bodyallOf1erroroneOfalt0
-    alt1: createRefund503bodyallOf1erroroneOfalt1
-    alt2: createRefund503bodyallOf1erroroneOfalt2
-    alt3: createRefund503bodyallOf1erroroneOfalt3
+union createRefund503body {
+    alt0: createRefund503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union createRefund503bodyoneOfalt0allOf1error {
+    alt0: createRefund503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: createRefund503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: createRefund503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: createRefund503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -65929,12 +70442,18 @@ union createUploadRequest409bodyallOf1 {
 }
 
 @untagged
-union createUploadRequest503bodyallOf1 {
-    alt0: createUploadRequest503bodyallOf1oneOfalt0
-    alt1: createUploadRequest503bodyallOf1oneOfalt1
-    alt2: createUploadRequest503bodyallOf1oneOfalt2
-    alt3: createUploadRequest503bodyallOf1oneOfalt3
-    alt4: createUploadRequest503bodyallOf1oneOfalt4
+union createUploadRequest503body {
+    alt0: createUploadRequest503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union createUploadRequest503bodyoneOfalt0allOf1 {
+    alt0: createUploadRequest503bodyoneOfalt0allOf1oneOfalt0
+    alt1: createUploadRequest503bodyoneOfalt0allOf1oneOfalt1
+    alt2: createUploadRequest503bodyoneOfalt0allOf1oneOfalt2
+    alt3: createUploadRequest503bodyoneOfalt0allOf1oneOfalt3
+    alt4: createUploadRequest503bodyoneOfalt0allOf1oneOfalt4
 }
 
 @untagged
@@ -65986,12 +70505,18 @@ union deleteFile409bodyallOf1 {
 }
 
 @untagged
-union deleteFile503bodyallOf1 {
-    alt0: deleteFile503bodyallOf1oneOfalt0
-    alt1: deleteFile503bodyallOf1oneOfalt1
-    alt2: deleteFile503bodyallOf1oneOfalt2
-    alt3: deleteFile503bodyallOf1oneOfalt3
-    alt4: deleteFile503bodyallOf1oneOfalt4
+union deleteFile503body {
+    alt0: deleteFile503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union deleteFile503bodyoneOfalt0allOf1 {
+    alt0: deleteFile503bodyoneOfalt0allOf1oneOfalt0
+    alt1: deleteFile503bodyoneOfalt0allOf1oneOfalt1
+    alt2: deleteFile503bodyoneOfalt0allOf1oneOfalt2
+    alt3: deleteFile503bodyoneOfalt0allOf1oneOfalt3
+    alt4: deleteFile503bodyoneOfalt0allOf1oneOfalt4
 }
 
 @untagged
@@ -66176,10 +70701,16 @@ union finalizeOrder401bodyallOf1 {
 }
 
 @untagged
-union finalizeOrder503bodyallOf1 {
-    alt0: finalizeOrder503bodyallOf1oneOfalt0
-    alt1: finalizeOrder503bodyallOf1oneOfalt1
-    alt2: finalizeOrder503bodyallOf1oneOfalt2
+union finalizeOrder503body {
+    alt0: finalizeOrder503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union finalizeOrder503bodyoneOfalt0allOf1 {
+    alt0: finalizeOrder503bodyoneOfalt0allOf1oneOfalt0
+    alt1: finalizeOrder503bodyoneOfalt0allOf1oneOfalt1
+    alt2: finalizeOrder503bodyoneOfalt0allOf1oneOfalt2
 }
 
 @untagged
@@ -66497,10 +71028,16 @@ union lookupFile401bodyallOf1 {
 }
 
 @untagged
-union lookupFile503bodyallOf1 {
-    alt0: lookupFile503bodyallOf1oneOfalt0
-    alt1: lookupFile503bodyallOf1oneOfalt1
-    alt2: lookupFile503bodyallOf1oneOfalt2
+union lookupFile503body {
+    alt0: lookupFile503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union lookupFile503bodyoneOfalt0allOf1 {
+    alt0: lookupFile503bodyoneOfalt0allOf1oneOfalt0
+    alt1: lookupFile503bodyoneOfalt0allOf1oneOfalt1
+    alt2: lookupFile503bodyoneOfalt0allOf1oneOfalt2
 }
 
 @untagged
@@ -66520,10 +71057,16 @@ union lookupFileLink401bodyallOf1 {
 }
 
 @untagged
-union lookupFileLink503bodyallOf1 {
-    alt0: lookupFileLink503bodyallOf1oneOfalt0
-    alt1: lookupFileLink503bodyallOf1oneOfalt1
-    alt2: lookupFileLink503bodyallOf1oneOfalt2
+union lookupFileLink503body {
+    alt0: lookupFileLink503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union lookupFileLink503bodyoneOfalt0allOf1 {
+    alt0: lookupFileLink503bodyoneOfalt0allOf1oneOfalt0
+    alt1: lookupFileLink503bodyoneOfalt0allOf1oneOfalt1
+    alt2: lookupFileLink503bodyoneOfalt0allOf1oneOfalt2
 }
 
 @untagged
@@ -66814,10 +71357,16 @@ union lookupUploadRequest401bodyallOf1 {
 }
 
 @untagged
-union lookupUploadRequest503bodyallOf1 {
-    alt0: lookupUploadRequest503bodyallOf1oneOfalt0
-    alt1: lookupUploadRequest503bodyallOf1oneOfalt1
-    alt2: lookupUploadRequest503bodyallOf1oneOfalt2
+union lookupUploadRequest503body {
+    alt0: lookupUploadRequest503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union lookupUploadRequest503bodyoneOfalt0allOf1 {
+    alt0: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt0
+    alt1: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt1
+    alt2: lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt2
 }
 
 @untagged
@@ -66900,9 +71449,15 @@ union pageChimes401bodyallOf1error {
 }
 
 @untagged
-union pageChimes503bodyallOf1error {
-    alt0: pageChimes503bodyallOf1erroroneOfalt0
-    alt1: pageChimes503bodyallOf1erroroneOfalt1
+union pageChimes503body {
+    alt0: pageChimes503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union pageChimes503bodyoneOfalt0allOf1error {
+    alt0: pageChimes503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: pageChimes503bodyoneOfalt0allOf1erroroneOfalt1
 }
 
 @untagged
@@ -66938,10 +71493,16 @@ union pageFileLinks401bodyallOf1 {
 }
 
 @untagged
-union pageFileLinks503bodyallOf1 {
-    alt0: pageFileLinks503bodyallOf1oneOfalt0
-    alt1: pageFileLinks503bodyallOf1oneOfalt1
-    alt2: pageFileLinks503bodyallOf1oneOfalt2
+union pageFileLinks503body {
+    alt0: pageFileLinks503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union pageFileLinks503bodyoneOfalt0allOf1 {
+    alt0: pageFileLinks503bodyoneOfalt0allOf1oneOfalt0
+    alt1: pageFileLinks503bodyoneOfalt0allOf1oneOfalt1
+    alt2: pageFileLinks503bodyoneOfalt0allOf1oneOfalt2
 }
 
 @untagged
@@ -66961,10 +71522,16 @@ union pageFiles401bodyallOf1 {
 }
 
 @untagged
-union pageFiles503bodyallOf1 {
-    alt0: pageFiles503bodyallOf1oneOfalt0
-    alt1: pageFiles503bodyallOf1oneOfalt1
-    alt2: pageFiles503bodyallOf1oneOfalt2
+union pageFiles503body {
+    alt0: pageFiles503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union pageFiles503bodyoneOfalt0allOf1 {
+    alt0: pageFiles503bodyoneOfalt0allOf1oneOfalt0
+    alt1: pageFiles503bodyoneOfalt0allOf1oneOfalt1
+    alt2: pageFiles503bodyoneOfalt0allOf1oneOfalt2
 }
 
 @untagged
@@ -67045,11 +71612,17 @@ union pageOrders401bodyallOf1 {
 }
 
 @untagged
-union pageOrders503bodyallOf1 {
-    alt0: pageOrders503bodyallOf1oneOfalt0
-    alt1: pageOrders503bodyallOf1oneOfalt1
-    alt2: pageOrders503bodyallOf1oneOfalt2
-    alt3: pageOrders503bodyallOf1oneOfalt3
+union pageOrders503body {
+    alt0: pageOrders503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union pageOrders503bodyoneOfalt0allOf1 {
+    alt0: pageOrders503bodyoneOfalt0allOf1oneOfalt0
+    alt1: pageOrders503bodyoneOfalt0allOf1oneOfalt1
+    alt2: pageOrders503bodyoneOfalt0allOf1oneOfalt2
+    alt3: pageOrders503bodyoneOfalt0allOf1oneOfalt3
 }
 
 @untagged
@@ -67152,11 +71725,17 @@ union pageRefunds401bodyallOf1error {
 }
 
 @untagged
-union pageRefunds503bodyallOf1error {
-    alt0: pageRefunds503bodyallOf1erroroneOfalt0
-    alt1: pageRefunds503bodyallOf1erroroneOfalt1
-    alt2: pageRefunds503bodyallOf1erroroneOfalt2
-    alt3: pageRefunds503bodyallOf1erroroneOfalt3
+union pageRefunds503body {
+    alt0: pageRefunds503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union pageRefunds503bodyoneOfalt0allOf1error {
+    alt0: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: pageRefunds503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -67195,10 +71774,16 @@ union pageUploadRequests401bodyallOf1 {
 }
 
 @untagged
-union pageUploadRequests503bodyallOf1 {
-    alt0: pageUploadRequests503bodyallOf1oneOfalt0
-    alt1: pageUploadRequests503bodyallOf1oneOfalt1
-    alt2: pageUploadRequests503bodyallOf1oneOfalt2
+union pageUploadRequests503body {
+    alt0: pageUploadRequests503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union pageUploadRequests503bodyoneOfalt0allOf1 {
+    alt0: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt0
+    alt1: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt1
+    alt2: pageUploadRequests503bodyoneOfalt0allOf1oneOfalt2
 }
 
 @untagged
@@ -67253,11 +71838,17 @@ union payOrder409bodyallOf1 {
 }
 
 @untagged
-union payOrder503bodyallOf1 {
-    alt0: payOrder503bodyallOf1oneOfalt0
-    alt1: payOrder503bodyallOf1oneOfalt1
-    alt2: payOrder503bodyallOf1oneOfalt2
-    alt3: payOrder503bodyallOf1oneOfalt3
+union payOrder503body {
+    alt0: payOrder503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union payOrder503bodyoneOfalt0allOf1 {
+    alt0: payOrder503bodyoneOfalt0allOf1oneOfalt0
+    alt1: payOrder503bodyoneOfalt0allOf1oneOfalt1
+    alt2: payOrder503bodyoneOfalt0allOf1oneOfalt2
+    alt3: payOrder503bodyoneOfalt0allOf1oneOfalt3
 }
 
 @untagged
@@ -67284,11 +71875,17 @@ union publishMessageTemplate409bodyallOf1error {
 }
 
 @untagged
-union publishMessageTemplate503bodyallOf1error {
-    alt0: publishMessageTemplate503bodyallOf1erroroneOfalt0
-    alt1: publishMessageTemplate503bodyallOf1erroroneOfalt1
-    alt2: publishMessageTemplate503bodyallOf1erroroneOfalt2
-    alt3: publishMessageTemplate503bodyallOf1erroroneOfalt3
+union publishMessageTemplate503body {
+    alt0: publishMessageTemplate503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union publishMessageTemplate503bodyoneOfalt0allOf1error {
+    alt0: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -67334,11 +71931,17 @@ union reconcileFileReferences401bodyallOf1error {
 }
 
 @untagged
-union reconcileFileReferences503bodyallOf1error {
-    alt0: reconcileFileReferences503bodyallOf1erroroneOfalt0
-    alt1: reconcileFileReferences503bodyallOf1erroroneOfalt1
-    alt2: reconcileFileReferences503bodyallOf1erroroneOfalt2
-    alt3: reconcileFileReferences503bodyallOf1erroroneOfalt3
+union reconcileFileReferences503body {
+    alt0: reconcileFileReferences503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union reconcileFileReferences503bodyoneOfalt0allOf1error {
+    alt0: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -67420,11 +72023,17 @@ union requestConfirmation401bodyallOf1error {
 }
 
 @untagged
-union requestConfirmation503bodyallOf1error {
-    alt0: requestConfirmation503bodyallOf1erroroneOfalt0
-    alt1: requestConfirmation503bodyallOf1erroroneOfalt1
-    alt2: requestConfirmation503bodyallOf1erroroneOfalt2
-    alt3: requestConfirmation503bodyallOf1erroroneOfalt3
+union requestConfirmation503body {
+    alt0: requestConfirmation503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union requestConfirmation503bodyoneOfalt0allOf1error {
+    alt0: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -67451,12 +72060,18 @@ union reviewUploadRequestAttempt409bodyallOf1 {
 }
 
 @untagged
-union reviewUploadRequestAttempt503bodyallOf1 {
-    alt0: reviewUploadRequestAttempt503bodyallOf1oneOfalt0
-    alt1: reviewUploadRequestAttempt503bodyallOf1oneOfalt1
-    alt2: reviewUploadRequestAttempt503bodyallOf1oneOfalt2
-    alt3: reviewUploadRequestAttempt503bodyallOf1oneOfalt3
-    alt4: reviewUploadRequestAttempt503bodyallOf1oneOfalt4
+union reviewUploadRequestAttempt503body {
+    alt0: reviewUploadRequestAttempt503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union reviewUploadRequestAttempt503bodyoneOfalt0allOf1 {
+    alt0: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt0
+    alt1: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt1
+    alt2: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt2
+    alt3: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt3
+    alt4: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt4
 }
 
 @untagged
@@ -67477,12 +72092,18 @@ union revokeFileLink401bodyallOf1 {
 }
 
 @untagged
-union revokeFileLink503bodyallOf1 {
-    alt0: revokeFileLink503bodyallOf1oneOfalt0
-    alt1: revokeFileLink503bodyallOf1oneOfalt1
-    alt2: revokeFileLink503bodyallOf1oneOfalt2
-    alt3: revokeFileLink503bodyallOf1oneOfalt3
-    alt4: revokeFileLink503bodyallOf1oneOfalt4
+union revokeFileLink503body {
+    alt0: revokeFileLink503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union revokeFileLink503bodyoneOfalt0allOf1 {
+    alt0: revokeFileLink503bodyoneOfalt0allOf1oneOfalt0
+    alt1: revokeFileLink503bodyoneOfalt0allOf1oneOfalt1
+    alt2: revokeFileLink503bodyoneOfalt0allOf1oneOfalt2
+    alt3: revokeFileLink503bodyoneOfalt0allOf1oneOfalt3
+    alt4: revokeFileLink503bodyoneOfalt0allOf1oneOfalt4
 }
 
 @untagged
@@ -67510,11 +72131,17 @@ union scheduleChime409bodyallOf1error {
 }
 
 @untagged
-union scheduleChime503bodyallOf1error {
-    alt0: scheduleChime503bodyallOf1erroroneOfalt0
-    alt1: scheduleChime503bodyallOf1erroroneOfalt1
-    alt2: scheduleChime503bodyallOf1erroroneOfalt2
-    alt3: scheduleChime503bodyallOf1erroroneOfalt3
+union scheduleChime503body {
+    alt0: scheduleChime503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union scheduleChime503bodyoneOfalt0allOf1error {
+    alt0: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: scheduleChime503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -67552,9 +72179,15 @@ union searchCustomers401bodyallOf1error {
 }
 
 @untagged
-union searchCustomers503bodyallOf1error {
-    alt0: searchCustomers503bodyallOf1erroroneOfalt0
-    alt1: searchCustomers503bodyallOf1erroroneOfalt1
+union searchCustomers503body {
+    alt0: searchCustomers503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union searchCustomers503bodyoneOfalt0allOf1error {
+    alt0: searchCustomers503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: searchCustomers503bodyoneOfalt0allOf1erroroneOfalt1
 }
 
 @untagged
@@ -67575,11 +72208,17 @@ union searchFinancialAccounts401bodyallOf1error {
 }
 
 @untagged
-union searchFinancialAccounts503bodyallOf1error {
-    alt0: searchFinancialAccounts503bodyallOf1erroroneOfalt0
-    alt1: searchFinancialAccounts503bodyallOf1erroroneOfalt1
-    alt2: searchFinancialAccounts503bodyallOf1erroroneOfalt2
-    alt3: searchFinancialAccounts503bodyallOf1erroroneOfalt3
+union searchFinancialAccounts503body {
+    alt0: searchFinancialAccounts503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union searchFinancialAccounts503bodyoneOfalt0allOf1error {
+    alt0: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -67600,11 +72239,17 @@ union searchOrders401bodyallOf1error {
 }
 
 @untagged
-union searchOrders503bodyallOf1error {
-    alt0: searchOrders503bodyallOf1erroroneOfalt0
-    alt1: searchOrders503bodyallOf1erroroneOfalt1
-    alt2: searchOrders503bodyallOf1erroroneOfalt2
-    alt3: searchOrders503bodyallOf1erroroneOfalt3
+union searchOrders503body {
+    alt0: searchOrders503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union searchOrders503bodyoneOfalt0allOf1error {
+    alt0: searchOrders503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: searchOrders503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: searchOrders503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: searchOrders503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -67625,11 +72270,17 @@ union searchPayouts401bodyallOf1error {
 }
 
 @untagged
-union searchPayouts503bodyallOf1error {
-    alt0: searchPayouts503bodyallOf1erroroneOfalt0
-    alt1: searchPayouts503bodyallOf1erroroneOfalt1
-    alt2: searchPayouts503bodyallOf1erroroneOfalt2
-    alt3: searchPayouts503bodyallOf1erroroneOfalt3
+union searchPayouts503body {
+    alt0: searchPayouts503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union searchPayouts503bodyoneOfalt0allOf1error {
+    alt0: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: searchPayouts503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -67649,9 +72300,15 @@ union searchProducts401bodyallOf1error {
 }
 
 @untagged
-union searchProducts503bodyallOf1error {
-    alt0: searchProducts503bodyallOf1erroroneOfalt0
-    alt1: searchProducts503bodyallOf1erroroneOfalt1
+union searchProducts503body {
+    alt0: searchProducts503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union searchProducts503bodyoneOfalt0allOf1error {
+    alt0: searchProducts503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: searchProducts503bodyoneOfalt0allOf1erroroneOfalt1
 }
 
 @untagged
@@ -67705,11 +72362,17 @@ union sendChime409bodyallOf1error {
 }
 
 @untagged
-union sendChime503bodyallOf1error {
-    alt0: sendChime503bodyallOf1erroroneOfalt0
-    alt1: sendChime503bodyallOf1erroroneOfalt1
-    alt2: sendChime503bodyallOf1erroroneOfalt2
-    alt3: sendChime503bodyallOf1erroroneOfalt3
+union sendChime503body {
+    alt0: sendChime503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union sendChime503bodyoneOfalt0allOf1error {
+    alt0: sendChime503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: sendChime503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: sendChime503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: sendChime503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -67731,11 +72394,17 @@ union sendOrderInvoice401bodyallOf1 {
 }
 
 @untagged
-union sendOrderInvoice503bodyallOf1error {
-    alt0: sendOrderInvoice503bodyallOf1erroroneOfalt0
-    alt1: sendOrderInvoice503bodyallOf1erroroneOfalt1
-    alt2: sendOrderInvoice503bodyallOf1erroroneOfalt2
-    alt3: sendOrderInvoice503bodyallOf1erroroneOfalt3
+union sendOrderInvoice503body {
+    alt0: sendOrderInvoice503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union sendOrderInvoice503bodyoneOfalt0allOf1error {
+    alt0: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -67757,11 +72426,29 @@ union sendOrderReceipt401bodyallOf1 {
 }
 
 @untagged
-union sendOrderReceipt503bodyallOf1error {
-    alt0: sendOrderReceipt503bodyallOf1erroroneOfalt0
-    alt1: sendOrderReceipt503bodyallOf1erroroneOfalt1
-    alt2: sendOrderReceipt503bodyallOf1erroroneOfalt2
-    alt3: sendOrderReceipt503bodyallOf1erroroneOfalt3
+union sendOrderReceipt503body {
+    alt0: sendOrderReceipt503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union sendOrderReceipt503bodyoneOfalt0allOf1error {
+    alt0: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt3
+}
+
+@untagged
+union setPayoutBTAgingSpec403body {
+    SetPayoutBTAgingSpecForbiddenErrorEnvelope: SetPayoutBTAgingSpecForbiddenErrorEnvelope
+    ApplicationContextForbiddenErrorEnvelope: ApplicationContextForbiddenErrorEnvelope
+}
+
+@untagged
+union setPayoutBTAgingSpec503body {
+    PayoutSettingsPolicyUnavailableErrorEnvelope: PayoutSettingsPolicyUnavailableErrorEnvelope
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
 }
 
 @untagged
@@ -67779,6 +72466,18 @@ union setPayoutDestinations400bodyallOf1 {
 union setPayoutDestinations401bodyallOf1 {
     alt0: setPayoutDestinations401bodyallOf1oneOfalt0
     alt1: setPayoutDestinations401bodyallOf1oneOfalt1
+}
+
+@untagged
+union setPayoutLimits403body {
+    SetPayoutLimitsForbiddenErrorEnvelope: SetPayoutLimitsForbiddenErrorEnvelope
+    ApplicationContextForbiddenErrorEnvelope: ApplicationContextForbiddenErrorEnvelope
+}
+
+@untagged
+union setPayoutLimits503body {
+    PayoutSettingsPolicyUnavailableErrorEnvelope: PayoutSettingsPolicyUnavailableErrorEnvelope
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
 }
 
 @untagged
@@ -67806,10 +72505,16 @@ union streamFileContents422bodyallOf1 {
 }
 
 @untagged
-union streamFileContents503bodyallOf1 {
-    alt0: streamFileContents503bodyallOf1oneOfalt0
-    alt1: streamFileContents503bodyallOf1oneOfalt1
-    alt2: streamFileContents503bodyallOf1oneOfalt2
+union streamFileContents503body {
+    alt0: streamFileContents503bodyoneOfalt0
+    ApplicationContextUnavailableError: ApplicationContextUnavailableError
+}
+
+@untagged
+union streamFileContents503bodyoneOfalt0allOf1 {
+    alt0: streamFileContents503bodyoneOfalt0allOf1oneOfalt0
+    alt1: streamFileContents503bodyoneOfalt0allOf1oneOfalt1
+    alt2: streamFileContents503bodyoneOfalt0allOf1oneOfalt2
 }
 
 @untagged
@@ -67963,11 +72668,17 @@ union updateMessageTemplate409bodyallOf1error {
 }
 
 @untagged
-union updateMessageTemplate503bodyallOf1error {
-    alt0: updateMessageTemplate503bodyallOf1erroroneOfalt0
-    alt1: updateMessageTemplate503bodyallOf1erroroneOfalt1
-    alt2: updateMessageTemplate503bodyallOf1erroroneOfalt2
-    alt3: updateMessageTemplate503bodyallOf1erroroneOfalt3
+union updateMessageTemplate503body {
+    alt0: updateMessageTemplate503bodyoneOfalt0
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union updateMessageTemplate503bodyoneOfalt0allOf1error {
+    alt0: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0
+    alt1: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1
+    alt2: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2
+    alt3: updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3
 }
 
 @untagged
@@ -70152,83 +74863,83 @@ enum archiveMessageTemplate404bodyallOf1errorurl {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt0cause {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt0code {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt0fixCode {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt0type {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt0url {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt1cause {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt1code {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt1fixCode {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt1type {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt1url {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt2cause {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt2code {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt2fixCode {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt2type {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt2url {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt3cause {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt3code {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3code {
     message_template_update_failed
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt3fixCode {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt3type {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum archiveMessageTemplate503bodyallOf1erroroneOfalt3url {
+enum archiveMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -71369,84 +76080,84 @@ enum broadcastChime500bodyallOf1errorurl {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt0cause {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt0code {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt0fixCode {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt0type {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt0url {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt1cause {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt1code {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt1fixCode {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt1type {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt1url {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt2cause {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt2code {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt2fixCode {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt2type {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt2url {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt3cause {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt3code {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt3code {
     chime_broadcast_failed
     sms_sender_id_authorization_unavailable
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt3fixCode {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt3type {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum broadcastChime503bodyallOf1erroroneOfalt3url {
+enum broadcastChime503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -72773,83 +77484,83 @@ enum cancelRefund500bodyallOf1errorurl {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt0cause {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt0code {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt0fixCode {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt0type {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt0url {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt1cause {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt1code {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt1fixCode {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt1type {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt1url {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt2cause {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt2code {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt2fixCode {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt2type {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt2url {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt3cause {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt3code {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt3code {
     refund_cancel_failed
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt3fixCode {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt3type {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum cancelRefund503bodyallOf1erroroneOfalt3url {
+enum cancelRefund503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -73409,104 +78120,104 @@ enum cancelUploadRequest409bodyallOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt0cause {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt0cause {
     dependency_unavailable
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt0code {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt0fixCode {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt0fixCode {
     repeat_same_request
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt0type {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt0type {
     idempotency_error
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt0url {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt1cause {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt1code {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt1fixCode {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt1type {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt1type {
     idempotency_error
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt1url {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt2cause {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt2cause {
     service_unavailable
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt2code {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt2code {
     file_api_unavailable
     file_metadata_unavailable
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt2fixCode {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt2type {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt2type {
     service_unavailable
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt2url {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt3cause {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt3cause {
     service_unavailable
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt3code {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt3code {
     endpoint_unavailable
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt3fixCode {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt3fixCode {
     repeat_same_request
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt3type {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt3type {
     transient_error
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt3url {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt3url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt4cause {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4cause {
     unknown
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt4code {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4code {
     upload_request_operation_failed
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt4fixCode {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4fixCode {
     contact_customer_support
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt4type {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4type {
     unknown_error
 }
 
-enum cancelUploadRequest503bodyallOf1oneOfalt4url {
+enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -73801,6 +78512,62 @@ enum AddFixedProductPriceRequesttype {
     fixed_amount
 }
 
+enum ApplicationContextForbiddenErrorcause {
+    authorization_failed
+}
+
+enum ApplicationContextForbiddenErrorcode {
+    application_context_forbidden
+}
+
+enum ApplicationContextForbiddenErrordetail {
+    therequestedapplicationcontextcouldnotbeauthorized = "the requested application context could not be authorized"
+}
+
+enum ApplicationContextForbiddenErrorfixCode {
+    use_authorized_credentials
+}
+
+enum ApplicationContextForbiddenErrormessage {
+    applicationcontextisnotauthorized = "application context is not authorized"
+}
+
+enum ApplicationContextForbiddenErrortype {
+    authorization_error
+}
+
+enum ApplicationContextForbiddenErrorurl {
+    httpsstudiointtegrocomec_authorization_failed = "https://studio.inttegro.com/e/c-authorization_failed"
+}
+
+enum ApplicationContextUnavailableErrorcause {
+    service_unavailable
+}
+
+enum ApplicationContextUnavailableErrorcode {
+    application_context_unavailable
+}
+
+enum ApplicationContextUnavailableErrordetail {
+    retrythesamerequestlater = "retry the same request later"
+}
+
+enum ApplicationContextUnavailableErrorfixCode {
+    repeat_same_request
+}
+
+enum ApplicationContextUnavailableErrormessage {
+    applicationcontextauthorizationistemporarilyunavailable = "application context authorization is temporarily unavailable"
+}
+
+enum ApplicationContextUnavailableErrortype {
+    transient_error
+}
+
+enum ApplicationContextUnavailableErrorurl {
+    httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
+}
+
 enum BalanceTransactionAllocationBasetype {
     payout
     refund
@@ -74048,6 +78815,8 @@ enum ErrorCause {
 
 /// Stable public identifier for a documented endpoint or shared HTTP failure.
 enum ErrorCode {
+    application_context_forbidden
+    application_context_unavailable
     application_create_failed
     application_create_unavailable
     application_lookup_failed
@@ -76558,83 +81327,83 @@ enum confirmPayment500bodyallOf1errorurl {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt0cause {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt0code {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt0fixCode {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt0type {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt0url {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt1cause {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt1code {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt1fixCode {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt1type {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt1url {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt2cause {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt2code {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt2fixCode {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt2type {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt2url {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt3cause {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt3code {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt3code {
     payment_refresh_failed
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt3fixCode {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt3type {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum confirmPayment503bodyallOf1erroroneOfalt3url {
+enum confirmPayment503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -76857,63 +81626,63 @@ enum connectFinancialAccount500bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt0cause {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt0cause {
     dependency_unavailable
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt0code {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt0fixCode {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt0fixCode {
     repeat_same_request
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt0type {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt0type {
     idempotency_error
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt0url {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt1cause {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt1code {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt1fixCode {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt1type {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt1type {
     idempotency_error
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt1url {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt2cause {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt2cause {
     service_unavailable
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt2code {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt2code {
     endpoint_unavailable
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt2fixCode {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt2fixCode {
     repeat_same_request
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt2type {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt2type {
     transient_error
 }
 
-enum connectFinancialAccount503bodyallOf1oneOfalt2url {
+enum connectFinancialAccount503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
@@ -77701,64 +82470,64 @@ enum createFile409bodyallOf1oneOfalt1url {
     httpsstudiointtegrocomef_change_request_parameters = "https://studio.inttegro.com/e/f-change_request_parameters"
 }
 
-enum createFile503bodyallOf1oneOfalt0cause {
+enum createFile503bodyoneOfalt0allOf1oneOfalt0cause {
     service_unavailable
 }
 
-enum createFile503bodyallOf1oneOfalt0code {
+enum createFile503bodyoneOfalt0allOf1oneOfalt0code {
     file_api_unavailable
     file_metadata_unavailable
 }
 
-enum createFile503bodyallOf1oneOfalt0fixCode {
+enum createFile503bodyoneOfalt0allOf1oneOfalt0fixCode {
     contact_customer_support
 }
 
-enum createFile503bodyallOf1oneOfalt0type {
+enum createFile503bodyoneOfalt0allOf1oneOfalt0type {
     service_unavailable
 }
 
-enum createFile503bodyallOf1oneOfalt0url {
+enum createFile503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum createFile503bodyallOf1oneOfalt1cause {
+enum createFile503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum createFile503bodyallOf1oneOfalt1code {
+enum createFile503bodyoneOfalt0allOf1oneOfalt1code {
     endpoint_unavailable
 }
 
-enum createFile503bodyallOf1oneOfalt1fixCode {
+enum createFile503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum createFile503bodyallOf1oneOfalt1type {
+enum createFile503bodyoneOfalt0allOf1oneOfalt1type {
     transient_error
 }
 
-enum createFile503bodyallOf1oneOfalt1url {
+enum createFile503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum createFile503bodyallOf1oneOfalt2cause {
+enum createFile503bodyoneOfalt0allOf1oneOfalt2cause {
     unknown
 }
 
-enum createFile503bodyallOf1oneOfalt2code {
+enum createFile503bodyoneOfalt0allOf1oneOfalt2code {
     file_operation_failed
 }
 
-enum createFile503bodyallOf1oneOfalt2fixCode {
+enum createFile503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum createFile503bodyallOf1oneOfalt2type {
+enum createFile503bodyoneOfalt0allOf1oneOfalt2type {
     unknown_error
 }
 
-enum createFile503bodyallOf1oneOfalt2url {
+enum createFile503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -77982,103 +82751,103 @@ enum createFileLink404bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createFileLink503bodyallOf1oneOfalt0cause {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt0cause {
     dependency_unavailable
 }
 
-enum createFileLink503bodyallOf1oneOfalt0code {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum createFileLink503bodyallOf1oneOfalt0fixCode {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt0fixCode {
     repeat_same_request
 }
 
-enum createFileLink503bodyallOf1oneOfalt0type {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt0type {
     idempotency_error
 }
 
-enum createFileLink503bodyallOf1oneOfalt0url {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createFileLink503bodyallOf1oneOfalt1cause {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum createFileLink503bodyallOf1oneOfalt1code {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum createFileLink503bodyallOf1oneOfalt1fixCode {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum createFileLink503bodyallOf1oneOfalt1type {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt1type {
     idempotency_error
 }
 
-enum createFileLink503bodyallOf1oneOfalt1url {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createFileLink503bodyallOf1oneOfalt2cause {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt2cause {
     service_unavailable
 }
 
-enum createFileLink503bodyallOf1oneOfalt2code {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt2code {
     file_metadata_unavailable
 }
 
-enum createFileLink503bodyallOf1oneOfalt2fixCode {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum createFileLink503bodyallOf1oneOfalt2type {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt2type {
     service_unavailable
 }
 
-enum createFileLink503bodyallOf1oneOfalt2url {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum createFileLink503bodyallOf1oneOfalt3cause {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt3cause {
     service_unavailable
 }
 
-enum createFileLink503bodyallOf1oneOfalt3code {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt3code {
     endpoint_unavailable
 }
 
-enum createFileLink503bodyallOf1oneOfalt3fixCode {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt3fixCode {
     repeat_same_request
 }
 
-enum createFileLink503bodyallOf1oneOfalt3type {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt3type {
     transient_error
 }
 
-enum createFileLink503bodyallOf1oneOfalt3url {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt3url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum createFileLink503bodyallOf1oneOfalt4cause {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt4cause {
     unknown
 }
 
-enum createFileLink503bodyallOf1oneOfalt4code {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt4code {
     file_link_operation_failed
 }
 
-enum createFileLink503bodyallOf1oneOfalt4fixCode {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt4fixCode {
     contact_customer_support
 }
 
-enum createFileLink503bodyallOf1oneOfalt4type {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt4type {
     unknown_error
 }
 
-enum createFileLink503bodyallOf1oneOfalt4url {
+enum createFileLink503bodyoneOfalt0allOf1oneOfalt4url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -78301,63 +83070,63 @@ enum createFinancialAccount500bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt0cause {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt0cause {
     dependency_unavailable
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt0code {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt0fixCode {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt0fixCode {
     repeat_same_request
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt0type {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt0type {
     idempotency_error
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt0url {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt1cause {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt1code {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt1fixCode {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt1type {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt1type {
     idempotency_error
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt1url {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt2cause {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt2cause {
     service_unavailable
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt2code {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt2code {
     endpoint_unavailable
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt2fixCode {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt2fixCode {
     repeat_same_request
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt2type {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt2type {
     transient_error
 }
 
-enum createFinancialAccount503bodyallOf1oneOfalt2url {
+enum createFinancialAccount503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
@@ -78561,83 +83330,83 @@ enum createMessageTemplate401bodyallOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt0cause {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt0code {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt0fixCode {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt0type {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt0url {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt1cause {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt1code {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt1fixCode {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt1type {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt1url {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt2cause {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt2code {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt2fixCode {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt2type {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt2url {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt3cause {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt3code {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3code {
     message_template_create_failed
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt3fixCode {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt3type {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum createMessageTemplate503bodyallOf1erroroneOfalt3url {
+enum createMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -79511,71 +84280,71 @@ enum createOrder500bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createOrder503bodyallOf1oneOfalt0cause {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt0cause {
     dependency_unavailable
 }
 
-enum createOrder503bodyallOf1oneOfalt0code {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum createOrder503bodyallOf1oneOfalt0fixCode {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt0fixCode {
     repeat_same_request
 }
 
-enum createOrder503bodyallOf1oneOfalt0type {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt0type {
     idempotency_error
 }
 
-enum createOrder503bodyallOf1oneOfalt0url {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createOrder503bodyallOf1oneOfalt1cause {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum createOrder503bodyallOf1oneOfalt1code {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum createOrder503bodyallOf1oneOfalt1fixCode {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum createOrder503bodyallOf1oneOfalt1type {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt1type {
     idempotency_error
 }
 
-enum createOrder503bodyallOf1oneOfalt1url {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createOrder503bodyallOf1oneOfalt2cause {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt2cause {
     service_unavailable
 }
 
-enum createOrder503bodyallOf1oneOfalt2code {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt2code {
     endpoint_unavailable
 }
 
-enum createOrder503bodyallOf1oneOfalt2fixCode {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt2fixCode {
     repeat_same_request
 }
 
-enum createOrder503bodyallOf1oneOfalt2type {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt2type {
     transient_error
 }
 
-enum createOrder503bodyallOf1oneOfalt2url {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum createOrder503bodyallOf1oneOfalt3cause {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt3cause {
     service_unavailable
 }
 
-enum createOrder503bodyallOf1oneOfalt3code {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt3code {
     confirmation_request_failed
     order_customer_resolution_unavailable
     order_finalize_failed
@@ -79584,15 +84353,15 @@ enum createOrder503bodyallOf1oneOfalt3code {
     payment_refresh_failed
 }
 
-enum createOrder503bodyallOf1oneOfalt3fixCode {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt3fixCode {
     repeat_same_request
 }
 
-enum createOrder503bodyallOf1oneOfalt3type {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt3type {
     transient_error
 }
 
-enum createOrder503bodyallOf1oneOfalt3url {
+enum createOrder503bodyoneOfalt0allOf1oneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -80713,83 +85482,83 @@ enum createRefund500bodyallOf1errorurl {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createRefund503bodyallOf1erroroneOfalt0cause {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum createRefund503bodyallOf1erroroneOfalt0code {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum createRefund503bodyallOf1erroroneOfalt0fixCode {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum createRefund503bodyallOf1erroroneOfalt0type {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum createRefund503bodyallOf1erroroneOfalt0url {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createRefund503bodyallOf1erroroneOfalt1cause {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum createRefund503bodyallOf1erroroneOfalt1code {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum createRefund503bodyallOf1erroroneOfalt1fixCode {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum createRefund503bodyallOf1erroroneOfalt1type {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum createRefund503bodyallOf1erroroneOfalt1url {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createRefund503bodyallOf1erroroneOfalt2cause {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum createRefund503bodyallOf1erroroneOfalt2code {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum createRefund503bodyallOf1erroroneOfalt2fixCode {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum createRefund503bodyallOf1erroroneOfalt2type {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum createRefund503bodyallOf1erroroneOfalt2url {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum createRefund503bodyallOf1erroroneOfalt3cause {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum createRefund503bodyallOf1erroroneOfalt3code {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt3code {
     refund_create_failed
 }
 
-enum createRefund503bodyallOf1erroroneOfalt3fixCode {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum createRefund503bodyallOf1erroroneOfalt3type {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum createRefund503bodyallOf1erroroneOfalt3url {
+enum createRefund503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -81053,104 +85822,104 @@ enum createUploadRequest409bodyallOf1oneOfalt2url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt0cause {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt0cause {
     dependency_unavailable
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt0code {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt0fixCode {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt0fixCode {
     repeat_same_request
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt0type {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt0type {
     idempotency_error
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt0url {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt1cause {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt1code {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt1fixCode {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt1type {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt1type {
     idempotency_error
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt1url {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt2cause {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt2cause {
     service_unavailable
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt2code {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt2code {
     file_api_unavailable
     file_metadata_unavailable
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt2fixCode {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt2type {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt2type {
     service_unavailable
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt2url {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt3cause {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt3cause {
     service_unavailable
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt3code {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt3code {
     endpoint_unavailable
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt3fixCode {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt3fixCode {
     repeat_same_request
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt3type {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt3type {
     transient_error
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt3url {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt3url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt4cause {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt4cause {
     unknown
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt4code {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt4code {
     upload_request_operation_failed
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt4fixCode {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt4fixCode {
     contact_customer_support
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt4type {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt4type {
     unknown_error
 }
 
-enum createUploadRequest503bodyallOf1oneOfalt4url {
+enum createUploadRequest503bodyoneOfalt0allOf1oneOfalt4url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -81691,104 +86460,104 @@ enum deleteFile409bodyallOf1oneOfalt1url {
     httpsstudiointtegrocomec_precondition_unmet = "https://studio.inttegro.com/e/c-precondition_unmet"
 }
 
-enum deleteFile503bodyallOf1oneOfalt0cause {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt0cause {
     dependency_unavailable
 }
 
-enum deleteFile503bodyallOf1oneOfalt0code {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum deleteFile503bodyallOf1oneOfalt0fixCode {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt0fixCode {
     repeat_same_request
 }
 
-enum deleteFile503bodyallOf1oneOfalt0type {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt0type {
     idempotency_error
 }
 
-enum deleteFile503bodyallOf1oneOfalt0url {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum deleteFile503bodyallOf1oneOfalt1cause {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum deleteFile503bodyallOf1oneOfalt1code {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum deleteFile503bodyallOf1oneOfalt1fixCode {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum deleteFile503bodyallOf1oneOfalt1type {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt1type {
     idempotency_error
 }
 
-enum deleteFile503bodyallOf1oneOfalt1url {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum deleteFile503bodyallOf1oneOfalt2cause {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt2cause {
     service_unavailable
 }
 
-enum deleteFile503bodyallOf1oneOfalt2code {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt2code {
     file_api_unavailable
     file_metadata_unavailable
 }
 
-enum deleteFile503bodyallOf1oneOfalt2fixCode {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum deleteFile503bodyallOf1oneOfalt2type {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt2type {
     service_unavailable
 }
 
-enum deleteFile503bodyallOf1oneOfalt2url {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum deleteFile503bodyallOf1oneOfalt3cause {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt3cause {
     service_unavailable
 }
 
-enum deleteFile503bodyallOf1oneOfalt3code {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt3code {
     endpoint_unavailable
 }
 
-enum deleteFile503bodyallOf1oneOfalt3fixCode {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt3fixCode {
     repeat_same_request
 }
 
-enum deleteFile503bodyallOf1oneOfalt3type {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt3type {
     transient_error
 }
 
-enum deleteFile503bodyallOf1oneOfalt3url {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt3url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum deleteFile503bodyallOf1oneOfalt4cause {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt4cause {
     unknown
 }
 
-enum deleteFile503bodyallOf1oneOfalt4code {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt4code {
     file_operation_failed
 }
 
-enum deleteFile503bodyallOf1oneOfalt4fixCode {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt4fixCode {
     contact_customer_support
 }
 
-enum deleteFile503bodyallOf1oneOfalt4type {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt4type {
     unknown_error
 }
 
-enum deleteFile503bodyallOf1oneOfalt4url {
+enum deleteFile503bodyoneOfalt0allOf1oneOfalt4url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -84140,63 +88909,63 @@ enum finalizeOrder500bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt0cause {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt0cause {
     dependency_unavailable
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt0code {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt0fixCode {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt0fixCode {
     repeat_same_request
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt0type {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt0type {
     idempotency_error
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt0url {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt1cause {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt1code {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt1fixCode {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt1type {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt1type {
     idempotency_error
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt1url {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt2cause {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt2cause {
     service_unavailable
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt2code {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt2code {
     endpoint_unavailable
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt2fixCode {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt2fixCode {
     repeat_same_request
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt2type {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt2type {
     transient_error
 }
 
-enum finalizeOrder503bodyallOf1oneOfalt2url {
+enum finalizeOrder503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
@@ -87934,64 +92703,64 @@ enum lookupFile404bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum lookupFile503bodyallOf1oneOfalt0cause {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt0cause {
     service_unavailable
 }
 
-enum lookupFile503bodyallOf1oneOfalt0code {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt0code {
     file_api_unavailable
     file_metadata_unavailable
 }
 
-enum lookupFile503bodyallOf1oneOfalt0fixCode {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt0fixCode {
     contact_customer_support
 }
 
-enum lookupFile503bodyallOf1oneOfalt0type {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt0type {
     service_unavailable
 }
 
-enum lookupFile503bodyallOf1oneOfalt0url {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum lookupFile503bodyallOf1oneOfalt1cause {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum lookupFile503bodyallOf1oneOfalt1code {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt1code {
     endpoint_unavailable
 }
 
-enum lookupFile503bodyallOf1oneOfalt1fixCode {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum lookupFile503bodyallOf1oneOfalt1type {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt1type {
     transient_error
 }
 
-enum lookupFile503bodyallOf1oneOfalt1url {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum lookupFile503bodyallOf1oneOfalt2cause {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt2cause {
     unknown
 }
 
-enum lookupFile503bodyallOf1oneOfalt2code {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt2code {
     file_operation_failed
 }
 
-enum lookupFile503bodyallOf1oneOfalt2fixCode {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum lookupFile503bodyallOf1oneOfalt2type {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt2type {
     unknown_error
 }
 
-enum lookupFile503bodyallOf1oneOfalt2url {
+enum lookupFile503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -88191,63 +92960,63 @@ enum lookupFileLink404bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt0cause {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt0cause {
     service_unavailable
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt0code {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt0code {
     file_metadata_unavailable
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt0fixCode {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt0fixCode {
     contact_customer_support
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt0type {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt0type {
     service_unavailable
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt0url {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt1cause {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt1code {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt1code {
     endpoint_unavailable
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt1fixCode {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt1type {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt1type {
     transient_error
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt1url {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt2cause {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt2cause {
     unknown
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt2code {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt2code {
     file_link_operation_failed
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt2fixCode {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt2type {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt2type {
     unknown_error
 }
 
-enum lookupFileLink503bodyallOf1oneOfalt2url {
+enum lookupFileLink503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -91727,64 +96496,64 @@ enum lookupUploadRequest404bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt0cause {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt0cause {
     service_unavailable
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt0code {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt0code {
     file_api_unavailable
     file_metadata_unavailable
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt0fixCode {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt0fixCode {
     contact_customer_support
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt0type {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt0type {
     service_unavailable
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt0url {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt1cause {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt1code {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt1code {
     endpoint_unavailable
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt1fixCode {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt1type {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt1type {
     transient_error
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt1url {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt2cause {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt2cause {
     unknown
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt2code {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt2code {
     upload_request_operation_failed
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt2fixCode {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt2type {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt2type {
     unknown_error
 }
 
-enum lookupUploadRequest503bodyallOf1oneOfalt2url {
+enum lookupUploadRequest503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -92781,43 +97550,43 @@ enum pageChimes422bodyallOf1errorurl {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum pageChimes503bodyallOf1erroroneOfalt0cause {
+enum pageChimes503bodyoneOfalt0allOf1erroroneOfalt0cause {
     service_unavailable
 }
 
-enum pageChimes503bodyallOf1erroroneOfalt0code {
+enum pageChimes503bodyoneOfalt0allOf1erroroneOfalt0code {
     endpoint_unavailable
 }
 
-enum pageChimes503bodyallOf1erroroneOfalt0fixCode {
+enum pageChimes503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum pageChimes503bodyallOf1erroroneOfalt0type {
+enum pageChimes503bodyoneOfalt0allOf1erroroneOfalt0type {
     transient_error
 }
 
-enum pageChimes503bodyallOf1erroroneOfalt0url {
+enum pageChimes503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum pageChimes503bodyallOf1erroroneOfalt1cause {
+enum pageChimes503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum pageChimes503bodyallOf1erroroneOfalt1code {
+enum pageChimes503bodyoneOfalt0allOf1erroroneOfalt1code {
     customer_resolution_unavailable
 }
 
-enum pageChimes503bodyallOf1erroroneOfalt1fixCode {
+enum pageChimes503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum pageChimes503bodyallOf1erroroneOfalt1type {
+enum pageChimes503bodyoneOfalt0allOf1erroroneOfalt1type {
     transient_error
 }
 
-enum pageChimes503bodyallOf1erroroneOfalt1url {
+enum pageChimes503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -93213,63 +97982,63 @@ enum pageFileLinks401bodyallOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt0cause {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt0cause {
     service_unavailable
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt0code {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt0code {
     file_metadata_unavailable
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt0fixCode {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt0fixCode {
     contact_customer_support
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt0type {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt0type {
     service_unavailable
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt0url {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt1cause {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt1code {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt1code {
     endpoint_unavailable
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt1fixCode {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt1type {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt1type {
     transient_error
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt1url {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt2cause {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt2cause {
     unknown
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt2code {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt2code {
     file_link_operation_failed
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt2fixCode {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt2type {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt2type {
     unknown_error
 }
 
-enum pageFileLinks503bodyallOf1oneOfalt2url {
+enum pageFileLinks503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -93449,64 +98218,64 @@ enum pageFiles401bodyallOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum pageFiles503bodyallOf1oneOfalt0cause {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt0cause {
     service_unavailable
 }
 
-enum pageFiles503bodyallOf1oneOfalt0code {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt0code {
     file_api_unavailable
     file_metadata_unavailable
 }
 
-enum pageFiles503bodyallOf1oneOfalt0fixCode {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt0fixCode {
     contact_customer_support
 }
 
-enum pageFiles503bodyallOf1oneOfalt0type {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt0type {
     service_unavailable
 }
 
-enum pageFiles503bodyallOf1oneOfalt0url {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum pageFiles503bodyallOf1oneOfalt1cause {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum pageFiles503bodyallOf1oneOfalt1code {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt1code {
     endpoint_unavailable
 }
 
-enum pageFiles503bodyallOf1oneOfalt1fixCode {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum pageFiles503bodyallOf1oneOfalt1type {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt1type {
     transient_error
 }
 
-enum pageFiles503bodyallOf1oneOfalt1url {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum pageFiles503bodyallOf1oneOfalt2cause {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt2cause {
     unknown
 }
 
-enum pageFiles503bodyallOf1oneOfalt2code {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt2code {
     file_operation_failed
 }
 
-enum pageFiles503bodyallOf1oneOfalt2fixCode {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum pageFiles503bodyallOf1oneOfalt2type {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt2type {
     unknown_error
 }
 
-enum pageFiles503bodyallOf1oneOfalt2url {
+enum pageFiles503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -94519,83 +99288,83 @@ enum pageOrders500bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum pageOrders503bodyallOf1oneOfalt0cause {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt0cause {
     dependency_unavailable
 }
 
-enum pageOrders503bodyallOf1oneOfalt0code {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum pageOrders503bodyallOf1oneOfalt0fixCode {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt0fixCode {
     repeat_same_request
 }
 
-enum pageOrders503bodyallOf1oneOfalt0type {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt0type {
     idempotency_error
 }
 
-enum pageOrders503bodyallOf1oneOfalt0url {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum pageOrders503bodyallOf1oneOfalt1cause {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum pageOrders503bodyallOf1oneOfalt1code {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum pageOrders503bodyallOf1oneOfalt1fixCode {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum pageOrders503bodyallOf1oneOfalt1type {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt1type {
     idempotency_error
 }
 
-enum pageOrders503bodyallOf1oneOfalt1url {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum pageOrders503bodyallOf1oneOfalt2cause {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt2cause {
     service_unavailable
 }
 
-enum pageOrders503bodyallOf1oneOfalt2code {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt2code {
     endpoint_unavailable
 }
 
-enum pageOrders503bodyallOf1oneOfalt2fixCode {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt2fixCode {
     repeat_same_request
 }
 
-enum pageOrders503bodyallOf1oneOfalt2type {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt2type {
     transient_error
 }
 
-enum pageOrders503bodyallOf1oneOfalt2url {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum pageOrders503bodyallOf1oneOfalt3cause {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt3cause {
     service_unavailable
 }
 
-enum pageOrders503bodyallOf1oneOfalt3code {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt3code {
     orders_page_unavailable
 }
 
-enum pageOrders503bodyallOf1oneOfalt3fixCode {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt3fixCode {
     repeat_same_request
 }
 
-enum pageOrders503bodyallOf1oneOfalt3type {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt3type {
     transient_error
 }
 
-enum pageOrders503bodyallOf1oneOfalt3url {
+enum pageOrders503bodyoneOfalt0allOf1oneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -95862,83 +100631,83 @@ enum pageRefunds500bodyallOf1errorurl {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt0cause {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt0code {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt0fixCode {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt0type {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt0url {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt1cause {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt1code {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt1fixCode {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt1type {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt1url {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt2cause {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt2code {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt2fixCode {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt2type {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt2url {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt3cause {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt3code {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt3code {
     refund_page_unavailable
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt3fixCode {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt3type {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum pageRefunds503bodyallOf1erroroneOfalt3url {
+enum pageRefunds503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -96355,64 +101124,64 @@ enum pageUploadRequests401bodyallOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt0cause {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt0cause {
     service_unavailable
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt0code {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt0code {
     file_api_unavailable
     file_metadata_unavailable
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt0fixCode {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt0fixCode {
     contact_customer_support
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt0type {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt0type {
     service_unavailable
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt0url {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt1cause {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt1code {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt1code {
     endpoint_unavailable
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt1fixCode {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt1type {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt1type {
     transient_error
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt1url {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt2cause {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt2cause {
     unknown
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt2code {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt2code {
     upload_request_operation_failed
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt2fixCode {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt2type {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt2type {
     unknown_error
 }
 
-enum pageUploadRequests503bodyallOf1oneOfalt2url {
+enum pageUploadRequests503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -97072,84 +101841,84 @@ enum payOrder500bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum payOrder503bodyallOf1oneOfalt0cause {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt0cause {
     dependency_unavailable
 }
 
-enum payOrder503bodyallOf1oneOfalt0code {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum payOrder503bodyallOf1oneOfalt0fixCode {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt0fixCode {
     repeat_same_request
 }
 
-enum payOrder503bodyallOf1oneOfalt0type {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt0type {
     idempotency_error
 }
 
-enum payOrder503bodyallOf1oneOfalt0url {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum payOrder503bodyallOf1oneOfalt1cause {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum payOrder503bodyallOf1oneOfalt1code {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum payOrder503bodyallOf1oneOfalt1fixCode {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum payOrder503bodyallOf1oneOfalt1type {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt1type {
     idempotency_error
 }
 
-enum payOrder503bodyallOf1oneOfalt1url {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum payOrder503bodyallOf1oneOfalt2cause {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt2cause {
     service_unavailable
 }
 
-enum payOrder503bodyallOf1oneOfalt2code {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt2code {
     endpoint_unavailable
 }
 
-enum payOrder503bodyallOf1oneOfalt2fixCode {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt2fixCode {
     repeat_same_request
 }
 
-enum payOrder503bodyallOf1oneOfalt2type {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt2type {
     transient_error
 }
 
-enum payOrder503bodyallOf1oneOfalt2url {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum payOrder503bodyallOf1oneOfalt3cause {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt3cause {
     service_unavailable
 }
 
-enum payOrder503bodyallOf1oneOfalt3code {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt3code {
     confirmation_request_failed
     payment_refresh_failed
 }
 
-enum payOrder503bodyallOf1oneOfalt3fixCode {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt3fixCode {
     repeat_same_request
 }
 
-enum payOrder503bodyallOf1oneOfalt3type {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt3type {
     transient_error
 }
 
-enum payOrder503bodyallOf1oneOfalt3url {
+enum payOrder503bodyoneOfalt0allOf1oneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -97413,83 +102182,83 @@ enum publishMessageTemplate409bodyallOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt0cause {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt0code {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt0fixCode {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt0type {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt0url {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt1cause {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt1code {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt1fixCode {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt1type {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt1url {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt2cause {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt2code {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt2fixCode {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt2type {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt2url {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt3cause {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt3code {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3code {
     message_template_update_failed
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt3fixCode {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt3type {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum publishMessageTemplate503bodyallOf1erroroneOfalt3url {
+enum publishMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -98011,83 +102780,83 @@ enum reconcileFileReferences422bodyallOf1errorurl {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt0cause {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt0code {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt0fixCode {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt0type {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt0url {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt1cause {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt1code {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt1fixCode {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt1type {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt1url {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt2cause {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt2code {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt2code {
     file_reference_reconcile_failed
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt2fixCode {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     contact_customer_support
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt2type {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt2type {
     service_unavailable
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt2url {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt3cause {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt3code {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt3code {
     endpoint_unavailable
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt3fixCode {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt3type {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum reconcileFileReferences503bodyallOf1erroroneOfalt3url {
+enum reconcileFileReferences503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
@@ -99127,83 +103896,83 @@ enum requestConfirmation500bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt0cause {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt0code {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt0fixCode {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt0type {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt0url {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt1cause {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt1code {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt1fixCode {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt1type {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt1url {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt2cause {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt2code {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt2fixCode {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt2type {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt2url {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt3cause {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt3code {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt3code {
     confirmation_request_failed
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt3fixCode {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt3type {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum requestConfirmation503bodyallOf1erroroneOfalt3url {
+enum requestConfirmation503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -99465,104 +104234,104 @@ enum reviewUploadRequestAttempt409bodyallOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt0cause {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt0cause {
     dependency_unavailable
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt0code {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt0fixCode {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt0fixCode {
     repeat_same_request
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt0type {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt0type {
     idempotency_error
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt0url {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt1cause {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt1code {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt1fixCode {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt1type {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt1type {
     idempotency_error
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt1url {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt2cause {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt2cause {
     service_unavailable
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt2code {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt2code {
     file_api_unavailable
     file_metadata_unavailable
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt2fixCode {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt2type {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt2type {
     service_unavailable
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt2url {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt3cause {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt3cause {
     service_unavailable
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt3code {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt3code {
     endpoint_unavailable
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt3fixCode {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt3fixCode {
     repeat_same_request
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt3type {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt3type {
     transient_error
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt3url {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt3url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt4cause {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt4cause {
     unknown
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt4code {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt4code {
     upload_request_operation_failed
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt4fixCode {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt4fixCode {
     contact_customer_support
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt4type {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt4type {
     unknown_error
 }
 
-enum reviewUploadRequestAttempt503bodyallOf1oneOfalt4url {
+enum reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt4url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -99784,103 +104553,103 @@ enum revokeFileLink404bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt0cause {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt0cause {
     dependency_unavailable
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt0code {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt0fixCode {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt0fixCode {
     repeat_same_request
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt0type {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt0type {
     idempotency_error
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt0url {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt1cause {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt1code {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt1fixCode {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt1type {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt1type {
     idempotency_error
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt1url {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt2cause {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt2cause {
     service_unavailable
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt2code {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt2code {
     file_metadata_unavailable
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt2fixCode {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt2type {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt2type {
     service_unavailable
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt2url {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt3cause {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt3cause {
     service_unavailable
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt3code {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt3code {
     endpoint_unavailable
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt3fixCode {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt3fixCode {
     repeat_same_request
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt3type {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt3type {
     transient_error
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt3url {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt3url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt4cause {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt4cause {
     unknown
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt4code {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt4code {
     file_link_operation_failed
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt4fixCode {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt4fixCode {
     contact_customer_support
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt4type {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt4type {
     unknown_error
 }
 
-enum revokeFileLink503bodyallOf1oneOfalt4url {
+enum revokeFileLink503bodyoneOfalt0allOf1oneOfalt4url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -100218,84 +104987,84 @@ enum scheduleChime500bodyallOf1errorurl {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt0cause {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt0code {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt0fixCode {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt0type {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt0url {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt1cause {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt1code {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt1fixCode {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt1type {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt1url {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt2cause {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt2code {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt2fixCode {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt2type {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt2url {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt3cause {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt3code {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt3code {
     chime_schedule_failed
     sms_sender_id_authorization_unavailable
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt3fixCode {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt3type {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum scheduleChime503bodyallOf1erroroneOfalt3url {
+enum scheduleChime503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -100718,44 +105487,44 @@ enum searchCustomers401bodyallOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum searchCustomers503bodyallOf1erroroneOfalt0cause {
+enum searchCustomers503bodyoneOfalt0allOf1erroroneOfalt0cause {
     service_unavailable
 }
 
-enum searchCustomers503bodyallOf1erroroneOfalt0code {
+enum searchCustomers503bodyoneOfalt0allOf1erroroneOfalt0code {
     endpoint_unavailable
 }
 
-enum searchCustomers503bodyallOf1erroroneOfalt0fixCode {
+enum searchCustomers503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum searchCustomers503bodyallOf1erroroneOfalt0type {
+enum searchCustomers503bodyoneOfalt0allOf1erroroneOfalt0type {
     transient_error
 }
 
-enum searchCustomers503bodyallOf1erroroneOfalt0url {
+enum searchCustomers503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum searchCustomers503bodyallOf1erroroneOfalt1cause {
+enum searchCustomers503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum searchCustomers503bodyallOf1erroroneOfalt1code {
+enum searchCustomers503bodyoneOfalt0allOf1erroroneOfalt1code {
     customers_search_response_unsafe
     customers_search_unavailable
 }
 
-enum searchCustomers503bodyallOf1erroroneOfalt1fixCode {
+enum searchCustomers503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum searchCustomers503bodyallOf1erroroneOfalt1type {
+enum searchCustomers503bodyoneOfalt0allOf1erroroneOfalt1type {
     transient_error
 }
 
-enum searchCustomers503bodyallOf1erroroneOfalt1url {
+enum searchCustomers503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -100958,84 +105727,84 @@ enum searchFinancialAccounts401bodyallOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt0cause {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt0code {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt0fixCode {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt0type {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt0url {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt1cause {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt1code {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt1fixCode {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt1type {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt1url {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt2cause {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt2code {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt2fixCode {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt2type {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt2url {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt3cause {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt3code {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt3code {
     financial_accounts_search_response_unsafe
     financial_accounts_search_unavailable
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt3fixCode {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt3type {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum searchFinancialAccounts503bodyallOf1erroroneOfalt3url {
+enum searchFinancialAccounts503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -101238,84 +106007,84 @@ enum searchOrders401bodyallOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt0cause {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt0code {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt0fixCode {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt0type {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt0url {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt1cause {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt1code {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt1fixCode {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt1type {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt1url {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt2cause {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt2code {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt2fixCode {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt2type {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt2url {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt3cause {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt3code {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt3code {
     orders_search_response_unsafe
     orders_search_unavailable
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt3fixCode {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt3type {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum searchOrders503bodyallOf1erroroneOfalt3url {
+enum searchOrders503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -101518,84 +106287,84 @@ enum searchPayouts401bodyallOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt0cause {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt0code {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt0fixCode {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt0type {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt0url {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt1cause {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt1code {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt1fixCode {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt1type {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt1url {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt2cause {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt2code {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt2fixCode {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt2type {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt2url {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt3cause {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt3code {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt3code {
     payouts_search_response_unsafe
     payouts_search_unavailable
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt3fixCode {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt3type {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum searchPayouts503bodyallOf1erroroneOfalt3url {
+enum searchPayouts503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -101776,44 +106545,44 @@ enum searchProducts401bodyallOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum searchProducts503bodyallOf1erroroneOfalt0cause {
+enum searchProducts503bodyoneOfalt0allOf1erroroneOfalt0cause {
     service_unavailable
 }
 
-enum searchProducts503bodyallOf1erroroneOfalt0code {
+enum searchProducts503bodyoneOfalt0allOf1erroroneOfalt0code {
     endpoint_unavailable
 }
 
-enum searchProducts503bodyallOf1erroroneOfalt0fixCode {
+enum searchProducts503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum searchProducts503bodyallOf1erroroneOfalt0type {
+enum searchProducts503bodyoneOfalt0allOf1erroroneOfalt0type {
     transient_error
 }
 
-enum searchProducts503bodyallOf1erroroneOfalt0url {
+enum searchProducts503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum searchProducts503bodyallOf1erroroneOfalt1cause {
+enum searchProducts503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum searchProducts503bodyallOf1erroroneOfalt1code {
+enum searchProducts503bodyoneOfalt0allOf1erroroneOfalt1code {
     products_search_response_unsafe
     products_search_unavailable
 }
 
-enum searchProducts503bodyallOf1erroroneOfalt1fixCode {
+enum searchProducts503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum searchProducts503bodyallOf1erroroneOfalt1type {
+enum searchProducts503bodyoneOfalt0allOf1erroroneOfalt1type {
     transient_error
 }
 
-enum searchProducts503bodyallOf1erroroneOfalt1url {
+enum searchProducts503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -102502,86 +107271,86 @@ enum sendChime500bodyallOf1errorurl {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum sendChime503bodyallOf1erroroneOfalt0cause {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum sendChime503bodyallOf1erroroneOfalt0code {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum sendChime503bodyallOf1erroroneOfalt0fixCode {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum sendChime503bodyallOf1erroroneOfalt0type {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum sendChime503bodyallOf1erroroneOfalt0url {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum sendChime503bodyallOf1erroroneOfalt1cause {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum sendChime503bodyallOf1erroroneOfalt1code {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum sendChime503bodyallOf1erroroneOfalt1fixCode {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum sendChime503bodyallOf1erroroneOfalt1type {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum sendChime503bodyallOf1erroroneOfalt1url {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum sendChime503bodyallOf1erroroneOfalt2cause {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum sendChime503bodyallOf1erroroneOfalt2code {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum sendChime503bodyallOf1erroroneOfalt2fixCode {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum sendChime503bodyallOf1erroroneOfalt2type {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum sendChime503bodyallOf1erroroneOfalt2url {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum sendChime503bodyallOf1erroroneOfalt3cause {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum sendChime503bodyallOf1erroroneOfalt3code {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt3code {
     chime_cooldown_unavailable
     chime_send_failed
     customer_resolution_unavailable
     sms_sender_id_authorization_unavailable
 }
 
-enum sendChime503bodyallOf1erroroneOfalt3fixCode {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum sendChime503bodyallOf1erroroneOfalt3type {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum sendChime503bodyallOf1erroroneOfalt3url {
+enum sendChime503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -102849,85 +107618,85 @@ enum sendOrderInvoice500bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt0cause {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt0code {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt0fixCode {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt0type {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt0url {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt1cause {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt1code {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt1fixCode {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt1type {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt1url {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt2cause {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt2cause {
     dependency_unavailable
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt2code {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt2code {
     order_delivery_auth_failed
     order_delivery_failed
     order_delivery_history_failed
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt2fixCode {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     retry_with_backoff
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt2type {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt2url {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt3cause {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt3code {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt3code {
     endpoint_unavailable
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt3fixCode {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt3type {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum sendOrderInvoice503bodyallOf1erroroneOfalt3url {
+enum sendOrderInvoice503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
@@ -103189,85 +107958,85 @@ enum sendOrderReceipt500bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt0cause {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt0code {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt0fixCode {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt0type {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt0url {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt1cause {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt1code {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt1fixCode {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt1type {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt1url {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt2cause {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt2cause {
     dependency_unavailable
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt2code {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt2code {
     order_delivery_auth_failed
     order_delivery_failed
     order_delivery_history_failed
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt2fixCode {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     retry_with_backoff
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt2type {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt2url {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt3cause {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt3code {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt3code {
     endpoint_unavailable
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt3fixCode {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt3type {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum sendOrderReceipt503bodyallOf1erroroneOfalt3url {
+enum sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
@@ -103785,64 +108554,64 @@ enum streamFileContents424bodyallOf1url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum streamFileContents503bodyallOf1oneOfalt0cause {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt0cause {
     service_unavailable
 }
 
-enum streamFileContents503bodyallOf1oneOfalt0code {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt0code {
     file_api_unavailable
     file_metadata_unavailable
 }
 
-enum streamFileContents503bodyallOf1oneOfalt0fixCode {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt0fixCode {
     contact_customer_support
 }
 
-enum streamFileContents503bodyallOf1oneOfalt0type {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt0type {
     service_unavailable
 }
 
-enum streamFileContents503bodyallOf1oneOfalt0url {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt0url {
     httpsstudiointtegrocomef_contact_customer_support = "https://studio.inttegro.com/e/f-contact_customer_support"
 }
 
-enum streamFileContents503bodyallOf1oneOfalt1cause {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt1cause {
     service_unavailable
 }
 
-enum streamFileContents503bodyallOf1oneOfalt1code {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt1code {
     endpoint_unavailable
 }
 
-enum streamFileContents503bodyallOf1oneOfalt1fixCode {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt1fixCode {
     repeat_same_request
 }
 
-enum streamFileContents503bodyallOf1oneOfalt1type {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt1type {
     transient_error
 }
 
-enum streamFileContents503bodyallOf1oneOfalt1url {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt1url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum streamFileContents503bodyallOf1oneOfalt2cause {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt2cause {
     unknown
 }
 
-enum streamFileContents503bodyallOf1oneOfalt2code {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt2code {
     file_operation_failed
 }
 
-enum streamFileContents503bodyallOf1oneOfalt2fixCode {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt2fixCode {
     contact_customer_support
 }
 
-enum streamFileContents503bodyallOf1oneOfalt2type {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt2type {
     unknown_error
 }
 
-enum streamFileContents503bodyallOf1oneOfalt2url {
+enum streamFileContents503bodyoneOfalt0allOf1oneOfalt2url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
@@ -105624,83 +110393,83 @@ enum updateMessageTemplate409bodyallOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt0cause {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0cause {
     dependency_unavailable
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt0code {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0code {
     idempotency_storage_unavailable
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt0fixCode {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt0type {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt0url {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt0url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt1cause {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1cause {
     service_unavailable
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt1code {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1code {
     idempotency_key_generation_failed
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt1fixCode {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1fixCode {
     repeat_same_request
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt1type {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1type {
     idempotency_error
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt1url {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt2cause {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2cause {
     service_unavailable
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt2code {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2code {
     endpoint_unavailable
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt2fixCode {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2fixCode {
     repeat_same_request
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt2type {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2type {
     transient_error
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt2url {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt2url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt3cause {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3cause {
     service_unavailable
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt3code {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3code {
     message_template_update_failed
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt3fixCode {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3fixCode {
     repeat_same_request
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt3type {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3type {
     transient_error
 }
 
-enum updateMessageTemplate503bodyallOf1erroroneOfalt3url {
+enum updateMessageTemplate503bodyoneOfalt0allOf1erroroneOfalt3url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 

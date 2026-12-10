@@ -4,6 +4,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
 
+import { applyApplicationContextContract } from "./apply-application-context-contract.mjs";
+
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(scriptDir, "..");
 const sourcePath = resolve(rootDir, "src/openapi.yml");
@@ -38,7 +40,7 @@ for (const [section, entries] of Object.entries(sourceDocument.components ?? {})
 }
 
 assertEverySourceBlockUsed();
-const generated = output.join("");
+const generated = applyApplicationContextContract(output.join(""));
 // Why: the published artifact must work in clients that import only commerce.yml and cannot
 // resolve repository-relative resource files.
 assert.doesNotMatch(

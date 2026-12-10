@@ -1580,7 +1580,7 @@ paths:
     /keys/usage:
         post:
             summary: Retrieve secret key usage
-            description: Retrieves recent authentication outcomes for a secret key owned by the authenticated application. Each activity row contains only the key ID, event time, and outcome; bearer tokens are never returned.
+            description: Retrieves recent authentication outcomes for a secret key owned by the authenticated application. A row can include its request identifier and public application-delegation attribution when available; bearer tokens are never returned.
             operationId: lookupSecretKeyUsage
             tags:
                 - API Keys
@@ -2652,12 +2652,59 @@ components:
                     # Public serializers always emit this resource with the sk_ type prefix.
                     pattern: '^sk_'
                     example: sk_2xC7k9gK5yQnZ4w8P1sT6vR3
+                request_id:
+                    type: string
+                    minLength: 1
+                    maxLength: 256
+                    description: Request identifier associated with this authentication outcome, when recorded.
+                    example: req_01hzz8y7q5r4q4f6r6q6k2z3w1
                 occurred_at:
                     type: string
                     format: date-time
                 auth_result:
                     type: string
                     enum: [succeeded, failed]
+                delegation:
+                    $ref: '#/components/schemas/SecretKeyUsageDelegation'
+        SecretKeyUsageDelegation:
+            type: object
+            description: Public attribution for an authentication performed by one application for another.
+            additionalProperties: false
+            minProperties: 1
+            properties:
+                actor_app_id:
+                    type: string
+                    minLength: 5
+                    maxLength: 132
+                    pattern: '^app_[A-Za-z0-9]+$'
+                    description: Application whose credential authorized the request.
+                    example: app_parentExample7Q2m9K4v
+                subject_app_id:
+                    type: string
+                    minLength: 5
+                    maxLength: 132
+                    pattern: '^app_[A-Za-z0-9]+$'
+                    description: Application whose resources were selected for the request.
+                    example: app_childExample8R3n5L6w
+                relationship_id:
+                    type: string
+                    minLength: 8
+                    maxLength: 135
+                    pattern: '^apprel_[A-Za-z0-9]+$'
+                    description: Public application relationship used to authorize the request.
+                    example: apprel_example2xC7k9gK5yQnZ4w8
+                decision_id:
+                    type: string
+                    minLength: 1
+                    maxLength: 128
+                    description: Stable public identifier for the authorization decision.
+                    example: pad_0123456789abcdef01234567
+                route:
+                    type: string
+                    minLength: 1
+                    maxLength: 256
+                    description: Public API route authorized for the delegated request.
+                    example: /orders/lookup
         CreateApplicationRequest:
             type: object
             additionalProperties: false

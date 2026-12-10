@@ -431,7 +431,10 @@ function hasNamedSchemaRoot(schema) {
   // Why: operation-specific soundness overlays must retain the named public shape while
   // narrowing it. Treating the leading allOf reference as the root preserves that contract
   // discipline without forcing semantically distinct error sets into one shared component.
-  return Boolean(schema?.$ref || schema?.allOf?.[0]?.$ref);
+  if (schema?.$ref || schema?.allOf?.[0]?.$ref) return true;
+  return Array.isArray(schema?.oneOf) &&
+    schema.oneOf.length > 0 &&
+    schema.oneOf.every((branch) => hasNamedSchemaRoot(branch));
 }
 
 function validateRequestBodyRequiredness(operations) {

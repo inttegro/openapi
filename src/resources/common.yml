@@ -20,6 +20,19 @@ components:
                 type: string
                 example: "30"
     parameters:
+        ApplicationContextAppID:
+            name: Inttegro-App-ID
+            in: header
+            required: false
+            description: |
+                Selects a directly managed child application as the effective resource owner for
+                this operation. The Bearer credential remains attributable to its parent application,
+                and this header grants no authority by itself. Omit it for ordinary requests.
+            schema:
+                type: string
+                minLength: 5
+                maxLength: 132
+                pattern: '^app_[A-Za-z0-9]+$'
         IdempotencyKey:
             name: Idempotency-Key
             in: header
@@ -735,6 +748,8 @@ components:
             # HTTP codes. Internal-only endpoint codes stay private while Simile remains unable
             # to invent a value that a public Commerce API response can never emit.
             enum:
+                - application_context_forbidden
+                - application_context_unavailable
                 - application_create_failed
                 - application_create_unavailable
                 - application_lookup_failed
@@ -1857,3 +1872,41 @@ components:
             properties:
                 error:
                     $ref: '#/components/schemas/Error'
+        ApplicationContextForbiddenError:
+            type: object
+            additionalProperties: false
+            required: [message, detail, cause, code, fix_code, type, url]
+            properties:
+                message: { enum: [application context is not authorized] }
+                detail: { enum: [the requested application context could not be authorized] }
+                cause: { enum: [authorization_failed] }
+                code: { enum: [application_context_forbidden] }
+                fix_code: { enum: [use_authorized_credentials] }
+                type: { enum: [authorization_error] }
+                url: { enum: ["https://studio.inttegro.com/e/c-authorization_failed"] }
+        ApplicationContextUnavailableError:
+            type: object
+            additionalProperties: false
+            required: [message, detail, cause, code, fix_code, type, url]
+            properties:
+                message: { enum: [application context authorization is temporarily unavailable] }
+                detail: { enum: [retry the same request later] }
+                cause: { enum: [service_unavailable] }
+                code: { enum: [application_context_unavailable] }
+                fix_code: { enum: [repeat_same_request] }
+                type: { enum: [transient_error] }
+                url: { enum: ["https://studio.inttegro.com/e/t-transient_error"] }
+        ApplicationContextForbiddenErrorEnvelope:
+            type: object
+            additionalProperties: false
+            required: [error]
+            properties:
+                error:
+                    $ref: '#/components/schemas/ApplicationContextForbiddenError'
+        ApplicationContextUnavailableErrorEnvelope:
+            type: object
+            additionalProperties: false
+            required: [error]
+            properties:
+                error:
+                    $ref: '#/components/schemas/ApplicationContextUnavailableError'

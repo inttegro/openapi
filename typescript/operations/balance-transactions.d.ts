@@ -14,7 +14,7 @@ export interface BalanceTransactionsOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -100,6 +100,14 @@ export interface BalanceTransactionsOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "422": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -114,6 +122,14 @@ export interface BalanceTransactionsOperations {
               readonly "url": "https://studio.inttegro.com/errors";
             };
           };
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextUnavailableErrorEnvelope;
         };
       };
     };
@@ -169,7 +185,7 @@ export interface BalanceTransactionsOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
   readonly "error"?: {
     readonly "cause": "unknown";
     readonly "code": "request_failed";
@@ -177,7 +193,7 @@ export interface BalanceTransactionsOperations {
     readonly "type": "unknown_error";
     readonly "url": "https://studio.inttegro.com/errors";
   };
-} };
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableErrorEnvelope };
   };
   readonly "pageBalanceTransactions": {
     readonly method: "POST";
@@ -186,7 +202,7 @@ export interface BalanceTransactionsOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -272,6 +288,14 @@ export interface BalanceTransactionsOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenErrorEnvelope;
+        };
+      };
       readonly "422": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -286,6 +310,14 @@ export interface BalanceTransactionsOperations {
               readonly "url": "https://studio.inttegro.com/errors";
             };
           };
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextUnavailableErrorEnvelope;
         };
       };
     };
@@ -341,7 +373,7 @@ export interface BalanceTransactionsOperations {
     readonly "type": "authentication_error";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
   readonly "error"?: {
     readonly "cause": "unknown";
     readonly "code": "request_failed";
@@ -349,7 +381,7 @@ export interface BalanceTransactionsOperations {
     readonly "type": "unknown_error";
     readonly "url": "https://studio.inttegro.com/errors";
   };
-} };
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableErrorEnvelope };
   };
 }
 

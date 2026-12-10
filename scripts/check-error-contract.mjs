@@ -21,7 +21,7 @@ const expectedEnums = new Map([
   ["ErrorCause", 28],
   ["ErrorType", 18],
   ["ErrorFixCode", 16],
-  ["ErrorCode", 318],
+  ["ErrorCode", 320],
   ["ErrorDocumentationURL", 17],
 ]);
 
@@ -35,6 +35,8 @@ for (const [name, expectedSize] of expectedEnums) {
 }
 
 for (const code of [
+  "application_context_forbidden",
+  "application_context_unavailable",
   "endpoint_authentication_required",
   "idempotency_key_mismatch",
   "invalid_request_parameter",
@@ -101,7 +103,18 @@ for (const [index, variant] of error.oneOf.entries()) {
   }
 }
 assert.equal(tupleCount, 333, "public error tuple inventory changed");
-assert.deepEqual([...coveredCodes].sort(), schemas.ErrorCode.enum, "Error variants do not cover every public code");
+const operationScopedCodes = new Set([
+  "application_context_forbidden",
+  "application_context_unavailable",
+]);
+assert.deepEqual(
+  [...coveredCodes].sort(),
+  schemas.ErrorCode.enum.filter((code) => !operationScopedCodes.has(code)),
+  "global Error variants do not cover every globally applicable public code",
+);
+for (const code of operationScopedCodes) {
+  assert.equal(coveredCodes.has(code), false, `${code} must remain operation-scoped`);
+}
 
 const propertyRefs = {
   cause: "#/components/schemas/ErrorCause",

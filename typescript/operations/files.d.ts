@@ -14,7 +14,7 @@ export interface FilesOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -96,6 +96,14 @@ export interface FilesOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
       readonly "409": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -122,7 +130,7 @@ export interface FilesOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.FileApiError & (((({
+          readonly "application/json": ((Output.FileApiError & (((({
             readonly "cause": "service_unavailable";
             readonly "code": ("file_api_unavailable" | "file_metadata_unavailable");
             readonly "fix_code": "contact_customer_support";
@@ -140,7 +148,7 @@ export interface FilesOperations {
             readonly "fix_code": "contact_customer_support";
             readonly "type": "unknown_error";
             readonly "url": "https://studio.inttegro.com/e/t-unknown_error";
-          }));
+          }))) | Output.ApplicationContextUnavailableError);
         };
       };
     };
@@ -192,7 +200,7 @@ export interface FilesOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.FileApiError & (({
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.FileApiError & (({
   readonly "cause": "precondition_unmet";
   readonly "code": "storage_quota_exceeded";
   readonly "fix_code": "contact_customer_support";
@@ -204,7 +212,7 @@ export interface FilesOperations {
   readonly "fix_code": "change_request_parameters";
   readonly "type": "state_conflict";
   readonly "url": "https://studio.inttegro.com/e/f-change_request_parameters";
-})) } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.FileApiError & (((({
+})) } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.FileApiError & (((({
   readonly "cause": "service_unavailable";
   readonly "code": ("file_api_unavailable" | "file_metadata_unavailable");
   readonly "fix_code": "contact_customer_support";
@@ -222,7 +230,7 @@ export interface FilesOperations {
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/e/t-unknown_error";
-})) };
+}))) | Output.ApplicationContextUnavailableError) };
   };
   readonly "deleteFile": {
     readonly method: "POST";
@@ -231,7 +239,7 @@ export interface FilesOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -319,6 +327,14 @@ export interface FilesOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
       readonly "404": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -359,7 +375,7 @@ export interface FilesOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.FileApiError & (({
+          readonly "application/json": ((Output.FileApiError & (({
             readonly "cause": "dependency_unavailable";
             readonly "code": "idempotency_storage_unavailable";
             readonly "fix_code": "repeat_same_request";
@@ -389,7 +405,7 @@ export interface FilesOperations {
             readonly "fix_code": "contact_customer_support";
             readonly "type": "unknown_error";
             readonly "url": "https://studio.inttegro.com/e/t-unknown_error";
-          }));
+          }))) | Output.ApplicationContextUnavailableError);
         };
       };
     };
@@ -447,7 +463,7 @@ export interface FilesOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.FileApiError & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.FileApiError & {
   readonly "cause": "resource_not_found";
   readonly "code": "file_not_found";
   readonly "fix_code": "refresh_resource_state";
@@ -465,7 +481,7 @@ export interface FilesOperations {
   readonly "fix_code": "satisfy_precondition";
   readonly "type": "state_conflict";
   readonly "url": "https://studio.inttegro.com/e/c-precondition_unmet";
-})) } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.FileApiError & (({
+})) } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.FileApiError & (({
   readonly "cause": "dependency_unavailable";
   readonly "code": "idempotency_storage_unavailable";
   readonly "fix_code": "repeat_same_request";
@@ -495,7 +511,7 @@ export interface FilesOperations {
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/e/t-unknown_error";
-})) };
+}))) | Output.ApplicationContextUnavailableError) };
   };
   readonly "lookupFile": {
     readonly method: "POST";
@@ -504,7 +520,7 @@ export interface FilesOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -586,6 +602,14 @@ export interface FilesOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
       readonly "404": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -606,7 +630,7 @@ export interface FilesOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.FileApiError & (((({
+          readonly "application/json": ((Output.FileApiError & (((({
             readonly "cause": "service_unavailable";
             readonly "code": ("file_api_unavailable" | "file_metadata_unavailable");
             readonly "fix_code": "contact_customer_support";
@@ -624,7 +648,7 @@ export interface FilesOperations {
             readonly "fix_code": "contact_customer_support";
             readonly "type": "unknown_error";
             readonly "url": "https://studio.inttegro.com/e/t-unknown_error";
-          }));
+          }))) | Output.ApplicationContextUnavailableError);
         };
       };
     };
@@ -676,13 +700,13 @@ export interface FilesOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.FileApiError & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.FileApiError & {
   readonly "cause": "resource_not_found";
   readonly "code": "file_not_found";
   readonly "fix_code": "refresh_resource_state";
   readonly "type": "not_found";
   readonly "url": "https://studio.inttegro.com/errors";
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.FileApiError & (((({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.FileApiError & (((({
   readonly "cause": "service_unavailable";
   readonly "code": ("file_api_unavailable" | "file_metadata_unavailable");
   readonly "fix_code": "contact_customer_support";
@@ -700,7 +724,7 @@ export interface FilesOperations {
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/e/t-unknown_error";
-})) };
+}))) | Output.ApplicationContextUnavailableError) };
   };
   readonly "pageFiles": {
     readonly method: "POST";
@@ -709,7 +733,7 @@ export interface FilesOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -791,13 +815,21 @@ export interface FilesOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
       readonly "503": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.FileApiError & (((({
+          readonly "application/json": ((Output.FileApiError & (((({
             readonly "cause": "service_unavailable";
             readonly "code": ("file_api_unavailable" | "file_metadata_unavailable");
             readonly "fix_code": "contact_customer_support";
@@ -815,7 +847,7 @@ export interface FilesOperations {
             readonly "fix_code": "contact_customer_support";
             readonly "type": "unknown_error";
             readonly "url": "https://studio.inttegro.com/e/t-unknown_error";
-          }));
+          }))) | Output.ApplicationContextUnavailableError);
         };
       };
     };
@@ -867,7 +899,7 @@ export interface FilesOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.FileApiError & (((({
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.FileApiError & (((({
   readonly "cause": "service_unavailable";
   readonly "code": ("file_api_unavailable" | "file_metadata_unavailable");
   readonly "fix_code": "contact_customer_support";
@@ -885,7 +917,7 @@ export interface FilesOperations {
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/e/t-unknown_error";
-})) };
+}))) | Output.ApplicationContextUnavailableError) };
   };
   readonly "streamFileContents": {
     readonly method: "POST";
@@ -894,7 +926,7 @@ export interface FilesOperations {
     readonly parameters: {
       readonly path: Record<string, never>;
       readonly query: Record<string, never>;
-      readonly header: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; };
       readonly cookie: Record<string, never>;
     };
     readonly request: {
@@ -984,6 +1016,14 @@ export interface FilesOperations {
           }));
         };
       };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ApplicationContextForbiddenError;
+        };
+      };
       readonly "404": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
@@ -1050,7 +1090,7 @@ export interface FilesOperations {
           readonly "Retry-After"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.FileApiError & (((({
+          readonly "application/json": ((Output.FileApiError & (((({
             readonly "cause": "service_unavailable";
             readonly "code": ("file_api_unavailable" | "file_metadata_unavailable");
             readonly "fix_code": "contact_customer_support";
@@ -1068,7 +1108,7 @@ export interface FilesOperations {
             readonly "fix_code": "contact_customer_support";
             readonly "type": "unknown_error";
             readonly "url": "https://studio.inttegro.com/e/t-unknown_error";
-          }));
+          }))) | Output.ApplicationContextUnavailableError);
         };
       };
     };
@@ -1120,7 +1160,7 @@ export interface FilesOperations {
   readonly "fix_code": "authenticate_request";
   readonly "type": "authentication_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.FileApiError & {
+})) } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.ApplicationContextForbiddenError } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.FileApiError & {
   readonly "cause": "resource_not_found";
   readonly "code": "file_not_found";
   readonly "fix_code": "refresh_resource_state";
@@ -1156,7 +1196,7 @@ export interface FilesOperations {
   readonly "fix_code": "contact_customer_support";
   readonly "type": "dependency_failed";
   readonly "url": "https://studio.inttegro.com/e/f-contact_customer_support";
-} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.FileApiError & (((({
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: ((Output.FileApiError & (((({
   readonly "cause": "service_unavailable";
   readonly "code": ("file_api_unavailable" | "file_metadata_unavailable");
   readonly "fix_code": "contact_customer_support";
@@ -1174,7 +1214,7 @@ export interface FilesOperations {
   readonly "fix_code": "contact_customer_support";
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/e/t-unknown_error";
-})) };
+}))) | Output.ApplicationContextUnavailableError) };
   };
 }
 

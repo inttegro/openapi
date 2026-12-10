@@ -11,12 +11,15 @@ import {
   operationErrorTupleDefaults,
   operationErrorTupleOverrides,
 } from "./operation-error-codes.mjs";
+import { applicationContextPaths } from "./application-context-contract.mjs";
+import { applicationContextErrorTuple } from "./apply-application-context-contract.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const openapiDir = resolve(scriptDir, "..");
 const specificationPath = resolve(openapiDir, "commerce.yml");
 const simile = process.env.SIMILE_BIN ?? resolve(openapiDir, "../simile/target/debug/simile");
 const document = YAML.parse(readFileSync(specificationPath, "utf8"));
+const expectedOperationErrorCodes = operationErrorInventory(document);
 const methods = new Set(["get", "post", "put", "patch", "delete"]);
 const directErrorSchemas = new Set(["#/components/schemas/Error", "#/components/schemas/FileApiError"]);
 const supportedErrorSchemas = new Set([
@@ -42,7 +45,7 @@ for (const [pathName, pathItem] of Object.entries(document.paths)) {
     assert.ok(!operationLocations.has(operationId), `duplicate operationId ${operationId}`);
     operationLocations.set(operationId, { method, pathName });
 
-    const expectedStatuses = operationErrorCodes[operationId];
+    const expectedStatuses = expectedOperationErrorCodes[operationId];
     assert.ok(expectedStatuses, `${operationId} has no audited error-code inventory`);
     const actualStatuses = Object.entries(operation.responses ?? {})
       .filter(([status, response]) => Number(status) >= 400 && response?.content?.["application/json"]?.schema)
@@ -55,21 +58,16 @@ for (const [pathName, pathItem] of Object.entries(document.paths)) {
 
     for (const status of actualStatuses) {
       const schema = responseSchema(operationId, status);
-      const reference = schema.allOf?.[0]?.$ref;
-      const overlay = schema.allOf?.[1];
-      assert.ok(supportedErrorSchemas.has(reference), `${operationId} ${status} has an unsupported error schema`);
-      if (!directErrorSchemas.has(reference)) {
-        assert.equal(overlay?.type, "object", `${operationId} ${status} is missing its narrowing overlay`);
-      }
       const expectedCodes = expectedStatuses[status];
-      const tupleNode = directErrorSchemas.has(reference)
-        ? overlay
-        : overlay.properties?.error;
-      const tupleVariants = reference === "#/components/schemas/UploadRequestValidationErrorResponse"
+      const branches = operationErrorBranches(operationId, status, schema);
+      const families = new Set(branches.map(({ family }) => family));
+      assert.equal(families.size, 1, `${operationId} ${status} mixes direct and enveloped error families`);
+      const family = branches[0].family;
+      const tupleVariants = family === "upload"
         ? undefined
-        : (tupleNode.oneOf ?? [tupleNode]);
-      const actualCodes = reference === "#/components/schemas/UploadRequestValidationErrorResponse"
-        ? overlay.properties?.error?.properties?.code?.enum
+        : branches.flatMap(({ tupleVariants: variants }) => variants);
+      const actualCodes = family === "upload"
+        ? branches.flatMap(({ codes }) => codes)
         : [...new Set(tupleVariants?.flatMap((variant) => variant.properties?.code?.enum ?? []))].sort();
       assert.ok(Array.isArray(actualCodes) && actualCodes.length > 0, `${operationId} ${status} has no code enum`);
       assert.deepEqual(actualCodes, expectedCodes, `${operationId} ${status} error codes drifted`);
@@ -78,13 +76,15 @@ for (const [pathName, pathItem] of Object.entries(document.paths)) {
       for (const code of actualCodes) {
         assert.ok(document.components.schemas.ErrorCode.enum.includes(code), `${operationId} ${status} uses unknown ${code}`);
       }
-      if (reference !== "#/components/schemas/UploadRequestValidationErrorResponse") {
+      if (family !== "upload") {
         assert.ok(Array.isArray(tupleVariants) && tupleVariants.length > 0, `${operationId} ${status} has no error tuples`);
         const normalizedTupleVariants = structuredClone(tupleVariants);
         normalizedTupleVariants.forEach((variant) => delete variant.additionalProperties);
+        const expectedTupleVariants = selectTupleVariants(operationId, status, expectedCodes);
+        expectedTupleVariants.forEach((variant) => delete variant.additionalProperties);
         assert.deepEqual(
-          normalizedTupleVariants,
-          selectTupleVariants(operationId, status, expectedCodes),
+          sortTupleVariants(normalizedTupleVariants),
+          sortTupleVariants(expectedTupleVariants),
           `${operationId} ${status} tuple constructors drifted`,
         );
       }
@@ -95,19 +95,26 @@ for (const [pathName, pathItem] of Object.entries(document.paths)) {
 
 assert.deepEqual(
   [...operationLocations.keys()].sort(),
-  Object.keys(operationErrorCodes).sort(),
+  Object.keys(expectedOperationErrorCodes).sort(),
   "operation error inventory contains missing or obsolete operations",
 );
 assert.equal(operationLocations.size, 137, "public operation inventory changed");
-assert.equal(statusCount, 512, "public operation/status error inventory changed");
+assert.equal(
+  statusCount,
+  Object.values(expectedOperationErrorCodes).reduce(
+    (count, statuses) => count + Object.keys(statuses).length,
+    0,
+  ),
+  "public operation/status error inventory changed",
+);
 
 for (const [key, overrides] of Object.entries(operationErrorTupleOverrides)) {
   const split = key.lastIndexOf(":");
   const operationId = key.slice(0, split);
   const status = key.slice(split + 1);
-  assert.ok(operationErrorCodes[operationId]?.[status], `tuple override ${key} targets no public error response`);
+  assert.ok(expectedOperationErrorCodes[operationId]?.[status], `tuple override ${key} targets no public error response`);
   for (const [code, tuple] of Object.entries(overrides)) {
-    assert.ok(operationErrorCodes[operationId][status].includes(code), `tuple override ${key} targets absent ${code}`);
+    assert.ok(expectedOperationErrorCodes[operationId][status].includes(code), `tuple override ${key} targets absent ${code}`);
     assert.ok(tupleExists(code, tuple), `tuple override ${key}.${code} is not globally public`);
   }
 }
@@ -142,7 +149,7 @@ try {
     "json",
   ]);
 
-  representativeCases.forEach(([operationId, status], index) => {
+  representativeCases.forEach(([operationId, status, exactExample], index) => {
     const syntheticOperationId = `simileOperationError${index}`;
     const result = runSimile([
       "run",
@@ -157,10 +164,18 @@ try {
       "json",
     ]);
     const sound = JSON.parse(result.stdout);
-    const allowed = operationErrorCodes[operationId][status];
-    const reference = responseSchema(operationId, status).allOf[0].$ref;
-    const soundCode = directErrorSchemas.has(reference) ? sound.code : sound.error.code;
+    const allowed = expectedOperationErrorCodes[operationId][status];
+    const branches = operationErrorBranches(operationId, status, responseSchema(operationId, status));
+    const family = branches[0].family;
+    const soundCode = family === "direct" ? sound.code : sound.error.code;
     assert.ok(allowed.includes(soundCode), `Simile synthesized ${soundCode} for ${operationId} ${status}`);
+    if (exactExample) {
+      assert.deepEqual(
+        sound,
+        responseExample(operationId, status, exactExample),
+        `${operationId} ${status} did not preserve its provider-authored ${exactExample} example`,
+      );
+    }
 
     const soundPath = writeRequest(`sound-${index}`, sound);
     runSimile([
@@ -176,7 +191,7 @@ try {
       "json",
     ], `${operationId} ${status} rejected its synthesized sound payload`);
 
-    const unsound = unsoundPayload(sound, reference, allowed);
+    const unsound = unsoundPayload(sound, family, allowed);
     const unsoundPath = writeRequest(`unsound-${index}`, unsound);
     runSimile([
       "run",
@@ -202,16 +217,19 @@ try {
 
 function projectedContract() {
   const paths = {};
-  representativeCases.forEach(([operationId, status], index) => {
+  representativeCases.forEach(([operationId, status, exactExample], index) => {
     const sourceSchema = responseSchema(operationId, status);
-    const reference = sourceSchema.allOf[0].$ref;
+    const branches = operationErrorBranches(operationId, status, sourceSchema);
+    const family = branches[0].family;
     // Why: the full upload-attempt snapshot has its own large lifecycle search space; this
     // projection isolates the error-code relationship so a synthesis failure cannot be
     // mistaken for evidence about the operation-specific enum.
-    const schema = reference === "#/components/schemas/UploadRequestValidationErrorResponse"
+    const schema = family === "upload"
       ? uploadValidationErrorProjection(sourceSchema)
       : structuredClone(sourceSchema);
-    const witness = operationErrorWitness(operationId, status, reference);
+    const witness = exactExample
+      ? responseExample(operationId, status, exactExample)
+      : operationErrorWitness(operationId, status, family);
     paths[`/__simile_operation_error/${index}`] = {
       post: {
         operationId: `simileOperationError${index}`,
@@ -243,12 +261,15 @@ function projectedContract() {
   };
 }
 
-function operationErrorWitness(operationId, status, reference) {
-  const allowed = operationErrorCodes[operationId][status];
-  if (reference === "#/components/schemas/UploadRequestValidationErrorResponse") {
+function operationErrorWitness(operationId, status, family) {
+  const allowed = expectedOperationErrorCodes[operationId][status];
+  if (family === "upload") {
     return { error: { code: allowed[0], message: "The upload request is invalid.", retryable: false } };
   }
-  const variant = selectTupleVariants(operationId, status, allowed)[0];
+  const variants = selectTupleVariants(operationId, status, allowed);
+  const variant = variants.find((candidate) =>
+    !candidate.properties.code.enum.some((code) =>
+      code === "application_context_forbidden" || code === "application_context_unavailable")) ?? variants[0];
   const error = {
     cause: variant.properties.cause.enum[0],
     code: variant.properties.code.enum[0],
@@ -256,7 +277,7 @@ function operationErrorWitness(operationId, status, reference) {
     type: variant.properties.type.enum[0],
     url: variant.properties.url.enum[0],
   };
-  return directErrorSchemas.has(reference) ? error : { error };
+  return family === "direct" ? error : { error };
 }
 
 function uploadValidationErrorProjection(sourceSchema) {
@@ -281,10 +302,71 @@ function uploadValidationErrorProjection(sourceSchema) {
 }
 
 function responseSchema(operationId, status) {
-  const { method, pathName } = operationLocations.get(operationId);
-  const schema = document.paths[pathName][method].responses[status].content["application/json"].schema;
-  if (!schema?.$ref) return schema;
+  return responseMedia(operationId, status).schema;
+}
 
+function responseExample(operationId, status, name) {
+  const example = responseMedia(operationId, status).examples?.[name]?.value;
+  assert.ok(example, `${operationId} ${status} is missing named example ${name}`);
+  return structuredClone(example);
+}
+
+function responseMedia(operationId, status) {
+  const { method, pathName } = operationLocations.get(operationId);
+  const media = document.paths[pathName][method].responses[status].content["application/json"];
+  const schema = media.schema;
+  if (!schema?.$ref) return media;
+
+  const prefix = "#/components/schemas/";
+  assert.ok(schema.$ref.startsWith(prefix), `${operationId} ${status} uses a non-local error schema`);
+  const name = schema.$ref.slice(prefix.length);
+  const resolved = document.components.schemas[name];
+  assert.ok(resolved, `${operationId} ${status} references missing schema ${name}`);
+  return { ...media, schema: resolved };
+}
+
+function operationErrorBranches(operationId, status, input) {
+  const schema = resolveLocalSchema(input, operationId, status);
+  if (Array.isArray(schema.oneOf)) {
+    return schema.oneOf.flatMap((branch) =>
+      operationErrorBranches(operationId, status, branch));
+  }
+
+  // Why: application-context failures are deliberately standalone operation-
+  // scoped branches. They must not be added to the global Error union, because
+  // excluded operations use that union too.
+  if (schema.type === "object" && schema.properties?.code?.enum) {
+    return [{ family: "direct", tupleVariants: [schema] }];
+  }
+  if (schema.type === "object" && schema.properties?.error) {
+    const tupleNode = resolveLocalSchema(schema.properties.error, operationId, status);
+    const tupleVariants = tupleNode.oneOf ?? [tupleNode];
+    return [{ family: "enveloped", tupleVariants }];
+  }
+
+  const reference = schema.allOf?.[0]?.$ref;
+  const overlay = schema.allOf?.[1];
+  assert.ok(supportedErrorSchemas.has(reference), `${operationId} ${status} has an unsupported error schema`);
+  assert.ok(overlay, `${operationId} ${status} is missing its narrowing overlay`);
+  if (reference === "#/components/schemas/UploadRequestValidationErrorResponse") {
+    const codes = overlay.properties?.error?.properties?.code?.enum;
+    assert.ok(Array.isArray(codes), `${operationId} ${status} upload error branch has no code enum`);
+    return [{ family: "upload", codes }];
+  }
+
+  const tupleNode = directErrorSchemas.has(reference)
+    ? overlay
+    : overlay.properties?.error;
+  assert.ok(tupleNode, `${operationId} ${status} is missing its error tuple`);
+  const tupleVariants = tupleNode.oneOf ?? [tupleNode];
+  return [{
+    family: directErrorSchemas.has(reference) ? "direct" : "enveloped",
+    tupleVariants,
+  }];
+}
+
+function resolveLocalSchema(schema, operationId, status) {
+  if (!schema?.$ref) return schema;
   const prefix = "#/components/schemas/";
   assert.ok(schema.$ref.startsWith(prefix), `${operationId} ${status} uses a non-local error schema`);
   const name = schema.$ref.slice(prefix.length);
@@ -293,16 +375,44 @@ function responseSchema(operationId, status) {
   return resolved;
 }
 
-function unsoundPayload(sound, reference, allowed) {
-  const disallowed = document.components.schemas.ErrorCode.enum.find((code) => !allowed.includes(code));
+function sortTupleVariants(variants) {
+  return [...variants].sort((left, right) => {
+    const leftKey = JSON.stringify(left.properties?.code?.enum ?? []);
+    const rightKey = JSON.stringify(right.properties?.code?.enum ?? []);
+    return leftKey.localeCompare(rightKey) || JSON.stringify(left).localeCompare(JSON.stringify(right));
+  });
+}
+
+function operationErrorInventory(contract) {
+  const inventory = structuredClone(operationErrorCodes);
+  for (const path of applicationContextPaths) {
+    const operation = contract.paths[path]?.post;
+    assert.ok(operation?.operationId, `${path} is missing its delegated POST operation`);
+    const statuses = inventory[operation.operationId];
+    assert.ok(statuses, `${operation.operationId} has no handler error inventory`);
+
+    // Why: these two failures are emitted by the shared authentication boundary,
+    // independently of the operation handler. Keeping them derived from the exact
+    // reviewed path manifest avoids copying the same cross-cutting errors into 113
+    // handler inventories while still proving every published response schema.
+    statuses["403"] = [...new Set([...(statuses["403"] ?? []), "application_context_forbidden"])].sort();
+    statuses["503"] = [...new Set([...(statuses["503"] ?? []), "application_context_unavailable"])].sort();
+  }
+  return inventory;
+}
+
+function unsoundPayload(sound, family, allowed) {
+  const disallowed = document.components.schemas.Error.oneOf
+    .flatMap((variant) => variant.properties.code.enum)
+    .find((code) => !allowed.includes(code));
   assert.ok(disallowed, "representative operation unexpectedly permits every public error code");
-  if (reference === "#/components/schemas/UploadRequestValidationErrorResponse") {
+  if (family === "upload") {
     const payload = structuredClone(sound);
     payload.error.code = disallowed;
     return payload;
   }
   const error = errorForCode(disallowed);
-  if (directErrorSchemas.has(reference)) return error;
+  if (family === "direct") return error;
   const payload = structuredClone(sound);
   payload.error = error;
   return payload;
@@ -328,6 +438,11 @@ function selectTupleVariants(operationId, status, codes) {
     ...(operationErrorTupleOverrides[`${operationId}:${status}`] ?? {}),
   };
   const variants = [];
+  for (const code of codes) {
+    if (code === "application_context_forbidden" || code === "application_context_unavailable") {
+      variants.push(applicationContextErrorTuple(code));
+    }
+  }
   for (const globalVariant of document.components.schemas.Error.oneOf) {
     const selectedCodes = globalVariant.properties.code.enum.filter((code) =>
       codes.includes(code) && (!rules[code] || tupleMatches(globalVariant, rules[code]))
