@@ -294,6 +294,20 @@ effect "mutate_application" {
   }
 }
 
+# Why: dashboard-session creation and revocation are durable public lifecycle
+# transitions. Recording the returned snapshot keeps those consequences explicit
+# instead of letting Simile infer a generic write from the POST method.
+effect "mutate_dashboard_session" {
+  description = "Record the latest public dashboard-session lifecycle snapshot."
+  operations  = ["createDashboardSession", "revokeDashboardSession"]
+
+  action "db.resources" "put" {
+    collection = "dashboard_sessions"
+    key        = response.dashboard_session.id
+    value      = response.dashboard_session
+  }
+}
+
 effect "mutate_operating_policy" {
   description = "Record the active immutable operating-policy version."
   operations  = ["createOperatingPolicy", "updateOperatingPolicy"]

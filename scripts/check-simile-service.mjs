@@ -6,6 +6,7 @@ import { dirname, resolve } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
+import { assertDashboardAccessSynthesis } from "./dashboard-access-simile-assertions.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const openapiDir = resolve(scriptDir, "..");
@@ -20,6 +21,11 @@ const document = YAML.parse(readFileSync(specificationPath, "utf8"));
 const stateModule = readFileSync(stateModulePath, "utf8");
 const methods = new Set(["delete", "get", "patch", "post", "put"]);
 const work = mkdtempSync(resolve(tmpdir(), "inttegro-simile-service-"));
+// Why: this check proves that Simile exposes every operation in the reviewed
+// OpenAPI bundle. The operation-error inventory independently guards the fixed
+// public count, so duplicating that number here only creates stale drift.
+const publicOperations = collectOperations();
+const publicOperationCount = publicOperations.length;
 
 // Why: these inputs cover relation normalization, request-owned dynamic bounds, and composed
 // response schemas that previously required test-only seeds or named-outcome fallbacks.
@@ -32,6 +38,16 @@ const synthesisRegressions = [
   ["schedulePayout", { destination_id: "fa_example", reference: "PAYOUT-TEST", max_amount: 25000 }],
   ["lookupPayout", { payout_id: "po_example" }],
   ["cancelPayout", { payout_id: "po_example" }],
+  ["createDashboardSession", {
+    principal: { external_id: "contract-user-17", display_name: "Ama Mensah" },
+    access: { profile: "finance_viewer" },
+    experience: {
+      catalog_version: "v1",
+      surfaces: { overview: true, requirements: true },
+      entry_point: "overview",
+    },
+    lifetime: { expires_in: 14_400, inactivity_timeout: 900 },
+  }],
 ];
 
 const namedOutcomes = [
@@ -136,6 +152,7 @@ try {
       "broadcasts",
       "chimes",
       "customers",
+      "dashboard_sessions",
       "file_links",
       "files",
       "financial_accounts",
@@ -170,7 +187,7 @@ try {
   ]).stdout);
   assert.equal(description.service, "inttegro", "published service name drifted");
   assert.equal(description.listen, "127.0.0.1:4242", "published listener drifted");
-  assert.equal(description.operationCount, 137, "composition-root operation count drifted");
+  assert.equal(description.operationCount, publicOperationCount, "composition-root operation count drifted");
   assert.equal(description.scenarios.length, 42, "published scenario catalogue drifted");
   assert.equal(description.backends.length, 3, "published backend catalogue drifted");
   assert.equal(description.asyncOperations.length, 3, "published async catalogue drifted");
@@ -190,15 +207,15 @@ try {
     "json",
   ]);
   const inspection = JSON.parse(runSimile(["inspect", artifactPath, "--output", "json"]).stdout);
-  assert.equal(inspection.operations, 137, "compiled public operation count drifted");
+  assert.equal(inspection.operations, publicOperationCount, "compiled public operation count drifted");
   assert.equal(inspection.publicExportSafe, true, "compiled artifact is not public-export safe");
   assert.equal(inspection.providerAuthoredOutcomes, 25, "provider-authored outcome inventory drifted");
   assert.equal(inspection.scenarioSelections, 37, "exact-outcome scenario inventory drifted");
   assert.equal(inspection.scenarioFaults, 5, "deterministic fault scenario inventory drifted");
   assert.equal(inspection.resources, 3, "abstract test-backend inventory drifted");
   assert.equal(inspection.asyncOperations, 3, "declared asynchronous-work inventory drifted");
-  assert.equal(inspection.effects, 29, "public effect inventory drifted");
-  assert.equal(inspection.providerAuthoredEffects, 29, "public effects must remain explicitly authored");
+  assert.equal(inspection.effects, 30, "public effect inventory drifted");
+  assert.equal(inspection.providerAuthoredEffects, 30, "public effects must remain explicitly authored");
   // Why: Inttegro uses POST for reads, so convention-inferred writes would turn lookup operations
   // into false state mutations. Every durable consequence must remain explicitly reviewed.
   assert.equal(inspection.conventionInferredEffects, 0, "unreviewed convention-inferred effects appeared");
@@ -221,8 +238,8 @@ try {
     ["outcome.schema_only", "state.no_effect"],
     "an unreviewed fidelity-audit warning category appeared",
   );
-  assert.equal(auditWarnings["outcome.schema_only"].length, 107, "schema-only outcome inventory drifted");
-  assert.equal(auditWarnings["state.no_effect"].length, 58, "explicit no-effect operation inventory drifted");
+  assert.equal(auditWarnings["outcome.schema_only"].length, 21, "schema-only outcome inventory drifted");
+  assert.equal(auditWarnings["state.no_effect"].length, 61, "explicit no-effect operation inventory drifted");
 
   // Why: compiling setup metadata does not prove that it can provision a durable profile or that
   // sensitive issued values stay out of machine-readable command output.
@@ -297,20 +314,20 @@ try {
   );
   const retryChecks = await verifyIdempotentLostResponse(registryEnvironment, issuedCredential);
 
-  const operations = collectOperations();
-  assert.equal(operations.length, 137, "OpenAPI public operation count drifted");
   let synthesized = 0;
-  for (const { operationId } of operations) {
-    runSimile(["run", specificationPath, "--operation-id", operationId, "--output", "json"]);
+  for (const { operationId } of publicOperations) {
+    const result = runSimile(["run", specificationPath, "--operation-id", operationId, "--output", "json"]);
+    assertDashboardAccessSynthesis(operationId, result.stdout);
     synthesized += 1;
   }
 
   for (const [operationId, body] of synthesisRegressions) {
-    runOperation(operationId, body);
+    const result = runOperation(operationId, body);
+    assertDashboardAccessSynthesis(operationId, result.stdout);
   }
 
   let supplied = 0;
-  for (const { operationId, requestExample } of operations) {
+  for (const { operationId, requestExample } of publicOperations) {
     if (requestExample === undefined) continue;
     runOperation(operationId, requestExample);
     supplied += 1;
@@ -487,7 +504,7 @@ try {
   }
 
   console.log(
-    `Inttegro Simile service verified: ${operations.length} operations, ` +
+    `Inttegro Simile service verified: ${publicOperations.length} operations, ` +
       `${synthesized} operations synthesized without fallbacks, ` +
       `${synthesisRegressions.length} synthesis regressions exercised, ` +
       `${supplied} supplied valid requests replayed, ` +

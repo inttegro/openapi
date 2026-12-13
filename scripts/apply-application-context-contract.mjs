@@ -4,6 +4,7 @@ import YAML from "yaml";
 import {
   applicationContextExcludedPaths,
   applicationContextPaths,
+  requiredApplicationContextPaths,
 } from "./application-context-contract.mjs";
 
 const methods = new Set(["get", "post", "put", "patch", "delete"]);
@@ -22,9 +23,22 @@ export function applyApplicationContextContract(source) {
     const pathItem = paths.get(path, true);
     const operations = pathItem.items.filter((pair) => methods.has(pair.key.value));
     assert.equal(operations.length, 1, `${path} must have exactly one public operation`);
-    addApplicationContextParameter(document, pathItem);
+    addApplicationContextParameter(document, pathItem, path);
     addApplicationContextResponse(document, operations[0].value, path, 403, "application_context_forbidden");
     addApplicationContextResponse(document, operations[0].value, path, 503, "application_context_unavailable");
+  }
+
+  // Why: Dashboard Access shares reviewed source response components, but the
+  // application-context overlay must clone each 403/503 per operation. Those
+  // four source-only components have no remaining bundled reference afterward.
+  const responses = document.getIn(["components", "responses"], true);
+  for (const name of [
+    "DashboardAccessAuthorizationDenied",
+    "DashboardAccessReadUnavailable",
+    "DashboardAccessSessionUnavailable",
+    "DashboardAccessLaunchUnavailable",
+  ]) {
+    responses?.delete(name);
   }
 
   return document.toString({ indent: 4, lineWidth: 0, flowCollectionPadding: false });
@@ -32,27 +46,39 @@ export function applyApplicationContextContract(source) {
 
 function assertPartition(publicPaths) {
   const reviewed = new Set([...applicationContextPaths, ...applicationContextExcludedPaths]);
-  assert.equal(applicationContextPaths.size, 113, "delegated public operation inventory changed");
+  assert.equal(applicationContextPaths.size, 118, "delegated public operation inventory changed");
   assert.equal(applicationContextExcludedPaths.size, 24, "excluded public operation inventory changed");
-  assert.equal(reviewed.size, 137, "application-context partition overlaps");
+  assert.equal(reviewed.size, 142, "application-context partition overlaps");
   assert.deepEqual([...publicPaths].sort(), [...reviewed].sort(), "public operation inventory is not exactly partitioned");
 }
 
-function addApplicationContextParameter(document, pathItem) {
+function addApplicationContextParameter(document, pathItem, path) {
   const parameters = pathItem.get("parameters", true) ?? document.createNode([]);
+  const required = requiredApplicationContextPaths.has(path);
+  const reference = required
+    ? "#/components/parameters/DashboardAccessApplicationContextAppID"
+    : "#/components/parameters/ApplicationContextAppID";
   assert.equal(
-    parameters.items.some((item) => item.get("$ref") === "#/components/parameters/ApplicationContextAppID"),
+    parameters.items.some((item) => [
+      "#/components/parameters/ApplicationContextAppID",
+      "#/components/parameters/DashboardAccessApplicationContextAppID",
+    ].includes(item.get("$ref"))),
     false,
     "application-context parameter was applied twice",
   );
-  parameters.add(document.createNode({ $ref: "#/components/parameters/ApplicationContextAppID" }));
+  parameters.add(document.createNode({ $ref: reference }));
   if (!pathItem.has("parameters")) pathItem.set("parameters", parameters);
 }
 
 function addApplicationContextResponse(document, operation, path, status, code) {
   const responses = operation.get("responses", true);
   assert.ok(responses, "delegated operation is missing responses");
-  const existing = responses.get(String(status), true);
+  let existing = responses.get(String(status), true);
+  const responseReference = existing?.get?.("$ref");
+  if (typeof responseReference === "string") {
+    existing = document.createNode(localResponse(document, responseReference).toJSON());
+    responses.set(String(status), existing);
+  }
   const media = existing?.getIn(["content", "application/json"], true);
   const existingSchema = media?.get("schema", true);
   if (existing) assert.ok(existingSchema, `existing ${status} response has no JSON schema`);
@@ -87,6 +113,14 @@ function addApplicationContextResponse(document, operation, path, status, code) 
     },
   });
   responses.set(String(status), response);
+}
+
+function localResponse(document, reference) {
+  const prefix = "#/components/responses/";
+  assert.ok(reference.startsWith(prefix), `unsupported response reference ${reference}`);
+  const response = document.getIn(["components", "responses", reference.slice(prefix.length)], true);
+  assert.ok(response, `missing response ${reference}`);
+  return response;
 }
 
 function firstErrorSchema(responses) {

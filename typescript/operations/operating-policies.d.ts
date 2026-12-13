@@ -1484,6 +1484,10 @@ export interface OperatingPoliciesResponseRelations {
             readonly "to": "/operating_policy/capabilities/payment_methods";
           },
           {
+            readonly "from": "/capabilities/dashboard_access/read_capabilities";
+            readonly "to": "/operating_policy/capabilities/dashboard_access/read_capabilities";
+          },
+          {
             readonly "from": "/capabilities/payouts/enabled";
             readonly "to": "/operating_policy/capabilities/payouts/enabled";
           },
@@ -1622,6 +1626,10 @@ export interface OperatingPoliciesResponseRelations {
           {
             readonly "from": "/capabilities/payment_methods";
             readonly "to": "/operating_policy/capabilities/payment_methods";
+          },
+          {
+            readonly "from": "/capabilities/dashboard_access/read_capabilities";
+            readonly "to": "/operating_policy/capabilities/dashboard_access/read_capabilities";
           },
           {
             readonly "from": "/capabilities/payouts/enabled";

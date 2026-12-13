@@ -815,6 +815,13 @@ components:
                 - customers_search_invalid
                 - customers_search_response_unsafe
                 - customers_search_unavailable
+                - dashboard_access_capability_not_delegable
+                - dashboard_access_experience_invalid
+                - dashboard_access_launch_unavailable
+                - dashboard_access_not_authorized
+                - dashboard_access_session_not_found
+                - dashboard_access_session_not_launchable
+                - dashboard_access_session_unavailable
                 - discount_duplicate
                 - draft_mode_order_has_no_invoice
                 - email_message_unsafe
@@ -1818,6 +1825,46 @@ components:
                       code: { enum: [request_failed] }
                       fix_code: { enum: [contact_customer_support] }
                       type: { enum: [unknown_error] }
+                      url: { enum: ["https://studio.inttegro.com/errors"] }
+                - type: object
+                  required: [cause, code, fix_code, type, url]
+                  properties:
+                      cause: { enum: [authorization_failed] }
+                      code: { enum: [dashboard_access_capability_not_delegable, dashboard_access_not_authorized] }
+                      fix_code: { enum: [use_authorized_credentials] }
+                      type: { enum: [authorization_error] }
+                      url: { enum: ["https://studio.inttegro.com/errors"] }
+                - type: object
+                  required: [cause, code, fix_code, type, url]
+                  properties:
+                      cause: { enum: [invalid_request_parameter] }
+                      code: { enum: [dashboard_access_experience_invalid] }
+                      fix_code: { enum: [change_request_parameters] }
+                      type: { enum: [invalid_request_parameter] }
+                      url: { enum: ["https://studio.inttegro.com/errors"] }
+                - type: object
+                  required: [cause, code, fix_code, type, url]
+                  properties:
+                      cause: { enum: [resource_not_found] }
+                      code: { enum: [dashboard_access_session_not_found] }
+                      fix_code: { enum: [refresh_resource_state] }
+                      type: { enum: [not_found] }
+                      url: { enum: ["https://studio.inttegro.com/errors"] }
+                - type: object
+                  required: [cause, code, fix_code, type, url]
+                  properties:
+                      cause: { enum: [resource_state_conflict] }
+                      code: { enum: [dashboard_access_session_not_launchable] }
+                      fix_code: { enum: [refresh_resource_state] }
+                      type: { enum: [state_conflict] }
+                      url: { enum: ["https://studio.inttegro.com/errors"] }
+                - type: object
+                  required: [cause, code, fix_code, type, url]
+                  properties:
+                      cause: { enum: [dependency_unavailable] }
+                      code: { enum: [dashboard_access_launch_unavailable, dashboard_access_session_unavailable] }
+                      fix_code: { enum: [retry_with_backoff] }
+                      type: { enum: [service_unavailable] }
                       url: { enum: ["https://studio.inttegro.com/errors"] }
             required:
                 - type

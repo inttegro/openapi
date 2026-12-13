@@ -21,7 +21,7 @@ const expectedEnums = new Map([
   ["ErrorCause", 28],
   ["ErrorType", 18],
   ["ErrorFixCode", 16],
-  ["ErrorCode", 320],
+  ["ErrorCode", 327],
   ["ErrorDocumentationURL", 17],
 ]);
 
@@ -40,6 +40,9 @@ for (const code of [
   "endpoint_authentication_required",
   "idempotency_key_mismatch",
   "invalid_request_parameter",
+  "dashboard_access_experience_invalid",
+  "dashboard_access_session_not_found",
+  "dashboard_access_session_unavailable",
   "payment_method_invalid",
   "payment_transition_conflict",
   "payout_bt_aging_spec_invalid",
@@ -82,7 +85,7 @@ for (const url of schemas.ErrorDocumentationURL.enum) {
 
 const error = schemas.Error;
 const machineFields = ["cause", "code", "fix_code", "type", "url"];
-assert.equal(error.oneOf?.length, 50, "Error must preserve every authoritative public tuple group");
+assert.equal(error.oneOf?.length, 55, "Error must preserve every authoritative public tuple group");
 
 const coveredCodes = new Set();
 let tupleCount = 0;
@@ -102,7 +105,7 @@ for (const [index, variant] of error.oneOf.entries()) {
     tupleCount += 1;
   }
 }
-assert.equal(tupleCount, 333, "public error tuple inventory changed");
+assert.equal(tupleCount, 340, "public error tuple inventory changed");
 const operationScopedCodes = new Set([
   "application_context_forbidden",
   "application_context_unavailable",

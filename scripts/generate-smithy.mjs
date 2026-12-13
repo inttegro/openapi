@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { parse, stringify } from "yaml";
+import { parse } from "yaml";
 
 const SMITHY_VERSION = "1.75.0";
 const SMITHY_TRANSLATE_VERSION = "0.7.10";
@@ -60,10 +60,15 @@ try {
   const translatorOutputDir = join(tempDir, "translated");
   mkdirSync(translatorInputDir, { recursive: true });
   mkdirSync(translatorOutputDir, { recursive: true });
-  const translatorInputPath = join(translatorInputDir, "commerce.yml");
+  const translatorInputPath = join(translatorInputDir, "commerce.json");
+  // Why: swagger-parser applies a 3 MiB code-point limit before parsing YAML.
+  // The standalone-schema projection deliberately repeats otherwise unsupported
+  // public refinements and can cross that limit even though the same document is
+  // well below it as compact JSON. This changes only the converter transport,
+  // not the OpenAPI model being translated.
   writeFileSync(
     translatorInputPath,
-    stringify(projectionDocument, { lineWidth: 0 }),
+    JSON.stringify(projectionDocument),
   );
 
   const translation = runCommand(
@@ -133,7 +138,14 @@ try {
     );
   }
 } finally {
-  rmSync(tempDir, { recursive: true, force: true });
+  if (process.env.SMITHY_KEEP_TEMP === "1") {
+    // Why: a converter can report a zero exit status for malformed input.
+    // Retaining the isolated projection on explicit request makes that failure
+    // inspectable without weakening normal cleanup or compilation checks.
+    console.error(`Preserved Smithy projection workspace at ${tempDir}`);
+  } else {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
 }
 
 function prepareProjectionInput(document, source) {
@@ -173,6 +185,7 @@ function prepareProjectionInput(document, source) {
     );
   }
 
+  let disjointAnyOfProjectionCount = 0;
   for (const [name, schema] of Object.entries(
     document.components?.schemas ?? {},
   )) {
@@ -182,6 +195,34 @@ function prepareProjectionInput(document, source) {
       // through translation so they can become a local Smithy trait in the standalone model.
       schema["x-inttegro-smithy-schema"] = standaloneSchema(sourceSchema);
     }
+    if (name === "CreateDashboardSessionRequest") {
+      if (
+        !Array.isArray(schema.anyOf) ||
+        schema.anyOf.length !== 2 ||
+        schema.anyOf.some((branch) =>
+          !isPlainObject(branch) ||
+          Object.keys(branch).length !== 1 ||
+          typeof branch.$ref !== "string"
+        )
+      ) {
+        throw new Error(
+          "CreateDashboardSessionRequest must remain a two-reference anyOf",
+        );
+      }
+      // Why: these closed request branches are structurally disjoint, but the
+      // public OpenAPI uses anyOf to avoid an OpenAPI 3.0 tooling false-positive.
+      // Smithy needs a native union, so present the same alternatives as oneOf
+      // only to the translator while preserving the original anyOf in the
+      // standalone schema trait above.
+      schema.oneOf = schema.anyOf;
+      delete schema.anyOf;
+      disjointAnyOfProjectionCount += 1;
+    }
+  }
+  if (disjointAnyOfProjectionCount !== 1) {
+    throw new Error(
+      `Expected one disjoint anyOf projection, found ${disjointAnyOfProjectionCount}`,
+    );
   }
 }
 
@@ -1270,7 +1311,7 @@ function validateTranslatorDiagnostics(output) {
     const actual = output.split(message).length - 1;
     if (actual !== expected) {
       throw new Error(
-        `smithytranslate diagnostic changed for ${JSON.stringify(message)}: expected ${expected}, received ${actual}`,
+        `smithytranslate diagnostic changed for ${JSON.stringify(message)}: expected ${expected}, received ${actual}; output:\n${output.trim().slice(0, 4000)}`,
       );
     }
   }

@@ -1,0 +1,1438 @@
+# Authoritative Merx Access public control-plane contract.
+# Why: dashboard delegation has a distinct issuer, actor, subject, lifecycle, and
+# one-time launch boundary that must remain reviewable outside the platform API.
+
+paths:
+    /dashboard_sessions/create:
+        post:
+            summary: Create a dashboard session
+            description: Creates a child-bound Merx Access session and returns its initial short-lived, single-use launch URL. Catalog v1 supports only this immediate launch handoff; email, SMS, and other verification modes are not published. The authenticated parent remains the issuer and the required Inttegro-App-ID header selects the child application.
+            operationId: createDashboardSession
+            tags: [Dashboard access]
+            parameters:
+                - $ref: '#/components/parameters/DashboardAccessIdempotencyKey'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateDashboardSessionRequest'
+                        examples:
+                            finance_viewer:
+                                summary: Provider-authored finance viewer profile
+                                value:
+                                    principal:
+                                        external_id: user_48291
+                                        display_name: Ama Mensah
+                                        email_address: ama@example.test
+                                    access:
+                                        profile: finance_viewer
+                                    experience:
+                                        catalog_version: v1
+                                        surfaces:
+                                            overview:
+                                                features:
+                                                    balances: true
+                                                    recent_activity: false
+                                                    requirements: true
+                                            requirements: true
+                                        entry_point: overview
+                                    lifetime:
+                                        expires_in: 14400
+                                        inactivity_timeout: 900
+                            inline_read_only:
+                                summary: Explicit read capabilities with matching surfaces
+                                value:
+                                    principal:
+                                        external_id: support_user_17
+                                    access:
+                                        capabilities: [balances:read, platform:view_requirements]
+                                    experience:
+                                        catalog_version: v1
+                                        surfaces:
+                                            overview:
+                                                features:
+                                                    balances: true
+                                            requirements:
+                                                features:
+                                                    status: true
+                                        entry_point: overview
+            responses:
+                '200':
+                    description: Dashboard session created with an initial one-time launch.
+                    headers:
+                        X-Request-Id:
+                            $ref: './common.yml#/components/headers/RequestId'
+                        Cache-Control:
+                            description: Launch capability material must never be stored by clients or intermediaries.
+                            schema: { type: string, enum: [no-store] }
+                            example: no-store
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CreateDashboardSessionResponse'
+                            # Why: only caller-controlled values that survive normalization
+                            # unchanged are bound. A reused principal retains its original
+                            # presentation fields, while external_id remains its stable identity.
+                            # Access, resolved features, expiry, application context, and
+                            # identifiers are server-owned.
+                            x-simile-from-request:
+                                bindings:
+                                    - { from: /principal/external_id, to: /dashboard_session/principal/external_id }
+                                    - { from: { header: Inttegro-App-ID }, to: /dashboard_session/subject_app_id }
+                                    - { from: /experience/catalog_version, to: /dashboard_session/experience_catalog_version }
+                                    - { from: /access/profile, to: /dashboard_session/access/profile }
+                                    - { from: /lifetime/inactivity_timeout, to: /dashboard_session/inactivity_timeout, default: 900 }
+                            examples:
+                                ready:
+                                    $ref: '#/components/examples/CreatedDashboardSession'
+                '400':
+                    $ref: '#/components/responses/DashboardAccessCreateRequestInvalid'
+                '401':
+                    $ref: '#/components/responses/DashboardAccessAuthenticationRequired'
+                '403':
+                    $ref: '#/components/responses/DashboardAccessAuthorizationDenied'
+                '409':
+                    $ref: '#/components/responses/DashboardAccessIdempotencyInProgress'
+                '422':
+                    $ref: '#/components/responses/DashboardAccessIdempotencyConflict'
+                '503':
+                    $ref: '#/components/responses/DashboardAccessSessionUnavailable'
+    /dashboard_sessions/lookup:
+        post:
+            summary: Look up a dashboard session
+            description: Returns one dashboard session issued by the authenticated parent for the child selected by Inttegro-App-ID. Launch material is never returned.
+            operationId: lookupDashboardSession
+            tags: [Dashboard access]
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/LookupDashboardSessionRequest'
+            responses:
+                '200':
+                    description: Dashboard session retrieved without launch material.
+                    headers:
+                        X-Request-Id:
+                            $ref: './common.yml#/components/headers/RequestId'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DashboardSessionResponse'
+                            x-simile-from-request:
+                                bindings:
+                                    - { from: /id, to: /dashboard_session/id }
+                                    - { from: { header: Inttegro-App-ID }, to: /dashboard_session/subject_app_id }
+                            examples:
+                                active:
+                                    $ref: '#/components/examples/ActiveDashboardSession'
+                '400':
+                    $ref: '#/components/responses/DashboardAccessRequestInvalid'
+                '401':
+                    $ref: '#/components/responses/DashboardAccessAuthenticationRequired'
+                '403':
+                    $ref: '#/components/responses/DashboardAccessAuthorizationDenied'
+                '404':
+                    $ref: '#/components/responses/DashboardAccessSessionNotFound'
+                '503':
+                    $ref: '#/components/responses/DashboardAccessReadUnavailable'
+    /dashboard_sessions/page:
+        post:
+            summary: Page through dashboard sessions
+            description: Returns sessions issued by the authenticated parent for the child selected by Inttegro-App-ID, ordered by created_at and then id from newest to oldest. Pass the last returned dashboard session id as starting_after to continue. This collection view is eventually consistent; use lookup when an immediately authoritative read of a known session is required. The request body cannot select another application.
+            operationId: pageDashboardSessions
+            tags: [Dashboard access]
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/PageDashboardSessionsRequest'
+            responses:
+                '200':
+                    description: Dashboard sessions retrieved without launch material.
+                    headers:
+                        X-Request-Id:
+                            $ref: './common.yml#/components/headers/RequestId'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DashboardSessionPageResponse'
+                            x-simile-from-request:
+                                bindings:
+                                    - { from: /size, to: /page/size, default: 20 }
+                                # Simile cannot yet bind a request header to every
+                                # array item through a wildcard response target.
+                                # The unresolved child-scope proof is catalogued in
+                                # SIMILE_SOUNDNESS.md rather than approximated here.
+                            examples:
+                                mixed_states:
+                                    summary: One dashboard session page without launch material
+                                    value:
+                                        page:
+                                            size: 20
+                                            count: 1
+                                            has_more: false
+                                            dashboard_sessions:
+                                                - id: das_01jz8w9h6mbx7vf4d3t2q1p0nr
+                                                  issuer_app_id: app_parentexample1
+                                                  subject_app_id: app_childexample1
+                                                  principal: { id: dap_01jz8w9h6mbx7vf4d3t2q1p0nr, external_id: user_48291 }
+                                                  status: ready
+                                                  access:
+                                                      requested_capabilities: [balances:read, platform:view_requirements]
+                                                      effective_capabilities: [balances:read, platform:view_requirements]
+                                                  experience_catalog_version: v1
+                                                  resolved_experience:
+                                                      catalog_version: v1
+                                                      surfaces:
+                                                          overview: { features: { balances: true, recent_activity: false, requirements: true } }
+                                                          transactions: false
+                                                          orders: false
+                                                          payouts: false
+                                                          reports: false
+                                                          requirements: { features: { status: true } }
+                                                      entry_point: overview
+                                                  created_at: '2026-12-12T10:00:00Z'
+                                                  ready_at: '2026-12-12T10:00:00Z'
+                                                  expires_at: '2026-12-12T14:00:00Z'
+                                                  inactivity_timeout: 900
+                '400':
+                    $ref: '#/components/responses/DashboardAccessRequestInvalid'
+                '401':
+                    $ref: '#/components/responses/DashboardAccessAuthenticationRequired'
+                '403':
+                    $ref: '#/components/responses/DashboardAccessAuthorizationDenied'
+                '503':
+                    $ref: '#/components/responses/DashboardAccessReadUnavailable'
+    /dashboard_sessions/revoke:
+        post:
+            summary: Revoke a dashboard session
+            description: Permanently revokes a session issued by the authenticated parent for the child selected by Inttegro-App-ID. Revocation is idempotent and invalidates its launch and browser credentials.
+            operationId: revokeDashboardSession
+            tags: [Dashboard access]
+            parameters:
+                - $ref: '#/components/parameters/DashboardAccessIdempotencyKey'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/RevokeDashboardSessionRequest'
+            responses:
+                '200':
+                    description: Dashboard session revoked.
+                    headers:
+                        X-Request-Id:
+                            $ref: './common.yml#/components/headers/RequestId'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DashboardSessionResponse'
+                            x-simile-from-request:
+                                bindings:
+                                    - { from: /id, to: /dashboard_session/id }
+                                    - { from: { header: Inttegro-App-ID }, to: /dashboard_session/subject_app_id }
+                            examples:
+                                revoked:
+                                    $ref: '#/components/examples/RevokedDashboardSession'
+                '400':
+                    $ref: '#/components/responses/DashboardAccessMutationRequestInvalid'
+                '401':
+                    $ref: '#/components/responses/DashboardAccessAuthenticationRequired'
+                '403':
+                    $ref: '#/components/responses/DashboardAccessAuthorizationDenied'
+                '404':
+                    $ref: '#/components/responses/DashboardAccessSessionNotFound'
+                '409':
+                    $ref: '#/components/responses/DashboardAccessIdempotencyInProgress'
+                '422':
+                    $ref: '#/components/responses/DashboardAccessIdempotencyConflict'
+                '503':
+                    $ref: '#/components/responses/DashboardAccessSessionUnavailable'
+    /dashboard_sessions/create_launch:
+        post:
+            summary: Create a new dashboard session launch
+            description: Invalidates any older unconsumed launch generation and returns a new short-lived, single-use launch for an eligible dashboard session.
+            operationId: createDashboardSessionLaunch
+            tags: [Dashboard access]
+            parameters:
+                - $ref: '#/components/parameters/DashboardAccessIdempotencyKey'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateDashboardSessionLaunchRequest'
+            responses:
+                '200':
+                    description: New one-time launch created.
+                    headers:
+                        X-Request-Id:
+                            $ref: './common.yml#/components/headers/RequestId'
+                        Cache-Control:
+                            description: Launch capability material must never be stored by clients or intermediaries.
+                            schema: { type: string, enum: [no-store] }
+                            example: no-store
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DashboardSessionLaunchResponse'
+                            examples:
+                                launch:
+                                    $ref: '#/components/examples/DashboardSessionLaunchExample'
+                '400':
+                    $ref: '#/components/responses/DashboardAccessMutationRequestInvalid'
+                '401':
+                    $ref: '#/components/responses/DashboardAccessAuthenticationRequired'
+                '403':
+                    $ref: '#/components/responses/DashboardAccessAuthorizationDenied'
+                '404':
+                    $ref: '#/components/responses/DashboardAccessSessionNotFound'
+                '409':
+                    $ref: '#/components/responses/DashboardAccessLaunchConflict'
+                '422':
+                    $ref: '#/components/responses/DashboardAccessIdempotencyConflict'
+                '503':
+                    $ref: '#/components/responses/DashboardAccessLaunchUnavailable'
+
+components:
+    parameters:
+        DashboardAccessApplicationContextAppID:
+            name: Inttegro-App-ID
+            in: header
+            required: true
+            description: Selects the authorized child or descendant application that owns the dashboard resources. The bearer credential remains attributable to the parent issuer, and this header grants no authority by itself.
+            schema:
+                type: string
+                minLength: 5
+                maxLength: 132
+                pattern: '^app_[A-Za-z0-9]+$'
+        DashboardAccessIdempotencyKey:
+            name: Idempotency-Key
+            in: header
+            required: true
+            description: Stable key required to replay this dashboard-access mutation without applying it twice.
+            schema:
+                $ref: './common.yml#/components/schemas/IdempotencyKeyValue'
+    schemas:
+        DashboardSessionID:
+            type: string
+            pattern: '^das_[A-Za-z0-9]+$'
+            minLength: 5
+            maxLength: 132
+            example: das_01jz8w9h6mbx7vf4d3t2q1p0nr
+        DashboardAccessPrincipalID:
+            type: string
+            pattern: '^dap_[A-Za-z0-9]+$'
+            minLength: 5
+            maxLength: 132
+            example: dap_01jz8w9h6mbx7vf4d3t2q1p0nr
+        DashboardAccessCapability:
+            type: string
+            enum:
+                - balances:read
+                - orders:read
+                - payouts:read
+                - platform:view_requirements
+                - reports:read
+                - transactions:read
+        DashboardAccessEffectiveCapability:
+            type: string
+            description: Capability with a deployed, workload-authenticated Merx data path in catalog v1.
+            enum: [balances:read, platform:view_requirements]
+        DashboardAccessEffectiveCapabilities:
+            description: Effective catalog-v1 grant. Requirements access is mandatory; balance access is optional.
+            type: array
+            minItems: 1
+            maxItems: 2
+            uniqueItems: true
+            items:
+                $ref: '#/components/schemas/DashboardAccessEffectiveCapability'
+        DashboardAccessProfile:
+            type: string
+            enum: [finance_viewer]
+        DashboardAccessPrincipalInput:
+            type: object
+            additionalProperties: false
+            required: [external_id]
+            properties:
+                external_id:
+                    type: string
+                    minLength: 1
+                    maxLength: 200
+                    description: Stable opaque identifier for this person within the parent application's namespace.
+                display_name:
+                    type: string
+                    minLength: 1
+                    maxLength: 200
+                email_address:
+                    type: string
+                    format: email
+                    maxLength: 320
+        DashboardAccessPrincipal:
+            type: object
+            additionalProperties: false
+            required: [id, external_id]
+            properties:
+                id:
+                    $ref: '#/components/schemas/DashboardAccessPrincipalID'
+                external_id:
+                    type: string
+                    minLength: 1
+                    maxLength: 200
+                display_name:
+                    type: string
+                    minLength: 1
+                    maxLength: 200
+                email_address:
+                    type: string
+                    format: email
+                    maxLength: 320
+        DashboardProfileAccessSelection:
+            type: object
+            additionalProperties: false
+            required: [profile]
+            properties:
+                profile:
+                    $ref: '#/components/schemas/DashboardAccessProfile'
+        DashboardCapabilityAccessSelection:
+            type: object
+            additionalProperties: false
+            required: [capabilities]
+            properties:
+                capabilities:
+                    type: array
+                    minItems: 1
+                    maxItems: 6
+                    uniqueItems: true
+                    items:
+                        $ref: '#/components/schemas/DashboardAccessCapability'
+        DashboardSessionLifetime:
+            description: Bounded lifetime settings. Omitted values use the documented defaults; an explicit inactivity timeout cannot exceed the effective absolute lifetime.
+            oneOf:
+                - $ref: '#/components/schemas/DashboardSessionDefaultLifetime'
+                - $ref: '#/components/schemas/DashboardSessionAbsoluteLifetime'
+                - $ref: '#/components/schemas/DashboardSessionInactivityLifetime'
+                - $ref: '#/components/schemas/DashboardSessionExplicitLifetime'
+        DashboardSessionDefaultLifetime:
+            type: object
+            additionalProperties: false
+            maxProperties: 0
+        DashboardSessionAbsoluteLifetime:
+            type: object
+            additionalProperties: false
+            required: [expires_in]
+            properties:
+                expires_in:
+                    type: integer
+                    minimum: 900
+                    maximum: 28800
+                    description: Absolute session lifetime in seconds. The 900-second lower bound preserves the default inactivity timeout.
+        DashboardSessionInactivityLifetime:
+            type: object
+            additionalProperties: false
+            required: [inactivity_timeout]
+            properties:
+                inactivity_timeout:
+                    type: integer
+                    minimum: 60
+                    maximum: 3600
+                    description: Visible-activity timeout in seconds; the omitted absolute lifetime defaults to 14400 seconds.
+        DashboardSessionExplicitLifetime:
+            type: object
+            additionalProperties: false
+            required: [expires_in, inactivity_timeout]
+            x-simile-constraints:
+                - bounded:
+                      path: /inactivity_timeout
+                      maximum: { path: /expires_in }
+            properties:
+                expires_in:
+                    type: integer
+                    minimum: 300
+                    maximum: 28800
+                    description: Absolute session lifetime in seconds. Activity never extends this limit.
+                inactivity_timeout:
+                    type: integer
+                    minimum: 60
+                    maximum: 3600
+                    description: Visible-activity timeout in seconds.
+        DashboardPayoutReconciliationConfiguration:
+            type: object
+            additionalProperties: false
+            required: [export_formats]
+            properties:
+                export_formats:
+                    type: array
+                    minItems: 1
+                    maxItems: 1
+                    uniqueItems: true
+                    items:
+                        type: string
+                        enum: [csv]
+        DashboardOverviewFeatures:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            anyOf:
+                - required: [balances]
+                  properties: { balances: { enum: [true] } }
+                - required: [recent_activity]
+                  properties: { recent_activity: { enum: [true] } }
+                - required: [requirements]
+                  properties: { requirements: { enum: [true] } }
+            properties:
+                balances: { type: boolean }
+                recent_activity: { type: boolean }
+                requirements: { type: boolean }
+        DashboardTransactionsFeatures:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            anyOf:
+                - required: [history]
+                  properties: { history: { enum: [true] } }
+                - required: [details]
+                  properties: { details: { enum: [true] } }
+            x-simile-constraints:
+                - implies:
+                      when: { path: /details, equals: true }
+                      then:
+                          all:
+                              - { path: /history, equals: true }
+            properties:
+                history: { type: boolean }
+                details: { type: boolean }
+        DashboardOrdersFeatures:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            anyOf:
+                - required: [history]
+                  properties: { history: { enum: [true] } }
+                - required: [details]
+                  properties: { details: { enum: [true] } }
+            x-simile-constraints:
+                - implies:
+                      when: { path: /details, equals: true }
+                      then:
+                          all:
+                              - { path: /history, equals: true }
+            properties:
+                history: { type: boolean }
+                details: { type: boolean }
+        DashboardPayoutsFeatures:
+            oneOf:
+                - $ref: '#/components/schemas/DashboardPayoutsFeaturesWithoutReconciliation'
+                - $ref: '#/components/schemas/DashboardPayoutsFeaturesWithDefaultReconciliation'
+                - $ref: '#/components/schemas/DashboardPayoutsFeaturesWithConfiguredReconciliation'
+        DashboardPayoutsFeaturesWithoutReconciliation:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            anyOf:
+                - required: [history]
+                  properties: { history: { enum: [true] } }
+                - required: [details]
+                  properties: { details: { enum: [true] } }
+            x-simile-constraints:
+                - implies:
+                      when: { path: /details, equals: true }
+                      then: { all: [{ path: /history, equals: true }] }
+            properties:
+                history: { type: boolean }
+                details: { type: boolean }
+                manual_payouts: { type: boolean, enum: [false] }
+                reconciliation: { type: boolean, enum: [false] }
+        DashboardPayoutsFeaturesWithDefaultReconciliation:
+            type: object
+            additionalProperties: false
+            required: [history, reconciliation]
+            properties:
+                history: { type: boolean, enum: [true] }
+                details: { type: boolean }
+                manual_payouts: { type: boolean, enum: [false] }
+                reconciliation: { type: boolean, enum: [true] }
+        DashboardPayoutsFeaturesWithConfiguredReconciliation:
+            type: object
+            additionalProperties: false
+            required: [history, reconciliation]
+            properties:
+                history: { type: boolean, enum: [true] }
+                details: { type: boolean }
+                manual_payouts: { type: boolean, enum: [false] }
+                reconciliation:
+                    $ref: '#/components/schemas/DashboardPayoutReconciliationConfiguration'
+        DashboardReportsFeatures:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            required: [summary]
+            properties:
+                summary: { type: boolean, enum: [true] }
+                # Why: export authorization is not published in the v1 capability
+                # catalog; callers can state the disabled result but cannot enable it.
+                exports: { type: boolean, enum: [false] }
+        DashboardRequirementsFeatures:
+            type: object
+            additionalProperties: false
+            required: [status]
+            properties:
+                status: { type: boolean, enum: [true] }
+        DashboardOverviewSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features:
+                    $ref: '#/components/schemas/DashboardOverviewFeatures'
+        DashboardTransactionsSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features:
+                    $ref: '#/components/schemas/DashboardTransactionsFeatures'
+        DashboardOrdersSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features:
+                    $ref: '#/components/schemas/DashboardOrdersFeatures'
+        DashboardPayoutsSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features:
+                    $ref: '#/components/schemas/DashboardPayoutsFeatures'
+        DashboardReportsSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features:
+                    $ref: '#/components/schemas/DashboardReportsFeatures'
+        DashboardRequirementsSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features:
+                    $ref: '#/components/schemas/DashboardRequirementsFeatures'
+        DashboardExperienceSurfaces:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            required: [requirements]
+            properties:
+                overview:
+                    oneOf:
+                        - type: boolean
+                        - $ref: '#/components/schemas/DashboardOverviewSurface'
+                transactions:
+                    oneOf:
+                        - type: boolean
+                        - $ref: '#/components/schemas/DashboardTransactionsSurface'
+                orders:
+                    oneOf:
+                        - type: boolean
+                        - $ref: '#/components/schemas/DashboardOrdersSurface'
+                payouts:
+                    oneOf:
+                        - type: boolean
+                        - $ref: '#/components/schemas/DashboardPayoutsSurface'
+                reports:
+                    oneOf:
+                        - type: boolean
+                        - $ref: '#/components/schemas/DashboardReportsSurface'
+                requirements:
+                    oneOf:
+                        - type: boolean
+                          enum: [true]
+                        - $ref: '#/components/schemas/DashboardRequirementsSurface'
+        DashboardExperience:
+            type: object
+            additionalProperties: false
+            required: [catalog_version, surfaces, entry_point]
+            description: Presentation configuration within the effective capability ceiling. A boolean surface or feature uses defaults; an object provides its closed configuration; omission disables it.
+            properties:
+                catalog_version:
+                    type: string
+                    enum: [v1]
+                surfaces:
+                    $ref: '#/components/schemas/DashboardExperienceSurfaces'
+                entry_point:
+                    # Why: entry_point must resolve to an enabled boolean-or-object
+                    # surface. The current constraint language cannot predicate on
+                    # that union without also matching explicit false, so request
+                    # validation and dashboard-access contract tests enforce it.
+                    type: string
+                    enum: [overview, transactions, orders, payouts, reports, requirements]
+        InlineDashboardExperienceSurfaces:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            required: [requirements]
+            description: Inline-capability grants may use true to enable the catalog-default features that fit within the effective capability set, false to disable a surface, or a closed feature object for precise selection. True does not request, infer, or require every capability associated with the surface; the resolved response records the authorized intersection explicitly.
+            properties:
+                overview:
+                    oneOf:
+                        - { type: boolean }
+                        - $ref: '#/components/schemas/DashboardOverviewSurface'
+                transactions:
+                    oneOf:
+                        - { type: boolean }
+                        - $ref: '#/components/schemas/DashboardTransactionsSurface'
+                orders:
+                    oneOf:
+                        - { type: boolean }
+                        - $ref: '#/components/schemas/DashboardOrdersSurface'
+                payouts:
+                    oneOf:
+                        - { type: boolean }
+                        - $ref: '#/components/schemas/DashboardPayoutsSurface'
+                reports:
+                    oneOf:
+                        - { type: boolean }
+                        - $ref: '#/components/schemas/DashboardReportsSurface'
+                requirements:
+                    oneOf:
+                        - { type: boolean, enum: [true] }
+                        - $ref: '#/components/schemas/DashboardRequirementsSurface'
+        InlineDashboardExperience:
+            type: object
+            additionalProperties: false
+            required: [catalog_version, surfaces, entry_point]
+            properties:
+                catalog_version: { type: string, enum: [v1] }
+                surfaces: { $ref: '#/components/schemas/InlineDashboardExperienceSurfaces' }
+                # Why: the enabled-surface relation crosses a false-or-object
+                # union and remains enforced by request validation and focused
+                # fidelity tests rather than an unconstructible approximation.
+                entry_point: { type: string, enum: [overview, transactions, orders, payouts, reports, requirements] }
+        ResolvedDashboardOverviewFeatures:
+            type: object
+            additionalProperties: false
+            required: [balances, recent_activity, requirements]
+            anyOf:
+                - properties: { balances: { enum: [true] } }
+                - properties: { requirements: { enum: [true] } }
+            properties:
+                balances: { type: boolean }
+                recent_activity: { type: boolean, enum: [false] }
+                requirements: { type: boolean }
+        ResolvedDashboardRequirementsFeatures:
+            type: object
+            additionalProperties: false
+            required: [status]
+            properties:
+                status: { type: boolean, enum: [true] }
+        ResolvedDashboardOverviewSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features: { $ref: '#/components/schemas/ResolvedDashboardOverviewFeatures' }
+        ResolvedDashboardRequirementsSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features: { $ref: '#/components/schemas/ResolvedDashboardRequirementsFeatures' }
+        ResolvedDashboardExperienceSurfaces:
+            type: object
+            additionalProperties: false
+            required: [overview, transactions, orders, payouts, reports, requirements]
+            properties:
+                overview:
+                    oneOf:
+                        - { type: boolean, enum: [false] }
+                        - $ref: '#/components/schemas/ResolvedDashboardOverviewSurface'
+                transactions: { type: boolean, enum: [false] }
+                orders: { type: boolean, enum: [false] }
+                payouts: { type: boolean, enum: [false] }
+                reports: { type: boolean, enum: [false] }
+                requirements:
+                    $ref: '#/components/schemas/ResolvedDashboardRequirementsSurface'
+        ResolvedDashboardExperience:
+            type: object
+            additionalProperties: false
+            required: [catalog_version, surfaces, entry_point]
+            description: Fully expanded catalog-v1 manifest. Every surface and every enabled surface's feature is explicit; request shorthand is never returned here.
+            x-simile-constraints:
+                - implies:
+                      when: { path: /surfaces/overview, equals: false }
+                      then: { all: [{ path: /entry_point, equals: requirements }] }
+            properties:
+                catalog_version: { type: string, enum: [v1] }
+                surfaces: { $ref: '#/components/schemas/ResolvedDashboardExperienceSurfaces' }
+                entry_point: { type: string, enum: [overview, requirements] }
+        CreateDashboardSessionRequest:
+            description: Creates an immediate-launch v1 session. Email, SMS, and other verification modes are not part of this contract.
+            # The two branches are disjoint because each closed access object
+            # accepts only `profile` or only `capabilities`; `anyOf` avoids an
+            # OpenAPI 3.0 tooling false-positive while preserving XOR behavior.
+            anyOf:
+                - $ref: '#/components/schemas/CreateDashboardSessionWithProfileRequest'
+                - $ref: '#/components/schemas/CreateDashboardSessionWithCapabilitiesRequest'
+        CreateDashboardSessionWithProfileRequest:
+            type: object
+            additionalProperties: false
+            required: [principal, access, experience]
+            properties:
+                principal:
+                    $ref: '#/components/schemas/DashboardAccessPrincipalInput'
+                access:
+                    $ref: '#/components/schemas/DashboardProfileAccessSelection'
+                experience:
+                    $ref: '#/components/schemas/DashboardExperience'
+                lifetime:
+                    $ref: '#/components/schemas/DashboardSessionLifetime'
+        CreateDashboardSessionWithCapabilitiesRequest:
+            type: object
+            additionalProperties: false
+            required: [principal, access, experience]
+            # Why: inline callers name enabled features explicitly, so each
+            # implication repairs only the capability owned by that feature.
+            # Boolean surface shorthand requires only the surface's base read
+            # capability; overview remains the authorized default intersection.
+            x-simile-constraints:
+                - implies: { when: { path: /experience/surfaces/transactions, equals: true }, then: { all: [{ path: /access/capabilities, contains: transactions:read }] } }
+                - implies: { when: { path: /experience/surfaces/orders, equals: true }, then: { all: [{ path: /access/capabilities, contains: orders:read }] } }
+                - implies: { when: { path: /experience/surfaces/payouts, equals: true }, then: { all: [{ path: /access/capabilities, contains: payouts:read }] } }
+                - implies: { when: { path: /experience/surfaces/reports, equals: true }, then: { all: [{ path: /access/capabilities, contains: reports:read }] } }
+                - implies: { when: { path: /experience/surfaces/requirements, equals: true }, then: { all: [{ path: /access/capabilities, contains: platform:view_requirements }] } }
+                - implies: { when: { path: /experience/surfaces/overview/features/balances, equals: true }, then: { all: [{ path: /access/capabilities, contains: balances:read }] } }
+                - implies: { when: { path: /experience/surfaces/overview/features/recent_activity, equals: true }, then: { all: [{ path: /access/capabilities, contains: transactions:read }] } }
+                - implies: { when: { path: /experience/surfaces/overview/features/requirements, equals: true }, then: { all: [{ path: /access/capabilities, contains: platform:view_requirements }] } }
+                - implies: { when: { path: /experience/surfaces/transactions/features/history, equals: true }, then: { all: [{ path: /access/capabilities, contains: transactions:read }] } }
+                - implies: { when: { path: /experience/surfaces/transactions/features/details, equals: true }, then: { all: [{ path: /access/capabilities, contains: transactions:read }] } }
+                - implies: { when: { path: /experience/surfaces/orders/features/history, equals: true }, then: { all: [{ path: /access/capabilities, contains: orders:read }] } }
+                - implies: { when: { path: /experience/surfaces/orders/features/details, equals: true }, then: { all: [{ path: /access/capabilities, contains: orders:read }] } }
+                - implies: { when: { path: /experience/surfaces/payouts/features/history, equals: true }, then: { all: [{ path: /access/capabilities, contains: payouts:read }] } }
+                - implies: { when: { path: /experience/surfaces/payouts/features/details, equals: true }, then: { all: [{ path: /access/capabilities, contains: payouts:read }] } }
+                - implies: { when: { path: /experience/surfaces/reports/features/summary, equals: true }, then: { all: [{ path: /access/capabilities, contains: reports:read }] } }
+                - implies: { when: { path: /experience/surfaces/requirements/features/status, equals: true }, then: { all: [{ path: /access/capabilities, contains: platform:view_requirements }] } }
+            properties:
+                principal:
+                    $ref: '#/components/schemas/DashboardAccessPrincipalInput'
+                access:
+                    $ref: '#/components/schemas/DashboardCapabilityAccessSelection'
+                experience:
+                    $ref: '#/components/schemas/InlineDashboardExperience'
+                lifetime:
+                    $ref: '#/components/schemas/DashboardSessionLifetime'
+        LookupDashboardSessionRequest:
+            type: object
+            additionalProperties: false
+            required: [id]
+            properties:
+                id: { $ref: '#/components/schemas/DashboardSessionID' }
+        CreateDashboardSessionLaunchRequest:
+            type: object
+            additionalProperties: false
+            required: [id]
+            properties:
+                id: { $ref: '#/components/schemas/DashboardSessionID' }
+        RevokeDashboardSessionRequest:
+            type: object
+            additionalProperties: false
+            required: [id]
+            properties:
+                id:
+                    $ref: '#/components/schemas/DashboardSessionID'
+                reason:
+                    type: string
+                    minLength: 1
+                    maxLength: 500
+        DashboardSessionStatus:
+            type: string
+            enum: [active, created, ended, expired, ready, revoked]
+        DashboardSessionAccess:
+            type: object
+            additionalProperties: false
+            required: [requested_capabilities, effective_capabilities]
+            properties:
+                profile:
+                    $ref: '#/components/schemas/DashboardAccessProfile'
+                requested_capabilities:
+                    type: array
+                    minItems: 1
+                    maxItems: 6
+                    uniqueItems: true
+                    items:
+                        $ref: '#/components/schemas/DashboardAccessCapability'
+                effective_capabilities:
+                    $ref: '#/components/schemas/DashboardAccessEffectiveCapabilities'
+            x-simile-constraints:
+                - set:
+                      left: /effective_capabilities
+                      relation: subset-of
+                      right: /requested_capabilities
+                # Why: the requirements surface is mandatory in catalog v1, so
+                # every successful grant must carry its deployed read capability.
+                # OpenAPI 3.0 cannot require one value inside a scalar array.
+                - implies:
+                      when: { path: /effective_capabilities, state: present }
+                      then:
+                          all:
+                              - { path: /effective_capabilities, contains: platform:view_requirements }
+                - implies:
+                      when: { path: /profile, equals: finance_viewer }
+                      then:
+                          all:
+                              - { path: /requested_capabilities, contains: balances:read }
+                              - { path: /requested_capabilities, contains: orders:read }
+                              - { path: /requested_capabilities, contains: payouts:read }
+                              - { path: /requested_capabilities, contains: platform:view_requirements }
+                              - { path: /requested_capabilities, contains: reports:read }
+                              - { path: /requested_capabilities, contains: transactions:read }
+        DashboardSession:
+            type: object
+            additionalProperties: false
+            required: [id, issuer_app_id, subject_app_id, principal, status, access, experience_catalog_version, resolved_experience, created_at, expires_at, inactivity_timeout]
+            x-simile-constraints:
+                - ordered:
+                      paths: [/created_at, /ready_at, /activated_at, /last_active_at, /expires_at]
+                - lifecycle:
+                      state: /status
+                      created-at: /created_at
+                      transitions:
+                          - { from: created, to: ready, at: /ready_at }
+                          - { from: ready, to: active, at: /activated_at }
+                          - { from: active, to: ended, at: /ended_at }
+                          - { from: [created, ready, active], to: revoked, at: /revoked_at }
+                          - { from: [created, ready, active], to: expired, at: /expired_at }
+                - implies:
+                      when: { path: /status, equals: active }
+                      then:
+                          all:
+                              - { path: /last_active_at, state: non-null }
+                - implies:
+                      when: { path: /activated_at, state: non-null }
+                      then:
+                          all:
+                              - { path: /last_active_at, state: non-null }
+                - implies:
+                      when: { path: /resolved_experience/surfaces/overview/features/balances, equals: true }
+                      then:
+                          all:
+                              - { path: /access/effective_capabilities, contains: balances:read }
+                - implies:
+                      when: { path: /resolved_experience/surfaces/overview/features/requirements, equals: true }
+                      then:
+                          all:
+                              - { path: /access/effective_capabilities, contains: platform:view_requirements }
+                - implies:
+                      when: { path: /resolved_experience/surfaces/requirements/features/status, equals: true }
+                      then:
+                          all:
+                              - { path: /access/effective_capabilities, contains: platform:view_requirements }
+            properties:
+                id:
+                    $ref: '#/components/schemas/DashboardSessionID'
+                issuer_app_id:
+                    type: string
+                    pattern: '^app_[A-Za-z0-9]+$'
+                    description: Parent application whose credential issued the session.
+                subject_app_id:
+                    type: string
+                    pattern: '^app_[A-Za-z0-9]+$'
+                    description: Child application selected by Inttegro-App-ID and bound to the session.
+                principal:
+                    $ref: '#/components/schemas/DashboardAccessPrincipal'
+                status:
+                    $ref: '#/components/schemas/DashboardSessionStatus'
+                access:
+                    $ref: '#/components/schemas/DashboardSessionAccess'
+                experience_catalog_version:
+                    type: string
+                    enum: [v1]
+                resolved_experience:
+                    $ref: '#/components/schemas/ResolvedDashboardExperience'
+                created_at:
+                    type: string
+                    format: date-time
+                ready_at:
+                    type: string
+                    format: date-time
+                activated_at:
+                    type: string
+                    format: date-time
+                last_active_at:
+                    type: string
+                    format: date-time
+                    description: Last visible activity time. Present once the session has activated and retained after a terminal transition.
+                ended_at:
+                    type: string
+                    format: date-time
+                revoked_at:
+                    type: string
+                    format: date-time
+                expired_at:
+                    type: string
+                    format: date-time
+                expires_at:
+                    type: string
+                    format: date-time
+                inactivity_timeout:
+                    type: integer
+                    minimum: 60
+                    maximum: 3600
+        DashboardSessionLaunch:
+            type: object
+            additionalProperties: false
+            required: [url, expires_at, single_use]
+            description: Immediate, short-lived, single-use launch handoff. Catalog v1 publishes no email, SMS, or reusable invitation mode.
+            properties:
+                url:
+                    type: string
+                    format: uri
+                    description: Short-lived launch URL returned by create or create_launch only. It is never available through lookup, page, or revoke.
+                expires_at:
+                    type: string
+                    format: date-time
+                single_use:
+                    type: boolean
+                    enum: [true]
+        CreateDashboardSessionResponse:
+            type: object
+            additionalProperties: false
+            required: [dashboard_session, launch]
+            x-simile-constraints:
+                # Why: launch authority is deliberately shorter-lived than the
+                # dashboard session it activates and cannot outlive that session.
+                - ordered:
+                      paths:
+                          - /dashboard_session/created_at
+                          - /launch/expires_at
+                          - /dashboard_session/expires_at
+            properties:
+                dashboard_session:
+                    $ref: '#/components/schemas/DashboardSession'
+                launch:
+                    $ref: '#/components/schemas/DashboardSessionLaunch'
+        DashboardSessionResponse:
+            type: object
+            additionalProperties: false
+            required: [dashboard_session]
+            properties:
+                dashboard_session:
+                    $ref: '#/components/schemas/DashboardSession'
+        DashboardSessionLaunchResponse:
+            type: object
+            additionalProperties: false
+            required: [launch]
+            properties:
+                launch:
+                    $ref: '#/components/schemas/DashboardSessionLaunch'
+        PageDashboardSessionsRequest:
+            type: object
+            additionalProperties: false
+            properties:
+                size:
+                    type: integer
+                    minimum: 1
+                    maximum: 100
+                    default: 20
+                starting_after:
+                    allOf:
+                        - $ref: '#/components/schemas/DashboardSessionID'
+                    description: Dashboard session id at the end of the preceding page. It must come from the same authenticated issuer and selected child scope. Omit it for the first page.
+        DashboardSessionPage:
+            type: object
+            additionalProperties: false
+            description: A bounded newest-first keyset page. When has_more is true, use the id of the last dashboard_sessions item as starting_after in the next request.
+            required: [size, count, has_more, dashboard_sessions]
+            x-simile-constraints:
+                - aggregate:
+                      target: /count
+                      operation: count
+                      source: /dashboard_sessions/*
+                - bounded:
+                      path: /count
+                      maximum: { path: /size }
+                # Why: a keyset page with no returned sessions cannot have an
+                # additional record beyond its last item because no last item exists.
+                - implies:
+                      when: { path: /count, equals: 0 }
+                      then: { all: [{ path: /has_more, equals: false }] }
+            # Why: has_more depends on a one-record server lookahead and descending
+            # order cannot be expressed by Simile's ascending-only ordered clause.
+            # Handler and fidelity tests therefore own both public invariants.
+            properties:
+                size: { type: integer, minimum: 1, maximum: 100 }
+                count: { type: integer, minimum: 0, maximum: 100 }
+                has_more: { type: boolean }
+                dashboard_sessions:
+                    type: array
+                    maxItems: 100
+                    items:
+                        $ref: '#/components/schemas/DashboardSession'
+        DashboardSessionPageResponse:
+            type: object
+            additionalProperties: false
+            required: [page]
+            properties:
+                page:
+                    $ref: '#/components/schemas/DashboardSessionPage'
+        DashboardAccessRequestErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_body] }, code: { enum: [invalid_request_body] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [invalid_request_parameter, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [request_parameter_choice_required, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [missing_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/c-missing_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+        DashboardAccessMutationRequestErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_body] }, code: { enum: [invalid_request_body] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [invalid_request_parameter, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [request_parameter_choice_required, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [missing_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/c-missing_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [idempotency_key_invalid, idempotency_key_mismatch, idempotency_key_unsupported] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+        DashboardAccessCreateRequestErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_body] }, code: { enum: [invalid_request_body] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [invalid_request_parameter, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [request_parameter_choice_required, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [missing_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/c-missing_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [idempotency_key_invalid, idempotency_key_mismatch, idempotency_key_unsupported] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [dashboard_access_experience_invalid] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+        DashboardAccessAuthenticationErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [authentication_failed] }, code: { enum: [authentication_failed] }, fix_code: { enum: [authenticate_request] }, type: { enum: [authentication_error] }, url: { enum: ["https://studio.inttegro.com/e/c-authentication_failed"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [authentication_failed] }, code: { enum: [endpoint_authentication_required] }, fix_code: { enum: [authenticate_request] }, type: { enum: [authentication_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+        DashboardAccessAuthorizationErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          type: object
+                          # Why: the shared Error schema remains the strict
+                          # authority for optional message/detail fields and
+                          # unknown-field rejection; this overlay narrows only
+                          # the operation-specific protocol tuple.
+                          additionalProperties: true
+                          required: [cause, code, fix_code, type, url]
+                          properties:
+                              cause: { enum: [authorization_failed] }
+                              code: { enum: [dashboard_access_capability_not_delegable, dashboard_access_not_authorized] }
+                              fix_code: { enum: [use_authorized_credentials] }
+                              type: { enum: [authorization_error] }
+                              url: { enum: ["https://studio.inttegro.com/errors"] }
+        DashboardAccessSessionNotFoundErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          type: object
+                          # Why: the shared Error schema owns optional diagnostics
+                          # and strict unknown-field rejection; this overlay only
+                          # narrows the operation-specific protocol tuple.
+                          additionalProperties: true
+                          required: [cause, code, fix_code, type, url]
+                          properties:
+                              cause: { enum: [resource_not_found] }
+                              code: { enum: [dashboard_access_session_not_found] }
+                              fix_code: { enum: [refresh_resource_state] }
+                              type: { enum: [not_found] }
+                              url: { enum: ["https://studio.inttegro.com/errors"] }
+        DashboardAccessIdempotencyInProgressErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          type: object
+                          # Why: the shared Error schema owns optional diagnostics
+                          # and strict unknown-field rejection; this overlay only
+                          # narrows the operation-specific protocol tuple.
+                          additionalProperties: true
+                          required: [cause, code, fix_code, type, url]
+                          properties:
+                              cause: { enum: [idempotency_in_progress] }
+                              code: { enum: [idempotency_key_in_progress] }
+                              fix_code: { enum: [repeat_same_request] }
+                              type: { enum: [idempotency_error] }
+                              url: { enum: ["https://studio.inttegro.com/errors"] }
+        DashboardAccessIdempotencyConflictErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          type: object
+                          # Why: the shared Error schema owns optional diagnostics
+                          # and strict unknown-field rejection; this overlay only
+                          # narrows the operation-specific protocol tuple.
+                          additionalProperties: true
+                          required: [cause, code, fix_code, type, url]
+                          properties:
+                              cause: { enum: [idempotency_conflict] }
+                              code: { enum: [idempotency_key_conflict] }
+                              fix_code: { enum: [use_new_idempotency_key] }
+                              type: { enum: [idempotency_error] }
+                              url: { enum: ["https://studio.inttegro.com/errors"] }
+        DashboardAccessLaunchConflictErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [idempotency_in_progress] }, code: { enum: [idempotency_key_in_progress] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [resource_state_conflict] }, code: { enum: [dashboard_access_session_not_launchable] }, fix_code: { enum: [refresh_resource_state] }, type: { enum: [state_conflict] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+        DashboardAccessReadUnavailableErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [dependency_unavailable] }, code: { enum: [dashboard_access_session_unavailable] }, fix_code: { enum: [retry_with_backoff] }, type: { enum: [service_unavailable] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [endpoint_unavailable] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/e/t-transient_error"] } } }
+        DashboardAccessSessionUnavailableErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [dependency_unavailable] }, code: { enum: [dashboard_access_session_unavailable] }, fix_code: { enum: [retry_with_backoff] }, type: { enum: [service_unavailable] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [dependency_unavailable] }, code: { enum: [idempotency_storage_unavailable] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [idempotency_key_generation_failed] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [endpoint_unavailable] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/e/t-transient_error"] } } }
+        DashboardAccessLaunchUnavailableErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [dependency_unavailable] }, code: { enum: [dashboard_access_launch_unavailable, dashboard_access_session_unavailable] }, fix_code: { enum: [retry_with_backoff] }, type: { enum: [service_unavailable] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [dependency_unavailable] }, code: { enum: [idempotency_storage_unavailable] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [idempotency_key_generation_failed] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [endpoint_unavailable] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/e/t-transient_error"] } } }
+    responses:
+        DashboardAccessCreateRequestInvalid:
+            description: Dashboard session input is invalid.
+            headers: { X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' } }
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/DashboardAccessCreateRequestErrorEnvelope'
+        DashboardAccessMutationRequestInvalid:
+            description: Dashboard session mutation input or idempotency key is invalid.
+            headers: { X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' } }
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/DashboardAccessMutationRequestErrorEnvelope'
+        DashboardAccessRequestInvalid:
+            description: Dashboard session request is invalid.
+            headers: { X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' } }
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/DashboardAccessRequestErrorEnvelope'
+        DashboardAccessAuthenticationRequired:
+            description: Authorization is required.
+            headers: { X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' } }
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/DashboardAccessAuthenticationErrorEnvelope'
+        DashboardAccessAuthorizationDenied:
+            description: The parent is not authorized to grant the requested child access or capability.
+            headers: { X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' } }
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/DashboardAccessAuthorizationErrorEnvelope'
+        DashboardAccessSessionNotFound:
+            description: Dashboard session was not found in the selected child scope.
+            headers: { X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' } }
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/DashboardAccessSessionNotFoundErrorEnvelope'
+        DashboardAccessIdempotencyInProgress:
+            description: Another request with this idempotency key is still in progress.
+            headers: { X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' } }
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/DashboardAccessIdempotencyInProgressErrorEnvelope'
+        DashboardAccessIdempotencyConflict:
+            description: The idempotency key was already used with different input.
+            headers: { X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' } }
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/DashboardAccessIdempotencyConflictErrorEnvelope'
+        DashboardAccessLaunchConflict:
+            description: The session is not eligible for a new launch or an idempotent mutation is still in progress.
+            headers: { X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' } }
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/DashboardAccessLaunchConflictErrorEnvelope'
+        DashboardAccessReadUnavailable:
+            description: Dashboard access is temporarily unavailable.
+            headers:
+                X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                Retry-After: { $ref: './common.yml#/components/headers/RetryAfter' }
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/DashboardAccessReadUnavailableErrorEnvelope'
+        DashboardAccessSessionUnavailable:
+            description: Dashboard session storage or authorization is temporarily unavailable.
+            headers:
+                X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                Retry-After: { $ref: './common.yml#/components/headers/RetryAfter' }
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/DashboardAccessSessionUnavailableErrorEnvelope'
+        DashboardAccessLaunchUnavailable:
+            description: Dashboard launch creation is temporarily unavailable.
+            headers:
+                X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                Retry-After: { $ref: './common.yml#/components/headers/RetryAfter' }
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/DashboardAccessLaunchUnavailableErrorEnvelope'
+    examples:
+        CreatedDashboardSession:
+            summary: Ready dashboard session with its initial launch
+            value:
+                dashboard_session:
+                    id: das_01jz8w9h6mbx7vf4d3t2q1p0nr
+                    issuer_app_id: app_parentexample1
+                    subject_app_id: app_childexample1
+                    principal:
+                        id: dap_01jz8w9h6mbx7vf4d3t2q1p0nr
+                        external_id: user_48291
+                        display_name: Ama Mensah
+                        email_address: ama@example.test
+                    status: ready
+                    access:
+                        profile: finance_viewer
+                        requested_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, reports:read, transactions:read]
+                        effective_capabilities: [balances:read, platform:view_requirements]
+                    experience_catalog_version: v1
+                    resolved_experience:
+                        catalog_version: v1
+                        surfaces:
+                            overview: { features: { balances: true, recent_activity: false, requirements: true } }
+                            transactions: false
+                            orders: false
+                            payouts: false
+                            reports: false
+                            requirements: { features: { status: true } }
+                        entry_point: overview
+                    created_at: '2026-12-12T10:00:00Z'
+                    ready_at: '2026-12-12T10:00:00Z'
+                    expires_at: '2026-12-12T14:00:00Z'
+                    inactivity_timeout: 900
+                launch:
+                    url: 'https://inttegro.com/access#uC8Jw4w9sD0G5mQ2Yf6aN7xR3kP1eV9t'
+                    expires_at: '2026-12-12T10:05:00Z'
+                    single_use: true
+        ActiveDashboardSession:
+            summary: Active dashboard session without launch material
+            value:
+                dashboard_session:
+                    id: das_01jz8w9h6mbx7vf4d3t2q1p0nr
+                    issuer_app_id: app_parentexample1
+                    subject_app_id: app_childexample1
+                    principal: { id: dap_01jz8w9h6mbx7vf4d3t2q1p0nr, external_id: user_48291, display_name: Ama Mensah }
+                    status: active
+                    access:
+                        requested_capabilities: [balances:read, platform:view_requirements]
+                        effective_capabilities: [balances:read, platform:view_requirements]
+                    experience_catalog_version: v1
+                    resolved_experience:
+                        catalog_version: v1
+                        surfaces:
+                            overview: { features: { balances: true, recent_activity: false, requirements: true } }
+                            transactions: false
+                            orders: false
+                            payouts: false
+                            reports: false
+                            requirements: { features: { status: true } }
+                        entry_point: overview
+                    created_at: '2026-12-12T10:00:00Z'
+                    ready_at: '2026-12-12T10:00:00Z'
+                    activated_at: '2026-12-12T10:01:00Z'
+                    last_active_at: '2026-12-12T10:12:00Z'
+                    expires_at: '2026-12-12T14:00:00Z'
+                    inactivity_timeout: 900
+        RevokedDashboardSession:
+            summary: Revoked dashboard session without launch material
+            value:
+                dashboard_session:
+                    id: das_01jz8w9h6mbx7vf4d3t2q1p0nr
+                    issuer_app_id: app_parentexample1
+                    subject_app_id: app_childexample1
+                    principal: { id: dap_01jz8w9h6mbx7vf4d3t2q1p0nr, external_id: user_48291 }
+                    status: revoked
+                    access:
+                        requested_capabilities: [balances:read, platform:view_requirements]
+                        effective_capabilities: [balances:read, platform:view_requirements]
+                    experience_catalog_version: v1
+                    resolved_experience:
+                        catalog_version: v1
+                        surfaces:
+                            overview: { features: { balances: true, recent_activity: false, requirements: true } }
+                            transactions: false
+                            orders: false
+                            payouts: false
+                            reports: false
+                            requirements: { features: { status: true } }
+                        entry_point: overview
+                    created_at: '2026-12-12T10:00:00Z'
+                    ready_at: '2026-12-12T10:00:00Z'
+                    revoked_at: '2026-12-12T10:20:00Z'
+                    expires_at: '2026-12-12T14:00:00Z'
+                    inactivity_timeout: 900
+        DashboardSessionLaunchExample:
+            summary: Replacement one-time launch
+            value:
+                launch:
+                    url: 'https://inttegro.com/access#eB6nQ2zP7tK4wV9sD1mR8xC5jH0aF3uL'
+                    expires_at: '2026-12-12T10:35:00Z'
+                    single_use: true

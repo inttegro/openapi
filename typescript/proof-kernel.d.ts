@@ -565,14 +565,64 @@ export type EvaluateExpression<Expression, Root, Context = Root> =
                   : never
                 : never;
 
+/**
+ * Validated request values available to a response relation. Body pointers
+ * remain relative to `body`; parameter sources select one named location.
+ */
+export type RelationRequestValues<Body, Parameters> = {
+  readonly body: Body;
+  readonly parameters: Parameters;
+};
+
+type RelationRequestBody<Request> = Request extends RelationRequestValues<
+  infer Body,
+  unknown
+>
+  ? Body
+  : Request;
+
+type RelationRequestParameters<Request> = Request extends RelationRequestValues<
+  unknown,
+  infer Parameters
+>
+  ? Parameters
+  : Record<string, never>;
+
+type ParameterValue<Parameters, Location extends PropertyKey, Name extends PropertyKey> =
+  Location extends keyof Parameters
+    ? Name extends keyof Parameters[Location]
+      ? Parameters[Location][Name]
+      : Missing
+    : Missing;
+
+type RelationSourceValue<Request, Source> = Source extends string
+  ? PathValue<RelationRequestBody<Request>, Source>
+  : Source extends { readonly body: infer Pointer extends string }
+    ? PathValue<RelationRequestBody<Request>, Pointer>
+    : Source extends { readonly path: infer Name extends PropertyKey }
+      ? ParameterValue<RelationRequestParameters<Request>, "path", Name>
+      : Source extends { readonly query: infer Name extends PropertyKey }
+        ? ParameterValue<RelationRequestParameters<Request>, "query", Name>
+        : Source extends { readonly header: infer Name extends PropertyKey }
+          ? ParameterValue<RelationRequestParameters<Request>, "header", Name>
+          : Source extends { readonly cookie: infer Name extends PropertyKey }
+            ? ParameterValue<RelationRequestParameters<Request>, "cookie", Name>
+            : Missing;
+
+type RelationSourceExists<Request, Source> = IsMissing<
+  RelationSourceValue<Request, Source>
+> extends true
+  ? false
+  : true;
+
 type BindingWellFormed<Request, Response, Binding> = Binding extends {
   readonly to: infer Target extends string;
 }
   ? PathExists<Response, Target> extends true
-    ? Binding extends { readonly from: infer Source extends string }
-      ? PathExists<Request, Source>
+    ? Binding extends { readonly from: infer Source }
+      ? RelationSourceExists<Request, Source>
       : Binding extends { readonly value: infer Expression }
-        ? RelationExpressionWellFormed<Request, Expression>
+        ? RelationExpressionWellFormed<RelationRequestBody<Request>, Expression>
         : false
     : false
   : false;
@@ -637,7 +687,7 @@ type BindingsWellFormed<
 type RelationPredicateWellFormed<Request, Predicate> = Predicate extends {
   readonly request: infer Pointer extends string;
 }
-  ? PathExists<Request, Pointer>
+  ? PathExists<RelationRequestBody<Request>, Pointer>
   : false;
 
 type RelationWhenWellFormed<Request, When> = When extends {
@@ -691,8 +741,8 @@ export type RelationWellFormed<Request, Response, Relation> = And<
 type BindingHolds<Request, Response, Binding> = Binding extends {
   readonly to: infer Target extends string;
 }
-  ? Binding extends { readonly from: infer Source extends string }
-    ? PathValue<Request, Source> extends infer SourceValue
+  ? Binding extends { readonly from: infer Source }
+    ? RelationSourceValue<Request, Source> extends infer SourceValue
       ? IsMissing<SourceValue> extends true
         ? Binding extends { readonly default: infer Default }
           ? Contains<PathValue<Response, Target>, Default>
@@ -702,7 +752,7 @@ type BindingHolds<Request, Response, Binding> = Binding extends {
     : Binding extends { readonly value: infer Expression }
       ? Equal<
           PathValue<Response, Target>,
-          EvaluateExpression<Expression, Request>
+          EvaluateExpression<Expression, RelationRequestBody<Request>>
         >
       : false
   : false;
@@ -721,7 +771,7 @@ type RequestPredicateHolds<Request, Predicate> = Predicate extends {
   readonly request: infer Pointer extends string;
   readonly equals: infer Expected;
 }
-  ? PathValue<Request, Pointer> extends infer Actual
+  ? PathValue<RelationRequestBody<Request>, Pointer> extends infer Actual
     ? IsMissing<Actual> extends true
       ? Predicate extends { readonly default: infer Default }
         ? Equal<Default, Expected>

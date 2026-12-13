@@ -16,4 +16,5 @@ export const relationExceptions = new Map([
   ["fulfillUploadRequest", "Simile does not currently compile request-response relations for multipart bodies"],
   ["getPaymentMethodSettings", "the empty request returns authentication-scoped payment settings"],
   ["listCountrySpecs", "the empty request returns static public country specifications"],
+  ["createDashboardSessionLaunch", "the response contains only fresh server-generated, single-use launch capability material and intentionally does not echo the requested dashboard session identifier"],
 ]);

@@ -1,0 +1,226 @@
+type: collection.insomnia.rest/5.0
+schema_version: '5.1'
+name: Inttegro API — Dashboard Access
+meta:
+  id: wrk_2db1a4a2edb64d8ca5c67f66374f3a90
+  description: Delegates bounded Merx dashboard access from a parent application to one child application. Uses the shared Inttegro API environment. Launch URLs are single-use bearer capabilities; never log, persist, or save them into collection variables.
+collection:
+- name: Dashboard sessions
+  meta:
+    id: fld_1df0422487cb4618abf22be68fa74658
+    description: Create, inspect, relaunch, and revoke child-bound dashboard sessions. Set dashboard_subject_app_id to an authorized child or descendant application before sending a request.
+  authentication:
+    type: bearer
+    token: '{{ api_key }}'
+    prefix: Bearer
+  children:
+  - name: Create a dashboard session
+    url: '{{ base_url }}/dashboard_sessions/create'
+    method: POST
+    meta:
+      id: req_37f9352ad536468db314746859cb152a
+      description: Creates a bounded finance-viewer session for the child selected by the required Inttegro-App-ID header and returns an initial one-time launch URL. Treat launch.url as a secret and do not log or persist it.
+    headers:
+    - name: Inttegro-App-ID
+      value: '{{ dashboard_subject_app_id }}'
+    - name: Idempotency-Key
+      value: '{{ idempotency_key }}'
+    - name: Content-Type
+      value: application/json
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "principal": {
+            "external_id": "{{ dashboard_principal_external_id }}"
+          },
+          "access": {
+            "capabilities": ["balances:read", "platform:view_requirements"]
+          },
+          "experience": {
+            "catalog_version": "v1",
+            "surfaces": {
+              "overview": true,
+              "requirements": true
+            },
+            "entry_point": "overview"
+          },
+          "lifetime": {
+            "expires_in": 14400,
+            "inactivity_timeout": 900
+          }
+        }
+    scripts:
+      afterResponse: |-
+        if (insomnia.response.code === 200) {
+          const jsonBody = insomnia.response.json();
+          const sessionId = jsonBody?.dashboard_session?.id;
+          insomnia.test('Returns a dashboard session and one-time launch capability', () => {
+            insomnia.expect(sessionId).to.be.a('string').and.match(/^das_/);
+            insomnia.expect(jsonBody?.launch?.url).to.be.a('string').and.not.be.empty;
+            insomnia.expect(jsonBody?.launch?.single_use).to.equal(true);
+            insomnia.expect(jsonBody?.dashboard_session?.principal?.external_id)
+              .to.equal(insomnia.variables.get('dashboard_principal_external_id'));
+            insomnia.expect(jsonBody?.dashboard_session?.subject_app_id)
+              .to.equal(insomnia.variables.get('dashboard_subject_app_id'));
+            insomnia.expect(jsonBody?.dashboard_session?.access?.requested_capabilities)
+              .to.have.members(['balances:read', 'platform:view_requirements']);
+            insomnia.expect(jsonBody?.dashboard_session?.access?.effective_capabilities)
+              .to.have.members(['balances:read', 'platform:view_requirements']);
+            const surfaces = jsonBody?.dashboard_session?.resolved_experience?.surfaces;
+            insomnia.expect(surfaces?.overview?.features?.recent_activity).to.equal(false);
+            insomnia.expect(surfaces?.transactions).to.equal(false);
+            insomnia.expect(surfaces?.orders).to.equal(false);
+            insomnia.expect(surfaces?.payouts).to.equal(false);
+            insomnia.expect(surfaces?.reports).to.equal(false);
+            insomnia.expect(surfaces?.requirements?.features?.status).to.equal(true);
+          });
+          if (sessionId) insomnia.globals.set('dashboard_session_id', sessionId);
+          // Deliberately never log or persist jsonBody.launch.url.
+        } else if (insomnia.response.code === 409 || insomnia.response.code === 422) {
+          const jsonBody = insomnia.response.json();
+          const expectedCode = insomnia.response.code === 409
+            ? 'idempotency_key_in_progress'
+            : 'idempotency_key_conflict';
+          insomnia.test('Returns the operation-specific idempotency tuple', () => {
+            insomnia.expect(jsonBody?.error?.code).to.equal(expectedCode);
+            insomnia.expect(jsonBody?.error?.cause).to.be.a('string').and.not.be.empty;
+            insomnia.expect(jsonBody?.error?.fix_code).to.be.a('string').and.not.be.empty;
+            insomnia.expect(jsonBody?.error?.type).to.equal('idempotency_error');
+            insomnia.expect(jsonBody?.error?.url).to.be.a('string').and.not.be.empty;
+            if (jsonBody?.error?.message !== undefined) insomnia.expect(jsonBody.error.message).to.be.a('string');
+            if (jsonBody?.error?.detail !== undefined) insomnia.expect(jsonBody.error.detail).to.be.a('string');
+            if (jsonBody?.error?.parameters !== undefined) insomnia.expect(jsonBody.error.parameters).to.be.an('array').and.not.be.empty;
+          });
+        }
+  - name: Look up a dashboard session
+    url: '{{ base_url }}/dashboard_sessions/lookup'
+    method: POST
+    meta:
+      id: req_474c7a2c3ba44c28b56a54a8633b7553
+      description: Returns the selected session without launch material.
+    headers:
+    - name: Inttegro-App-ID
+      value: '{{ dashboard_subject_app_id }}'
+    - name: Content-Type
+      value: application/json
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "id": "{{ dashboard_session_id }}"
+        }
+    scripts:
+      afterResponse: |-
+        if (insomnia.response.code === 200) {
+          const jsonBody = insomnia.response.json();
+          insomnia.test('Returns the selected session without launch material', () => {
+            insomnia.expect(jsonBody?.dashboard_session?.id).to.equal(insomnia.variables.get('dashboard_session_id'));
+            insomnia.expect(jsonBody).not.to.have.property('launch');
+          });
+        } else if (insomnia.response.code === 404) {
+          const jsonBody = insomnia.response.json();
+          insomnia.test('Returns the dashboard-session not-found tuple', () => {
+            insomnia.expect(jsonBody?.error?.code).to.equal('dashboard_access_session_not_found');
+            insomnia.expect(jsonBody?.error?.cause).to.equal('resource_not_found');
+            insomnia.expect(jsonBody?.error?.fix_code).to.equal('refresh_resource_state');
+            insomnia.expect(jsonBody?.error?.type).to.equal('not_found');
+          });
+        }
+  - name: Page dashboard sessions
+    url: '{{ base_url }}/dashboard_sessions/page'
+    method: POST
+    meta:
+      id: req_82833d69c0b74480ad1007e2a41f9495
+      description: Returns an eventually consistent newest-first keyset page for the selected child application. For the next page, add starting_after with the last returned session id saved in dashboard_session_page_anchor.
+    headers:
+    - name: Inttegro-App-ID
+      value: '{{ dashboard_subject_app_id }}'
+    - name: Content-Type
+      value: application/json
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "size": 20
+        }
+    scripts:
+      afterResponse: |-
+        if (insomnia.response.code === 200) {
+          const jsonBody = insomnia.response.json();
+          insomnia.test('Returns a dashboard session page without launch material', () => {
+            insomnia.expect(jsonBody?.page?.dashboard_sessions).to.be.an('array');
+            insomnia.expect(jsonBody?.page?.count).to.equal(jsonBody?.page?.dashboard_sessions?.length);
+            insomnia.expect(jsonBody?.page?.count).to.be.at.most(jsonBody?.page?.size);
+            if (jsonBody?.page?.count === 0) insomnia.expect(jsonBody?.page?.has_more).to.equal(false);
+            insomnia.expect(jsonBody?.page).not.to.have.property('number');
+            insomnia.expect(jsonBody?.page).not.to.have.property('total');
+            insomnia.expect(jsonBody).not.to.have.property('launch');
+            insomnia.expect(jsonBody?.page?.dashboard_sessions?.every(
+              (session) => session.subject_app_id === insomnia.variables.get('dashboard_subject_app_id'),
+            )).to.equal(true);
+          });
+          const sessions = jsonBody?.page?.dashboard_sessions;
+          if (jsonBody?.page?.has_more === true && sessions?.length > 0) {
+            insomnia.globals.set('dashboard_session_page_anchor', sessions[sessions.length - 1].id);
+          }
+        }
+  - name: Create new dashboard launch material
+    url: '{{ base_url }}/dashboard_sessions/create_launch'
+    method: POST
+    meta:
+      id: req_b2cf7d2ab1cc471d94466c33fc081bf3
+      description: Invalidates older unconsumed launch material and returns a fresh single-use bearer capability. Never log, persist, or save launch.url.
+    headers:
+    - name: Inttegro-App-ID
+      value: '{{ dashboard_subject_app_id }}'
+    - name: Idempotency-Key
+      value: '{{ idempotency_key }}'
+    - name: Content-Type
+      value: application/json
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "id": "{{ dashboard_session_id }}"
+        }
+    scripts:
+      afterResponse: |-
+        if (insomnia.response.code === 200) {
+          const jsonBody = insomnia.response.json();
+          insomnia.test('Returns fresh single-use launch material', () => {
+            insomnia.expect(jsonBody?.launch?.url).to.be.a('string').and.not.be.empty;
+            insomnia.expect(jsonBody?.launch?.single_use).to.equal(true);
+          });
+          // Deliberately never log or persist jsonBody.launch.url.
+        }
+  - name: Revoke a dashboard session
+    url: '{{ base_url }}/dashboard_sessions/revoke'
+    method: POST
+    meta:
+      id: req_189f17eaa6b24e2dbe5e9018d10fda4b
+      description: Permanently revokes the selected session and invalidates its browser and launch credentials.
+    headers:
+    - name: Inttegro-App-ID
+      value: '{{ dashboard_subject_app_id }}'
+    - name: Idempotency-Key
+      value: '{{ idempotency_key }}'
+    - name: Content-Type
+      value: application/json
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "id": "{{ dashboard_session_id }}",
+          "reason": "Access is no longer required"
+        }
+    scripts:
+      afterResponse: |-
+        if (insomnia.response.code === 200) {
+          const jsonBody = insomnia.response.json();
+          insomnia.test('Returns the revoked session without launch material', () => {
+            insomnia.expect(jsonBody?.dashboard_session?.id).to.equal(insomnia.variables.get('dashboard_session_id'));
+            insomnia.expect(jsonBody?.dashboard_session?.status).to.equal('revoked');
+            insomnia.expect(jsonBody).not.to.have.property('launch');
+          });
+        }

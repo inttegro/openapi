@@ -33,14 +33,14 @@ structure untagged {}
 
 
 @collectionVersion(
-"0.1.0-beta105"
+"0.1.0-beta118"
 )
 @auth([
     httpBearerAuth
 ])
 @httpBearerAuth
 service Inttegro {
-    version: "0.1.0-beta105"
+    version: "0.1.0-beta118"
     operations: [
         activatePaymentMethod
         activatePrice
@@ -63,6 +63,8 @@ service Inttegro {
         connectFinancialAccount
         createApplication
         createCustomer
+        createDashboardSession
+        createDashboardSessionLaunch
         createFile
         createFileLink
         createFinancialAccount
@@ -102,6 +104,7 @@ service Inttegro {
         lookupChime
         lookupChimeSettings
         lookupCustomer
+        lookupDashboardSession
         lookupFile
         lookupFileLink
         lookupFinancialAccount
@@ -124,6 +127,7 @@ service Inttegro {
         pageChildrenPolicyVersions
         pageChimes
         pageCustomers
+        pageDashboardSessions
         pageFileLinks
         pageFiles
         pageFinancialAccounts
@@ -148,6 +152,7 @@ service Inttegro {
         requestCheckoutConfirmation
         requestConfirmation
         reviewUploadRequestAttempt
+        revokeDashboardSession
         revokeFileLink
         scheduleChime
         schedulePayout
@@ -1136,6 +1141,84 @@ operation createCustomer {
     ]
 }
 
+/// Creates a child-bound Merx Access session and returns its initial short-lived, single-use launch URL. Catalog v1 supports only this immediate launch handoff; email, SMS, and other verification modes are not published. The authenticated parent remains the issuer and the required Inttegro-App-ID header selects the child application.
+@http(
+    method: "POST"
+    uri: "/dashboard_sessions/create"
+    code: 200
+)
+@tags([
+    "Dashboard access"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "bindings": [
+                    {
+                        "from": "/principal/external_id",
+                        "to": "/dashboard_session/principal/external_id"
+                    },
+                    {
+                        "from": {
+                            "header": "Inttegro-App-ID"
+                        },
+                        "to": "/dashboard_session/subject_app_id"
+                    },
+                    {
+                        "from": "/experience/catalog_version",
+                        "to": "/dashboard_session/experience_catalog_version"
+                    },
+                    {
+                        "from": "/access/profile",
+                        "to": "/dashboard_session/access/profile"
+                    },
+                    {
+                        "default": 900,
+                        "from": "/lifetime/inactivity_timeout",
+                        "to": "/dashboard_session/inactivity_timeout"
+                    }
+                ]
+            }
+        }
+    }
+)
+operation createDashboardSession {
+    input: createDashboardSessionInput
+    output: createDashboardSession200
+    errors: [
+        componentsresponsesDashboardAccessAuthenticationRequired
+        componentsresponsesDashboardAccessCreateRequestInvalid
+        componentsresponsesDashboardAccessIdempotencyConflict
+        componentsresponsesDashboardAccessIdempotencyInProgress
+        createDashboardSession403
+        createDashboardSession503
+    ]
+}
+
+/// Invalidates any older unconsumed launch generation and returns a new short-lived, single-use launch for an eligible dashboard session.
+@http(
+    method: "POST"
+    uri: "/dashboard_sessions/create_launch"
+    code: 200
+)
+@tags([
+    "Dashboard access"
+])
+operation createDashboardSessionLaunch {
+    input: createDashboardSessionLaunchInput
+    output: createDashboardSessionLaunch200
+    errors: [
+        componentsresponsesDashboardAccessAuthenticationRequired
+        componentsresponsesDashboardAccessIdempotencyConflict
+        componentsresponsesDashboardAccessLaunchConflict
+        componentsresponsesDashboardAccessMutationRequestInvalid
+        componentsresponsesDashboardAccessSessionNotFound
+        createDashboardSessionLaunch403
+        createDashboardSessionLaunch503
+    ]
+}
+
 /// Upload a file to Inttegro for the authorized application. The request must be multipart form data and include a binary `file` part plus a `purpose`.
 ///
 @http(
@@ -1396,6 +1479,10 @@ operation createMessageTemplate {
                     {
                         "from": "/capabilities/payment_methods",
                         "to": "/operating_policy/capabilities/payment_methods"
+                    },
+                    {
+                        "from": "/capabilities/dashboard_access/read_capabilities",
+                        "to": "/operating_policy/capabilities/dashboard_access/read_capabilities"
                     },
                     {
                         "from": "/capabilities/payouts/enabled",
@@ -3066,6 +3153,47 @@ operation lookupCustomer {
     ]
 }
 
+/// Returns one dashboard session issued by the authenticated parent for the child selected by Inttegro-App-ID. Launch material is never returned.
+@http(
+    method: "POST"
+    uri: "/dashboard_sessions/lookup"
+    code: 200
+)
+@tags([
+    "Dashboard access"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "bindings": [
+                    {
+                        "from": "/id",
+                        "to": "/dashboard_session/id"
+                    },
+                    {
+                        "from": {
+                            "header": "Inttegro-App-ID"
+                        },
+                        "to": "/dashboard_session/subject_app_id"
+                    }
+                ]
+            }
+        }
+    }
+)
+operation lookupDashboardSession {
+    input: lookupDashboardSessionInput
+    output: lookupDashboardSession200
+    errors: [
+        componentsresponsesDashboardAccessAuthenticationRequired
+        componentsresponsesDashboardAccessRequestInvalid
+        componentsresponsesDashboardAccessSessionNotFound
+        lookupDashboardSession403
+        lookupDashboardSession503
+    ]
+}
+
 /// Retrieves metadata for one file owned by the authorized application.
 @http(
     method: "POST"
@@ -3855,6 +3983,41 @@ operation pageCustomers {
         pageCustomers422
         pageCustomers500
         pageCustomers503
+    ]
+}
+
+/// Returns sessions issued by the authenticated parent for the child selected by Inttegro-App-ID, ordered by created_at and then id from newest to oldest. Pass the last returned dashboard session id as starting_after to continue. This collection view is eventually consistent; use lookup when an immediately authoritative read of a known session is required. The request body cannot select another application.
+@http(
+    method: "POST"
+    uri: "/dashboard_sessions/page"
+    code: 200
+)
+@tags([
+    "Dashboard access"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "bindings": [
+                    {
+                        "default": 20,
+                        "from": "/size",
+                        "to": "/page/size"
+                    }
+                ]
+            }
+        }
+    }
+)
+operation pageDashboardSessions {
+    input: pageDashboardSessionsInput
+    output: pageDashboardSessions200
+    errors: [
+        componentsresponsesDashboardAccessAuthenticationRequired
+        componentsresponsesDashboardAccessRequestInvalid
+        pageDashboardSessions403
+        pageDashboardSessions503
     ]
 }
 
@@ -4806,6 +4969,49 @@ operation reviewUploadRequestAttempt {
         reviewUploadRequestAttempt404
         reviewUploadRequestAttempt409
         reviewUploadRequestAttempt503
+    ]
+}
+
+/// Permanently revokes a session issued by the authenticated parent for the child selected by Inttegro-App-ID. Revocation is idempotent and invalidates its launch and browser credentials.
+@http(
+    method: "POST"
+    uri: "/dashboard_sessions/revoke"
+    code: 200
+)
+@tags([
+    "Dashboard access"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "bindings": [
+                    {
+                        "from": "/id",
+                        "to": "/dashboard_session/id"
+                    },
+                    {
+                        "from": {
+                            "header": "Inttegro-App-ID"
+                        },
+                        "to": "/dashboard_session/subject_app_id"
+                    }
+                ]
+            }
+        }
+    }
+)
+operation revokeDashboardSession {
+    input: revokeDashboardSessionInput
+    output: revokeDashboardSession200
+    errors: [
+        componentsresponsesDashboardAccessAuthenticationRequired
+        componentsresponsesDashboardAccessIdempotencyConflict
+        componentsresponsesDashboardAccessIdempotencyInProgress
+        componentsresponsesDashboardAccessMutationRequestInvalid
+        componentsresponsesDashboardAccessSessionNotFound
+        revokeDashboardSession403
+        revokeDashboardSession503
     ]
 }
 
@@ -5990,6 +6196,10 @@ operation updateMessageTemplate {
                     {
                         "from": "/capabilities/payment_methods",
                         "to": "/operating_policy/capabilities/payment_methods"
+                    },
+                    {
+                        "from": "/capabilities/dashboard_access/read_capabilities",
+                        "to": "/operating_policy/capabilities/dashboard_access/read_capabilities"
                     },
                     {
                         "from": "/capabilities/payouts/enabled",
@@ -11551,6 +11761,134 @@ structure completeOrderInput {
     body: CompleteOrderRequest
 }
 
+@error("client")
+@httpError(401)
+structure componentsresponsesDashboardAccessAuthenticationRequired {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardAccessAuthenticationErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(400)
+structure componentsresponsesDashboardAccessCreateRequestInvalid {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardAccessCreateRequestErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(422)
+structure componentsresponsesDashboardAccessIdempotencyConflict {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardAccessIdempotencyConflictErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(409)
+structure componentsresponsesDashboardAccessIdempotencyInProgress {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardAccessIdempotencyInProgressErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(409)
+structure componentsresponsesDashboardAccessLaunchConflict {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardAccessLaunchConflictErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(400)
+structure componentsresponsesDashboardAccessMutationRequestInvalid {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardAccessMutationRequestErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(400)
+structure componentsresponsesDashboardAccessRequestInvalid {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardAccessRequestErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(404)
+structure componentsresponsesDashboardAccessSessionNotFound {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardAccessSessionNotFoundErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
 structure ActivatePaymentMethodRequest {
     /// ID of the payment method to activate
     @dataExamples([
@@ -13946,6 +14284,12 @@ structure ChildrenPolicyCapabilities {
     payments: ChildrenPolicyPaymentsCapabilities
     payouts: ChildrenPolicyPayoutsCapabilities
     payment_methods: ChildrenPolicyPaymentMethodsCapabilities
+    dashboard_access: ChildrenPolicyDashboardAccessCapabilities
+}
+
+structure ChildrenPolicyDashboardAccessCapabilities {
+    @required
+    read_capabilities: ChildrenPolicyDashboardAccessCapabilitiesreadCapabilities
 }
 
 @simileConstraints(
@@ -14918,6 +15262,311 @@ structure CreateCustomerRequest {
         max: 20
     )
     title: String
+}
+
+structure CreateDashboardSessionLaunchRequest {
+    @required
+    id: DashboardSessionID
+}
+
+@simileConstraints(
+[
+        {
+            "ordered": {
+                "paths": [
+                    "/dashboard_session/created_at",
+                    "/launch/expires_at",
+                    "/dashboard_session/expires_at"
+                ]
+            }
+        }
+    ]
+)
+structure CreateDashboardSessionResponse {
+    @required
+    dashboard_session: DashboardSession
+    @required
+    launch: DashboardSessionLaunch
+}
+
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "transactions:read",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/transactions"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "orders:read",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/orders"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "payouts:read",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/payouts"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "reports:read",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/reports"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "platform:view_requirements",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/requirements"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "balances:read",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/overview/features/balances"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "transactions:read",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/overview/features/recent_activity"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "platform:view_requirements",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/overview/features/requirements"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "transactions:read",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/transactions/features/history"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "transactions:read",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/transactions/features/details"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "orders:read",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/orders/features/history"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "orders:read",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/orders/features/details"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "payouts:read",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/payouts/features/history"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "payouts:read",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/payouts/features/details"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "reports:read",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/reports/features/summary"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "platform:view_requirements",
+                            "path": "/access/capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/experience/surfaces/requirements/features/status"
+                }
+            }
+        }
+    ]
+)
+structure CreateDashboardSessionWithCapabilitiesRequest {
+    @required
+    principal: DashboardAccessPrincipalInput
+    @required
+    access: DashboardCapabilityAccessSelection
+    @required
+    experience: InlineDashboardExperience
+    lifetime: DashboardSessionLifetime
+}
+
+structure CreateDashboardSessionWithProfileRequest {
+    @required
+    principal: DashboardAccessPrincipalInput
+    @required
+    access: DashboardProfileAccessSelection
+    @required
+    experience: DashboardExperience
+    lifetime: DashboardSessionLifetime
 }
 
 structure CreateEmailMessageTemplateRequest {
@@ -17193,6 +17842,1334 @@ structure CustomerSelectedProductPriceSummary {
     customer_selected_amount: CustomerSelectedAmount
 }
 
+structure DashboardAccessAuthenticationErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure DashboardAccessAuthorizationErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardAccessCreateRequestErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt2 {
+    @required
+    cause: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt2cause
+    @required
+    code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt2code
+    @required
+    fix_code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt2fixCode
+    @required
+    type: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt2type
+    @required
+    url: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt2url
+}
+
+structure DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt3 {
+    @required
+    cause: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt3cause
+    @required
+    code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt3code
+    @required
+    fix_code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt3fixCode
+    @required
+    type: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt3type
+    @required
+    url: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt3url
+}
+
+structure DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt4 {
+    @required
+    cause: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt4cause
+    @required
+    code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt4code
+    @required
+    fix_code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt4fixCode
+    @required
+    type: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt4type
+    @required
+    url: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt4url
+}
+
+structure DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt5 {
+    @required
+    cause: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt5cause
+    @required
+    code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt5code
+    @required
+    fix_code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt5fixCode
+    @required
+    type: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt5type
+    @required
+    url: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt5url
+}
+
+structure DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt6 {
+    @required
+    cause: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt6cause
+    @required
+    code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt6code
+    @required
+    fix_code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt6fixCode
+    @required
+    type: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt6type
+    @required
+    url: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt6url
+}
+
+structure DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt7 {
+    @required
+    cause: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt7cause
+    @required
+    code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt7code
+    @required
+    fix_code: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt7fixCode
+    @required
+    type: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt7type
+    @required
+    url: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt7url
+}
+
+structure DashboardAccessIdempotencyConflictErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardAccessIdempotencyInProgressErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardAccessLaunchConflictErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure DashboardAccessLaunchUnavailableErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt2 {
+    @required
+    cause: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt2cause
+    @required
+    code: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt2code
+    @required
+    fix_code: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt2fixCode
+    @required
+    type: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt2type
+    @required
+    url: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt2url
+}
+
+structure DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt3 {
+    @required
+    cause: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt3cause
+    @required
+    code: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt3code
+    @required
+    fix_code: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt3fixCode
+    @required
+    type: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt3type
+    @required
+    url: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt3url
+}
+
+structure DashboardAccessMutationRequestErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt2 {
+    @required
+    cause: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt2cause
+    @required
+    code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt2code
+    @required
+    fix_code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt2fixCode
+    @required
+    type: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt2type
+    @required
+    url: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt2url
+}
+
+structure DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt3 {
+    @required
+    cause: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt3cause
+    @required
+    code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt3code
+    @required
+    fix_code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt3fixCode
+    @required
+    type: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt3type
+    @required
+    url: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt3url
+}
+
+structure DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt4 {
+    @required
+    cause: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt4cause
+    @required
+    code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt4code
+    @required
+    fix_code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt4fixCode
+    @required
+    type: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt4type
+    @required
+    url: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt4url
+}
+
+structure DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt5 {
+    @required
+    cause: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt5cause
+    @required
+    code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt5code
+    @required
+    fix_code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt5fixCode
+    @required
+    type: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt5type
+    @required
+    url: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt5url
+}
+
+structure DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6 {
+    @required
+    cause: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6cause
+    @required
+    code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6code
+    @required
+    fix_code: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6fixCode
+    @required
+    type: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6type
+    @required
+    url: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6url
+}
+
+structure DashboardAccessPrincipal {
+    @required
+    id: DashboardAccessPrincipalID
+    @length(
+        min: 1
+        max: 200
+    )
+    @required
+    external_id: String
+    @length(
+        min: 1
+        max: 200
+    )
+    display_name: String
+    @length(
+        max: 320
+    )
+    email_address: String
+}
+
+structure DashboardAccessPrincipalInput {
+    /// Stable opaque identifier for this person within the parent application's namespace.
+    @length(
+        min: 1
+        max: 200
+    )
+    @required
+    external_id: String
+    @length(
+        min: 1
+        max: 200
+    )
+    display_name: String
+    @length(
+        max: 320
+    )
+    email_address: String
+}
+
+structure DashboardAccessReadUnavailableErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure DashboardAccessRequestErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt2 {
+    @required
+    cause: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt2cause
+    @required
+    code: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt2code
+    @required
+    fix_code: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt2fixCode
+    @required
+    type: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt2type
+    @required
+    url: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt2url
+}
+
+structure DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt3 {
+    @required
+    cause: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt3cause
+    @required
+    code: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt3code
+    @required
+    fix_code: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt3fixCode
+    @required
+    type: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt3type
+    @required
+    url: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt3url
+}
+
+structure DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt4 {
+    @required
+    cause: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt4cause
+    @required
+    code: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt4code
+    @required
+    fix_code: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt4fixCode
+    @required
+    type: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt4type
+    @required
+    url: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt4url
+}
+
+structure DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt5 {
+    @required
+    cause: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt5cause
+    @required
+    code: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt5code
+    @required
+    fix_code: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt5fixCode
+    @required
+    type: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt5type
+    @required
+    url: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt5url
+}
+
+structure DashboardAccessSessionNotFoundErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardAccessSessionUnavailableErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt2 {
+    @required
+    cause: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt2cause
+    @required
+    code: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt2code
+    @required
+    fix_code: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt2fixCode
+    @required
+    type: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt2type
+    @required
+    url: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt2url
+}
+
+structure DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3 {
+    @required
+    cause: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3cause
+    @required
+    code: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3code
+    @required
+    fix_code: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3fixCode
+    @required
+    type: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3type
+    @required
+    url: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3url
+}
+
+structure DashboardCapabilityAccessSelection {
+    @required
+    capabilities: DashboardCapabilityAccessSelectioncapabilities
+}
+
+/// Presentation configuration within the effective capability ceiling. A boolean surface or feature uses defaults; an object provides its closed configuration; omission disables it.
+structure DashboardExperience {
+    @required
+    catalog_version: DashboardExperiencecatalogVersion
+    @required
+    surfaces: DashboardExperienceSurfaces
+    @required
+    entry_point: DashboardExperienceentryPoint
+}
+
+structure DashboardExperienceSurfaces {
+    overview: DashboardExperienceSurfacesoverview
+    transactions: DashboardExperienceSurfacestransactions
+    orders: DashboardExperienceSurfacesorders
+    payouts: DashboardExperienceSurfacespayouts
+    reports: DashboardExperienceSurfacesreports
+    @required
+    requirements: DashboardExperienceSurfacesrequirements
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "history": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "history"
+                ]
+            },
+            {
+                "properties": {
+                    "details": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "details"
+                ]
+            }
+        ],
+        "minProperties": 1,
+        "properties": {
+            "details": {
+                "type": "boolean"
+            },
+            "history": {
+                "type": "boolean"
+            }
+        },
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/history"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/details"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/history"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/details"
+                }
+            }
+        }
+    ]
+)
+structure DashboardOrdersFeatures {
+    history: Boolean
+    details: Boolean
+}
+
+structure DashboardOrdersSurface {
+    @required
+    features: DashboardOrdersFeatures
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "balances": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "balances"
+                ]
+            },
+            {
+                "properties": {
+                    "recent_activity": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "recent_activity"
+                ]
+            },
+            {
+                "properties": {
+                    "requirements": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "requirements"
+                ]
+            }
+        ],
+        "minProperties": 1,
+        "properties": {
+            "balances": {
+                "type": "boolean"
+            },
+            "recent_activity": {
+                "type": "boolean"
+            },
+            "requirements": {
+                "type": "boolean"
+            }
+        },
+        "type": "object"
+    }
+)
+structure DashboardOverviewFeatures {
+    balances: Boolean
+    recent_activity: Boolean
+    requirements: Boolean
+}
+
+structure DashboardOverviewSurface {
+    @required
+    features: DashboardOverviewFeatures
+}
+
+structure DashboardPayoutReconciliationConfiguration {
+    @required
+    export_formats: DashboardPayoutReconciliationConfigurationexportFormats
+}
+
+structure DashboardPayoutsFeaturesWithConfiguredReconciliation {
+    @required
+    history: Boolean
+    details: Boolean
+    manual_payouts: Boolean
+    @required
+    reconciliation: DashboardPayoutReconciliationConfiguration
+}
+
+structure DashboardPayoutsFeaturesWithDefaultReconciliation {
+    @required
+    history: Boolean
+    details: Boolean
+    manual_payouts: Boolean
+    @required
+    reconciliation: Boolean
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "history": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "history"
+                ]
+            },
+            {
+                "properties": {
+                    "details": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "details"
+                ]
+            }
+        ],
+        "minProperties": 1,
+        "properties": {
+            "details": {
+                "type": "boolean"
+            },
+            "history": {
+                "type": "boolean"
+            },
+            "manual_payouts": {
+                "enum": [
+                    false
+                ],
+                "type": "boolean"
+            },
+            "reconciliation": {
+                "enum": [
+                    false
+                ],
+                "type": "boolean"
+            }
+        },
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/history"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/details"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/history"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/details"
+                }
+            }
+        }
+    ]
+)
+structure DashboardPayoutsFeaturesWithoutReconciliation {
+    history: Boolean
+    details: Boolean
+    manual_payouts: Boolean
+    reconciliation: Boolean
+}
+
+structure DashboardPayoutsSurface {
+    @required
+    features: DashboardPayoutsFeatures
+}
+
+structure DashboardProfileAccessSelection {
+    @required
+    profile: DashboardAccessProfile
+}
+
+structure DashboardReportsFeatures {
+    @required
+    summary: Boolean
+    exports: Boolean
+}
+
+structure DashboardReportsSurface {
+    @required
+    features: DashboardReportsFeatures
+}
+
+structure DashboardRequirementsFeatures {
+    @required
+    status: Boolean
+}
+
+structure DashboardRequirementsSurface {
+    @required
+    features: DashboardRequirementsFeatures
+}
+
+@simileConstraints(
+[
+        {
+            "ordered": {
+                "paths": [
+                    "/created_at",
+                    "/ready_at",
+                    "/activated_at",
+                    "/last_active_at",
+                    "/expires_at"
+                ]
+            }
+        },
+        {
+            "lifecycle": {
+                "created-at": "/created_at",
+                "state": "/status",
+                "transitions": [
+                    {
+                        "at": "/ready_at",
+                        "from": "created",
+                        "to": "ready"
+                    },
+                    {
+                        "at": "/activated_at",
+                        "from": "ready",
+                        "to": "active"
+                    },
+                    {
+                        "at": "/ended_at",
+                        "from": "active",
+                        "to": "ended"
+                    },
+                    {
+                        "at": "/revoked_at",
+                        "from": [
+                            "created",
+                            "ready",
+                            "active"
+                        ],
+                        "to": "revoked"
+                    },
+                    {
+                        "at": "/expired_at",
+                        "from": [
+                            "created",
+                            "ready",
+                            "active"
+                        ],
+                        "to": "expired"
+                    }
+                ]
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "path": "/last_active_at",
+                            "state": "non-null"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": "active",
+                    "path": "/status"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "path": "/last_active_at",
+                            "state": "non-null"
+                        }
+                    ]
+                },
+                "when": {
+                    "path": "/activated_at",
+                    "state": "non-null"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "balances:read",
+                            "path": "/access/effective_capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/resolved_experience/surfaces/overview/features/balances"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "platform:view_requirements",
+                            "path": "/access/effective_capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/resolved_experience/surfaces/overview/features/requirements"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "platform:view_requirements",
+                            "path": "/access/effective_capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/resolved_experience/surfaces/requirements/features/status"
+                }
+            }
+        }
+    ]
+)
+structure DashboardSession {
+    @required
+    id: DashboardSessionID
+    /// Parent application whose credential issued the session.
+    @pattern("^app_[A-Za-z0-9]+$")
+    @required
+    issuer_app_id: String
+    /// Child application selected by Inttegro-App-ID and bound to the session.
+    @pattern("^app_[A-Za-z0-9]+$")
+    @required
+    subject_app_id: String
+    @required
+    principal: DashboardAccessPrincipal
+    @required
+    status: DashboardSessionStatus
+    @required
+    access: DashboardSessionAccess
+    @required
+    experience_catalog_version: DashboardSessionexperienceCatalogVersion
+    @required
+    resolved_experience: ResolvedDashboardExperience
+    @required
+    @timestampFormat("date-time")
+    created_at: Timestamp
+    @timestampFormat("date-time")
+    ready_at: Timestamp
+    @timestampFormat("date-time")
+    activated_at: Timestamp
+    /// Last visible activity time. Present once the session has activated and retained after a terminal transition.
+    @timestampFormat("date-time")
+    last_active_at: Timestamp
+    @timestampFormat("date-time")
+    ended_at: Timestamp
+    @timestampFormat("date-time")
+    revoked_at: Timestamp
+    @timestampFormat("date-time")
+    expired_at: Timestamp
+    @required
+    @timestampFormat("date-time")
+    expires_at: Timestamp
+    @range(
+        min: 60
+        max: 3600
+    )
+    @required
+    inactivity_timeout: Integer
+}
+
+structure DashboardSessionAbsoluteLifetime {
+    /// Absolute session lifetime in seconds. The 900-second lower bound preserves the default inactivity timeout.
+    @range(
+        min: 900
+        max: 28800
+    )
+    @required
+    expires_in: Integer
+}
+
+@simileConstraints(
+[
+        {
+            "set": {
+                "left": "/effective_capabilities",
+                "relation": "subset-of",
+                "right": "/requested_capabilities"
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "platform:view_requirements",
+                            "path": "/effective_capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "path": "/effective_capabilities",
+                    "state": "present"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "balances:read",
+                            "path": "/requested_capabilities"
+                        },
+                        {
+                            "contains": "orders:read",
+                            "path": "/requested_capabilities"
+                        },
+                        {
+                            "contains": "payouts:read",
+                            "path": "/requested_capabilities"
+                        },
+                        {
+                            "contains": "platform:view_requirements",
+                            "path": "/requested_capabilities"
+                        },
+                        {
+                            "contains": "reports:read",
+                            "path": "/requested_capabilities"
+                        },
+                        {
+                            "contains": "transactions:read",
+                            "path": "/requested_capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": "finance_viewer",
+                    "path": "/profile"
+                }
+            }
+        }
+    ]
+)
+structure DashboardSessionAccess {
+    profile: DashboardAccessProfile
+    @required
+    requested_capabilities: DashboardSessionAccessrequestedCapabilities
+    @required
+    effective_capabilities: DashboardAccessEffectiveCapabilities
+}
+
+structure DashboardSessionDefaultLifetime {}
+
+@simileConstraints(
+[
+        {
+            "bounded": {
+                "maximum": {
+                    "path": "/expires_in"
+                },
+                "path": "/inactivity_timeout"
+            }
+        }
+    ]
+)
+structure DashboardSessionExplicitLifetime {
+    /// Absolute session lifetime in seconds. Activity never extends this limit.
+    @range(
+        min: 300
+        max: 28800
+    )
+    @required
+    expires_in: Integer
+    /// Visible-activity timeout in seconds.
+    @range(
+        min: 60
+        max: 3600
+    )
+    @required
+    inactivity_timeout: Integer
+}
+
+structure DashboardSessionInactivityLifetime {
+    /// Visible-activity timeout in seconds; the omitted absolute lifetime defaults to 14400 seconds.
+    @range(
+        min: 60
+        max: 3600
+    )
+    @required
+    inactivity_timeout: Integer
+}
+
+/// Immediate, short-lived, single-use launch handoff. Catalog v1 publishes no email, SMS, or reusable invitation mode.
+structure DashboardSessionLaunch {
+    /// Short-lived launch URL returned by create or create_launch only. It is never available through lookup, page, or revoke.
+    @required
+    url: String
+    @required
+    @timestampFormat("date-time")
+    expires_at: Timestamp
+    @required
+    single_use: Boolean
+}
+
+structure DashboardSessionLaunchResponse {
+    @required
+    launch: DashboardSessionLaunch
+}
+
+/// A bounded newest-first keyset page. When has_more is true, use the id of the last dashboard_sessions item as starting_after in the next request.
+@simileConstraints(
+[
+        {
+            "aggregate": {
+                "operation": "count",
+                "source": "/dashboard_sessions/*",
+                "target": "/count"
+            }
+        },
+        {
+            "bounded": {
+                "maximum": {
+                    "path": "/size"
+                },
+                "path": "/count"
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": false,
+                            "path": "/has_more"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": 0,
+                    "path": "/count"
+                }
+            }
+        }
+    ]
+)
+structure DashboardSessionPage {
+    @range(
+        min: 1
+        max: 100
+    )
+    @required
+    size: Integer
+    @range(
+        min: 0
+        max: 100
+    )
+    @required
+    count: Integer
+    @required
+    has_more: Boolean
+    @required
+    dashboard_sessions: DashboardSessionPagedashboardSessions
+}
+
+structure DashboardSessionPageResponse {
+    @required
+    page: DashboardSessionPage
+}
+
+structure DashboardSessionResponse {
+    @required
+    dashboard_session: DashboardSession
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "history": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "history"
+                ]
+            },
+            {
+                "properties": {
+                    "details": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "details"
+                ]
+            }
+        ],
+        "minProperties": 1,
+        "properties": {
+            "details": {
+                "type": "boolean"
+            },
+            "history": {
+                "type": "boolean"
+            }
+        },
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/history"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/details"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/history"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/details"
+                }
+            }
+        }
+    ]
+)
+structure DashboardTransactionsFeatures {
+    history: Boolean
+    details: Boolean
+}
+
+structure DashboardTransactionsSurface {
+    @required
+    features: DashboardTransactionsFeatures
+}
+
 structure DeleteFileRequest {
     @dataExamples([
     {
@@ -19397,6 +21374,26 @@ structure InitiateOTPResponse {
     transaction: OTPTransaction
 }
 
+structure InlineDashboardExperience {
+    @required
+    catalog_version: InlineDashboardExperiencecatalogVersion
+    @required
+    surfaces: InlineDashboardExperienceSurfaces
+    @required
+    entry_point: InlineDashboardExperienceentryPoint
+}
+
+/// Inline-capability grants may use true to enable the catalog-default features that fit within the effective capability set, false to disable a surface, or a closed feature object for precise selection. True does not request, infer, or require every capability associated with the surface; the resolved response records the authorized intersection explicitly.
+structure InlineDashboardExperienceSurfaces {
+    overview: InlineDashboardExperienceSurfacesoverview
+    transactions: InlineDashboardExperienceSurfacestransactions
+    orders: InlineDashboardExperienceSurfacesorders
+    payouts: InlineDashboardExperienceSurfacespayouts
+    reports: InlineDashboardExperienceSurfacesreports
+    @required
+    requirements: InlineDashboardExperienceSurfacesrequirements
+}
+
 structure InlineOperatingPolicySelection {
     @required
     capabilities: OperatingPolicyCapabilitiesInput
@@ -19675,6 +21672,11 @@ structure LookupCustomerRequest {
     @pattern("^cu_")
     @required
     customer_id: String
+}
+
+structure LookupDashboardSessionRequest {
+    @required
+    id: DashboardSessionID
 }
 
 structure LookupFileLinkRequest {
@@ -20276,12 +22278,19 @@ structure OperatingPolicyCapabilities {
     payments: OperatingPolicyPaymentsCapabilities
     payouts: OperatingPolicyPayoutsCapabilities
     payment_methods: OperatingPolicyPaymentMethodsCapabilities
+    dashboard_access: OperatingPolicyDashboardAccessCapabilities
 }
 
 structure OperatingPolicyCapabilitiesInput {
     payments: OperatingPolicyPaymentsCapabilitiesInput
     payouts: OperatingPolicyPayoutsCapabilitiesInput
     payment_methods: OperatingPolicyPaymentMethodsCapabilities
+    dashboard_access: OperatingPolicyDashboardAccessCapabilities
+}
+
+structure OperatingPolicyDashboardAccessCapabilities {
+    @required
+    read_capabilities: OperatingPolicyDashboardAccessCapabilitiesreadCapabilities
 }
 
 structure OperatingPolicyPaymentMethodCapabilities {
@@ -24791,6 +26800,18 @@ structure PageCustomersResponse {
     @required
     page: CustomerPage
 }
+
+structure PageDashboardSessionsRequest {
+    @range(
+        min: 1
+        max: 100
+    )
+    size: Integer
+    starting_after: PageDashboardSessionsRequeststartingAfter
+}
+
+/// Dashboard session id at the end of the preceding page. It must come from the same authenticated issuer and selected child scope. Omit it for the first page.
+structure PageDashboardSessionsRequeststartingAfter {}
 
 structure PageFileLinksRequest {
     file_id: String
@@ -30923,6 +32944,120 @@ structure RequestResponse {
     projection: RequestResponseprojection
 }
 
+/// Fully expanded catalog-v1 manifest. Every surface and every enabled surface's feature is explicit; request shorthand is never returned here.
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": "requirements",
+                            "path": "/entry_point"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": false,
+                    "path": "/surfaces/overview"
+                }
+            }
+        }
+    ]
+)
+structure ResolvedDashboardExperience {
+    @required
+    catalog_version: ResolvedDashboardExperiencecatalogVersion
+    @required
+    surfaces: ResolvedDashboardExperienceSurfaces
+    @required
+    entry_point: ResolvedDashboardExperienceentryPoint
+}
+
+structure ResolvedDashboardExperienceSurfaces {
+    @required
+    overview: ResolvedDashboardExperienceSurfacesoverview
+    @required
+    transactions: Boolean
+    @required
+    orders: Boolean
+    @required
+    payouts: Boolean
+    @required
+    reports: Boolean
+    @required
+    requirements: ResolvedDashboardRequirementsSurface
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "balances": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "requirements": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            }
+        ],
+        "properties": {
+            "balances": {
+                "type": "boolean"
+            },
+            "recent_activity": {
+                "enum": [
+                    false
+                ],
+                "type": "boolean"
+            },
+            "requirements": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "balances",
+            "recent_activity",
+            "requirements"
+        ],
+        "type": "object"
+    }
+)
+structure ResolvedDashboardOverviewFeatures {
+    @required
+    balances: Boolean
+    @required
+    recent_activity: Boolean
+    @required
+    requirements: Boolean
+}
+
+structure ResolvedDashboardOverviewSurface {
+    @required
+    features: ResolvedDashboardOverviewFeatures
+}
+
+structure ResolvedDashboardRequirementsFeatures {
+    @required
+    status: Boolean
+}
+
+structure ResolvedDashboardRequirementsSurface {
+    @required
+    features: ResolvedDashboardRequirementsFeatures
+}
+
 structure ResourceSearchAmount {
     /// ISO 4217 currency code.
     @required
@@ -31304,6 +33439,16 @@ structure ReviewUploadRequestAttemptByOrdinalRequest {
     id: String
     public_message: String
     reasons: ReviewUploadRequestAttemptByOrdinalRequestreasons
+}
+
+structure RevokeDashboardSessionRequest {
+    @required
+    id: DashboardSessionID
+    @length(
+        min: 1
+        max: 500
+    )
+    reason: String
 }
 
 structure RevokeFileLinkRequest {
@@ -35614,6 +37759,156 @@ structure createCustomerInput {
     @required
     @contentType("application/json")
     body: CreateCustomerRequest
+}
+
+structure createDashboardSession200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: CreateDashboardSessionResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+    @httpHeader("Cache-Control")
+    Cache_Control: createDashboardSession200CacheControl
+}
+
+@error("client")
+@httpError(403)
+structure createDashboardSession403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: createDashboardSession403body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(503)
+structure createDashboardSession503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: createDashboardSession503body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+    @dataExamples([
+    {
+        "json": "30"
+    }
+])
+    @httpHeader("Retry-After")
+    Retry_After: String
+}
+
+structure createDashboardSessionInput {
+    /// Selects the authorized child or descendant application that owns the dashboard resources. The bearer credential remains attributable to the parent issuer, and this header grants no authority by itself.
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    @required
+    Inttegro_App_ID: String
+    /// Stable key required to replay this dashboard-access mutation without applying it twice.
+    @httpHeader("Idempotency-Key")
+    @required
+    Idempotency_Key: IdempotencyKeyValue
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: CreateDashboardSessionRequest
+}
+
+structure createDashboardSessionLaunch200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardSessionLaunchResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+    @httpHeader("Cache-Control")
+    Cache_Control: createDashboardSessionLaunch200CacheControl
+}
+
+@error("client")
+@httpError(403)
+structure createDashboardSessionLaunch403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: createDashboardSessionLaunch403body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(503)
+structure createDashboardSessionLaunch503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: createDashboardSessionLaunch503body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+    @dataExamples([
+    {
+        "json": "30"
+    }
+])
+    @httpHeader("Retry-After")
+    Retry_After: String
+}
+
+structure createDashboardSessionLaunchInput {
+    /// Selects the authorized child or descendant application that owns the dashboard resources. The bearer credential remains attributable to the parent issuer, and this header grants no authority by itself.
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    @required
+    Inttegro_App_ID: String
+    /// Stable key required to replay this dashboard-access mutation without applying it twice.
+    @httpHeader("Idempotency-Key")
+    @required
+    Idempotency_Key: IdempotencyKeyValue
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: CreateDashboardSessionLaunchRequest
 }
 
 structure createFile200 {
@@ -46501,6 +48796,75 @@ structure lookupCustomerInput {
     body: LookupCustomerRequest
 }
 
+structure lookupDashboardSession200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardSessionResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(403)
+structure lookupDashboardSession403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: lookupDashboardSession403body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(503)
+structure lookupDashboardSession503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: lookupDashboardSession503body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+    @dataExamples([
+    {
+        "json": "30"
+    }
+])
+    @httpHeader("Retry-After")
+    Retry_After: String
+}
+
+structure lookupDashboardSessionInput {
+    /// Selects the authorized child or descendant application that owns the dashboard resources. The bearer credential remains attributable to the parent issuer, and this header grants no authority by itself.
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    @required
+    Inttegro_App_ID: String
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: LookupDashboardSessionRequest
+}
+
 structure lookupFile200 {
     @httpPayload
     @required
@@ -52518,6 +54882,75 @@ structure pageCustomersInput {
     @required
     @contentType("application/json")
     body: PageCustomersRequest
+}
+
+structure pageDashboardSessions200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardSessionPageResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(403)
+structure pageDashboardSessions403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: pageDashboardSessions403body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(503)
+structure pageDashboardSessions503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: pageDashboardSessions503body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+    @dataExamples([
+    {
+        "json": "30"
+    }
+])
+    @httpHeader("Retry-After")
+    Retry_After: String
+}
+
+structure pageDashboardSessionsInput {
+    /// Selects the authorized child or descendant application that owns the dashboard resources. The bearer credential remains attributable to the parent issuer, and this header grants no authority by itself.
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    @required
+    Inttegro_App_ID: String
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PageDashboardSessionsRequest
 }
 
 structure pageFileLinks200 {
@@ -59579,6 +62012,79 @@ structure reviewUploadRequestAttemptInput {
     @required
     @contentType("application/json")
     body: ReviewUploadRequestAttemptRequest
+}
+
+structure revokeDashboardSession200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardSessionResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(403)
+structure revokeDashboardSession403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: revokeDashboardSession403body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(503)
+structure revokeDashboardSession503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: revokeDashboardSession503body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+    @dataExamples([
+    {
+        "json": "30"
+    }
+])
+    @httpHeader("Retry-After")
+    Retry_After: String
+}
+
+structure revokeDashboardSessionInput {
+    /// Selects the authorized child or descendant application that owns the dashboard resources. The bearer credential remains attributable to the parent issuer, and this header grants no authority by itself.
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    @required
+    Inttegro_App_ID: String
+    /// Stable key required to replay this dashboard-access mutation without applying it twice.
+    @httpHeader("Idempotency-Key")
+    @required
+    Idempotency_Key: IdempotencyKeyValue
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: RevokeDashboardSessionRequest
 }
 
 structure revokeFileLink200 {
@@ -69608,6 +72114,26 @@ union ChimeRecipient {
     ChimeSavedCustomerRecipient: ChimeSavedCustomerRecipient
 }
 
+/// Creates an immediate-launch v1 session. Email, SMS, and other verification modes are not part of this contract.
+@untagged
+@simileSchema(
+{
+        "anyOf": [
+            {
+                "shape": "CreateDashboardSessionWithProfileRequest"
+            },
+            {
+                "shape": "CreateDashboardSessionWithCapabilitiesRequest"
+            }
+        ],
+        "description": "Creates an immediate-launch v1 session. Email, SMS, and other verification modes are not part of this contract."
+    }
+)
+union CreateDashboardSessionRequest {
+    CreateDashboardSessionWithProfileRequest: CreateDashboardSessionWithProfileRequest
+    CreateDashboardSessionWithCapabilitiesRequest: CreateDashboardSessionWithCapabilitiesRequest
+}
+
 /// Create request for one reusable SMS or email message template.
 @untagged
 @simileSchema(
@@ -69642,6 +72168,113 @@ union CreateOrderRequest {
 }
 
 @untagged
+union DashboardAccessAuthenticationErrorEnvelopeallOf1error {
+    alt0: DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt0
+    alt1: DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt1
+}
+
+@untagged
+union DashboardAccessCreateRequestErrorEnvelopeallOf1error {
+    alt0: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt0
+    alt1: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt1
+    alt2: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt2
+    alt3: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt3
+    alt4: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt4
+    alt5: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt5
+    alt6: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt6
+    alt7: DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt7
+}
+
+@untagged
+union DashboardAccessLaunchConflictErrorEnvelopeallOf1error {
+    alt0: DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt0
+    alt1: DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt1
+}
+
+@untagged
+union DashboardAccessLaunchUnavailableErrorEnvelopeallOf1error {
+    alt0: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt0
+    alt1: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt1
+    alt2: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt2
+    alt3: DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt3
+}
+
+@untagged
+union DashboardAccessMutationRequestErrorEnvelopeallOf1error {
+    alt0: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt0
+    alt1: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt1
+    alt2: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt2
+    alt3: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt3
+    alt4: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt4
+    alt5: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt5
+    alt6: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6
+}
+
+@untagged
+union DashboardAccessReadUnavailableErrorEnvelopeallOf1error {
+    alt0: DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt0
+    alt1: DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt1
+}
+
+@untagged
+union DashboardAccessRequestErrorEnvelopeallOf1error {
+    alt0: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt0
+    alt1: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt1
+    alt2: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt2
+    alt3: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt3
+    alt4: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt4
+    alt5: DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt5
+}
+
+@untagged
+union DashboardAccessSessionUnavailableErrorEnvelopeallOf1error {
+    alt0: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt0
+    alt1: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt1
+    alt2: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt2
+    alt3: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3
+}
+
+union DashboardExperienceSurfacesorders {
+    features: DashboardOrdersFeatures
+}
+
+union DashboardExperienceSurfacesoverview {
+    features: DashboardOverviewFeatures
+}
+
+union DashboardExperienceSurfacespayouts {
+    features: DashboardPayoutsFeatures
+}
+
+union DashboardExperienceSurfacesreports {
+    features: DashboardReportsFeatures
+}
+
+union DashboardExperienceSurfacesrequirements {
+    features: DashboardRequirementsFeatures
+}
+
+union DashboardExperienceSurfacestransactions {
+    features: DashboardTransactionsFeatures
+}
+
+@untagged
+union DashboardPayoutsFeatures {
+    DashboardPayoutsFeaturesWithoutReconciliation: DashboardPayoutsFeaturesWithoutReconciliation
+    DashboardPayoutsFeaturesWithDefaultReconciliation: DashboardPayoutsFeaturesWithDefaultReconciliation
+    DashboardPayoutsFeaturesWithConfiguredReconciliation: DashboardPayoutsFeaturesWithConfiguredReconciliation
+}
+
+/// Bounded lifetime settings. Omitted values use the documented defaults; an explicit inactivity timeout cannot exceed the effective absolute lifetime.
+@untagged
+union DashboardSessionLifetime {
+    DashboardSessionDefaultLifetime: DashboardSessionDefaultLifetime
+    DashboardSessionAbsoluteLifetime: DashboardSessionAbsoluteLifetime
+    DashboardSessionInactivityLifetime: DashboardSessionInactivityLifetime
+    DashboardSessionExplicitLifetime: DashboardSessionExplicitLifetime
+}
+
+@untagged
 @simileSchema(
 {
         "discriminator": {
@@ -69669,6 +72302,30 @@ union FinancialAccountCreateRequest {
     FinancialAccountWalletRequest: FinancialAccountWalletRequest
     FinancialAccountBankRequest: FinancialAccountBankRequest
     FinancialAccountDoshRequest: FinancialAccountDoshRequest
+}
+
+union InlineDashboardExperienceSurfacesorders {
+    features: DashboardOrdersFeatures
+}
+
+union InlineDashboardExperienceSurfacesoverview {
+    features: DashboardOverviewFeatures
+}
+
+union InlineDashboardExperienceSurfacespayouts {
+    features: DashboardPayoutsFeatures
+}
+
+union InlineDashboardExperienceSurfacesreports {
+    features: DashboardReportsFeatures
+}
+
+union InlineDashboardExperienceSurfacesrequirements {
+    features: DashboardRequirementsFeatures
+}
+
+union InlineDashboardExperienceSurfacestransactions {
+    features: DashboardTransactionsFeatures
 }
 
 @untagged
@@ -69929,6 +72586,10 @@ union RefundSettlementPaymentMethod {
     RefundSettlementBankAccountPaymentMethod: RefundSettlementBankAccountPaymentMethod
 }
 
+union ResolvedDashboardExperienceSurfacesoverview {
+    features: ResolvedDashboardOverviewFeatures
+}
+
 @untagged
 union ResourceSearchFilter {
     ResourceSearchEqualsFilter: ResourceSearchEqualsFilter
@@ -70098,6 +72759,30 @@ union createCustomer401bodyallOf1 {
 union createCustomer422bodyallOf1 {
     alt0: createCustomer422bodyallOf1oneOfalt0
     alt1: createCustomer422bodyallOf1oneOfalt1
+}
+
+@untagged
+union createDashboardSession403body {
+    DashboardAccessAuthorizationErrorEnvelope: DashboardAccessAuthorizationErrorEnvelope
+    ApplicationContextForbiddenErrorEnvelope: ApplicationContextForbiddenErrorEnvelope
+}
+
+@untagged
+union createDashboardSession503body {
+    DashboardAccessSessionUnavailableErrorEnvelope: DashboardAccessSessionUnavailableErrorEnvelope
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union createDashboardSessionLaunch403body {
+    DashboardAccessAuthorizationErrorEnvelope: DashboardAccessAuthorizationErrorEnvelope
+    ApplicationContextForbiddenErrorEnvelope: ApplicationContextForbiddenErrorEnvelope
+}
+
+@untagged
+union createDashboardSessionLaunch503body {
+    DashboardAccessLaunchUnavailableErrorEnvelope: DashboardAccessLaunchUnavailableErrorEnvelope
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
 }
 
 @untagged
@@ -71012,6 +73697,18 @@ union lookupCustomer401bodyallOf1 {
 }
 
 @untagged
+union lookupDashboardSession403body {
+    DashboardAccessAuthorizationErrorEnvelope: DashboardAccessAuthorizationErrorEnvelope
+    ApplicationContextForbiddenErrorEnvelope: ApplicationContextForbiddenErrorEnvelope
+}
+
+@untagged
+union lookupDashboardSession503body {
+    DashboardAccessReadUnavailableErrorEnvelope: DashboardAccessReadUnavailableErrorEnvelope
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
 union lookupFile400bodyallOf1 {
     alt0: lookupFile400bodyallOf1oneOfalt0
     alt1: lookupFile400bodyallOf1oneOfalt1
@@ -71474,6 +74171,18 @@ union pageCustomers400bodyallOf1 {
 union pageCustomers401bodyallOf1 {
     alt0: pageCustomers401bodyallOf1oneOfalt0
     alt1: pageCustomers401bodyallOf1oneOfalt1
+}
+
+@untagged
+union pageDashboardSessions403body {
+    DashboardAccessAuthorizationErrorEnvelope: DashboardAccessAuthorizationErrorEnvelope
+    ApplicationContextForbiddenErrorEnvelope: ApplicationContextForbiddenErrorEnvelope
+}
+
+@untagged
+union pageDashboardSessions503body {
+    DashboardAccessReadUnavailableErrorEnvelope: DashboardAccessReadUnavailableErrorEnvelope
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
 }
 
 @untagged
@@ -72072,6 +74781,18 @@ union reviewUploadRequestAttempt503bodyoneOfalt0allOf1 {
     alt2: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt2
     alt3: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt3
     alt4: reviewUploadRequestAttempt503bodyoneOfalt0allOf1oneOfalt4
+}
+
+@untagged
+union revokeDashboardSession403body {
+    DashboardAccessAuthorizationErrorEnvelope: DashboardAccessAuthorizationErrorEnvelope
+    ApplicationContextForbiddenErrorEnvelope: ApplicationContextForbiddenErrorEnvelope
+}
+
+@untagged
+union revokeDashboardSession503body {
+    DashboardAccessSessionUnavailableErrorEnvelope: DashboardAccessSessionUnavailableErrorEnvelope
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
 }
 
 @untagged
@@ -72956,6 +75677,16 @@ list CheckoutOrderSelectAmountRequestlineItems {
     member: CheckoutOrderLineItemAmountSelection
 }
 
+/// Dashboard Access read capabilities that a child's operating policy may allow. Omit dashboard_access to forbid this capability family for children.
+@length(
+    min: 1
+    max: 2
+)
+@uniqueItems
+list ChildrenPolicyDashboardAccessCapabilitiesreadCapabilities {
+    member: DashboardAccessReadCapability
+}
+
 @length(
     min: 1
 )
@@ -73173,6 +75904,50 @@ list CustomerSelectedAmountsuggestedAmounts {
     member: SuggestedAmount
 }
 
+/// Effective catalog-v1 grant. Requirements access is mandatory; balance access is optional.
+@length(
+    min: 1
+    max: 2
+)
+@uniqueItems
+list DashboardAccessEffectiveCapabilities {
+    member: DashboardAccessEffectiveCapability
+}
+
+@length(
+    min: 1
+    max: 6
+)
+@uniqueItems
+list DashboardCapabilityAccessSelectioncapabilities {
+    member: DashboardAccessCapability
+}
+
+@length(
+    min: 1
+    max: 1
+)
+@uniqueItems
+list DashboardPayoutReconciliationConfigurationexportFormats {
+    member: DashboardPayoutReconciliationConfigurationexportFormatsItem
+}
+
+@length(
+    min: 1
+    max: 6
+)
+@uniqueItems
+list DashboardSessionAccessrequestedCapabilities {
+    member: DashboardAccessCapability
+}
+
+@length(
+    max: 100
+)
+list DashboardSessionPagedashboardSessions {
+    member: DashboardSession
+}
+
 /// Public request parameter paths involved in the failure. Nested objects use dot notation and array members include their zero-based index.
 @dataExamples([
     {
@@ -73274,6 +76049,15 @@ list MessageTemplateVariableitems {
 
 list MessageTemplatevariablesSchema {
     member: MessageTemplateVariable
+}
+
+/// Exact Dashboard Access read capabilities this operating policy allows. An empty array explicitly denies all delegation.
+@length(
+    max: 2
+)
+@uniqueItems
+list OperatingPolicyDashboardAccessCapabilitiesreadCapabilities {
+    member: DashboardAccessReadCapability
 }
 
 list OperatingPolicyPaymentsCapabilitiescurrencies {
@@ -78777,6 +81561,838 @@ enum CustomerSelectedProductPriceSummarytype {
     customer_selected_amount
 }
 
+enum DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt0cause {
+    authentication_failed
+}
+
+enum DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt0code {
+    authentication_failed
+}
+
+enum DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    authenticate_request
+}
+
+enum DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt0type {
+    authentication_error
+}
+
+enum DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomec_authentication_failed = "https://studio.inttegro.com/e/c-authentication_failed"
+}
+
+enum DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt1cause {
+    authentication_failed
+}
+
+enum DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt1code {
+    endpoint_authentication_required
+}
+
+enum DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    authenticate_request
+}
+
+enum DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt1type {
+    authentication_error
+}
+
+enum DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessCapability {
+    balancesread = "balances:read"
+    ordersread = "orders:read"
+    payoutsread = "payouts:read"
+    platformview_requirements = "platform:view_requirements"
+    reportsread = "reports:read"
+    transactionsread = "transactions:read"
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt0cause {
+    invalid_request_body
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt0code {
+    invalid_request_body
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt0type {
+    invalid_request
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt1cause {
+    invalid_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt1code {
+    invalid_request_parameter
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt1type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt2cause {
+    invalid_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt2code {
+    request_parameter_choice_required
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt2fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt2type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt2url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt3cause {
+    missing_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt3code {
+    missing_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt3fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt3type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt3url {
+    httpsstudiointtegrocomec_missing_request_parameter = "https://studio.inttegro.com/e/c-missing_request_parameter"
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt4cause {
+    missing_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt4code {
+    request_parameter_choice_required
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt4fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt4type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt4url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt5cause {
+    missing_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt5code {
+    request_parameter_choice_required
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt5fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt5type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt5url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt6cause {
+    invalid_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt6code {
+    idempotency_key_invalid
+    idempotency_key_mismatch
+    idempotency_key_unsupported
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt6fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt6type {
+    idempotency_error
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt6url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt7cause {
+    invalid_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt7code {
+    dashboard_access_experience_invalid
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt7fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt7type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt7url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+/// Capability with a deployed, workload-authenticated Merx data path in catalog v1.
+enum DashboardAccessEffectiveCapability {
+    balancesread = "balances:read"
+    platformview_requirements = "platform:view_requirements"
+}
+
+enum DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt0cause {
+    idempotency_in_progress
+}
+
+enum DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt0code {
+    idempotency_key_in_progress
+}
+
+enum DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    repeat_same_request
+}
+
+enum DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt0type {
+    idempotency_error
+}
+
+enum DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt1cause {
+    resource_state_conflict
+}
+
+enum DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt1code {
+    dashboard_access_session_not_launchable
+}
+
+enum DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    refresh_resource_state
+}
+
+enum DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt1type {
+    state_conflict
+}
+
+enum DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt0cause {
+    dependency_unavailable
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt0code {
+    dashboard_access_launch_unavailable
+    dashboard_access_session_unavailable
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    retry_with_backoff
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt0type {
+    service_unavailable
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt1cause {
+    dependency_unavailable
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt1code {
+    idempotency_storage_unavailable
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    repeat_same_request
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt1type {
+    idempotency_error
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt2cause {
+    service_unavailable
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt2code {
+    idempotency_key_generation_failed
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt2fixCode {
+    repeat_same_request
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt2type {
+    idempotency_error
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt2url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt3cause {
+    service_unavailable
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt3code {
+    endpoint_unavailable
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt3fixCode {
+    repeat_same_request
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt3type {
+    transient_error
+}
+
+enum DashboardAccessLaunchUnavailableErrorEnvelopeallOf1erroroneOfalt3url {
+    httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt0cause {
+    invalid_request_body
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt0code {
+    invalid_request_body
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt0type {
+    invalid_request
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt1cause {
+    invalid_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt1code {
+    invalid_request_parameter
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt1type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt2cause {
+    invalid_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt2code {
+    request_parameter_choice_required
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt2fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt2type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt2url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt3cause {
+    missing_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt3code {
+    missing_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt3fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt3type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt3url {
+    httpsstudiointtegrocomec_missing_request_parameter = "https://studio.inttegro.com/e/c-missing_request_parameter"
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt4cause {
+    missing_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt4code {
+    request_parameter_choice_required
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt4fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt4type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt4url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt5cause {
+    missing_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt5code {
+    request_parameter_choice_required
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt5fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt5type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt5url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6cause {
+    invalid_request_parameter
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6code {
+    idempotency_key_invalid
+    idempotency_key_mismatch
+    idempotency_key_unsupported
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6type {
+    idempotency_error
+}
+
+enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+@dataExamples([
+    {
+        "json": "dap_01jz8w9h6mbx7vf4d3t2q1p0nr"
+    }
+])
+@length(
+    min: 5
+    max: 132
+)
+@pattern("^dap_[A-Za-z0-9]+$")
+string DashboardAccessPrincipalID
+
+enum DashboardAccessProfile {
+    finance_viewer
+}
+
+/// Public read capability that a parent may delegate through Merx Dashboard Access.
+enum DashboardAccessReadCapability {
+    balancesread = "balances:read"
+    platformview_requirements = "platform:view_requirements"
+}
+
+enum DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt0cause {
+    dependency_unavailable
+}
+
+enum DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt0code {
+    dashboard_access_session_unavailable
+}
+
+enum DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    retry_with_backoff
+}
+
+enum DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt0type {
+    service_unavailable
+}
+
+enum DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt1cause {
+    service_unavailable
+}
+
+enum DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt1code {
+    endpoint_unavailable
+}
+
+enum DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    repeat_same_request
+}
+
+enum DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt1type {
+    transient_error
+}
+
+enum DashboardAccessReadUnavailableErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt0cause {
+    invalid_request_body
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt0code {
+    invalid_request_body
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt0type {
+    invalid_request
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt1cause {
+    invalid_request_parameter
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt1code {
+    invalid_request_parameter
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt1type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt2cause {
+    invalid_request_parameter
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt2code {
+    request_parameter_choice_required
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt2fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt2type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt2url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt3cause {
+    missing_request_parameter
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt3code {
+    missing_request_parameter
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt3fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt3type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt3url {
+    httpsstudiointtegrocomec_missing_request_parameter = "https://studio.inttegro.com/e/c-missing_request_parameter"
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt4cause {
+    missing_request_parameter
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt4code {
+    request_parameter_choice_required
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt4fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt4type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt4url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt5cause {
+    missing_request_parameter
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt5code {
+    request_parameter_choice_required
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt5fixCode {
+    change_request_parameters
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt5type {
+    invalid_request_parameter
+}
+
+enum DashboardAccessRequestErrorEnvelopeallOf1erroroneOfalt5url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt0cause {
+    dependency_unavailable
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt0code {
+    dashboard_access_session_unavailable
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    retry_with_backoff
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt0type {
+    service_unavailable
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt1cause {
+    dependency_unavailable
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt1code {
+    idempotency_storage_unavailable
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    repeat_same_request
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt1type {
+    idempotency_error
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt2cause {
+    service_unavailable
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt2code {
+    idempotency_key_generation_failed
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt2fixCode {
+    repeat_same_request
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt2type {
+    idempotency_error
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt2url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3cause {
+    service_unavailable
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3code {
+    endpoint_unavailable
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3fixCode {
+    repeat_same_request
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3type {
+    transient_error
+}
+
+enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3url {
+    httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
+}
+
+enum DashboardExperiencecatalogVersion {
+    v1
+}
+
+enum DashboardExperienceentryPoint {
+    overview
+    transactions
+    orders
+    payouts
+    reports
+    requirements
+}
+
+enum DashboardPayoutReconciliationConfigurationexportFormatsItem {
+    csv
+}
+
+enum DashboardSessionexperienceCatalogVersion {
+    v1
+}
+
+@dataExamples([
+    {
+        "json": "das_01jz8w9h6mbx7vf4d3t2q1p0nr"
+    }
+])
+@length(
+    min: 5
+    max: 132
+)
+@pattern("^das_[A-Za-z0-9]+$")
+string DashboardSessionID
+
+enum DashboardSessionStatus {
+    active
+    created
+    ended
+    expired
+    ready
+    revoked
+}
+
 enum EnabledApplicationCapabilitystatus {
     enabled
 }
@@ -78882,6 +82498,13 @@ enum ErrorCode {
     customers_search_invalid
     customers_search_response_unsafe
     customers_search_unavailable
+    dashboard_access_capability_not_delegable
+    dashboard_access_experience_invalid
+    dashboard_access_launch_unavailable
+    dashboard_access_not_authorized
+    dashboard_access_session_not_found
+    dashboard_access_session_not_launchable
+    dashboard_access_session_unavailable
     discount_duplicate
     draft_mode_order_has_no_invoice
     email_message_unsafe
@@ -79374,6 +82997,19 @@ enum InitiateOTPRequesttokenAlphabetType {
 enum InitiateOTPRequesttransport {
     sms
     email
+}
+
+enum InlineDashboardExperiencecatalogVersion {
+    v1
+}
+
+enum InlineDashboardExperienceentryPoint {
+    overview
+    transactions
+    orders
+    payouts
+    reports
+    requirements
 }
 
 enum InlineOperatingPolicySourcetype {
@@ -80223,6 +83859,15 @@ string RequestPropertySelectionomitItem
     min: 1
 )
 string RequestPropertySelectionpickItem
+
+enum ResolvedDashboardExperiencecatalogVersion {
+    v1
+}
+
+enum ResolvedDashboardExperienceentryPoint {
+    overview
+    requirements
+}
 
 enum ResourceSearchChronologicalSortdirection {
     asc
@@ -82241,6 +85886,14 @@ enum createCustomer500bodyallOf1type {
 
 enum createCustomer500bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum createDashboardSession200CacheControl {
+    no_store = "no-store"
+}
+
+enum createDashboardSessionLaunch200CacheControl {
+    no_store = "no-store"
 }
 
 enum createFile400bodyallOf1oneOfalt0cause {

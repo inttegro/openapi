@@ -548,6 +548,195 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "createDashboardSession": {
+    readonly "request": {
+      readonly "finance_viewer": {
+        readonly "principal": {
+          readonly "external_id": "user_48291";
+          readonly "display_name": "Ama Mensah";
+          readonly "email_address": "ama@example.test";
+        };
+        readonly "access": {
+          readonly "profile": "finance_viewer";
+        };
+        readonly "experience": {
+          readonly "catalog_version": "v1";
+          readonly "surfaces": {
+            readonly "overview": {
+              readonly "features": {
+                readonly "balances": true;
+                readonly "recent_activity": false;
+                readonly "requirements": true;
+              };
+            };
+            readonly "requirements": true;
+          };
+          readonly "entry_point": "overview";
+        };
+        readonly "lifetime": {
+          readonly "expires_in": 14400;
+          readonly "inactivity_timeout": 900;
+        };
+      };
+      readonly "inline_read_only": {
+        readonly "principal": {
+          readonly "external_id": "support_user_17";
+        };
+        readonly "access": {
+          readonly "capabilities": readonly [
+            "balances:read",
+            "platform:view_requirements",
+          ];
+        };
+        readonly "experience": {
+          readonly "catalog_version": "v1";
+          readonly "surfaces": {
+            readonly "overview": {
+              readonly "features": {
+                readonly "balances": true;
+              };
+            };
+            readonly "requirements": {
+              readonly "features": {
+                readonly "status": true;
+              };
+            };
+          };
+          readonly "entry_point": "overview";
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "ready": {
+          readonly "dashboard_session": {
+            readonly "id": "das_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "issuer_app_id": "app_parentexample1";
+            readonly "subject_app_id": "app_childexample1";
+            readonly "principal": {
+              readonly "id": "dap_01jz8w9h6mbx7vf4d3t2q1p0nr";
+              readonly "external_id": "user_48291";
+              readonly "display_name": "Ama Mensah";
+              readonly "email_address": "ama@example.test";
+            };
+            readonly "status": "ready";
+            readonly "access": {
+              readonly "profile": "finance_viewer";
+              readonly "requested_capabilities": readonly [
+                "balances:read",
+                "orders:read",
+                "payouts:read",
+                "platform:view_requirements",
+                "reports:read",
+                "transactions:read",
+              ];
+              readonly "effective_capabilities": readonly [
+                "balances:read",
+                "platform:view_requirements",
+              ];
+            };
+            readonly "experience_catalog_version": "v1";
+            readonly "resolved_experience": {
+              readonly "catalog_version": "v1";
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": true;
+                    readonly "recent_activity": false;
+                    readonly "requirements": true;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "reports": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": true;
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "created_at": "2026-12-12T10:00:00Z";
+            readonly "ready_at": "2026-12-12T10:00:00Z";
+            readonly "expires_at": "2026-12-12T14:00:00Z";
+            readonly "inactivity_timeout": 900;
+          };
+          readonly "launch": {
+            readonly "url": "https://inttegro.com/access#uC8Jw4w9sD0G5mQ2Yf6aN7xR3kP1eV9t";
+            readonly "expires_at": "2026-12-12T10:05:00Z";
+            readonly "single_use": true;
+          };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "createDashboardSessionLaunch": {
+    readonly "responses": {
+      readonly "200": {
+        readonly "launch": {
+          readonly "launch": {
+            readonly "url": "https://inttegro.com/access#eB6nQ2zP7tK4wV9sD1mR8xC5jH0aF3uL";
+            readonly "expires_at": "2026-12-12T10:35:00Z";
+            readonly "single_use": true;
+          };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
   readonly "createFile": {
     readonly "responses": {
       readonly "403": {
@@ -1668,6 +1857,90 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "lookupDashboardSession": {
+    readonly "responses": {
+      readonly "200": {
+        readonly "active": {
+          readonly "dashboard_session": {
+            readonly "id": "das_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "issuer_app_id": "app_parentexample1";
+            readonly "subject_app_id": "app_childexample1";
+            readonly "principal": {
+              readonly "id": "dap_01jz8w9h6mbx7vf4d3t2q1p0nr";
+              readonly "external_id": "user_48291";
+              readonly "display_name": "Ama Mensah";
+            };
+            readonly "status": "active";
+            readonly "access": {
+              readonly "requested_capabilities": readonly [
+                "balances:read",
+                "platform:view_requirements",
+              ];
+              readonly "effective_capabilities": readonly [
+                "balances:read",
+                "platform:view_requirements",
+              ];
+            };
+            readonly "experience_catalog_version": "v1";
+            readonly "resolved_experience": {
+              readonly "catalog_version": "v1";
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": true;
+                    readonly "recent_activity": false;
+                    readonly "requirements": true;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "reports": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": true;
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "created_at": "2026-12-12T10:00:00Z";
+            readonly "ready_at": "2026-12-12T10:00:00Z";
+            readonly "activated_at": "2026-12-12T10:01:00Z";
+            readonly "last_active_at": "2026-12-12T10:12:00Z";
+            readonly "expires_at": "2026-12-12T14:00:00Z";
+            readonly "inactivity_timeout": 900;
+          };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
   readonly "lookupFile": {
     readonly "responses": {
       readonly "403": {
@@ -2156,6 +2429,94 @@ export interface OperationExamples {
           readonly "fix_code": "repeat_same_request";
           readonly "type": "transient_error";
           readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "pageDashboardSessions": {
+    readonly "responses": {
+      readonly "200": {
+        readonly "mixed_states": {
+          readonly "page": {
+            readonly "size": 20;
+            readonly "count": 1;
+            readonly "has_more": false;
+            readonly "dashboard_sessions": readonly [
+              {
+                readonly "id": "das_01jz8w9h6mbx7vf4d3t2q1p0nr";
+                readonly "issuer_app_id": "app_parentexample1";
+                readonly "subject_app_id": "app_childexample1";
+                readonly "principal": {
+                  readonly "id": "dap_01jz8w9h6mbx7vf4d3t2q1p0nr";
+                  readonly "external_id": "user_48291";
+                };
+                readonly "status": "ready";
+                readonly "access": {
+                  readonly "requested_capabilities": readonly [
+                    "balances:read",
+                    "platform:view_requirements",
+                  ];
+                  readonly "effective_capabilities": readonly [
+                    "balances:read",
+                    "platform:view_requirements",
+                  ];
+                };
+                readonly "experience_catalog_version": "v1";
+                readonly "resolved_experience": {
+                  readonly "catalog_version": "v1";
+                  readonly "surfaces": {
+                    readonly "overview": {
+                      readonly "features": {
+                        readonly "balances": true;
+                        readonly "recent_activity": false;
+                        readonly "requirements": true;
+                      };
+                    };
+                    readonly "transactions": false;
+                    readonly "orders": false;
+                    readonly "payouts": false;
+                    readonly "reports": false;
+                    readonly "requirements": {
+                      readonly "features": {
+                        readonly "status": true;
+                      };
+                    };
+                  };
+                  readonly "entry_point": "overview";
+                };
+                readonly "created_at": "2026-12-12T10:00:00Z";
+                readonly "ready_at": "2026-12-12T10:00:00Z";
+                readonly "expires_at": "2026-12-12T14:00:00Z";
+                readonly "inactivity_timeout": 900;
+              },
+            ];
+          };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
         };
       };
     };
@@ -2700,6 +3061,88 @@ export interface OperationExamples {
           readonly "fix_code": "repeat_same_request";
           readonly "type": "transient_error";
           readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "revokeDashboardSession": {
+    readonly "responses": {
+      readonly "200": {
+        readonly "revoked": {
+          readonly "dashboard_session": {
+            readonly "id": "das_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "issuer_app_id": "app_parentexample1";
+            readonly "subject_app_id": "app_childexample1";
+            readonly "principal": {
+              readonly "id": "dap_01jz8w9h6mbx7vf4d3t2q1p0nr";
+              readonly "external_id": "user_48291";
+            };
+            readonly "status": "revoked";
+            readonly "access": {
+              readonly "requested_capabilities": readonly [
+                "balances:read",
+                "platform:view_requirements",
+              ];
+              readonly "effective_capabilities": readonly [
+                "balances:read",
+                "platform:view_requirements",
+              ];
+            };
+            readonly "experience_catalog_version": "v1";
+            readonly "resolved_experience": {
+              readonly "catalog_version": "v1";
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": true;
+                    readonly "recent_activity": false;
+                    readonly "requirements": true;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "reports": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": true;
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "created_at": "2026-12-12T10:00:00Z";
+            readonly "ready_at": "2026-12-12T10:00:00Z";
+            readonly "revoked_at": "2026-12-12T10:20:00Z";
+            readonly "expires_at": "2026-12-12T14:00:00Z";
+            readonly "inactivity_timeout": 900;
+          };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
         };
       };
     };

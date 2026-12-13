@@ -1,5 +1,5 @@
 // Internal compiler IR generated from commerce.yml; DO NOT EDIT OR PUBLISH AS THE TYPESCRIPT CONTRACT.
-// OpenAPI SHA-256: 278d633d4e1a072b7007e37fafe1d4e161499c86faed5d4357e5d3451d994e6a
+// OpenAPI SHA-256: 341debe69085b8149807e97e5550ceb0e8d37ed88bdece7ced898b5eb5cddee5
 // This file contains declarations only and emits no JavaScript.
 
 import type {
@@ -7,15 +7,16 @@ import type {
   ConstraintsWellFormed,
   InferSchema,
   PathValue,
+  RelationRequestValues,
   RelationWellFormed,
 } from "./proof-kernel";
 
-export type CollectionVersion = "0.1.0-beta105";
-export type SourceOpenApiSha256 = "278d633d4e1a072b7007e37fafe1d4e161499c86faed5d4357e5d3451d994e6a";
-export type OperationCount = 137;
-export type SchemaCount = 623;
-export type ConstraintCount = 249;
-export type ResponseRelationCount = 125;
+export type CollectionVersion = "0.1.0-beta118";
+export type SourceOpenApiSha256 = "341debe69085b8149807e97e5550ceb0e8d37ed88bdece7ced898b5eb5cddee5";
+export type OperationCount = 142;
+export type SchemaCount = 695;
+export type ConstraintCount = 284;
+export type ResponseRelationCount = 129;
 
 /** Closed OpenAPI schema algebra. InferSchema turns a node into its payload type. */
 export interface SchemaDefinitions {
@@ -3114,6 +3115,27 @@ export interface SchemaDefinitions {
       readonly "payment_methods": {
         readonly "$ref": "#/components/schemas/ChildrenPolicyPaymentMethodsCapabilities";
       };
+      readonly "dashboard_access": {
+        readonly "$ref": "#/components/schemas/ChildrenPolicyDashboardAccessCapabilities";
+      };
+    };
+  };
+  readonly "ChildrenPolicyDashboardAccessCapabilities": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "read_capabilities",
+    ];
+    readonly "properties": {
+      readonly "read_capabilities": {
+        readonly "type": "array";
+        readonly "minItems": 1;
+        readonly "maxItems": 2;
+        readonly "uniqueItems": true;
+        readonly "items": {
+          readonly "$ref": "#/components/schemas/DashboardAccessReadCapability";
+        };
+      };
     };
   };
   readonly "ChildrenPolicyPaymentMethodCapabilities": {
@@ -4326,6 +4348,359 @@ export interface SchemaDefinitions {
         readonly "type": "string";
         readonly "minLength": 1;
         readonly "maxLength": 20;
+      };
+    };
+  };
+  readonly "CreateDashboardSessionLaunchRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "id",
+    ];
+    readonly "properties": {
+      readonly "id": {
+        readonly "$ref": "#/components/schemas/DashboardSessionID";
+      };
+    };
+  };
+  readonly "CreateDashboardSessionRequest": {
+    readonly "anyOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/CreateDashboardSessionWithProfileRequest";
+      },
+      {
+        readonly "$ref": "#/components/schemas/CreateDashboardSessionWithCapabilitiesRequest";
+      },
+    ];
+  };
+  readonly "CreateDashboardSessionResponse": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "dashboard_session",
+      "launch",
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "ordered": {
+          readonly "paths": readonly [
+            "/dashboard_session/created_at",
+            "/launch/expires_at",
+            "/dashboard_session/expires_at",
+          ];
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "dashboard_session": {
+        readonly "$ref": "#/components/schemas/DashboardSession";
+      };
+      readonly "launch": {
+        readonly "$ref": "#/components/schemas/DashboardSessionLaunch";
+      };
+    };
+  };
+  readonly "CreateDashboardSessionWithCapabilitiesRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "principal",
+      "access",
+      "experience",
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/transactions";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "transactions:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/orders";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "orders:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/payouts";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "payouts:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/reports";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "reports:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/requirements";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/overview/features/balances";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "balances:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/overview/features/recent_activity";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "transactions:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/overview/features/requirements";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/transactions/features/history";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "transactions:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/transactions/features/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "transactions:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/orders/features/history";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "orders:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/orders/features/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "orders:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/payouts/features/history";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "payouts:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/payouts/features/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "payouts:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/reports/features/summary";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "reports:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/requirements/features/status";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "principal": {
+        readonly "$ref": "#/components/schemas/DashboardAccessPrincipalInput";
+      };
+      readonly "access": {
+        readonly "$ref": "#/components/schemas/DashboardCapabilityAccessSelection";
+      };
+      readonly "experience": {
+        readonly "$ref": "#/components/schemas/InlineDashboardExperience";
+      };
+      readonly "lifetime": {
+        readonly "$ref": "#/components/schemas/DashboardSessionLifetime";
+      };
+    };
+  };
+  readonly "CreateDashboardSessionWithProfileRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "principal",
+      "access",
+      "experience",
+    ];
+    readonly "properties": {
+      readonly "principal": {
+        readonly "$ref": "#/components/schemas/DashboardAccessPrincipalInput";
+      };
+      readonly "access": {
+        readonly "$ref": "#/components/schemas/DashboardProfileAccessSelection";
+      };
+      readonly "experience": {
+        readonly "$ref": "#/components/schemas/DashboardExperience";
+      };
+      readonly "lifetime": {
+        readonly "$ref": "#/components/schemas/DashboardSessionLifetime";
       };
     };
   };
@@ -6394,6 +6769,2881 @@ export interface SchemaDefinitions {
       };
       readonly "customer_selected_amount": {
         readonly "$ref": "#/components/schemas/CustomerSelectedAmount";
+      };
+    };
+  };
+  readonly "DashboardAccessAuthenticationErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "authentication_failed",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "authentication_failed",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "authenticate_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "authentication_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/c-authentication_failed",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "authentication_failed",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "endpoint_authentication_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "authenticate_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "authentication_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardAccessAuthorizationErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": true;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "authorization_failed",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "dashboard_access_capability_not_delegable",
+                  "dashboard_access_not_authorized",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "use_authorized_credentials",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "authorization_error",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardAccessCapability": {
+    readonly "type": "string";
+    readonly "enum": readonly [
+      "balances:read",
+      "orders:read",
+      "payouts:read",
+      "platform:view_requirements",
+      "reports:read",
+      "transactions:read",
+    ];
+  };
+  readonly "DashboardAccessCreateRequestErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "request_parameters_mutually_exclusive",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "request_parameters_mutually_exclusive",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/c-missing_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_key_invalid",
+                      "idempotency_key_mismatch",
+                      "idempotency_key_unsupported",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "dashboard_access_experience_invalid",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardAccessEffectiveCapabilities": {
+    readonly "type": "array";
+    readonly "minItems": 1;
+    readonly "maxItems": 2;
+    readonly "uniqueItems": true;
+    readonly "items": {
+      readonly "$ref": "#/components/schemas/DashboardAccessEffectiveCapability";
+    };
+  };
+  readonly "DashboardAccessEffectiveCapability": {
+    readonly "type": "string";
+    readonly "enum": readonly [
+      "balances:read",
+      "platform:view_requirements",
+    ];
+  };
+  readonly "DashboardAccessIdempotencyConflictErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": true;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "idempotency_conflict",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "idempotency_key_conflict",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "use_new_idempotency_key",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "idempotency_error",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardAccessIdempotencyInProgressErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": true;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "idempotency_in_progress",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "idempotency_key_in_progress",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "repeat_same_request",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "idempotency_error",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardAccessLaunchConflictErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "idempotency_in_progress",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_key_in_progress",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "resource_state_conflict",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "dashboard_access_session_not_launchable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "refresh_resource_state",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "state_conflict",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardAccessLaunchUnavailableErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "dependency_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "dashboard_access_launch_unavailable",
+                      "dashboard_access_session_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "retry_with_backoff",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "dependency_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_storage_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_key_generation_failed",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "endpoint_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "transient_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-transient_error",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardAccessMutationRequestErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "request_parameters_mutually_exclusive",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "request_parameters_mutually_exclusive",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/c-missing_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_key_invalid",
+                      "idempotency_key_mismatch",
+                      "idempotency_key_unsupported",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardAccessPrincipal": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "id",
+      "external_id",
+    ];
+    readonly "properties": {
+      readonly "id": {
+        readonly "$ref": "#/components/schemas/DashboardAccessPrincipalID";
+      };
+      readonly "external_id": {
+        readonly "type": "string";
+        readonly "minLength": 1;
+        readonly "maxLength": 200;
+      };
+      readonly "display_name": {
+        readonly "type": "string";
+        readonly "minLength": 1;
+        readonly "maxLength": 200;
+      };
+      readonly "email_address": {
+        readonly "type": "string";
+        readonly "format": "email";
+        readonly "maxLength": 320;
+      };
+    };
+  };
+  readonly "DashboardAccessPrincipalID": {
+    readonly "type": "string";
+    readonly "pattern": "^dap_[A-Za-z0-9]+$";
+    readonly "minLength": 5;
+    readonly "maxLength": 132;
+  };
+  readonly "DashboardAccessPrincipalInput": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "external_id",
+    ];
+    readonly "properties": {
+      readonly "external_id": {
+        readonly "type": "string";
+        readonly "minLength": 1;
+        readonly "maxLength": 200;
+      };
+      readonly "display_name": {
+        readonly "type": "string";
+        readonly "minLength": 1;
+        readonly "maxLength": 200;
+      };
+      readonly "email_address": {
+        readonly "type": "string";
+        readonly "format": "email";
+        readonly "maxLength": 320;
+      };
+    };
+  };
+  readonly "DashboardAccessProfile": {
+    readonly "type": "string";
+    readonly "enum": readonly [
+      "finance_viewer",
+    ];
+  };
+  readonly "DashboardAccessReadCapability": {
+    readonly "type": "string";
+    readonly "enum": readonly [
+      "balances:read",
+      "platform:view_requirements",
+    ];
+  };
+  readonly "DashboardAccessReadUnavailableErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "dependency_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "dashboard_access_session_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "retry_with_backoff",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "endpoint_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "transient_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-transient_error",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardAccessRequestErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "request_parameters_mutually_exclusive",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "request_parameters_mutually_exclusive",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/c-missing_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardAccessSessionNotFoundErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": true;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "resource_not_found",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "dashboard_access_session_not_found",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "refresh_resource_state",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "not_found",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardAccessSessionUnavailableErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "dependency_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "dashboard_access_session_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "retry_with_backoff",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "dependency_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_storage_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_key_generation_failed",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "endpoint_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "transient_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-transient_error",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardCapabilityAccessSelection": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "capabilities",
+    ];
+    readonly "properties": {
+      readonly "capabilities": {
+        readonly "type": "array";
+        readonly "minItems": 1;
+        readonly "maxItems": 6;
+        readonly "uniqueItems": true;
+        readonly "items": {
+          readonly "$ref": "#/components/schemas/DashboardAccessCapability";
+        };
+      };
+    };
+  };
+  readonly "DashboardExperience": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "catalog_version",
+      "surfaces",
+      "entry_point",
+    ];
+    readonly "properties": {
+      readonly "catalog_version": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "v1",
+        ];
+      };
+      readonly "surfaces": {
+        readonly "$ref": "#/components/schemas/DashboardExperienceSurfaces";
+      };
+      readonly "entry_point": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "overview",
+          "transactions",
+          "orders",
+          "payouts",
+          "reports",
+          "requirements",
+        ];
+      };
+    };
+  };
+  readonly "DashboardExperienceSurfaces": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "required": readonly [
+      "requirements",
+    ];
+    readonly "properties": {
+      readonly "overview": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardOverviewSurface";
+          },
+        ];
+      };
+      readonly "transactions": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardTransactionsSurface";
+          },
+        ];
+      };
+      readonly "orders": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardOrdersSurface";
+          },
+        ];
+      };
+      readonly "payouts": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardPayoutsSurface";
+          },
+        ];
+      };
+      readonly "reports": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardReportsSurface";
+          },
+        ];
+      };
+      readonly "requirements": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              true,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardRequirementsSurface";
+          },
+        ];
+      };
+    };
+  };
+  readonly "DashboardOrdersFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "anyOf": readonly [
+      {
+        readonly "required": readonly [
+          "history",
+        ];
+        readonly "properties": {
+          readonly "history": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "details",
+        ];
+        readonly "properties": {
+          readonly "details": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "history": {
+        readonly "type": "boolean";
+      };
+      readonly "details": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "DashboardOrdersSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/DashboardOrdersFeatures";
+      };
+    };
+  };
+  readonly "DashboardOverviewFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "anyOf": readonly [
+      {
+        readonly "required": readonly [
+          "balances",
+        ];
+        readonly "properties": {
+          readonly "balances": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "recent_activity",
+        ];
+        readonly "properties": {
+          readonly "recent_activity": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "requirements",
+        ];
+        readonly "properties": {
+          readonly "requirements": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "balances": {
+        readonly "type": "boolean";
+      };
+      readonly "recent_activity": {
+        readonly "type": "boolean";
+      };
+      readonly "requirements": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "DashboardOverviewSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/DashboardOverviewFeatures";
+      };
+    };
+  };
+  readonly "DashboardPayoutReconciliationConfiguration": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "export_formats",
+    ];
+    readonly "properties": {
+      readonly "export_formats": {
+        readonly "type": "array";
+        readonly "minItems": 1;
+        readonly "maxItems": 1;
+        readonly "uniqueItems": true;
+        readonly "items": {
+          readonly "type": "string";
+          readonly "enum": readonly [
+            "csv",
+          ];
+        };
+      };
+    };
+  };
+  readonly "DashboardPayoutsFeatures": {
+    readonly "oneOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/DashboardPayoutsFeaturesWithoutReconciliation";
+      },
+      {
+        readonly "$ref": "#/components/schemas/DashboardPayoutsFeaturesWithDefaultReconciliation";
+      },
+      {
+        readonly "$ref": "#/components/schemas/DashboardPayoutsFeaturesWithConfiguredReconciliation";
+      },
+    ];
+  };
+  readonly "DashboardPayoutsFeaturesWithConfiguredReconciliation": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "history",
+      "reconciliation",
+    ];
+    readonly "properties": {
+      readonly "history": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          true,
+        ];
+      };
+      readonly "details": {
+        readonly "type": "boolean";
+      };
+      readonly "manual_payouts": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          false,
+        ];
+      };
+      readonly "reconciliation": {
+        readonly "$ref": "#/components/schemas/DashboardPayoutReconciliationConfiguration";
+      };
+    };
+  };
+  readonly "DashboardPayoutsFeaturesWithDefaultReconciliation": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "history",
+      "reconciliation",
+    ];
+    readonly "properties": {
+      readonly "history": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          true,
+        ];
+      };
+      readonly "details": {
+        readonly "type": "boolean";
+      };
+      readonly "manual_payouts": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          false,
+        ];
+      };
+      readonly "reconciliation": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          true,
+        ];
+      };
+    };
+  };
+  readonly "DashboardPayoutsFeaturesWithoutReconciliation": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "anyOf": readonly [
+      {
+        readonly "required": readonly [
+          "history",
+        ];
+        readonly "properties": {
+          readonly "history": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "details",
+        ];
+        readonly "properties": {
+          readonly "details": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "history": {
+        readonly "type": "boolean";
+      };
+      readonly "details": {
+        readonly "type": "boolean";
+      };
+      readonly "manual_payouts": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          false,
+        ];
+      };
+      readonly "reconciliation": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          false,
+        ];
+      };
+    };
+  };
+  readonly "DashboardPayoutsSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/DashboardPayoutsFeatures";
+      };
+    };
+  };
+  readonly "DashboardProfileAccessSelection": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "profile",
+    ];
+    readonly "properties": {
+      readonly "profile": {
+        readonly "$ref": "#/components/schemas/DashboardAccessProfile";
+      };
+    };
+  };
+  readonly "DashboardReportsFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "required": readonly [
+      "summary",
+    ];
+    readonly "properties": {
+      readonly "summary": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          true,
+        ];
+      };
+      readonly "exports": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          false,
+        ];
+      };
+    };
+  };
+  readonly "DashboardReportsSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/DashboardReportsFeatures";
+      };
+    };
+  };
+  readonly "DashboardRequirementsFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "status",
+    ];
+    readonly "properties": {
+      readonly "status": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          true,
+        ];
+      };
+    };
+  };
+  readonly "DashboardRequirementsSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/DashboardRequirementsFeatures";
+      };
+    };
+  };
+  readonly "DashboardSession": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "id",
+      "issuer_app_id",
+      "subject_app_id",
+      "principal",
+      "status",
+      "access",
+      "experience_catalog_version",
+      "resolved_experience",
+      "created_at",
+      "expires_at",
+      "inactivity_timeout",
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "ordered": {
+          readonly "paths": readonly [
+            "/created_at",
+            "/ready_at",
+            "/activated_at",
+            "/last_active_at",
+            "/expires_at",
+          ];
+        };
+      },
+      {
+        readonly "lifecycle": {
+          readonly "state": "/status";
+          readonly "created-at": "/created_at";
+          readonly "transitions": readonly [
+            {
+              readonly "from": "created";
+              readonly "to": "ready";
+              readonly "at": "/ready_at";
+            },
+            {
+              readonly "from": "ready";
+              readonly "to": "active";
+              readonly "at": "/activated_at";
+            },
+            {
+              readonly "from": "active";
+              readonly "to": "ended";
+              readonly "at": "/ended_at";
+            },
+            {
+              readonly "from": readonly [
+                "created",
+                "ready",
+                "active",
+              ];
+              readonly "to": "revoked";
+              readonly "at": "/revoked_at";
+            },
+            {
+              readonly "from": readonly [
+                "created",
+                "ready",
+                "active",
+              ];
+              readonly "to": "expired";
+              readonly "at": "/expired_at";
+            },
+          ];
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/status";
+            readonly "equals": "active";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/last_active_at";
+                readonly "state": "non-null";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/activated_at";
+            readonly "state": "non-null";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/last_active_at";
+                readonly "state": "non-null";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/resolved_experience/surfaces/overview/features/balances";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/effective_capabilities";
+                readonly "contains": "balances:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/resolved_experience/surfaces/overview/features/requirements";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/effective_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/resolved_experience/surfaces/requirements/features/status";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/effective_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "id": {
+        readonly "$ref": "#/components/schemas/DashboardSessionID";
+      };
+      readonly "issuer_app_id": {
+        readonly "type": "string";
+        readonly "pattern": "^app_[A-Za-z0-9]+$";
+      };
+      readonly "subject_app_id": {
+        readonly "type": "string";
+        readonly "pattern": "^app_[A-Za-z0-9]+$";
+      };
+      readonly "principal": {
+        readonly "$ref": "#/components/schemas/DashboardAccessPrincipal";
+      };
+      readonly "status": {
+        readonly "$ref": "#/components/schemas/DashboardSessionStatus";
+      };
+      readonly "access": {
+        readonly "$ref": "#/components/schemas/DashboardSessionAccess";
+      };
+      readonly "experience_catalog_version": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "v1",
+        ];
+      };
+      readonly "resolved_experience": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardExperience";
+      };
+      readonly "created_at": {
+        readonly "type": "string";
+        readonly "format": "date-time";
+      };
+      readonly "ready_at": {
+        readonly "type": "string";
+        readonly "format": "date-time";
+      };
+      readonly "activated_at": {
+        readonly "type": "string";
+        readonly "format": "date-time";
+      };
+      readonly "last_active_at": {
+        readonly "type": "string";
+        readonly "format": "date-time";
+      };
+      readonly "ended_at": {
+        readonly "type": "string";
+        readonly "format": "date-time";
+      };
+      readonly "revoked_at": {
+        readonly "type": "string";
+        readonly "format": "date-time";
+      };
+      readonly "expired_at": {
+        readonly "type": "string";
+        readonly "format": "date-time";
+      };
+      readonly "expires_at": {
+        readonly "type": "string";
+        readonly "format": "date-time";
+      };
+      readonly "inactivity_timeout": {
+        readonly "type": "integer";
+        readonly "minimum": 60;
+        readonly "maximum": 3600;
+      };
+    };
+  };
+  readonly "DashboardSessionAbsoluteLifetime": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "expires_in",
+    ];
+    readonly "properties": {
+      readonly "expires_in": {
+        readonly "type": "integer";
+        readonly "minimum": 900;
+        readonly "maximum": 28800;
+      };
+    };
+  };
+  readonly "DashboardSessionAccess": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "requested_capabilities",
+      "effective_capabilities",
+    ];
+    readonly "properties": {
+      readonly "profile": {
+        readonly "$ref": "#/components/schemas/DashboardAccessProfile";
+      };
+      readonly "requested_capabilities": {
+        readonly "type": "array";
+        readonly "minItems": 1;
+        readonly "maxItems": 6;
+        readonly "uniqueItems": true;
+        readonly "items": {
+          readonly "$ref": "#/components/schemas/DashboardAccessCapability";
+        };
+      };
+      readonly "effective_capabilities": {
+        readonly "$ref": "#/components/schemas/DashboardAccessEffectiveCapabilities";
+      };
+    };
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "set": {
+          readonly "left": "/effective_capabilities";
+          readonly "relation": "subset-of";
+          readonly "right": "/requested_capabilities";
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/effective_capabilities";
+            readonly "state": "present";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/profile";
+            readonly "equals": "finance_viewer";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "balances:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "orders:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "payouts:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "reports:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "transactions:read";
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardSessionDefaultLifetime": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "maxProperties": 0;
+  };
+  readonly "DashboardSessionExplicitLifetime": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "expires_in",
+      "inactivity_timeout",
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "bounded": {
+          readonly "path": "/inactivity_timeout";
+          readonly "maximum": {
+            readonly "path": "/expires_in";
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "expires_in": {
+        readonly "type": "integer";
+        readonly "minimum": 300;
+        readonly "maximum": 28800;
+      };
+      readonly "inactivity_timeout": {
+        readonly "type": "integer";
+        readonly "minimum": 60;
+        readonly "maximum": 3600;
+      };
+    };
+  };
+  readonly "DashboardSessionID": {
+    readonly "type": "string";
+    readonly "pattern": "^das_[A-Za-z0-9]+$";
+    readonly "minLength": 5;
+    readonly "maxLength": 132;
+  };
+  readonly "DashboardSessionInactivityLifetime": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "inactivity_timeout",
+    ];
+    readonly "properties": {
+      readonly "inactivity_timeout": {
+        readonly "type": "integer";
+        readonly "minimum": 60;
+        readonly "maximum": 3600;
+      };
+    };
+  };
+  readonly "DashboardSessionLaunch": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "url",
+      "expires_at",
+      "single_use",
+    ];
+    readonly "properties": {
+      readonly "url": {
+        readonly "type": "string";
+        readonly "format": "uri";
+      };
+      readonly "expires_at": {
+        readonly "type": "string";
+        readonly "format": "date-time";
+      };
+      readonly "single_use": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          true,
+        ];
+      };
+    };
+  };
+  readonly "DashboardSessionLaunchResponse": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "launch",
+    ];
+    readonly "properties": {
+      readonly "launch": {
+        readonly "$ref": "#/components/schemas/DashboardSessionLaunch";
+      };
+    };
+  };
+  readonly "DashboardSessionLifetime": {
+    readonly "oneOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/DashboardSessionDefaultLifetime";
+      },
+      {
+        readonly "$ref": "#/components/schemas/DashboardSessionAbsoluteLifetime";
+      },
+      {
+        readonly "$ref": "#/components/schemas/DashboardSessionInactivityLifetime";
+      },
+      {
+        readonly "$ref": "#/components/schemas/DashboardSessionExplicitLifetime";
+      },
+    ];
+  };
+  readonly "DashboardSessionPage": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "size",
+      "count",
+      "has_more",
+      "dashboard_sessions",
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "aggregate": {
+          readonly "target": "/count";
+          readonly "operation": "count";
+          readonly "source": "/dashboard_sessions/*";
+        };
+      },
+      {
+        readonly "bounded": {
+          readonly "path": "/count";
+          readonly "maximum": {
+            readonly "path": "/size";
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/count";
+            readonly "equals": 0;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/has_more";
+                readonly "equals": false;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "size": {
+        readonly "type": "integer";
+        readonly "minimum": 1;
+        readonly "maximum": 100;
+      };
+      readonly "count": {
+        readonly "type": "integer";
+        readonly "minimum": 0;
+        readonly "maximum": 100;
+      };
+      readonly "has_more": {
+        readonly "type": "boolean";
+      };
+      readonly "dashboard_sessions": {
+        readonly "type": "array";
+        readonly "maxItems": 100;
+        readonly "items": {
+          readonly "$ref": "#/components/schemas/DashboardSession";
+        };
+      };
+    };
+  };
+  readonly "DashboardSessionPageResponse": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "page",
+    ];
+    readonly "properties": {
+      readonly "page": {
+        readonly "$ref": "#/components/schemas/DashboardSessionPage";
+      };
+    };
+  };
+  readonly "DashboardSessionResponse": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "dashboard_session",
+    ];
+    readonly "properties": {
+      readonly "dashboard_session": {
+        readonly "$ref": "#/components/schemas/DashboardSession";
+      };
+    };
+  };
+  readonly "DashboardSessionStatus": {
+    readonly "type": "string";
+    readonly "enum": readonly [
+      "active",
+      "created",
+      "ended",
+      "expired",
+      "ready",
+      "revoked",
+    ];
+  };
+  readonly "DashboardTransactionsFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "anyOf": readonly [
+      {
+        readonly "required": readonly [
+          "history",
+        ];
+        readonly "properties": {
+          readonly "history": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "details",
+        ];
+        readonly "properties": {
+          readonly "details": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "history": {
+        readonly "type": "boolean";
+      };
+      readonly "details": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "DashboardTransactionsSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/DashboardTransactionsFeatures";
       };
     };
   };
@@ -8696,6 +11946,193 @@ export interface SchemaDefinitions {
           };
         };
       },
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "cause",
+          "code",
+          "fix_code",
+          "type",
+          "url",
+        ];
+        readonly "properties": {
+          readonly "cause": {
+            readonly "enum": readonly [
+              "authorization_failed",
+            ];
+          };
+          readonly "code": {
+            readonly "enum": readonly [
+              "dashboard_access_capability_not_delegable",
+              "dashboard_access_not_authorized",
+            ];
+          };
+          readonly "fix_code": {
+            readonly "enum": readonly [
+              "use_authorized_credentials",
+            ];
+          };
+          readonly "type": {
+            readonly "enum": readonly [
+              "authorization_error",
+            ];
+          };
+          readonly "url": {
+            readonly "enum": readonly [
+              "https://studio.inttegro.com/errors",
+            ];
+          };
+        };
+      },
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "cause",
+          "code",
+          "fix_code",
+          "type",
+          "url",
+        ];
+        readonly "properties": {
+          readonly "cause": {
+            readonly "enum": readonly [
+              "invalid_request_parameter",
+            ];
+          };
+          readonly "code": {
+            readonly "enum": readonly [
+              "dashboard_access_experience_invalid",
+            ];
+          };
+          readonly "fix_code": {
+            readonly "enum": readonly [
+              "change_request_parameters",
+            ];
+          };
+          readonly "type": {
+            readonly "enum": readonly [
+              "invalid_request_parameter",
+            ];
+          };
+          readonly "url": {
+            readonly "enum": readonly [
+              "https://studio.inttegro.com/errors",
+            ];
+          };
+        };
+      },
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "cause",
+          "code",
+          "fix_code",
+          "type",
+          "url",
+        ];
+        readonly "properties": {
+          readonly "cause": {
+            readonly "enum": readonly [
+              "resource_not_found",
+            ];
+          };
+          readonly "code": {
+            readonly "enum": readonly [
+              "dashboard_access_session_not_found",
+            ];
+          };
+          readonly "fix_code": {
+            readonly "enum": readonly [
+              "refresh_resource_state",
+            ];
+          };
+          readonly "type": {
+            readonly "enum": readonly [
+              "not_found",
+            ];
+          };
+          readonly "url": {
+            readonly "enum": readonly [
+              "https://studio.inttegro.com/errors",
+            ];
+          };
+        };
+      },
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "cause",
+          "code",
+          "fix_code",
+          "type",
+          "url",
+        ];
+        readonly "properties": {
+          readonly "cause": {
+            readonly "enum": readonly [
+              "resource_state_conflict",
+            ];
+          };
+          readonly "code": {
+            readonly "enum": readonly [
+              "dashboard_access_session_not_launchable",
+            ];
+          };
+          readonly "fix_code": {
+            readonly "enum": readonly [
+              "refresh_resource_state",
+            ];
+          };
+          readonly "type": {
+            readonly "enum": readonly [
+              "state_conflict",
+            ];
+          };
+          readonly "url": {
+            readonly "enum": readonly [
+              "https://studio.inttegro.com/errors",
+            ];
+          };
+        };
+      },
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "cause",
+          "code",
+          "fix_code",
+          "type",
+          "url",
+        ];
+        readonly "properties": {
+          readonly "cause": {
+            readonly "enum": readonly [
+              "dependency_unavailable",
+            ];
+          };
+          readonly "code": {
+            readonly "enum": readonly [
+              "dashboard_access_launch_unavailable",
+              "dashboard_access_session_unavailable",
+            ];
+          };
+          readonly "fix_code": {
+            readonly "enum": readonly [
+              "retry_with_backoff",
+            ];
+          };
+          readonly "type": {
+            readonly "enum": readonly [
+              "service_unavailable",
+            ];
+          };
+          readonly "url": {
+            readonly "enum": readonly [
+              "https://studio.inttegro.com/errors",
+            ];
+          };
+        };
+      },
     ];
     readonly "required": readonly [
       "type",
@@ -8857,6 +12294,13 @@ export interface SchemaDefinitions {
       "customers_search_invalid",
       "customers_search_response_unsafe",
       "customers_search_unavailable",
+      "dashboard_access_capability_not_delegable",
+      "dashboard_access_experience_invalid",
+      "dashboard_access_launch_unavailable",
+      "dashboard_access_not_authorized",
+      "dashboard_access_session_not_found",
+      "dashboard_access_session_not_launchable",
+      "dashboard_access_session_unavailable",
       "discount_duplicate",
       "draft_mode_order_has_no_invoice",
       "email_message_unsafe",
@@ -11816,6 +15260,110 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "InlineDashboardExperience": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "catalog_version",
+      "surfaces",
+      "entry_point",
+    ];
+    readonly "properties": {
+      readonly "catalog_version": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "v1",
+        ];
+      };
+      readonly "surfaces": {
+        readonly "$ref": "#/components/schemas/InlineDashboardExperienceSurfaces";
+      };
+      readonly "entry_point": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "overview",
+          "transactions",
+          "orders",
+          "payouts",
+          "reports",
+          "requirements",
+        ];
+      };
+    };
+  };
+  readonly "InlineDashboardExperienceSurfaces": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "required": readonly [
+      "requirements",
+    ];
+    readonly "properties": {
+      readonly "overview": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardOverviewSurface";
+          },
+        ];
+      };
+      readonly "transactions": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardTransactionsSurface";
+          },
+        ];
+      };
+      readonly "orders": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardOrdersSurface";
+          },
+        ];
+      };
+      readonly "payouts": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardPayoutsSurface";
+          },
+        ];
+      };
+      readonly "reports": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardReportsSurface";
+          },
+        ];
+      };
+      readonly "requirements": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              true,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardRequirementsSurface";
+          },
+        ];
+      };
+    };
+  };
   readonly "InlineOperatingPolicySelection": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -12163,6 +15711,18 @@ export interface SchemaDefinitions {
         readonly "pattern": "^cu_";
         readonly "minLength": 1;
         readonly "maxLength": 100;
+      };
+    };
+  };
+  readonly "LookupDashboardSessionRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "id",
+    ];
+    readonly "properties": {
+      readonly "id": {
+        readonly "$ref": "#/components/schemas/DashboardSessionID";
       };
     };
   };
@@ -13049,6 +16609,9 @@ export interface SchemaDefinitions {
       readonly "payment_methods": {
         readonly "$ref": "#/components/schemas/OperatingPolicyPaymentMethodsCapabilities";
       };
+      readonly "dashboard_access": {
+        readonly "$ref": "#/components/schemas/OperatingPolicyDashboardAccessCapabilities";
+      };
     };
   };
   readonly "OperatingPolicyCapabilitiesInput": {
@@ -13064,6 +16627,26 @@ export interface SchemaDefinitions {
       };
       readonly "payment_methods": {
         readonly "$ref": "#/components/schemas/OperatingPolicyPaymentMethodsCapabilities";
+      };
+      readonly "dashboard_access": {
+        readonly "$ref": "#/components/schemas/OperatingPolicyDashboardAccessCapabilities";
+      };
+    };
+  };
+  readonly "OperatingPolicyDashboardAccessCapabilities": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "read_capabilities",
+    ];
+    readonly "properties": {
+      readonly "read_capabilities": {
+        readonly "type": "array";
+        readonly "maxItems": 2;
+        readonly "uniqueItems": true;
+        readonly "items": {
+          readonly "$ref": "#/components/schemas/DashboardAccessReadCapability";
+        };
       };
     };
   };
@@ -15938,6 +19521,25 @@ export interface SchemaDefinitions {
     readonly "properties": {
       readonly "page": {
         readonly "$ref": "#/components/schemas/CustomerPage";
+      };
+    };
+  };
+  readonly "PageDashboardSessionsRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "properties": {
+      readonly "size": {
+        readonly "type": "integer";
+        readonly "minimum": 1;
+        readonly "maximum": 100;
+        readonly "default": 20;
+      };
+      readonly "starting_after": {
+        readonly "allOf": readonly [
+          {
+            readonly "$ref": "#/components/schemas/DashboardSessionID";
+          },
+        ];
       };
     };
   };
@@ -22357,6 +25959,187 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "ResolvedDashboardExperience": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "catalog_version",
+      "surfaces",
+      "entry_point",
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/surfaces/overview";
+            readonly "equals": false;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/entry_point";
+                readonly "equals": "requirements";
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "catalog_version": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "v1",
+        ];
+      };
+      readonly "surfaces": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardExperienceSurfaces";
+      };
+      readonly "entry_point": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "overview",
+          "requirements",
+        ];
+      };
+    };
+  };
+  readonly "ResolvedDashboardExperienceSurfaces": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "overview",
+      "transactions",
+      "orders",
+      "payouts",
+      "reports",
+      "requirements",
+    ];
+    readonly "properties": {
+      readonly "overview": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              false,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/ResolvedDashboardOverviewSurface";
+          },
+        ];
+      };
+      readonly "transactions": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          false,
+        ];
+      };
+      readonly "orders": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          false,
+        ];
+      };
+      readonly "payouts": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          false,
+        ];
+      };
+      readonly "reports": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          false,
+        ];
+      };
+      readonly "requirements": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardRequirementsSurface";
+      };
+    };
+  };
+  readonly "ResolvedDashboardOverviewFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "balances",
+      "recent_activity",
+      "requirements",
+    ];
+    readonly "anyOf": readonly [
+      {
+        readonly "properties": {
+          readonly "balances": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
+          readonly "requirements": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "balances": {
+        readonly "type": "boolean";
+      };
+      readonly "recent_activity": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          false,
+        ];
+      };
+      readonly "requirements": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "ResolvedDashboardOverviewSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardOverviewFeatures";
+      };
+    };
+  };
+  readonly "ResolvedDashboardRequirementsFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "status",
+    ];
+    readonly "properties": {
+      readonly "status": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          true,
+        ];
+      };
+    };
+  };
+  readonly "ResolvedDashboardRequirementsSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardRequirementsFeatures";
+      };
+    };
+  };
   readonly "ResourceSearchAmount": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -23044,6 +26827,23 @@ export interface SchemaDefinitions {
         readonly "$ref": "#/components/schemas/ReviewUploadRequestAttemptByOrdinalRequest";
       },
     ];
+  };
+  readonly "RevokeDashboardSessionRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "id",
+    ];
+    readonly "properties": {
+      readonly "id": {
+        readonly "$ref": "#/components/schemas/DashboardSessionID";
+      };
+      readonly "reason": {
+        readonly "type": "string";
+        readonly "minLength": 1;
+        readonly "maxLength": 500;
+      };
+    };
   };
   readonly "RevokeFileLinkRequest": {
     readonly "type": "object";
@@ -27349,6 +31149,279 @@ export interface SchemaConstraintSites {
       },
     ];
   };
+  readonly "CreateDashboardSessionResponse": {
+    readonly "/": readonly [
+      {
+        readonly "ordered": {
+          readonly "paths": readonly [
+            "/dashboard_session/created_at",
+            "/launch/expires_at",
+            "/dashboard_session/expires_at",
+          ];
+        };
+      },
+    ];
+  };
+  readonly "CreateDashboardSessionWithCapabilitiesRequest": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/transactions";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "transactions:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/orders";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "orders:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/payouts";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "payouts:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/reports";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "reports:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/requirements";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/overview/features/balances";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "balances:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/overview/features/recent_activity";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "transactions:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/overview/features/requirements";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/transactions/features/history";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "transactions:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/transactions/features/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "transactions:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/orders/features/history";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "orders:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/orders/features/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "orders:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/payouts/features/history";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "payouts:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/payouts/features/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "payouts:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/reports/features/summary";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "reports:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/experience/surfaces/requirements/features/status";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
   readonly "CreatePurchaseIntentRequest": {
     readonly "/quantity": readonly [
       {
@@ -27425,6 +31498,312 @@ export interface SchemaConstraintSites {
               {
                 readonly "path": "/archived_at";
                 readonly "state": "null-or-absent";
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardOrdersFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardPayoutsFeaturesWithoutReconciliation": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardSession": {
+    readonly "/": readonly [
+      {
+        readonly "ordered": {
+          readonly "paths": readonly [
+            "/created_at",
+            "/ready_at",
+            "/activated_at",
+            "/last_active_at",
+            "/expires_at",
+          ];
+        };
+      },
+      {
+        readonly "lifecycle": {
+          readonly "state": "/status";
+          readonly "created-at": "/created_at";
+          readonly "transitions": readonly [
+            {
+              readonly "from": "created";
+              readonly "to": "ready";
+              readonly "at": "/ready_at";
+            },
+            {
+              readonly "from": "ready";
+              readonly "to": "active";
+              readonly "at": "/activated_at";
+            },
+            {
+              readonly "from": "active";
+              readonly "to": "ended";
+              readonly "at": "/ended_at";
+            },
+            {
+              readonly "from": readonly [
+                "created",
+                "ready",
+                "active",
+              ];
+              readonly "to": "revoked";
+              readonly "at": "/revoked_at";
+            },
+            {
+              readonly "from": readonly [
+                "created",
+                "ready",
+                "active",
+              ];
+              readonly "to": "expired";
+              readonly "at": "/expired_at";
+            },
+          ];
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/status";
+            readonly "equals": "active";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/last_active_at";
+                readonly "state": "non-null";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/activated_at";
+            readonly "state": "non-null";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/last_active_at";
+                readonly "state": "non-null";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/resolved_experience/surfaces/overview/features/balances";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/effective_capabilities";
+                readonly "contains": "balances:read";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/resolved_experience/surfaces/overview/features/requirements";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/effective_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/resolved_experience/surfaces/requirements/features/status";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/access/effective_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardSessionAccess": {
+    readonly "/": readonly [
+      {
+        readonly "set": {
+          readonly "left": "/effective_capabilities";
+          readonly "relation": "subset-of";
+          readonly "right": "/requested_capabilities";
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/effective_capabilities";
+            readonly "state": "present";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/profile";
+            readonly "equals": "finance_viewer";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "balances:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "orders:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "payouts:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "reports:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "transactions:read";
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardSessionExplicitLifetime": {
+    readonly "/": readonly [
+      {
+        readonly "bounded": {
+          readonly "path": "/inactivity_timeout";
+          readonly "maximum": {
+            readonly "path": "/expires_in";
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardSessionPage": {
+    readonly "/": readonly [
+      {
+        readonly "aggregate": {
+          readonly "target": "/count";
+          readonly "operation": "count";
+          readonly "source": "/dashboard_sessions/*";
+        };
+      },
+      {
+        readonly "bounded": {
+          readonly "path": "/count";
+          readonly "maximum": {
+            readonly "path": "/size";
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/count";
+            readonly "equals": 0;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/has_more";
+                readonly "equals": false;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardTransactionsFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
               },
             ];
           };
@@ -29985,6 +34364,26 @@ export interface SchemaConstraintSites {
           readonly "target": "/size";
           readonly "operation": "count";
           readonly "source": "/refunds/*";
+        };
+      },
+    ];
+  };
+  readonly "ResolvedDashboardExperience": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/surfaces/overview";
+            readonly "equals": false;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/entry_point";
+                readonly "equals": "requirements";
+              },
+            ];
+          };
         };
       },
     ];
@@ -45766,6 +50165,407 @@ export interface OperationDefinitions {
       };
     };
   };
+  readonly "createDashboardSession": {
+    readonly "method": "POST";
+    readonly "path": "/dashboard_sessions/create";
+    readonly "tags": readonly [
+      "Dashboard access",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": true;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
+        readonly "name": "Idempotency-Key";
+        readonly "in": "header";
+        readonly "required": true;
+        readonly "schema": {
+          readonly "$ref": "#/components/schemas/IdempotencyKeyValue";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/CreateDashboardSessionRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Cache-Control": {
+            readonly "schema": {
+              readonly "type": "string";
+              readonly "enum": readonly [
+                "no-store",
+              ];
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/CreateDashboardSessionResponse";
+            };
+            readonly "relation": {
+              readonly "bindings": readonly [
+                {
+                  readonly "from": "/principal/external_id";
+                  readonly "to": "/dashboard_session/principal/external_id";
+                },
+                {
+                  readonly "from": {
+                    readonly "header": "Inttegro-App-ID";
+                  };
+                  readonly "to": "/dashboard_session/subject_app_id";
+                },
+                {
+                  readonly "from": "/experience/catalog_version";
+                  readonly "to": "/dashboard_session/experience_catalog_version";
+                },
+                {
+                  readonly "from": "/access/profile";
+                  readonly "to": "/dashboard_session/access/profile";
+                },
+                {
+                  readonly "from": "/lifetime/inactivity_timeout";
+                  readonly "to": "/dashboard_session/inactivity_timeout";
+                  readonly "default": 900;
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessCreateRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/DashboardAccessAuthorizationErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "409": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessIdempotencyInProgressErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "422": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessIdempotencyConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Retry-After": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/DashboardAccessSessionUnavailableErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+    };
+  };
+  readonly "createDashboardSessionLaunch": {
+    readonly "method": "POST";
+    readonly "path": "/dashboard_sessions/create_launch";
+    readonly "tags": readonly [
+      "Dashboard access",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": true;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
+        readonly "name": "Idempotency-Key";
+        readonly "in": "header";
+        readonly "required": true;
+        readonly "schema": {
+          readonly "$ref": "#/components/schemas/IdempotencyKeyValue";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/CreateDashboardSessionLaunchRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Cache-Control": {
+            readonly "schema": {
+              readonly "type": "string";
+              readonly "enum": readonly [
+                "no-store",
+              ];
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardSessionLaunchResponse";
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessMutationRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/DashboardAccessAuthorizationErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "404": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessSessionNotFoundErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "409": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessLaunchConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "422": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessIdempotencyConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Retry-After": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/DashboardAccessLaunchUnavailableErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+    };
+  };
   readonly "createFile": {
     readonly "method": "POST";
     readonly "path": "/files/create";
@@ -48721,6 +53521,10 @@ export interface OperationDefinitions {
                 {
                   readonly "from": "/capabilities/payment_methods";
                   readonly "to": "/operating_policy/capabilities/payment_methods";
+                },
+                {
+                  readonly "from": "/capabilities/dashboard_access/read_capabilities";
+                  readonly "to": "/operating_policy/capabilities/dashboard_access/read_capabilities";
                 },
                 {
                   readonly "from": "/capabilities/payouts/enabled";
@@ -71118,6 +75922,167 @@ export interface OperationDefinitions {
       };
     };
   };
+  readonly "lookupDashboardSession": {
+    readonly "method": "POST";
+    readonly "path": "/dashboard_sessions/lookup";
+    readonly "tags": readonly [
+      "Dashboard access",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": true;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/LookupDashboardSessionRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardSessionResponse";
+            };
+            readonly "relation": {
+              readonly "bindings": readonly [
+                {
+                  readonly "from": "/id";
+                  readonly "to": "/dashboard_session/id";
+                },
+                {
+                  readonly "from": {
+                    readonly "header": "Inttegro-App-ID";
+                  };
+                  readonly "to": "/dashboard_session/subject_app_id";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/DashboardAccessAuthorizationErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "404": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessSessionNotFoundErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Retry-After": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/DashboardAccessReadUnavailableErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+    };
+  };
   readonly "lookupFile": {
     readonly "method": "POST";
     readonly "path": "/files/lookup";
@@ -84199,6 +89164,146 @@ export interface OperationDefinitions {
           readonly "application/json": {
             readonly "schema": {
               readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
+    };
+  };
+  readonly "pageDashboardSessions": {
+    readonly "method": "POST";
+    readonly "path": "/dashboard_sessions/page";
+    readonly "tags": readonly [
+      "Dashboard access",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": true;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/PageDashboardSessionsRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardSessionPageResponse";
+            };
+            readonly "relation": {
+              readonly "bindings": readonly [
+                {
+                  readonly "from": "/size";
+                  readonly "to": "/page/size";
+                  readonly "default": 20;
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/DashboardAccessAuthorizationErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Retry-After": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/DashboardAccessReadUnavailableErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+                },
+              ];
             };
           };
         };
@@ -100167,6 +105272,207 @@ export interface OperationDefinitions {
       };
     };
   };
+  readonly "revokeDashboardSession": {
+    readonly "method": "POST";
+    readonly "path": "/dashboard_sessions/revoke";
+    readonly "tags": readonly [
+      "Dashboard access",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": true;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
+        readonly "name": "Idempotency-Key";
+        readonly "in": "header";
+        readonly "required": true;
+        readonly "schema": {
+          readonly "$ref": "#/components/schemas/IdempotencyKeyValue";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/RevokeDashboardSessionRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardSessionResponse";
+            };
+            readonly "relation": {
+              readonly "bindings": readonly [
+                {
+                  readonly "from": "/id";
+                  readonly "to": "/dashboard_session/id";
+                },
+                {
+                  readonly "from": {
+                    readonly "header": "Inttegro-App-ID";
+                  };
+                  readonly "to": "/dashboard_session/subject_app_id";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessMutationRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/DashboardAccessAuthorizationErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "404": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessSessionNotFoundErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "409": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessIdempotencyInProgressErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "422": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessIdempotencyConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Retry-After": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/DashboardAccessSessionUnavailableErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+    };
+  };
   readonly "revokeFileLink": {
     readonly "method": "POST";
     readonly "path": "/file_links/revoke";
@@ -115771,6 +121077,10 @@ export interface OperationDefinitions {
                   readonly "to": "/operating_policy/capabilities/payment_methods";
                 },
                 {
+                  readonly "from": "/capabilities/dashboard_access/read_capabilities";
+                  readonly "to": "/operating_policy/capabilities/dashboard_access/read_capabilities";
+                },
+                {
                   readonly "from": "/capabilities/payouts/enabled";
                   readonly "to": "/operating_policy/capabilities/payouts/enabled";
                 },
@@ -121796,6 +127106,35 @@ export type RequestBody<
     : never
   : never;
 
+type ParameterValues<Parameters, Location extends string> = Parameters extends readonly unknown[]
+  ? {
+      readonly [Parameter in Parameters[number] as Parameter extends {
+        readonly in: Location;
+        readonly name: infer Name extends PropertyKey;
+      }
+        ? Name
+        : never]: Parameter extends { readonly schema: infer Node }
+        ? InferSchema<Node, SchemaDefinitions>
+        : never;
+    }
+  : Record<string, never>;
+
+export type RequestParameters<Id extends OperationId> = OperationDefinitions[Id] extends {
+  readonly parameters: infer Parameters;
+}
+  ? {
+      readonly path: ParameterValues<Parameters, "path">;
+      readonly query: ParameterValues<Parameters, "query">;
+      readonly header: ParameterValues<Parameters, "header">;
+      readonly cookie: ParameterValues<Parameters, "cookie">;
+    }
+  : never;
+
+export type RequestValues<
+  Id extends OperationId,
+  ContentType extends string,
+> = RelationRequestValues<RequestBody<Id, ContentType>, RequestParameters<Id>>;
+
 export type ResponseBody<
   Id extends OperationId,
   Status extends string,
@@ -122371,6 +127710,195 @@ export interface OperationExamples {
           readonly "fix_code": "repeat_same_request";
           readonly "type": "transient_error";
           readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "createDashboardSession": {
+    readonly "request": {
+      readonly "finance_viewer": {
+        readonly "principal": {
+          readonly "external_id": "user_48291";
+          readonly "display_name": "Ama Mensah";
+          readonly "email_address": "ama@example.test";
+        };
+        readonly "access": {
+          readonly "profile": "finance_viewer";
+        };
+        readonly "experience": {
+          readonly "catalog_version": "v1";
+          readonly "surfaces": {
+            readonly "overview": {
+              readonly "features": {
+                readonly "balances": true;
+                readonly "recent_activity": false;
+                readonly "requirements": true;
+              };
+            };
+            readonly "requirements": true;
+          };
+          readonly "entry_point": "overview";
+        };
+        readonly "lifetime": {
+          readonly "expires_in": 14400;
+          readonly "inactivity_timeout": 900;
+        };
+      };
+      readonly "inline_read_only": {
+        readonly "principal": {
+          readonly "external_id": "support_user_17";
+        };
+        readonly "access": {
+          readonly "capabilities": readonly [
+            "balances:read",
+            "platform:view_requirements",
+          ];
+        };
+        readonly "experience": {
+          readonly "catalog_version": "v1";
+          readonly "surfaces": {
+            readonly "overview": {
+              readonly "features": {
+                readonly "balances": true;
+              };
+            };
+            readonly "requirements": {
+              readonly "features": {
+                readonly "status": true;
+              };
+            };
+          };
+          readonly "entry_point": "overview";
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "ready": {
+          readonly "dashboard_session": {
+            readonly "id": "das_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "issuer_app_id": "app_parentexample1";
+            readonly "subject_app_id": "app_childexample1";
+            readonly "principal": {
+              readonly "id": "dap_01jz8w9h6mbx7vf4d3t2q1p0nr";
+              readonly "external_id": "user_48291";
+              readonly "display_name": "Ama Mensah";
+              readonly "email_address": "ama@example.test";
+            };
+            readonly "status": "ready";
+            readonly "access": {
+              readonly "profile": "finance_viewer";
+              readonly "requested_capabilities": readonly [
+                "balances:read",
+                "orders:read",
+                "payouts:read",
+                "platform:view_requirements",
+                "reports:read",
+                "transactions:read",
+              ];
+              readonly "effective_capabilities": readonly [
+                "balances:read",
+                "platform:view_requirements",
+              ];
+            };
+            readonly "experience_catalog_version": "v1";
+            readonly "resolved_experience": {
+              readonly "catalog_version": "v1";
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": true;
+                    readonly "recent_activity": false;
+                    readonly "requirements": true;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "reports": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": true;
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "created_at": "2026-12-12T10:00:00Z";
+            readonly "ready_at": "2026-12-12T10:00:00Z";
+            readonly "expires_at": "2026-12-12T14:00:00Z";
+            readonly "inactivity_timeout": 900;
+          };
+          readonly "launch": {
+            readonly "url": "https://inttegro.com/access#uC8Jw4w9sD0G5mQ2Yf6aN7xR3kP1eV9t";
+            readonly "expires_at": "2026-12-12T10:05:00Z";
+            readonly "single_use": true;
+          };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "createDashboardSessionLaunch": {
+    readonly "responses": {
+      readonly "200": {
+        readonly "launch": {
+          readonly "launch": {
+            readonly "url": "https://inttegro.com/access#eB6nQ2zP7tK4wV9sD1mR8xC5jH0aF3uL";
+            readonly "expires_at": "2026-12-12T10:35:00Z";
+            readonly "single_use": true;
+          };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
         };
       };
     };
@@ -123495,6 +129023,90 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "lookupDashboardSession": {
+    readonly "responses": {
+      readonly "200": {
+        readonly "active": {
+          readonly "dashboard_session": {
+            readonly "id": "das_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "issuer_app_id": "app_parentexample1";
+            readonly "subject_app_id": "app_childexample1";
+            readonly "principal": {
+              readonly "id": "dap_01jz8w9h6mbx7vf4d3t2q1p0nr";
+              readonly "external_id": "user_48291";
+              readonly "display_name": "Ama Mensah";
+            };
+            readonly "status": "active";
+            readonly "access": {
+              readonly "requested_capabilities": readonly [
+                "balances:read",
+                "platform:view_requirements",
+              ];
+              readonly "effective_capabilities": readonly [
+                "balances:read",
+                "platform:view_requirements",
+              ];
+            };
+            readonly "experience_catalog_version": "v1";
+            readonly "resolved_experience": {
+              readonly "catalog_version": "v1";
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": true;
+                    readonly "recent_activity": false;
+                    readonly "requirements": true;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "reports": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": true;
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "created_at": "2026-12-12T10:00:00Z";
+            readonly "ready_at": "2026-12-12T10:00:00Z";
+            readonly "activated_at": "2026-12-12T10:01:00Z";
+            readonly "last_active_at": "2026-12-12T10:12:00Z";
+            readonly "expires_at": "2026-12-12T14:00:00Z";
+            readonly "inactivity_timeout": 900;
+          };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
   readonly "lookupFile": {
     readonly "responses": {
       readonly "403": {
@@ -123983,6 +129595,94 @@ export interface OperationExamples {
           readonly "fix_code": "repeat_same_request";
           readonly "type": "transient_error";
           readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "pageDashboardSessions": {
+    readonly "responses": {
+      readonly "200": {
+        readonly "mixed_states": {
+          readonly "page": {
+            readonly "size": 20;
+            readonly "count": 1;
+            readonly "has_more": false;
+            readonly "dashboard_sessions": readonly [
+              {
+                readonly "id": "das_01jz8w9h6mbx7vf4d3t2q1p0nr";
+                readonly "issuer_app_id": "app_parentexample1";
+                readonly "subject_app_id": "app_childexample1";
+                readonly "principal": {
+                  readonly "id": "dap_01jz8w9h6mbx7vf4d3t2q1p0nr";
+                  readonly "external_id": "user_48291";
+                };
+                readonly "status": "ready";
+                readonly "access": {
+                  readonly "requested_capabilities": readonly [
+                    "balances:read",
+                    "platform:view_requirements",
+                  ];
+                  readonly "effective_capabilities": readonly [
+                    "balances:read",
+                    "platform:view_requirements",
+                  ];
+                };
+                readonly "experience_catalog_version": "v1";
+                readonly "resolved_experience": {
+                  readonly "catalog_version": "v1";
+                  readonly "surfaces": {
+                    readonly "overview": {
+                      readonly "features": {
+                        readonly "balances": true;
+                        readonly "recent_activity": false;
+                        readonly "requirements": true;
+                      };
+                    };
+                    readonly "transactions": false;
+                    readonly "orders": false;
+                    readonly "payouts": false;
+                    readonly "reports": false;
+                    readonly "requirements": {
+                      readonly "features": {
+                        readonly "status": true;
+                      };
+                    };
+                  };
+                  readonly "entry_point": "overview";
+                };
+                readonly "created_at": "2026-12-12T10:00:00Z";
+                readonly "ready_at": "2026-12-12T10:00:00Z";
+                readonly "expires_at": "2026-12-12T14:00:00Z";
+                readonly "inactivity_timeout": 900;
+              },
+            ];
+          };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
         };
       };
     };
@@ -124527,6 +130227,88 @@ export interface OperationExamples {
           readonly "fix_code": "repeat_same_request";
           readonly "type": "transient_error";
           readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "revokeDashboardSession": {
+    readonly "responses": {
+      readonly "200": {
+        readonly "revoked": {
+          readonly "dashboard_session": {
+            readonly "id": "das_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "issuer_app_id": "app_parentexample1";
+            readonly "subject_app_id": "app_childexample1";
+            readonly "principal": {
+              readonly "id": "dap_01jz8w9h6mbx7vf4d3t2q1p0nr";
+              readonly "external_id": "user_48291";
+            };
+            readonly "status": "revoked";
+            readonly "access": {
+              readonly "requested_capabilities": readonly [
+                "balances:read",
+                "platform:view_requirements",
+              ];
+              readonly "effective_capabilities": readonly [
+                "balances:read",
+                "platform:view_requirements",
+              ];
+            };
+            readonly "experience_catalog_version": "v1";
+            readonly "resolved_experience": {
+              readonly "catalog_version": "v1";
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": true;
+                    readonly "recent_activity": false;
+                    readonly "requirements": true;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "reports": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": true;
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "created_at": "2026-12-12T10:00:00Z";
+            readonly "ready_at": "2026-12-12T10:00:00Z";
+            readonly "revoked_at": "2026-12-12T10:20:00Z";
+            readonly "expires_at": "2026-12-12T14:00:00Z";
+            readonly "inactivity_timeout": 900;
+          };
+        };
+      };
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
         };
       };
     };
@@ -125794,1454 +131576,1587 @@ type _ConstraintProof056 = Assert<
   ConstraintsWellFormed<Schema<"ChimeTransmission">, readonly [SchemaConstraintSites["ChimeTransmission"]["/"][5]]>
 >;
 type _ConstraintProof057 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"CreatePurchaseIntentRequest">, "/quantity">, readonly [SchemaConstraintSites["CreatePurchaseIntentRequest"]["/quantity"][0]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionResponse">, readonly [SchemaConstraintSites["CreateDashboardSessionResponse"]["/"][0]]>
 >;
 type _ConstraintProof058 = Assert<
-  ConstraintsWellFormed<Schema<"CustomerPage">, readonly [SchemaConstraintSites["CustomerPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][0]]>
 >;
 type _ConstraintProof059 = Assert<
-  ConstraintsWellFormed<Schema<"CustomerSelectedAmount">, readonly [SchemaConstraintSites["CustomerSelectedAmount"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][1]]>
 >;
 type _ConstraintProof060 = Assert<
-  ConstraintsWellFormed<Schema<"CustomerSelectedAmountParams">, readonly [SchemaConstraintSites["CustomerSelectedAmountParams"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][2]]>
 >;
 type _ConstraintProof061 = Assert<
-  ConstraintsWellFormed<Schema<"CustomerSelectedCatalogPriceFields">, readonly [SchemaConstraintSites["CustomerSelectedCatalogPriceFields"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][3]]>
 >;
 type _ConstraintProof062 = Assert<
-  ConstraintsWellFormed<Schema<"CustomerSelectedCatalogPriceFields">, readonly [SchemaConstraintSites["CustomerSelectedCatalogPriceFields"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][4]]>
 >;
 type _ConstraintProof063 = Assert<
-  ConstraintsWellFormed<Schema<"CustomerSelectedCatalogPriceFields">, readonly [SchemaConstraintSites["CustomerSelectedCatalogPriceFields"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][5]]>
 >;
 type _ConstraintProof064 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkAccess">, readonly [SchemaConstraintSites["FileLinkAccess"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][6]]>
 >;
 type _ConstraintProof065 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][7]]>
 >;
 type _ConstraintProof066 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][8]]>
 >;
 type _ConstraintProof067 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][9]]>
 >;
 type _ConstraintProof068 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][10]]>
 >;
 type _ConstraintProof069 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][11]]>
 >;
 type _ConstraintProof070 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][12]]>
 >;
 type _ConstraintProof071 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][13]]>
 >;
 type _ConstraintProof072 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkPage">, readonly [SchemaConstraintSites["FileLinkPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][14]]>
 >;
 type _ConstraintProof073 = Assert<
-  ConstraintsWellFormed<Schema<"FilePage">, readonly [SchemaConstraintSites["FilePage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][15]]>
 >;
 type _ConstraintProof074 = Assert<
-  ConstraintsWellFormed<Schema<"FinancialAccountPage">, readonly [SchemaConstraintSites["FinancialAccountPage"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"CreatePurchaseIntentRequest">, "/quantity">, readonly [SchemaConstraintSites["CreatePurchaseIntentRequest"]["/quantity"][0]]>
 >;
 type _ConstraintProof075 = Assert<
-  ConstraintsWellFormed<Schema<"FinancialAccountVerification">, readonly [SchemaConstraintSites["FinancialAccountVerification"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"CustomerPage">, readonly [SchemaConstraintSites["CustomerPage"]["/"][0]]>
 >;
 type _ConstraintProof076 = Assert<
-  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"CustomerSelectedAmount">, readonly [SchemaConstraintSites["CustomerSelectedAmount"]["/"][0]]>
 >;
 type _ConstraintProof077 = Assert<
-  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"CustomerSelectedAmountParams">, readonly [SchemaConstraintSites["CustomerSelectedAmountParams"]["/"][0]]>
 >;
 type _ConstraintProof078 = Assert<
-  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"CustomerSelectedCatalogPriceFields">, readonly [SchemaConstraintSites["CustomerSelectedCatalogPriceFields"]["/"][0]]>
 >;
 type _ConstraintProof079 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"CustomerSelectedCatalogPriceFields">, readonly [SchemaConstraintSites["CustomerSelectedCatalogPriceFields"]["/"][1]]>
 >;
 type _ConstraintProof080 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"CustomerSelectedCatalogPriceFields">, readonly [SchemaConstraintSites["CustomerSelectedCatalogPriceFields"]["/"][2]]>
 >;
 type _ConstraintProof081 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"DashboardOrdersFeatures">, readonly [SchemaConstraintSites["DashboardOrdersFeatures"]["/"][0]]>
 >;
 type _ConstraintProof082 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"DashboardPayoutsFeaturesWithoutReconciliation">, readonly [SchemaConstraintSites["DashboardPayoutsFeaturesWithoutReconciliation"]["/"][0]]>
 >;
 type _ConstraintProof083 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplatesPage">, readonly [SchemaConstraintSites["MessageTemplatesPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][0]]>
 >;
 type _ConstraintProof084 = Assert<
-  ConstraintsWellFormed<Schema<"OperatingPolicy">, readonly [SchemaConstraintSites["OperatingPolicy"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][1]]>
 >;
 type _ConstraintProof085 = Assert<
-  ConstraintsWellFormed<Schema<"OperatingPolicy">, readonly [SchemaConstraintSites["OperatingPolicy"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][2]]>
 >;
 type _ConstraintProof086 = Assert<
-  ConstraintsWellFormed<Schema<"OperatingPolicyVersionsPage">, readonly [SchemaConstraintSites["OperatingPolicyVersionsPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][3]]>
 >;
 type _ConstraintProof087 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][4]]>
 >;
 type _ConstraintProof088 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][5]]>
 >;
 type _ConstraintProof089 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][6]]>
 >;
 type _ConstraintProof090 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionAccess">, readonly [SchemaConstraintSites["DashboardSessionAccess"]["/"][0]]>
 >;
 type _ConstraintProof091 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionAccess">, readonly [SchemaConstraintSites["DashboardSessionAccess"]["/"][1]]>
 >;
 type _ConstraintProof092 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionAccess">, readonly [SchemaConstraintSites["DashboardSessionAccess"]["/"][2]]>
 >;
 type _ConstraintProof093 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionExplicitLifetime">, readonly [SchemaConstraintSites["DashboardSessionExplicitLifetime"]["/"][0]]>
 >;
 type _ConstraintProof094 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][0]]>
 >;
 type _ConstraintProof095 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][1]]>
 >;
 type _ConstraintProof096 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][2]]>
 >;
 type _ConstraintProof097 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"DashboardTransactionsFeatures">, readonly [SchemaConstraintSites["DashboardTransactionsFeatures"]["/"][0]]>
 >;
 type _ConstraintProof098 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][11]]>
+  ConstraintsWellFormed<Schema<"FileLinkAccess">, readonly [SchemaConstraintSites["FileLinkAccess"]["/"][0]]>
 >;
 type _ConstraintProof099 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][0]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][0]]>
 >;
 type _ConstraintProof100 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][1]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][1]]>
 >;
 type _ConstraintProof101 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][2]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][2]]>
 >;
 type _ConstraintProof102 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][3]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][3]]>
 >;
 type _ConstraintProof103 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][4]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][4]]>
 >;
 type _ConstraintProof104 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][5]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][5]]>
 >;
 type _ConstraintProof105 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][6]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][6]]>
 >;
 type _ConstraintProof106 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][7]]>
+  ConstraintsWellFormed<Schema<"FileLinkPage">, readonly [SchemaConstraintSites["FileLinkPage"]["/"][0]]>
 >;
 type _ConstraintProof107 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][8]]>
+  ConstraintsWellFormed<Schema<"FilePage">, readonly [SchemaConstraintSites["FilePage"]["/"][0]]>
 >;
 type _ConstraintProof108 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][9]]>
+  ConstraintsWellFormed<Schema<"FinancialAccountPage">, readonly [SchemaConstraintSites["FinancialAccountPage"]["/"][0]]>
 >;
 type _ConstraintProof109 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][10]]>
+  ConstraintsWellFormed<Schema<"FinancialAccountVerification">, readonly [SchemaConstraintSites["FinancialAccountVerification"]["/"][0]]>
 >;
 type _ConstraintProof110 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][11]]>
+  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][0]]>
 >;
 type _ConstraintProof111 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][12]]>
+  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][1]]>
 >;
 type _ConstraintProof112 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][13]]>
+  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][2]]>
 >;
 type _ConstraintProof113 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][0]]>
+  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][0]]>
 >;
 type _ConstraintProof114 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][1]]>
+  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][1]]>
 >;
 type _ConstraintProof115 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][2]]>
+  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][2]]>
 >;
 type _ConstraintProof116 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentDelivery">, readonly [SchemaConstraintSites["OrderDocumentDelivery"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][3]]>
 >;
 type _ConstraintProof117 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentDelivery">, readonly [SchemaConstraintSites["OrderDocumentDelivery"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"MessageTemplatesPage">, readonly [SchemaConstraintSites["MessageTemplatesPage"]["/"][0]]>
 >;
 type _ConstraintProof118 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"OperatingPolicy">, readonly [SchemaConstraintSites["OperatingPolicy"]["/"][0]]>
 >;
 type _ConstraintProof119 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"OperatingPolicy">, readonly [SchemaConstraintSites["OperatingPolicy"]["/"][1]]>
 >;
 type _ConstraintProof120 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"OperatingPolicyVersionsPage">, readonly [SchemaConstraintSites["OperatingPolicyVersionsPage"]["/"][0]]>
 >;
 type _ConstraintProof121 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][0]]>
 >;
 type _ConstraintProof122 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][1]]>
 >;
 type _ConstraintProof123 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][2]]>
 >;
 type _ConstraintProof124 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][3]]>
 >;
 type _ConstraintProof125 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][4]]>
 >;
 type _ConstraintProof126 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][5]]>
 >;
 type _ConstraintProof127 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][6]]>
 >;
 type _ConstraintProof128 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][7]]>
 >;
 type _ConstraintProof129 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][8]]>
 >;
 type _ConstraintProof130 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][9]]>
 >;
 type _ConstraintProof131 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][10]]>
 >;
 type _ConstraintProof132 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][11]]>
 >;
 type _ConstraintProof133 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][0]]>
 >;
 type _ConstraintProof134 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][3]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][1]]>
 >;
 type _ConstraintProof135 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][4]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][2]]>
 >;
 type _ConstraintProof136 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][5]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][3]]>
 >;
 type _ConstraintProof137 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][6]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][4]]>
 >;
 type _ConstraintProof138 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][7]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][5]]>
 >;
 type _ConstraintProof139 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][8]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][6]]>
 >;
 type _ConstraintProof140 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][9]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][7]]>
 >;
 type _ConstraintProof141 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PageChimesResponse">, "/page">, readonly [SchemaConstraintSites["PageChimesResponse"]["/page"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][8]]>
 >;
 type _ConstraintProof142 = Assert<
-  ConstraintsWellFormed<Schema<"PageFilesRequest">, readonly [SchemaConstraintSites["PageFilesRequest"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][9]]>
 >;
 type _ConstraintProof143 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PageOrdersResponse">, "/page">, readonly [SchemaConstraintSites["PageOrdersResponse"]["/page"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][10]]>
 >;
 type _ConstraintProof144 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PageProductsResponse">, "/page">, readonly [SchemaConstraintSites["PageProductsResponse"]["/page"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][11]]>
 >;
 type _ConstraintProof145 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PagePurchaseIntentsResponse">, "/page">, readonly [SchemaConstraintSites["PagePurchaseIntentsResponse"]["/page"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][12]]>
 >;
 type _ConstraintProof146 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][13]]>
 >;
 type _ConstraintProof147 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][1]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][0]]>
 >;
 type _ConstraintProof148 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][1]]>
 >;
 type _ConstraintProof149 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][3]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][2]]>
 >;
 type _ConstraintProof150 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentDelivery">, readonly [SchemaConstraintSites["OrderDocumentDelivery"]["/"][0]]>
 >;
 type _ConstraintProof151 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentDelivery">, readonly [SchemaConstraintSites["OrderDocumentDelivery"]["/"][1]]>
 >;
 type _ConstraintProof152 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][0]]>
 >;
 type _ConstraintProof153 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][1]]>
 >;
 type _ConstraintProof154 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][2]]>
 >;
 type _ConstraintProof155 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][0]]>
 >;
 type _ConstraintProof156 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][1]]>
 >;
 type _ConstraintProof157 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][2]]>
 >;
 type _ConstraintProof158 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][0]]>
 >;
 type _ConstraintProof159 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][1]]>
 >;
 type _ConstraintProof160 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][2]]>
 >;
 type _ConstraintProof161 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][3]]>
 >;
 type _ConstraintProof162 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][11]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][4]]>
 >;
 type _ConstraintProof163 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][12]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][5]]>
 >;
 type _ConstraintProof164 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][13]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][6]]>
 >;
 type _ConstraintProof165 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][14]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][0]]>
 >;
 type _ConstraintProof166 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodObject">, "/mobile_money">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/mobile_money"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][1]]>
 >;
 type _ConstraintProof167 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodPageResponse">, "/page">, readonly [SchemaConstraintSites["PaymentMethodPageResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][2]]>
 >;
 type _ConstraintProof168 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][3]]>
 >;
 type _ConstraintProof169 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][4]]>
 >;
 type _ConstraintProof170 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][5]]>
 >;
 type _ConstraintProof171 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][6]]>
 >;
 type _ConstraintProof172 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][7]]>
 >;
 type _ConstraintProof173 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][8]]>
 >;
 type _ConstraintProof174 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][9]]>
 >;
 type _ConstraintProof175 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][7]]>
+  ConstraintsWellFormed<PathValue<Schema<"PageChimesResponse">, "/page">, readonly [SchemaConstraintSites["PageChimesResponse"]["/page"][0]]>
 >;
 type _ConstraintProof176 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"PageFilesRequest">, readonly [SchemaConstraintSites["PageFilesRequest"]["/"][0]]>
 >;
 type _ConstraintProof177 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][9]]>
+  ConstraintsWellFormed<PathValue<Schema<"PageOrdersResponse">, "/page">, readonly [SchemaConstraintSites["PageOrdersResponse"]["/page"][0]]>
 >;
 type _ConstraintProof178 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][10]]>
+  ConstraintsWellFormed<PathValue<Schema<"PageProductsResponse">, "/page">, readonly [SchemaConstraintSites["PageProductsResponse"]["/page"][0]]>
 >;
 type _ConstraintProof179 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][11]]>
+  ConstraintsWellFormed<PathValue<Schema<"PagePurchaseIntentsResponse">, "/page">, readonly [SchemaConstraintSites["PagePurchaseIntentsResponse"]["/page"][0]]>
 >;
 type _ConstraintProof180 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][12]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][0]]>
 >;
 type _ConstraintProof181 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][13]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][1]]>
 >;
 type _ConstraintProof182 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutAmountLimits">, readonly [SchemaConstraintSites["PayoutAmountLimits"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][2]]>
 >;
 type _ConstraintProof183 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutAmountLimitsInput">, readonly [SchemaConstraintSites["PayoutAmountLimitsInput"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][3]]>
 >;
 type _ConstraintProof184 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][4]]>
 >;
 type _ConstraintProof185 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][0]]>
 >;
 type _ConstraintProof186 = Assert<
-  ConstraintsWellFormed<Schema<"PolicyAmountRange">, readonly [SchemaConstraintSites["PolicyAmountRange"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][1]]>
 >;
 type _ConstraintProof187 = Assert<
-  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][2]]>
 >;
 type _ConstraintProof188 = Assert<
-  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][3]]>
 >;
 type _ConstraintProof189 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PricePageResponse">, "/page">, readonly [SchemaConstraintSites["PricePageResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][4]]>
 >;
 type _ConstraintProof190 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][5]]>
 >;
 type _ConstraintProof191 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][6]]>
 >;
 type _ConstraintProof192 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][7]]>
 >;
 type _ConstraintProof193 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][8]]>
 >;
 type _ConstraintProof194 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][9]]>
 >;
 type _ConstraintProof195 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][10]]>
 >;
 type _ConstraintProof196 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][11]]>
 >;
 type _ConstraintProof197 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][12]]>
 >;
 type _ConstraintProof198 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][13]]>
 >;
 type _ConstraintProof199 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][14]]>
 >;
 type _ConstraintProof200 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][7]]>
+  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodObject">, "/mobile_money">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/mobile_money"][0]]>
 >;
 type _ConstraintProof201 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][8]]>
+  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodPageResponse">, "/page">, readonly [SchemaConstraintSites["PaymentMethodPageResponse"]["/page"][0]]>
 >;
 type _ConstraintProof202 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][0]]>
 >;
 type _ConstraintProof203 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][1]]>
 >;
 type _ConstraintProof204 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PurchaseIntent">, "/quantity">, readonly [SchemaConstraintSites["PurchaseIntent"]["/quantity"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][2]]>
 >;
 type _ConstraintProof205 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][3]]>
 >;
 type _ConstraintProof206 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][4]]>
 >;
 type _ConstraintProof207 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][5]]>
 >;
 type _ConstraintProof208 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][6]]>
 >;
 type _ConstraintProof209 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][7]]>
 >;
 type _ConstraintProof210 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][8]]>
 >;
 type _ConstraintProof211 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][9]]>
 >;
 type _ConstraintProof212 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][10]]>
 >;
 type _ConstraintProof213 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][11]]>
 >;
 type _ConstraintProof214 = Assert<
-  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][12]]>
 >;
 type _ConstraintProof215 = Assert<
-  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][13]]>
 >;
 type _ConstraintProof216 = Assert<
-  ConstraintsWellFormed<Schema<"RefundPage">, readonly [SchemaConstraintSites["RefundPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PayoutAmountLimits">, readonly [SchemaConstraintSites["PayoutAmountLimits"]["/"][0]]>
 >;
 type _ConstraintProof217 = Assert<
-  ConstraintsWellFormed<Schema<"ResourceSearchPage">, readonly [SchemaConstraintSites["ResourceSearchPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PayoutAmountLimitsInput">, readonly [SchemaConstraintSites["PayoutAmountLimitsInput"]["/"][0]]>
 >;
 type _ConstraintProof218 = Assert<
-  ConstraintsWellFormed<Schema<"ResourceSearchSort">, readonly [SchemaConstraintSites["ResourceSearchSort"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][0]]>
 >;
 type _ConstraintProof219 = Assert<
-  ConstraintsWellFormed<Schema<"ScheduleCreationDetail">, readonly [SchemaConstraintSites["ScheduleCreationDetail"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][1]]>
 >;
 type _ConstraintProof220 = Assert<
-  ConstraintsWellFormed<Schema<"ScheduleDetail">, readonly [SchemaConstraintSites["ScheduleDetail"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PolicyAmountRange">, readonly [SchemaConstraintSites["PolicyAmountRange"]["/"][0]]>
 >;
 type _ConstraintProof221 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][0]]>
 >;
 type _ConstraintProof222 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][1]]>
 >;
 type _ConstraintProof223 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"PricePageResponse">, "/page">, readonly [SchemaConstraintSites["PricePageResponse"]["/page"][0]]>
 >;
 type _ConstraintProof224 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][0]]>
 >;
 type _ConstraintProof225 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][1]]>
 >;
 type _ConstraintProof226 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][2]]>
 >;
 type _ConstraintProof227 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][0]]>
 >;
 type _ConstraintProof228 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][1]]>
 >;
 type _ConstraintProof229 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][2]]>
 >;
 type _ConstraintProof230 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyUsagePage">, readonly [SchemaConstraintSites["SecretKeyUsagePage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][3]]>
 >;
 type _ConstraintProof231 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"UpdatePurchaseIntentRequestFields">, "/quantity">, readonly [SchemaConstraintSites["UpdatePurchaseIntentRequestFields"]["/quantity"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][4]]>
 >;
 type _ConstraintProof232 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][5]]>
 >;
 type _ConstraintProof233 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][6]]>
 >;
 type _ConstraintProof234 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempts">, readonly [SchemaConstraintSites["UploadRequestAttempts"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][7]]>
 >;
 type _ConstraintProof235 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestConstraints">, readonly [SchemaConstraintSites["UploadRequestConstraints"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][8]]>
 >;
 type _ConstraintProof236 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][9]]>
 >;
 type _ConstraintProof237 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][10]]>
 >;
 type _ConstraintProof238 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"PurchaseIntent">, "/quantity">, readonly [SchemaConstraintSites["PurchaseIntent"]["/quantity"][0]]>
 >;
 type _ConstraintProof239 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][0]]>
 >;
 type _ConstraintProof240 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][1]]>
 >;
 type _ConstraintProof241 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][2]]>
 >;
 type _ConstraintProof242 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][3]]>
 >;
 type _ConstraintProof243 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][4]]>
 >;
 type _ConstraintProof244 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][5]]>
 >;
 type _ConstraintProof245 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][6]]>
 >;
 type _ConstraintProof246 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][7]]>
 >;
 type _ConstraintProof247 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestPage">, readonly [SchemaConstraintSites["UploadRequestPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][8]]>
 >;
 type _ConstraintProof248 = Assert<
+  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][0]]>
+>;
+type _ConstraintProof249 = Assert<
+  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][1]]>
+>;
+type _ConstraintProof250 = Assert<
+  ConstraintsWellFormed<Schema<"RefundPage">, readonly [SchemaConstraintSites["RefundPage"]["/"][0]]>
+>;
+type _ConstraintProof251 = Assert<
+  ConstraintsWellFormed<Schema<"ResolvedDashboardExperience">, readonly [SchemaConstraintSites["ResolvedDashboardExperience"]["/"][0]]>
+>;
+type _ConstraintProof252 = Assert<
+  ConstraintsWellFormed<Schema<"ResourceSearchPage">, readonly [SchemaConstraintSites["ResourceSearchPage"]["/"][0]]>
+>;
+type _ConstraintProof253 = Assert<
+  ConstraintsWellFormed<Schema<"ResourceSearchSort">, readonly [SchemaConstraintSites["ResourceSearchSort"]["/"][0]]>
+>;
+type _ConstraintProof254 = Assert<
+  ConstraintsWellFormed<Schema<"ScheduleCreationDetail">, readonly [SchemaConstraintSites["ScheduleCreationDetail"]["/"][0]]>
+>;
+type _ConstraintProof255 = Assert<
+  ConstraintsWellFormed<Schema<"ScheduleDetail">, readonly [SchemaConstraintSites["ScheduleDetail"]["/"][0]]>
+>;
+type _ConstraintProof256 = Assert<
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][0]]>
+>;
+type _ConstraintProof257 = Assert<
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][1]]>
+>;
+type _ConstraintProof258 = Assert<
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][2]]>
+>;
+type _ConstraintProof259 = Assert<
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][3]]>
+>;
+type _ConstraintProof260 = Assert<
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][4]]>
+>;
+type _ConstraintProof261 = Assert<
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][5]]>
+>;
+type _ConstraintProof262 = Assert<
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][0]]>
+>;
+type _ConstraintProof263 = Assert<
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][1]]>
+>;
+type _ConstraintProof264 = Assert<
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][2]]>
+>;
+type _ConstraintProof265 = Assert<
+  ConstraintsWellFormed<Schema<"SecretKeyUsagePage">, readonly [SchemaConstraintSites["SecretKeyUsagePage"]["/"][0]]>
+>;
+type _ConstraintProof266 = Assert<
+  ConstraintsWellFormed<PathValue<Schema<"UpdatePurchaseIntentRequestFields">, "/quantity">, readonly [SchemaConstraintSites["UpdatePurchaseIntentRequestFields"]["/quantity"][0]]>
+>;
+type _ConstraintProof267 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][0]]>
+>;
+type _ConstraintProof268 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][1]]>
+>;
+type _ConstraintProof269 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestAttempts">, readonly [SchemaConstraintSites["UploadRequestAttempts"]["/"][0]]>
+>;
+type _ConstraintProof270 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestConstraints">, readonly [SchemaConstraintSites["UploadRequestConstraints"]["/"][0]]>
+>;
+type _ConstraintProof271 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][0]]>
+>;
+type _ConstraintProof272 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][1]]>
+>;
+type _ConstraintProof273 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][2]]>
+>;
+type _ConstraintProof274 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][3]]>
+>;
+type _ConstraintProof275 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][4]]>
+>;
+type _ConstraintProof276 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][5]]>
+>;
+type _ConstraintProof277 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][6]]>
+>;
+type _ConstraintProof278 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][7]]>
+>;
+type _ConstraintProof279 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][8]]>
+>;
+type _ConstraintProof280 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][9]]>
+>;
+type _ConstraintProof281 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][10]]>
+>;
+type _ConstraintProof282 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestPage">, readonly [SchemaConstraintSites["UploadRequestPage"]["/"][0]]>
+>;
+type _ConstraintProof283 = Assert<
   ConstraintsWellFormed<Schema<"UploadRequestReview">, readonly [SchemaConstraintSites["UploadRequestReview"]["/"][0]]>
 >;
 
 /** Compile-time proofs that every request/response relation addresses compatible payloads. */
 type _RelationProof000 = Assert<
   RelationWellFormed<
-    RequestBody<"activatePaymentMethod", "application/json">,
+    RequestValues<"activatePaymentMethod", "application/json">,
     ResponseBody<"activatePaymentMethod", "200", "application/json">,
     ResponseRelation<"activatePaymentMethod", "200", "application/json">
   >
 >;
 type _RelationProof001 = Assert<
   RelationWellFormed<
-    RequestBody<"activatePrice", "application/json">,
+    RequestValues<"activatePrice", "application/json">,
     ResponseBody<"activatePrice", "200", "application/json">,
     ResponseRelation<"activatePrice", "200", "application/json">
   >
 >;
 type _RelationProof002 = Assert<
   RelationWellFormed<
-    RequestBody<"addProductPrice", "application/json">,
+    RequestValues<"addProductPrice", "application/json">,
     ResponseBody<"addProductPrice", "200", "application/json">,
     ResponseRelation<"addProductPrice", "200", "application/json">
   >
 >;
 type _RelationProof003 = Assert<
   RelationWellFormed<
-    RequestBody<"archiveMessageTemplate", "application/json">,
+    RequestValues<"archiveMessageTemplate", "application/json">,
     ResponseBody<"archiveMessageTemplate", "200", "application/json">,
     ResponseRelation<"archiveMessageTemplate", "200", "application/json">
   >
 >;
 type _RelationProof004 = Assert<
   RelationWellFormed<
-    RequestBody<"archivePaymentMethod", "application/json">,
+    RequestValues<"archivePaymentMethod", "application/json">,
     ResponseBody<"archivePaymentMethod", "200", "application/json">,
     ResponseRelation<"archivePaymentMethod", "200", "application/json">
   >
 >;
 type _RelationProof005 = Assert<
   RelationWellFormed<
-    RequestBody<"archivePrice", "application/json">,
+    RequestValues<"archivePrice", "application/json">,
     ResponseBody<"archivePrice", "200", "application/json">,
     ResponseRelation<"archivePrice", "200", "application/json">
   >
 >;
 type _RelationProof006 = Assert<
   RelationWellFormed<
-    RequestBody<"archiveProduct", "application/json">,
+    RequestValues<"archiveProduct", "application/json">,
     ResponseBody<"archiveProduct", "200", "application/json">,
     ResponseRelation<"archiveProduct", "200", "application/json">
   >
 >;
 type _RelationProof007 = Assert<
   RelationWellFormed<
-    RequestBody<"broadcastChime", "application/json">,
+    RequestValues<"broadcastChime", "application/json">,
     ResponseBody<"broadcastChime", "202", "application/json">,
     ResponseRelation<"broadcastChime", "202", "application/json">
   >
 >;
 type _RelationProof008 = Assert<
   RelationWellFormed<
-    RequestBody<"cancelBroadcast", "application/json">,
+    RequestValues<"cancelBroadcast", "application/json">,
     ResponseBody<"cancelBroadcast", "200", "application/json">,
     ResponseRelation<"cancelBroadcast", "200", "application/json">
   >
 >;
 type _RelationProof009 = Assert<
   RelationWellFormed<
-    RequestBody<"cancelOrder", "application/json">,
+    RequestValues<"cancelOrder", "application/json">,
     ResponseBody<"cancelOrder", "200", "application/json">,
     ResponseRelation<"cancelOrder", "200", "application/json">
   >
 >;
 type _RelationProof010 = Assert<
   RelationWellFormed<
-    RequestBody<"cancelPayout", "application/json">,
+    RequestValues<"cancelPayout", "application/json">,
     ResponseBody<"cancelPayout", "200", "application/json">,
     ResponseRelation<"cancelPayout", "200", "application/json">
   >
 >;
 type _RelationProof011 = Assert<
   RelationWellFormed<
-    RequestBody<"cancelPurchaseIntent", "application/json">,
+    RequestValues<"cancelPurchaseIntent", "application/json">,
     ResponseBody<"cancelPurchaseIntent", "200", "application/json">,
     ResponseRelation<"cancelPurchaseIntent", "200", "application/json">
   >
 >;
 type _RelationProof012 = Assert<
   RelationWellFormed<
-    RequestBody<"cancelRefund", "application/json">,
+    RequestValues<"cancelRefund", "application/json">,
     ResponseBody<"cancelRefund", "200", "application/json">,
     ResponseRelation<"cancelRefund", "200", "application/json">
   >
 >;
 type _RelationProof013 = Assert<
   RelationWellFormed<
-    RequestBody<"cancelSchedule", "application/json">,
+    RequestValues<"cancelSchedule", "application/json">,
     ResponseBody<"cancelSchedule", "200", "application/json">,
     ResponseRelation<"cancelSchedule", "200", "application/json">
   >
 >;
 type _RelationProof014 = Assert<
   RelationWellFormed<
-    RequestBody<"cancelUploadRequest", "application/json">,
+    RequestValues<"cancelUploadRequest", "application/json">,
     ResponseBody<"cancelUploadRequest", "200", "application/json">,
     ResponseRelation<"cancelUploadRequest", "200", "application/json">
   >
 >;
 type _RelationProof015 = Assert<
   RelationWellFormed<
-    RequestBody<"completeOrder", "application/json">,
+    RequestValues<"completeOrder", "application/json">,
     ResponseBody<"completeOrder", "200", "application/json">,
     ResponseRelation<"completeOrder", "200", "application/json">
   >
 >;
 type _RelationProof016 = Assert<
   RelationWellFormed<
-    RequestBody<"confirmCheckoutPayment", "application/json">,
+    RequestValues<"confirmCheckoutPayment", "application/json">,
     ResponseBody<"confirmCheckoutPayment", "200", "application/json">,
     ResponseRelation<"confirmCheckoutPayment", "200", "application/json">
   >
 >;
 type _RelationProof017 = Assert<
   RelationWellFormed<
-    RequestBody<"confirmPayment", "application/json">,
+    RequestValues<"confirmPayment", "application/json">,
     ResponseBody<"confirmPayment", "200", "application/json">,
     ResponseRelation<"confirmPayment", "200", "application/json">
   >
 >;
 type _RelationProof018 = Assert<
   RelationWellFormed<
-    RequestBody<"connectFinancialAccount", "application/json">,
+    RequestValues<"connectFinancialAccount", "application/json">,
     ResponseBody<"connectFinancialAccount", "200", "application/json">,
     ResponseRelation<"connectFinancialAccount", "200", "application/json">
   >
 >;
 type _RelationProof019 = Assert<
   RelationWellFormed<
-    RequestBody<"createApplication", "application/json">,
+    RequestValues<"createApplication", "application/json">,
     ResponseBody<"createApplication", "200", "application/json">,
     ResponseRelation<"createApplication", "200", "application/json">
   >
 >;
 type _RelationProof020 = Assert<
   RelationWellFormed<
-    RequestBody<"createCustomer", "application/json">,
+    RequestValues<"createCustomer", "application/json">,
     ResponseBody<"createCustomer", "200", "application/json">,
     ResponseRelation<"createCustomer", "200", "application/json">
   >
 >;
 type _RelationProof021 = Assert<
   RelationWellFormed<
-    RequestBody<"createFileLink", "application/json">,
-    ResponseBody<"createFileLink", "200", "application/json">,
-    ResponseRelation<"createFileLink", "200", "application/json">
+    RequestValues<"createDashboardSession", "application/json">,
+    ResponseBody<"createDashboardSession", "200", "application/json">,
+    ResponseRelation<"createDashboardSession", "200", "application/json">
   >
 >;
 type _RelationProof022 = Assert<
   RelationWellFormed<
-    RequestBody<"createFinancialAccount", "application/json">,
-    ResponseBody<"createFinancialAccount", "200", "application/json">,
-    ResponseRelation<"createFinancialAccount", "200", "application/json">
+    RequestValues<"createFileLink", "application/json">,
+    ResponseBody<"createFileLink", "200", "application/json">,
+    ResponseRelation<"createFileLink", "200", "application/json">
   >
 >;
 type _RelationProof023 = Assert<
   RelationWellFormed<
-    RequestBody<"createMessageTemplate", "application/json">,
-    ResponseBody<"createMessageTemplate", "200", "application/json">,
-    ResponseRelation<"createMessageTemplate", "200", "application/json">
+    RequestValues<"createFinancialAccount", "application/json">,
+    ResponseBody<"createFinancialAccount", "200", "application/json">,
+    ResponseRelation<"createFinancialAccount", "200", "application/json">
   >
 >;
 type _RelationProof024 = Assert<
   RelationWellFormed<
-    RequestBody<"createOperatingPolicy", "application/json">,
-    ResponseBody<"createOperatingPolicy", "200", "application/json">,
-    ResponseRelation<"createOperatingPolicy", "200", "application/json">
+    RequestValues<"createMessageTemplate", "application/json">,
+    ResponseBody<"createMessageTemplate", "200", "application/json">,
+    ResponseRelation<"createMessageTemplate", "200", "application/json">
   >
 >;
 type _RelationProof025 = Assert<
   RelationWellFormed<
-    RequestBody<"createOrder", "application/json">,
-    ResponseBody<"createOrder", "200", "application/json">,
-    ResponseRelation<"createOrder", "200", "application/json">
+    RequestValues<"createOperatingPolicy", "application/json">,
+    ResponseBody<"createOperatingPolicy", "200", "application/json">,
+    ResponseRelation<"createOperatingPolicy", "200", "application/json">
   >
 >;
 type _RelationProof026 = Assert<
   RelationWellFormed<
-    RequestBody<"createPrice", "application/json">,
-    ResponseBody<"createPrice", "200", "application/json">,
-    ResponseRelation<"createPrice", "200", "application/json">
+    RequestValues<"createOrder", "application/json">,
+    ResponseBody<"createOrder", "200", "application/json">,
+    ResponseRelation<"createOrder", "200", "application/json">
   >
 >;
 type _RelationProof027 = Assert<
   RelationWellFormed<
-    RequestBody<"createProduct", "application/json">,
-    ResponseBody<"createProduct", "200", "application/json">,
-    ResponseRelation<"createProduct", "200", "application/json">
+    RequestValues<"createPrice", "application/json">,
+    ResponseBody<"createPrice", "200", "application/json">,
+    ResponseRelation<"createPrice", "200", "application/json">
   >
 >;
 type _RelationProof028 = Assert<
   RelationWellFormed<
-    RequestBody<"createPurchaseIntent", "application/json">,
-    ResponseBody<"createPurchaseIntent", "200", "application/json">,
-    ResponseRelation<"createPurchaseIntent", "200", "application/json">
+    RequestValues<"createProduct", "application/json">,
+    ResponseBody<"createProduct", "200", "application/json">,
+    ResponseRelation<"createProduct", "200", "application/json">
   >
 >;
 type _RelationProof029 = Assert<
   RelationWellFormed<
-    RequestBody<"createRefund", "application/json">,
-    ResponseBody<"createRefund", "200", "application/json">,
-    ResponseRelation<"createRefund", "200", "application/json">
+    RequestValues<"createPurchaseIntent", "application/json">,
+    ResponseBody<"createPurchaseIntent", "200", "application/json">,
+    ResponseRelation<"createPurchaseIntent", "200", "application/json">
   >
 >;
 type _RelationProof030 = Assert<
   RelationWellFormed<
-    RequestBody<"createUploadRequest", "application/json">,
-    ResponseBody<"createUploadRequest", "200", "application/json">,
-    ResponseRelation<"createUploadRequest", "200", "application/json">
+    RequestValues<"createRefund", "application/json">,
+    ResponseBody<"createRefund", "200", "application/json">,
+    ResponseRelation<"createRefund", "200", "application/json">
   >
 >;
 type _RelationProof031 = Assert<
   RelationWellFormed<
-    RequestBody<"deactivatePrice", "application/json">,
-    ResponseBody<"deactivatePrice", "200", "application/json">,
-    ResponseRelation<"deactivatePrice", "200", "application/json">
+    RequestValues<"createUploadRequest", "application/json">,
+    ResponseBody<"createUploadRequest", "200", "application/json">,
+    ResponseRelation<"createUploadRequest", "200", "application/json">
   >
 >;
 type _RelationProof032 = Assert<
   RelationWellFormed<
-    RequestBody<"deleteFile", "application/json">,
-    ResponseBody<"deleteFile", "200", "application/json">,
-    ResponseRelation<"deleteFile", "200", "application/json">
+    RequestValues<"deactivatePrice", "application/json">,
+    ResponseBody<"deactivatePrice", "200", "application/json">,
+    ResponseRelation<"deactivatePrice", "200", "application/json">
   >
 >;
 type _RelationProof033 = Assert<
   RelationWellFormed<
-    RequestBody<"destroySecretKey", "application/json">,
-    ResponseBody<"destroySecretKey", "200", "application/json">,
-    ResponseRelation<"destroySecretKey", "200", "application/json">
+    RequestValues<"deleteFile", "application/json">,
+    ResponseBody<"deleteFile", "200", "application/json">,
+    ResponseRelation<"deleteFile", "200", "application/json">
   >
 >;
 type _RelationProof034 = Assert<
   RelationWellFormed<
-    RequestBody<"disableAutomaticPayouts", "application/json">,
-    ResponseBody<"disableAutomaticPayouts", "200", "application/json">,
-    ResponseRelation<"disableAutomaticPayouts", "200", "application/json">
+    RequestValues<"destroySecretKey", "application/json">,
+    ResponseBody<"destroySecretKey", "200", "application/json">,
+    ResponseRelation<"destroySecretKey", "200", "application/json">
   >
 >;
 type _RelationProof035 = Assert<
   RelationWellFormed<
-    RequestBody<"disableFinancialAccountPull", "application/json">,
-    ResponseBody<"disableFinancialAccountPull", "200", "application/json">,
-    ResponseRelation<"disableFinancialAccountPull", "200", "application/json">
+    RequestValues<"disableAutomaticPayouts", "application/json">,
+    ResponseBody<"disableAutomaticPayouts", "200", "application/json">,
+    ResponseRelation<"disableAutomaticPayouts", "200", "application/json">
   >
 >;
 type _RelationProof036 = Assert<
   RelationWellFormed<
-    RequestBody<"disableFinancialAccountPush", "application/json">,
-    ResponseBody<"disableFinancialAccountPush", "200", "application/json">,
-    ResponseRelation<"disableFinancialAccountPush", "200", "application/json">
+    RequestValues<"disableFinancialAccountPull", "application/json">,
+    ResponseBody<"disableFinancialAccountPull", "200", "application/json">,
+    ResponseRelation<"disableFinancialAccountPull", "200", "application/json">
   >
 >;
 type _RelationProof037 = Assert<
   RelationWellFormed<
-    RequestBody<"disactivatePaymentMethod", "application/json">,
-    ResponseBody<"disactivatePaymentMethod", "200", "application/json">,
-    ResponseRelation<"disactivatePaymentMethod", "200", "application/json">
+    RequestValues<"disableFinancialAccountPush", "application/json">,
+    ResponseBody<"disableFinancialAccountPush", "200", "application/json">,
+    ResponseRelation<"disableFinancialAccountPush", "200", "application/json">
   >
 >;
 type _RelationProof038 = Assert<
   RelationWellFormed<
-    RequestBody<"disconnectFinancialAccount", "application/json">,
-    ResponseBody<"disconnectFinancialAccount", "200", "application/json">,
-    ResponseRelation<"disconnectFinancialAccount", "200", "application/json">
+    RequestValues<"disactivatePaymentMethod", "application/json">,
+    ResponseBody<"disactivatePaymentMethod", "200", "application/json">,
+    ResponseRelation<"disactivatePaymentMethod", "200", "application/json">
   >
 >;
 type _RelationProof039 = Assert<
   RelationWellFormed<
-    RequestBody<"enableFinancialAccountPull", "application/json">,
-    ResponseBody<"enableFinancialAccountPull", "200", "application/json">,
-    ResponseRelation<"enableFinancialAccountPull", "200", "application/json">
+    RequestValues<"disconnectFinancialAccount", "application/json">,
+    ResponseBody<"disconnectFinancialAccount", "200", "application/json">,
+    ResponseRelation<"disconnectFinancialAccount", "200", "application/json">
   >
 >;
 type _RelationProof040 = Assert<
   RelationWellFormed<
-    RequestBody<"enableFinancialAccountPush", "application/json">,
-    ResponseBody<"enableFinancialAccountPush", "200", "application/json">,
-    ResponseRelation<"enableFinancialAccountPush", "200", "application/json">
+    RequestValues<"enableFinancialAccountPull", "application/json">,
+    ResponseBody<"enableFinancialAccountPull", "200", "application/json">,
+    ResponseRelation<"enableFinancialAccountPull", "200", "application/json">
   >
 >;
 type _RelationProof041 = Assert<
   RelationWellFormed<
-    RequestBody<"finalizeOrder", "application/json">,
-    ResponseBody<"finalizeOrder", "200", "application/json">,
-    ResponseRelation<"finalizeOrder", "200", "application/json">
+    RequestValues<"enableFinancialAccountPush", "application/json">,
+    ResponseBody<"enableFinancialAccountPush", "200", "application/json">,
+    ResponseRelation<"enableFinancialAccountPush", "200", "application/json">
   >
 >;
 type _RelationProof042 = Assert<
   RelationWellFormed<
-    RequestBody<"generateSecretKey", "application/json">,
-    ResponseBody<"generateSecretKey", "200", "application/json">,
-    ResponseRelation<"generateSecretKey", "200", "application/json">
+    RequestValues<"finalizeOrder", "application/json">,
+    ResponseBody<"finalizeOrder", "200", "application/json">,
+    ResponseRelation<"finalizeOrder", "200", "application/json">
   >
 >;
 type _RelationProof043 = Assert<
   RelationWellFormed<
-    RequestBody<"initiateOTP", "application/json">,
-    ResponseBody<"initiateOTP", "200", "application/json">,
-    ResponseRelation<"initiateOTP", "200", "application/json">
+    RequestValues<"generateSecretKey", "application/json">,
+    ResponseBody<"generateSecretKey", "200", "application/json">,
+    ResponseRelation<"generateSecretKey", "200", "application/json">
   >
 >;
 type _RelationProof044 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupBalanceTransaction", "application/json">,
-    ResponseBody<"lookupBalanceTransaction", "200", "application/json">,
-    ResponseRelation<"lookupBalanceTransaction", "200", "application/json">
+    RequestValues<"initiateOTP", "application/json">,
+    ResponseBody<"initiateOTP", "200", "application/json">,
+    ResponseRelation<"initiateOTP", "200", "application/json">
   >
 >;
 type _RelationProof045 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupBroadcast", "application/json">,
-    ResponseBody<"lookupBroadcast", "200", "application/json">,
-    ResponseRelation<"lookupBroadcast", "200", "application/json">
+    RequestValues<"lookupBalanceTransaction", "application/json">,
+    ResponseBody<"lookupBalanceTransaction", "200", "application/json">,
+    ResponseRelation<"lookupBalanceTransaction", "200", "application/json">
   >
 >;
 type _RelationProof046 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupCheckoutResource", "application/json">,
-    ResponseBody<"lookupCheckoutResource", "200", "application/json">,
-    ResponseRelation<"lookupCheckoutResource", "200", "application/json">
+    RequestValues<"lookupBroadcast", "application/json">,
+    ResponseBody<"lookupBroadcast", "200", "application/json">,
+    ResponseRelation<"lookupBroadcast", "200", "application/json">
   >
 >;
 type _RelationProof047 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupChildrenPolicy", "application/json">,
-    ResponseBody<"lookupChildrenPolicy", "200", "application/json">,
-    ResponseRelation<"lookupChildrenPolicy", "200", "application/json">
+    RequestValues<"lookupCheckoutResource", "application/json">,
+    ResponseBody<"lookupCheckoutResource", "200", "application/json">,
+    ResponseRelation<"lookupCheckoutResource", "200", "application/json">
   >
 >;
 type _RelationProof048 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupChime", "application/json">,
-    ResponseBody<"lookupChime", "200", "application/json">,
-    ResponseRelation<"lookupChime", "200", "application/json">
+    RequestValues<"lookupChildrenPolicy", "application/json">,
+    ResponseBody<"lookupChildrenPolicy", "200", "application/json">,
+    ResponseRelation<"lookupChildrenPolicy", "200", "application/json">
   >
 >;
 type _RelationProof049 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupCustomer", "application/json">,
-    ResponseBody<"lookupCustomer", "200", "application/json">,
-    ResponseRelation<"lookupCustomer", "200", "application/json">
+    RequestValues<"lookupChime", "application/json">,
+    ResponseBody<"lookupChime", "200", "application/json">,
+    ResponseRelation<"lookupChime", "200", "application/json">
   >
 >;
 type _RelationProof050 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupFile", "application/json">,
-    ResponseBody<"lookupFile", "200", "application/json">,
-    ResponseRelation<"lookupFile", "200", "application/json">
+    RequestValues<"lookupCustomer", "application/json">,
+    ResponseBody<"lookupCustomer", "200", "application/json">,
+    ResponseRelation<"lookupCustomer", "200", "application/json">
   >
 >;
 type _RelationProof051 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupFileLink", "application/json">,
-    ResponseBody<"lookupFileLink", "200", "application/json">,
-    ResponseRelation<"lookupFileLink", "200", "application/json">
+    RequestValues<"lookupDashboardSession", "application/json">,
+    ResponseBody<"lookupDashboardSession", "200", "application/json">,
+    ResponseRelation<"lookupDashboardSession", "200", "application/json">
   >
 >;
 type _RelationProof052 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupFinancialAccount", "application/json">,
-    ResponseBody<"lookupFinancialAccount", "200", "application/json">,
-    ResponseRelation<"lookupFinancialAccount", "200", "application/json">
+    RequestValues<"lookupFile", "application/json">,
+    ResponseBody<"lookupFile", "200", "application/json">,
+    ResponseRelation<"lookupFile", "200", "application/json">
   >
 >;
 type _RelationProof053 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupMessageTemplate", "application/json">,
-    ResponseBody<"lookupMessageTemplate", "200", "application/json">,
-    ResponseRelation<"lookupMessageTemplate", "200", "application/json">
+    RequestValues<"lookupFileLink", "application/json">,
+    ResponseBody<"lookupFileLink", "200", "application/json">,
+    ResponseRelation<"lookupFileLink", "200", "application/json">
   >
 >;
 type _RelationProof054 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupOperatingPolicy", "application/json">,
-    ResponseBody<"lookupOperatingPolicy", "200", "application/json">,
-    ResponseRelation<"lookupOperatingPolicy", "200", "application/json">
+    RequestValues<"lookupFinancialAccount", "application/json">,
+    ResponseBody<"lookupFinancialAccount", "200", "application/json">,
+    ResponseRelation<"lookupFinancialAccount", "200", "application/json">
   >
 >;
 type _RelationProof055 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupOrder", "application/json">,
-    ResponseBody<"lookupOrder", "200", "application/json">,
-    ResponseRelation<"lookupOrder", "200", "application/json">
+    RequestValues<"lookupMessageTemplate", "application/json">,
+    ResponseBody<"lookupMessageTemplate", "200", "application/json">,
+    ResponseRelation<"lookupMessageTemplate", "200", "application/json">
   >
 >;
 type _RelationProof056 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupOTP", "application/json">,
-    ResponseBody<"lookupOTP", "200", "application/json">,
-    ResponseRelation<"lookupOTP", "200", "application/json">
+    RequestValues<"lookupOperatingPolicy", "application/json">,
+    ResponseBody<"lookupOperatingPolicy", "200", "application/json">,
+    ResponseRelation<"lookupOperatingPolicy", "200", "application/json">
   >
 >;
 type _RelationProof057 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupPaymentMethod", "application/json">,
-    ResponseBody<"lookupPaymentMethod", "200", "application/json">,
-    ResponseRelation<"lookupPaymentMethod", "200", "application/json">
+    RequestValues<"lookupOrder", "application/json">,
+    ResponseBody<"lookupOrder", "200", "application/json">,
+    ResponseRelation<"lookupOrder", "200", "application/json">
   >
 >;
 type _RelationProof058 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupPayout", "application/json">,
-    ResponseBody<"lookupPayout", "200", "application/json">,
-    ResponseRelation<"lookupPayout", "200", "application/json">
+    RequestValues<"lookupOTP", "application/json">,
+    ResponseBody<"lookupOTP", "200", "application/json">,
+    ResponseRelation<"lookupOTP", "200", "application/json">
   >
 >;
 type _RelationProof059 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupPrice", "application/json">,
-    ResponseBody<"lookupPrice", "200", "application/json">,
-    ResponseRelation<"lookupPrice", "200", "application/json">
+    RequestValues<"lookupPaymentMethod", "application/json">,
+    ResponseBody<"lookupPaymentMethod", "200", "application/json">,
+    ResponseRelation<"lookupPaymentMethod", "200", "application/json">
   >
 >;
 type _RelationProof060 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupProduct", "application/json">,
-    ResponseBody<"lookupProduct", "200", "application/json">,
-    ResponseRelation<"lookupProduct", "200", "application/json">
+    RequestValues<"lookupPayout", "application/json">,
+    ResponseBody<"lookupPayout", "200", "application/json">,
+    ResponseRelation<"lookupPayout", "200", "application/json">
   >
 >;
 type _RelationProof061 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupPurchaseIntent", "application/json">,
-    ResponseBody<"lookupPurchaseIntent", "200", "application/json">,
-    ResponseRelation<"lookupPurchaseIntent", "200", "application/json">
+    RequestValues<"lookupPrice", "application/json">,
+    ResponseBody<"lookupPrice", "200", "application/json">,
+    ResponseRelation<"lookupPrice", "200", "application/json">
   >
 >;
 type _RelationProof062 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupRefund", "application/json">,
-    ResponseBody<"lookupRefund", "200", "application/json">,
-    ResponseRelation<"lookupRefund", "200", "application/json">
+    RequestValues<"lookupProduct", "application/json">,
+    ResponseBody<"lookupProduct", "200", "application/json">,
+    ResponseRelation<"lookupProduct", "200", "application/json">
   >
 >;
 type _RelationProof063 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupSchedule", "application/json">,
-    ResponseBody<"lookupSchedule", "200", "application/json">,
-    ResponseRelation<"lookupSchedule", "200", "application/json">
+    RequestValues<"lookupPurchaseIntent", "application/json">,
+    ResponseBody<"lookupPurchaseIntent", "200", "application/json">,
+    ResponseRelation<"lookupPurchaseIntent", "200", "application/json">
   >
 >;
 type _RelationProof064 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupSecretKey", "application/json">,
-    ResponseBody<"lookupSecretKey", "200", "application/json">,
-    ResponseRelation<"lookupSecretKey", "200", "application/json">
+    RequestValues<"lookupRefund", "application/json">,
+    ResponseBody<"lookupRefund", "200", "application/json">,
+    ResponseRelation<"lookupRefund", "200", "application/json">
   >
 >;
 type _RelationProof065 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupSecretKeyUsage", "application/json">,
-    ResponseBody<"lookupSecretKeyUsage", "200", "application/json">,
-    ResponseRelation<"lookupSecretKeyUsage", "200", "application/json">
+    RequestValues<"lookupSchedule", "application/json">,
+    ResponseBody<"lookupSchedule", "200", "application/json">,
+    ResponseRelation<"lookupSchedule", "200", "application/json">
   >
 >;
 type _RelationProof066 = Assert<
   RelationWellFormed<
-    RequestBody<"lookupUploadRequest", "application/json">,
-    ResponseBody<"lookupUploadRequest", "200", "application/json">,
-    ResponseRelation<"lookupUploadRequest", "200", "application/json">
+    RequestValues<"lookupSecretKey", "application/json">,
+    ResponseBody<"lookupSecretKey", "200", "application/json">,
+    ResponseRelation<"lookupSecretKey", "200", "application/json">
   >
 >;
 type _RelationProof067 = Assert<
   RelationWellFormed<
-    RequestBody<"pageBalanceTransactions", "application/json">,
-    ResponseBody<"pageBalanceTransactions", "200", "application/json">,
-    ResponseRelation<"pageBalanceTransactions", "200", "application/json">
+    RequestValues<"lookupSecretKeyUsage", "application/json">,
+    ResponseBody<"lookupSecretKeyUsage", "200", "application/json">,
+    ResponseRelation<"lookupSecretKeyUsage", "200", "application/json">
   >
 >;
 type _RelationProof068 = Assert<
   RelationWellFormed<
-    RequestBody<"pageChildrenPolicyVersions", "application/json">,
-    ResponseBody<"pageChildrenPolicyVersions", "200", "application/json">,
-    ResponseRelation<"pageChildrenPolicyVersions", "200", "application/json">
+    RequestValues<"lookupUploadRequest", "application/json">,
+    ResponseBody<"lookupUploadRequest", "200", "application/json">,
+    ResponseRelation<"lookupUploadRequest", "200", "application/json">
   >
 >;
 type _RelationProof069 = Assert<
   RelationWellFormed<
-    RequestBody<"pageChimes", "application/json">,
-    ResponseBody<"pageChimes", "200", "application/json">,
-    ResponseRelation<"pageChimes", "200", "application/json">
+    RequestValues<"pageBalanceTransactions", "application/json">,
+    ResponseBody<"pageBalanceTransactions", "200", "application/json">,
+    ResponseRelation<"pageBalanceTransactions", "200", "application/json">
   >
 >;
 type _RelationProof070 = Assert<
   RelationWellFormed<
-    RequestBody<"pageCustomers", "application/json">,
-    ResponseBody<"pageCustomers", "200", "application/json">,
-    ResponseRelation<"pageCustomers", "200", "application/json">
+    RequestValues<"pageChildrenPolicyVersions", "application/json">,
+    ResponseBody<"pageChildrenPolicyVersions", "200", "application/json">,
+    ResponseRelation<"pageChildrenPolicyVersions", "200", "application/json">
   >
 >;
 type _RelationProof071 = Assert<
   RelationWellFormed<
-    RequestBody<"pageFileLinks", "application/json">,
-    ResponseBody<"pageFileLinks", "200", "application/json">,
-    ResponseRelation<"pageFileLinks", "200", "application/json">
+    RequestValues<"pageChimes", "application/json">,
+    ResponseBody<"pageChimes", "200", "application/json">,
+    ResponseRelation<"pageChimes", "200", "application/json">
   >
 >;
 type _RelationProof072 = Assert<
   RelationWellFormed<
-    RequestBody<"pageFiles", "application/json">,
-    ResponseBody<"pageFiles", "200", "application/json">,
-    ResponseRelation<"pageFiles", "200", "application/json">
+    RequestValues<"pageCustomers", "application/json">,
+    ResponseBody<"pageCustomers", "200", "application/json">,
+    ResponseRelation<"pageCustomers", "200", "application/json">
   >
 >;
 type _RelationProof073 = Assert<
   RelationWellFormed<
-    RequestBody<"pageFinancialAccounts", "application/json">,
-    ResponseBody<"pageFinancialAccounts", "200", "application/json">,
-    ResponseRelation<"pageFinancialAccounts", "200", "application/json">
+    RequestValues<"pageDashboardSessions", "application/json">,
+    ResponseBody<"pageDashboardSessions", "200", "application/json">,
+    ResponseRelation<"pageDashboardSessions", "200", "application/json">
   >
 >;
 type _RelationProof074 = Assert<
   RelationWellFormed<
-    RequestBody<"pageMessageTemplates", "application/json">,
-    ResponseBody<"pageMessageTemplates", "200", "application/json">,
-    ResponseRelation<"pageMessageTemplates", "200", "application/json">
+    RequestValues<"pageFileLinks", "application/json">,
+    ResponseBody<"pageFileLinks", "200", "application/json">,
+    ResponseRelation<"pageFileLinks", "200", "application/json">
   >
 >;
 type _RelationProof075 = Assert<
   RelationWellFormed<
-    RequestBody<"pageOperatingPolicyVersions", "application/json">,
-    ResponseBody<"pageOperatingPolicyVersions", "200", "application/json">,
-    ResponseRelation<"pageOperatingPolicyVersions", "200", "application/json">
+    RequestValues<"pageFiles", "application/json">,
+    ResponseBody<"pageFiles", "200", "application/json">,
+    ResponseRelation<"pageFiles", "200", "application/json">
   >
 >;
 type _RelationProof076 = Assert<
   RelationWellFormed<
-    RequestBody<"pageOrders", "application/json">,
-    ResponseBody<"pageOrders", "200", "application/json">,
-    ResponseRelation<"pageOrders", "200", "application/json">
+    RequestValues<"pageFinancialAccounts", "application/json">,
+    ResponseBody<"pageFinancialAccounts", "200", "application/json">,
+    ResponseRelation<"pageFinancialAccounts", "200", "application/json">
   >
 >;
 type _RelationProof077 = Assert<
   RelationWellFormed<
-    RequestBody<"pagePaymentMethods", "application/json">,
-    ResponseBody<"pagePaymentMethods", "200", "application/json">,
-    ResponseRelation<"pagePaymentMethods", "200", "application/json">
+    RequestValues<"pageMessageTemplates", "application/json">,
+    ResponseBody<"pageMessageTemplates", "200", "application/json">,
+    ResponseRelation<"pageMessageTemplates", "200", "application/json">
   >
 >;
 type _RelationProof078 = Assert<
   RelationWellFormed<
-    RequestBody<"pagePayouts", "application/json">,
-    ResponseBody<"pagePayouts", "200", "application/json">,
-    ResponseRelation<"pagePayouts", "200", "application/json">
+    RequestValues<"pageOperatingPolicyVersions", "application/json">,
+    ResponseBody<"pageOperatingPolicyVersions", "200", "application/json">,
+    ResponseRelation<"pageOperatingPolicyVersions", "200", "application/json">
   >
 >;
 type _RelationProof079 = Assert<
   RelationWellFormed<
-    RequestBody<"pagePrices", "application/json">,
-    ResponseBody<"pagePrices", "200", "application/json">,
-    ResponseRelation<"pagePrices", "200", "application/json">
+    RequestValues<"pageOrders", "application/json">,
+    ResponseBody<"pageOrders", "200", "application/json">,
+    ResponseRelation<"pageOrders", "200", "application/json">
   >
 >;
 type _RelationProof080 = Assert<
   RelationWellFormed<
-    RequestBody<"pageProducts", "application/json">,
-    ResponseBody<"pageProducts", "200", "application/json">,
-    ResponseRelation<"pageProducts", "200", "application/json">
+    RequestValues<"pagePaymentMethods", "application/json">,
+    ResponseBody<"pagePaymentMethods", "200", "application/json">,
+    ResponseRelation<"pagePaymentMethods", "200", "application/json">
   >
 >;
 type _RelationProof081 = Assert<
   RelationWellFormed<
-    RequestBody<"pagePurchaseIntents", "application/json">,
-    ResponseBody<"pagePurchaseIntents", "200", "application/json">,
-    ResponseRelation<"pagePurchaseIntents", "200", "application/json">
+    RequestValues<"pagePayouts", "application/json">,
+    ResponseBody<"pagePayouts", "200", "application/json">,
+    ResponseRelation<"pagePayouts", "200", "application/json">
   >
 >;
 type _RelationProof082 = Assert<
   RelationWellFormed<
-    RequestBody<"pageRefunds", "application/json">,
-    ResponseBody<"pageRefunds", "200", "application/json">,
-    ResponseRelation<"pageRefunds", "200", "application/json">
+    RequestValues<"pagePrices", "application/json">,
+    ResponseBody<"pagePrices", "200", "application/json">,
+    ResponseRelation<"pagePrices", "200", "application/json">
   >
 >;
 type _RelationProof083 = Assert<
   RelationWellFormed<
-    RequestBody<"pageUploadRequests", "application/json">,
-    ResponseBody<"pageUploadRequests", "200", "application/json">,
-    ResponseRelation<"pageUploadRequests", "200", "application/json">
+    RequestValues<"pageProducts", "application/json">,
+    ResponseBody<"pageProducts", "200", "application/json">,
+    ResponseRelation<"pageProducts", "200", "application/json">
   >
 >;
 type _RelationProof084 = Assert<
   RelationWellFormed<
-    RequestBody<"payCheckout", "application/json">,
-    ResponseBody<"payCheckout", "200", "application/json">,
-    ResponseRelation<"payCheckout", "200", "application/json">
+    RequestValues<"pagePurchaseIntents", "application/json">,
+    ResponseBody<"pagePurchaseIntents", "200", "application/json">,
+    ResponseRelation<"pagePurchaseIntents", "200", "application/json">
   >
 >;
 type _RelationProof085 = Assert<
   RelationWellFormed<
-    RequestBody<"payOrder", "application/json">,
-    ResponseBody<"payOrder", "200", "application/json">,
-    ResponseRelation<"payOrder", "200", "application/json">
+    RequestValues<"pageRefunds", "application/json">,
+    ResponseBody<"pageRefunds", "200", "application/json">,
+    ResponseRelation<"pageRefunds", "200", "application/json">
   >
 >;
 type _RelationProof086 = Assert<
   RelationWellFormed<
-    RequestBody<"publishMessageTemplate", "application/json">,
-    ResponseBody<"publishMessageTemplate", "200", "application/json">,
-    ResponseRelation<"publishMessageTemplate", "200", "application/json">
+    RequestValues<"pageUploadRequests", "application/json">,
+    ResponseBody<"pageUploadRequests", "200", "application/json">,
+    ResponseRelation<"pageUploadRequests", "200", "application/json">
   >
 >;
 type _RelationProof087 = Assert<
   RelationWellFormed<
-    RequestBody<"publishProduct", "application/json">,
-    ResponseBody<"publishProduct", "200", "application/json">,
-    ResponseRelation<"publishProduct", "200", "application/json">
+    RequestValues<"payCheckout", "application/json">,
+    ResponseBody<"payCheckout", "200", "application/json">,
+    ResponseRelation<"payCheckout", "200", "application/json">
   >
 >;
 type _RelationProof088 = Assert<
   RelationWellFormed<
-    RequestBody<"reconcileFileReferences", "application/json">,
-    ResponseBody<"reconcileFileReferences", "200", "application/json">,
-    ResponseRelation<"reconcileFileReferences", "200", "application/json">
+    RequestValues<"payOrder", "application/json">,
+    ResponseBody<"payOrder", "200", "application/json">,
+    ResponseRelation<"payOrder", "200", "application/json">
   >
 >;
 type _RelationProof089 = Assert<
   RelationWellFormed<
-    RequestBody<"reconnectFinancialAccount", "application/json">,
-    ResponseBody<"reconnectFinancialAccount", "200", "application/json">,
-    ResponseRelation<"reconnectFinancialAccount", "200", "application/json">
+    RequestValues<"publishMessageTemplate", "application/json">,
+    ResponseBody<"publishMessageTemplate", "200", "application/json">,
+    ResponseRelation<"publishMessageTemplate", "200", "application/json">
   >
 >;
 type _RelationProof090 = Assert<
   RelationWellFormed<
-    RequestBody<"renderMessageTemplatePreview", "application/json">,
-    ResponseBody<"renderMessageTemplatePreview", "200", "application/json">,
-    ResponseRelation<"renderMessageTemplatePreview", "200", "application/json">
+    RequestValues<"publishProduct", "application/json">,
+    ResponseBody<"publishProduct", "200", "application/json">,
+    ResponseRelation<"publishProduct", "200", "application/json">
   >
 >;
 type _RelationProof091 = Assert<
   RelationWellFormed<
-    RequestBody<"requestCheckoutConfirmation", "application/json">,
-    ResponseBody<"requestCheckoutConfirmation", "200", "application/json">,
-    ResponseRelation<"requestCheckoutConfirmation", "200", "application/json">
+    RequestValues<"reconcileFileReferences", "application/json">,
+    ResponseBody<"reconcileFileReferences", "200", "application/json">,
+    ResponseRelation<"reconcileFileReferences", "200", "application/json">
   >
 >;
 type _RelationProof092 = Assert<
   RelationWellFormed<
-    RequestBody<"requestConfirmation", "application/json">,
-    ResponseBody<"requestConfirmation", "200", "application/json">,
-    ResponseRelation<"requestConfirmation", "200", "application/json">
+    RequestValues<"reconnectFinancialAccount", "application/json">,
+    ResponseBody<"reconnectFinancialAccount", "200", "application/json">,
+    ResponseRelation<"reconnectFinancialAccount", "200", "application/json">
   >
 >;
 type _RelationProof093 = Assert<
   RelationWellFormed<
-    RequestBody<"reviewUploadRequestAttempt", "application/json">,
-    ResponseBody<"reviewUploadRequestAttempt", "200", "application/json">,
-    ResponseRelation<"reviewUploadRequestAttempt", "200", "application/json">
+    RequestValues<"renderMessageTemplatePreview", "application/json">,
+    ResponseBody<"renderMessageTemplatePreview", "200", "application/json">,
+    ResponseRelation<"renderMessageTemplatePreview", "200", "application/json">
   >
 >;
 type _RelationProof094 = Assert<
   RelationWellFormed<
-    RequestBody<"revokeFileLink", "application/json">,
-    ResponseBody<"revokeFileLink", "200", "application/json">,
-    ResponseRelation<"revokeFileLink", "200", "application/json">
+    RequestValues<"requestCheckoutConfirmation", "application/json">,
+    ResponseBody<"requestCheckoutConfirmation", "200", "application/json">,
+    ResponseRelation<"requestCheckoutConfirmation", "200", "application/json">
   >
 >;
 type _RelationProof095 = Assert<
   RelationWellFormed<
-    RequestBody<"scheduleChime", "application/json">,
-    ResponseBody<"scheduleChime", "200", "application/json">,
-    ResponseRelation<"scheduleChime", "200", "application/json">
+    RequestValues<"requestConfirmation", "application/json">,
+    ResponseBody<"requestConfirmation", "200", "application/json">,
+    ResponseRelation<"requestConfirmation", "200", "application/json">
   >
 >;
 type _RelationProof096 = Assert<
   RelationWellFormed<
-    RequestBody<"schedulePayout", "application/json">,
-    ResponseBody<"schedulePayout", "200", "application/json">,
-    ResponseRelation<"schedulePayout", "200", "application/json">
+    RequestValues<"reviewUploadRequestAttempt", "application/json">,
+    ResponseBody<"reviewUploadRequestAttempt", "200", "application/json">,
+    ResponseRelation<"reviewUploadRequestAttempt", "200", "application/json">
   >
 >;
 type _RelationProof097 = Assert<
   RelationWellFormed<
-    RequestBody<"searchCustomers", "application/json">,
-    ResponseBody<"searchCustomers", "200", "application/json">,
-    ResponseRelation<"searchCustomers", "200", "application/json">
+    RequestValues<"revokeDashboardSession", "application/json">,
+    ResponseBody<"revokeDashboardSession", "200", "application/json">,
+    ResponseRelation<"revokeDashboardSession", "200", "application/json">
   >
 >;
 type _RelationProof098 = Assert<
   RelationWellFormed<
-    RequestBody<"searchFinancialAccounts", "application/json">,
-    ResponseBody<"searchFinancialAccounts", "200", "application/json">,
-    ResponseRelation<"searchFinancialAccounts", "200", "application/json">
+    RequestValues<"revokeFileLink", "application/json">,
+    ResponseBody<"revokeFileLink", "200", "application/json">,
+    ResponseRelation<"revokeFileLink", "200", "application/json">
   >
 >;
 type _RelationProof099 = Assert<
   RelationWellFormed<
-    RequestBody<"searchOrders", "application/json">,
-    ResponseBody<"searchOrders", "200", "application/json">,
-    ResponseRelation<"searchOrders", "200", "application/json">
+    RequestValues<"scheduleChime", "application/json">,
+    ResponseBody<"scheduleChime", "200", "application/json">,
+    ResponseRelation<"scheduleChime", "200", "application/json">
   >
 >;
 type _RelationProof100 = Assert<
   RelationWellFormed<
-    RequestBody<"searchPayouts", "application/json">,
-    ResponseBody<"searchPayouts", "200", "application/json">,
-    ResponseRelation<"searchPayouts", "200", "application/json">
+    RequestValues<"schedulePayout", "application/json">,
+    ResponseBody<"schedulePayout", "200", "application/json">,
+    ResponseRelation<"schedulePayout", "200", "application/json">
   >
 >;
 type _RelationProof101 = Assert<
   RelationWellFormed<
-    RequestBody<"searchProducts", "application/json">,
-    ResponseBody<"searchProducts", "200", "application/json">,
-    ResponseRelation<"searchProducts", "200", "application/json">
+    RequestValues<"searchCustomers", "application/json">,
+    ResponseBody<"searchCustomers", "200", "application/json">,
+    ResponseRelation<"searchCustomers", "200", "application/json">
   >
 >;
 type _RelationProof102 = Assert<
   RelationWellFormed<
-    RequestBody<"selectCheckoutAmount", "application/json">,
-    ResponseBody<"selectCheckoutAmount", "200", "application/json">,
-    ResponseRelation<"selectCheckoutAmount", "200", "application/json">
+    RequestValues<"searchFinancialAccounts", "application/json">,
+    ResponseBody<"searchFinancialAccounts", "200", "application/json">,
+    ResponseRelation<"searchFinancialAccounts", "200", "application/json">
   >
 >;
 type _RelationProof103 = Assert<
   RelationWellFormed<
-    RequestBody<"sendChime", "application/json">,
-    ResponseBody<"sendChime", "200", "application/json">,
-    ResponseRelation<"sendChime", "200", "application/json">
+    RequestValues<"searchOrders", "application/json">,
+    ResponseBody<"searchOrders", "200", "application/json">,
+    ResponseRelation<"searchOrders", "200", "application/json">
   >
 >;
 type _RelationProof104 = Assert<
   RelationWellFormed<
-    RequestBody<"sendOrderInvoice", "application/json">,
-    ResponseBody<"sendOrderInvoice", "200", "application/json">,
-    ResponseRelation<"sendOrderInvoice", "200", "application/json">
+    RequestValues<"searchPayouts", "application/json">,
+    ResponseBody<"searchPayouts", "200", "application/json">,
+    ResponseRelation<"searchPayouts", "200", "application/json">
   >
 >;
 type _RelationProof105 = Assert<
   RelationWellFormed<
-    RequestBody<"sendOrderInvoice", "application/json">,
-    ResponseBody<"sendOrderInvoice", "207", "application/json">,
-    ResponseRelation<"sendOrderInvoice", "207", "application/json">
+    RequestValues<"searchProducts", "application/json">,
+    ResponseBody<"searchProducts", "200", "application/json">,
+    ResponseRelation<"searchProducts", "200", "application/json">
   >
 >;
 type _RelationProof106 = Assert<
   RelationWellFormed<
-    RequestBody<"sendOrderReceipt", "application/json">,
-    ResponseBody<"sendOrderReceipt", "200", "application/json">,
-    ResponseRelation<"sendOrderReceipt", "200", "application/json">
+    RequestValues<"selectCheckoutAmount", "application/json">,
+    ResponseBody<"selectCheckoutAmount", "200", "application/json">,
+    ResponseRelation<"selectCheckoutAmount", "200", "application/json">
   >
 >;
 type _RelationProof107 = Assert<
   RelationWellFormed<
-    RequestBody<"sendOrderReceipt", "application/json">,
-    ResponseBody<"sendOrderReceipt", "207", "application/json">,
-    ResponseRelation<"sendOrderReceipt", "207", "application/json">
+    RequestValues<"sendChime", "application/json">,
+    ResponseBody<"sendChime", "200", "application/json">,
+    ResponseRelation<"sendChime", "200", "application/json">
   >
 >;
 type _RelationProof108 = Assert<
   RelationWellFormed<
-    RequestBody<"setPayoutBTAgingSpec", "application/json">,
-    ResponseBody<"setPayoutBTAgingSpec", "200", "application/json">,
-    ResponseRelation<"setPayoutBTAgingSpec", "200", "application/json">
+    RequestValues<"sendOrderInvoice", "application/json">,
+    ResponseBody<"sendOrderInvoice", "200", "application/json">,
+    ResponseRelation<"sendOrderInvoice", "200", "application/json">
   >
 >;
 type _RelationProof109 = Assert<
   RelationWellFormed<
-    RequestBody<"setPayoutDestinations", "application/json">,
-    ResponseBody<"setPayoutDestinations", "200", "application/json">,
-    ResponseRelation<"setPayoutDestinations", "200", "application/json">
+    RequestValues<"sendOrderInvoice", "application/json">,
+    ResponseBody<"sendOrderInvoice", "207", "application/json">,
+    ResponseRelation<"sendOrderInvoice", "207", "application/json">
   >
 >;
 type _RelationProof110 = Assert<
   RelationWellFormed<
-    RequestBody<"tokenizePaymentMethod", "application/json">,
-    ResponseBody<"tokenizePaymentMethod", "200", "application/json">,
-    ResponseRelation<"tokenizePaymentMethod", "200", "application/json">
+    RequestValues<"sendOrderReceipt", "application/json">,
+    ResponseBody<"sendOrderReceipt", "200", "application/json">,
+    ResponseRelation<"sendOrderReceipt", "200", "application/json">
   >
 >;
 type _RelationProof111 = Assert<
   RelationWellFormed<
-    RequestBody<"unarchivePaymentMethod", "application/json">,
-    ResponseBody<"unarchivePaymentMethod", "200", "application/json">,
-    ResponseRelation<"unarchivePaymentMethod", "200", "application/json">
+    RequestValues<"sendOrderReceipt", "application/json">,
+    ResponseBody<"sendOrderReceipt", "207", "application/json">,
+    ResponseRelation<"sendOrderReceipt", "207", "application/json">
   >
 >;
 type _RelationProof112 = Assert<
   RelationWellFormed<
-    RequestBody<"unpublishProduct", "application/json">,
-    ResponseBody<"unpublishProduct", "200", "application/json">,
-    ResponseRelation<"unpublishProduct", "200", "application/json">
+    RequestValues<"setPayoutBTAgingSpec", "application/json">,
+    ResponseBody<"setPayoutBTAgingSpec", "200", "application/json">,
+    ResponseRelation<"setPayoutBTAgingSpec", "200", "application/json">
   >
 >;
 type _RelationProof113 = Assert<
   RelationWellFormed<
-    RequestBody<"updateApplication", "application/json">,
-    ResponseBody<"updateApplication", "200", "application/json">,
-    ResponseRelation<"updateApplication", "200", "application/json">
+    RequestValues<"setPayoutDestinations", "application/json">,
+    ResponseBody<"setPayoutDestinations", "200", "application/json">,
+    ResponseRelation<"setPayoutDestinations", "200", "application/json">
   >
 >;
 type _RelationProof114 = Assert<
   RelationWellFormed<
-    RequestBody<"updateCustomer", "application/json">,
-    ResponseBody<"updateCustomer", "200", "application/json">,
-    ResponseRelation<"updateCustomer", "200", "application/json">
+    RequestValues<"tokenizePaymentMethod", "application/json">,
+    ResponseBody<"tokenizePaymentMethod", "200", "application/json">,
+    ResponseRelation<"tokenizePaymentMethod", "200", "application/json">
   >
 >;
 type _RelationProof115 = Assert<
   RelationWellFormed<
-    RequestBody<"updateFinancialAccount", "application/json">,
-    ResponseBody<"updateFinancialAccount", "200", "application/json">,
-    ResponseRelation<"updateFinancialAccount", "200", "application/json">
+    RequestValues<"unarchivePaymentMethod", "application/json">,
+    ResponseBody<"unarchivePaymentMethod", "200", "application/json">,
+    ResponseRelation<"unarchivePaymentMethod", "200", "application/json">
   >
 >;
 type _RelationProof116 = Assert<
   RelationWellFormed<
-    RequestBody<"updateMessageTemplate", "application/json">,
-    ResponseBody<"updateMessageTemplate", "200", "application/json">,
-    ResponseRelation<"updateMessageTemplate", "200", "application/json">
+    RequestValues<"unpublishProduct", "application/json">,
+    ResponseBody<"unpublishProduct", "200", "application/json">,
+    ResponseRelation<"unpublishProduct", "200", "application/json">
   >
 >;
 type _RelationProof117 = Assert<
   RelationWellFormed<
-    RequestBody<"updateOperatingPolicy", "application/json">,
-    ResponseBody<"updateOperatingPolicy", "200", "application/json">,
-    ResponseRelation<"updateOperatingPolicy", "200", "application/json">
+    RequestValues<"updateApplication", "application/json">,
+    ResponseBody<"updateApplication", "200", "application/json">,
+    ResponseRelation<"updateApplication", "200", "application/json">
   >
 >;
 type _RelationProof118 = Assert<
   RelationWellFormed<
-    RequestBody<"updateOrder", "application/json">,
-    ResponseBody<"updateOrder", "200", "application/json">,
-    ResponseRelation<"updateOrder", "200", "application/json">
+    RequestValues<"updateCustomer", "application/json">,
+    ResponseBody<"updateCustomer", "200", "application/json">,
+    ResponseRelation<"updateCustomer", "200", "application/json">
   >
 >;
 type _RelationProof119 = Assert<
   RelationWellFormed<
-    RequestBody<"updatePaymentMethod", "application/json">,
-    ResponseBody<"updatePaymentMethod", "200", "application/json">,
-    ResponseRelation<"updatePaymentMethod", "200", "application/json">
+    RequestValues<"updateFinancialAccount", "application/json">,
+    ResponseBody<"updateFinancialAccount", "200", "application/json">,
+    ResponseRelation<"updateFinancialAccount", "200", "application/json">
   >
 >;
 type _RelationProof120 = Assert<
   RelationWellFormed<
-    RequestBody<"updatePrice", "application/json">,
-    ResponseBody<"updatePrice", "200", "application/json">,
-    ResponseRelation<"updatePrice", "200", "application/json">
+    RequestValues<"updateMessageTemplate", "application/json">,
+    ResponseBody<"updateMessageTemplate", "200", "application/json">,
+    ResponseRelation<"updateMessageTemplate", "200", "application/json">
   >
 >;
 type _RelationProof121 = Assert<
   RelationWellFormed<
-    RequestBody<"updateProduct", "application/json">,
-    ResponseBody<"updateProduct", "200", "application/json">,
-    ResponseRelation<"updateProduct", "200", "application/json">
+    RequestValues<"updateOperatingPolicy", "application/json">,
+    ResponseBody<"updateOperatingPolicy", "200", "application/json">,
+    ResponseRelation<"updateOperatingPolicy", "200", "application/json">
   >
 >;
 type _RelationProof122 = Assert<
   RelationWellFormed<
-    RequestBody<"updatePurchaseIntent", "application/json">,
-    ResponseBody<"updatePurchaseIntent", "200", "application/json">,
-    ResponseRelation<"updatePurchaseIntent", "200", "application/json">
+    RequestValues<"updateOrder", "application/json">,
+    ResponseBody<"updateOrder", "200", "application/json">,
+    ResponseRelation<"updateOrder", "200", "application/json">
   >
 >;
 type _RelationProof123 = Assert<
   RelationWellFormed<
-    RequestBody<"updateSecretKey", "application/json">,
-    ResponseBody<"updateSecretKey", "200", "application/json">,
-    ResponseRelation<"updateSecretKey", "200", "application/json">
+    RequestValues<"updatePaymentMethod", "application/json">,
+    ResponseBody<"updatePaymentMethod", "200", "application/json">,
+    ResponseRelation<"updatePaymentMethod", "200", "application/json">
   >
 >;
 type _RelationProof124 = Assert<
   RelationWellFormed<
-    RequestBody<"verifyOTP", "application/json">,
+    RequestValues<"updatePrice", "application/json">,
+    ResponseBody<"updatePrice", "200", "application/json">,
+    ResponseRelation<"updatePrice", "200", "application/json">
+  >
+>;
+type _RelationProof125 = Assert<
+  RelationWellFormed<
+    RequestValues<"updateProduct", "application/json">,
+    ResponseBody<"updateProduct", "200", "application/json">,
+    ResponseRelation<"updateProduct", "200", "application/json">
+  >
+>;
+type _RelationProof126 = Assert<
+  RelationWellFormed<
+    RequestValues<"updatePurchaseIntent", "application/json">,
+    ResponseBody<"updatePurchaseIntent", "200", "application/json">,
+    ResponseRelation<"updatePurchaseIntent", "200", "application/json">
+  >
+>;
+type _RelationProof127 = Assert<
+  RelationWellFormed<
+    RequestValues<"updateSecretKey", "application/json">,
+    ResponseBody<"updateSecretKey", "200", "application/json">,
+    ResponseRelation<"updateSecretKey", "200", "application/json">
+  >
+>;
+type _RelationProof128 = Assert<
+  RelationWellFormed<
+    RequestValues<"verifyOTP", "application/json">,
     ResponseBody<"verifyOTP", "200", "application/json">,
     ResponseRelation<"verifyOTP", "200", "application/json">
   >

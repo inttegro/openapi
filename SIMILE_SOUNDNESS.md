@@ -222,6 +222,11 @@ misstate the public contract:
   response: empty custom data and absent shipment are omitted, while a present response shipment may
   add its type-specific marker. The relation language has no nonempty-map or conditional object-copy
   transform, so the response schemas enforce the emitted shapes without claiming a false echo.
+- Dashboard-session paging is scoped by the `Inttegro-App-ID` header, so every returned
+  `dashboard_sessions[*].subject_app_id` must equal that selected child. Simile request-response
+  bindings currently require a concrete response target and cannot select every array item with a
+  wildcard. The dedicated test supplies the header and verifies the provider-authored page example,
+  but arbitrary synthesized page items are not claimed to carry a dynamic header-to-item proof.
 
 ## Verification
 

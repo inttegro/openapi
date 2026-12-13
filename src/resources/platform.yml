@@ -580,6 +580,7 @@ paths:
                                     - { from: /capabilities/payments/currencies, to: /operating_policy/capabilities/payments/currencies }
                                     - { from: /capabilities/payments/limits, to: /operating_policy/capabilities/payments/limits }
                                     - { from: /capabilities/payment_methods, to: /operating_policy/capabilities/payment_methods }
+                                    - { from: /capabilities/dashboard_access/read_capabilities, to: /operating_policy/capabilities/dashboard_access/read_capabilities }
                                     - { from: /capabilities/payouts/enabled, to: /operating_policy/capabilities/payouts/enabled }
                                     - { from: /capabilities/payouts/limits, to: /operating_policy/capabilities/payouts/limits }
                                     - { from: /capabilities/payouts/bt_aging_spec/id, to: /operating_policy/capabilities/payouts/bt_aging_spec/id }
@@ -985,6 +986,7 @@ paths:
                                     - { from: /capabilities/payments/currencies, to: /operating_policy/capabilities/payments/currencies }
                                     - { from: /capabilities/payments/limits, to: /operating_policy/capabilities/payments/limits }
                                     - { from: /capabilities/payment_methods, to: /operating_policy/capabilities/payment_methods }
+                                    - { from: /capabilities/dashboard_access/read_capabilities, to: /operating_policy/capabilities/dashboard_access/read_capabilities }
                                     - { from: /capabilities/payouts/enabled, to: /operating_policy/capabilities/payouts/enabled }
                                     - { from: /capabilities/payouts/limits, to: /operating_policy/capabilities/payouts/limits }
                                     - { from: /capabilities/payouts/bt_aging_spec/id, to: /operating_policy/capabilities/payouts/bt_aging_spec/id }
@@ -1811,6 +1813,25 @@ components:
                         - bt_aging_spec_48_hourly
                         - bt_aging_spec_168_hourly
                     description: Public aging-specification identifier. The platform determines `t_plus`.
+        DashboardAccessReadCapability:
+            type: string
+            enum:
+                - balances:read
+                - platform:view_requirements
+            description: Public read capability that a parent may delegate through Merx Dashboard Access.
+        ChildrenPolicyDashboardAccessCapabilities:
+            type: object
+            additionalProperties: false
+            required: [read_capabilities]
+            properties:
+                read_capabilities:
+                    type: array
+                    minItems: 1
+                    maxItems: 2
+                    uniqueItems: true
+                    items:
+                        $ref: '#/components/schemas/DashboardAccessReadCapability'
+                    description: Dashboard Access read capabilities that a child's operating policy may allow. Omit dashboard_access to forbid this capability family for children.
         ChildrenPolicyPaymentsCapabilities:
             type: object
             additionalProperties: false
@@ -1885,6 +1906,8 @@ components:
                     $ref: '#/components/schemas/ChildrenPolicyPayoutsCapabilities'
                 payment_methods:
                     $ref: '#/components/schemas/ChildrenPolicyPaymentMethodsCapabilities'
+                dashboard_access:
+                    $ref: '#/components/schemas/ChildrenPolicyDashboardAccessCapabilities'
         ChildrenPolicy:
             type: object
             additionalProperties: false
@@ -2043,6 +2066,18 @@ components:
                     $ref: '#/components/schemas/OperatingPolicyPaymentMethodCapabilities'
                 card:
                     $ref: '#/components/schemas/OperatingPolicyPaymentMethodCapabilities'
+        OperatingPolicyDashboardAccessCapabilities:
+            type: object
+            additionalProperties: false
+            required: [read_capabilities]
+            properties:
+                read_capabilities:
+                    type: array
+                    maxItems: 2
+                    uniqueItems: true
+                    items:
+                        $ref: '#/components/schemas/DashboardAccessReadCapability'
+                    description: Exact Dashboard Access read capabilities this operating policy allows. An empty array explicitly denies all delegation.
         OperatingPolicyCapabilitiesInput:
             type: object
             additionalProperties: false
@@ -2054,6 +2089,8 @@ components:
                     $ref: '#/components/schemas/OperatingPolicyPayoutsCapabilitiesInput'
                 payment_methods:
                     $ref: '#/components/schemas/OperatingPolicyPaymentMethodsCapabilities'
+                dashboard_access:
+                    $ref: '#/components/schemas/OperatingPolicyDashboardAccessCapabilities'
         OperatingPolicyPaymentsCapabilities:
             type: object
             additionalProperties: false
@@ -2084,6 +2121,8 @@ components:
                     $ref: '#/components/schemas/OperatingPolicyPayoutsCapabilities'
                 payment_methods:
                     $ref: '#/components/schemas/OperatingPolicyPaymentMethodsCapabilities'
+                dashboard_access:
+                    $ref: '#/components/schemas/OperatingPolicyDashboardAccessCapabilities'
         OperatingPolicySelectionByID:
             type: object
             additionalProperties: false

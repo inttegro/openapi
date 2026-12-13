@@ -48,7 +48,8 @@ for (const [pathName, pathItem] of Object.entries(document.paths)) {
     const expectedStatuses = expectedOperationErrorCodes[operationId];
     assert.ok(expectedStatuses, `${operationId} has no audited error-code inventory`);
     const actualStatuses = Object.entries(operation.responses ?? {})
-      .filter(([status, response]) => Number(status) >= 400 && response?.content?.["application/json"]?.schema)
+      .filter(([status, response]) => Number(status) >= 400 &&
+        resolveLocalResponse(response, operationId, status)?.content?.["application/json"]?.schema)
       .map(([status]) => status);
     assert.deepEqual(
       actualStatuses,
@@ -98,7 +99,7 @@ assert.deepEqual(
   Object.keys(expectedOperationErrorCodes).sort(),
   "operation error inventory contains missing or obsolete operations",
 );
-assert.equal(operationLocations.size, 137, "public operation inventory changed");
+assert.equal(operationLocations.size, 142, "public operation inventory changed");
 assert.equal(
   statusCount,
   Object.values(expectedOperationErrorCodes).reduce(
@@ -313,7 +314,12 @@ function responseExample(operationId, status, name) {
 
 function responseMedia(operationId, status) {
   const { method, pathName } = operationLocations.get(operationId);
-  const media = document.paths[pathName][method].responses[status].content["application/json"];
+  const response = resolveLocalResponse(
+    document.paths[pathName][method].responses[status],
+    operationId,
+    status,
+  );
+  const media = response.content["application/json"];
   const schema = media.schema;
   if (!schema?.$ref) return media;
 
@@ -323,6 +329,16 @@ function responseMedia(operationId, status) {
   const resolved = document.components.schemas[name];
   assert.ok(resolved, `${operationId} ${status} references missing schema ${name}`);
   return { ...media, schema: resolved };
+}
+
+function resolveLocalResponse(response, operationId, status) {
+  if (!response?.$ref) return response;
+  const prefix = "#/components/responses/";
+  assert.ok(response.$ref.startsWith(prefix), `${operationId} ${status} uses a non-local response`);
+  const name = response.$ref.slice(prefix.length);
+  const resolved = document.components.responses?.[name];
+  assert.ok(resolved, `${operationId} ${status} references missing response ${name}`);
+  return resolved;
 }
 
 function operationErrorBranches(operationId, status, input) {
@@ -393,7 +409,7 @@ function operationErrorInventory(contract) {
 
     // Why: these two failures are emitted by the shared authentication boundary,
     // independently of the operation handler. Keeping them derived from the exact
-    // reviewed path manifest avoids copying the same cross-cutting errors into 113
+    // reviewed path manifest avoids copying the same cross-cutting errors into 118
     // handler inventories while still proving every published response schema.
     statuses["403"] = [...new Set([...(statuses["403"] ?? []), "application_context_forbidden"])].sort();
     statuses["503"] = [...new Set([...(statuses["503"] ?? []), "application_context_unavailable"])].sort();

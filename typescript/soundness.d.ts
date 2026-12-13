@@ -2,7 +2,7 @@
 // This is a semantic, declarations-only contract. It emits no JavaScript.
 
 import type { Add, Aggregate, Bounded, CompareAt, ContainsAt, DistinctValues, EqualFields, EqualsAt, Equation, Field, Implies, Lifecycle, Literal, Multiply, Ordered, Select, SetRelationship, StateAt, Subtract, Template } from "./core";
-import type { BalanceTransactionAllocationBase, BalanceTransactionPayoutAllocation, BalanceTransactionRefundAllocation, BroadcastDetail, CheckoutInvoiceView, CheckoutOrder, ChildrenPolicy, ChildrenPolicyVersionsPage, ChimeSMSSettings, ChimeTransmission, CreatePurchaseIntentRequest, CustomerPage, CustomerSelectedAmount, CustomerSelectedAmountParams, CustomerSelectedCatalogPriceFields, FileLinkAccess, FileLinkObject, FileLinkPage, FilePage, FinancialAccountPage, FinancialAccountVerification, FixedCatalogPrice, MessageTemplate, MessageTemplatesPage, OTPTransaction, OperatingPolicy, OperatingPolicyVersionsPage, Order, OrderDocumentDelivery, OrderDocumentPartialDelivery, OrderPaymentAttempt, OrderPaymentMethod, PageChimesResponse, PageFilesRequest, PageOrdersResponse, PageProductsResponse, PagePurchaseIntentsResponse, PaymentBalanceTransaction, PaymentMethodObject, PaymentMethodPageResponse, Payout, PayoutAmountLimits, PayoutAmountLimitsInput, PayoutBalanceTransaction, PolicyAmountRange, PriceEmbeddedProduct, PricePageResponse, Product, PurchaseIntent, Refund, RefundLineItem, RefundPage, ResourceSearchPage, ResourceSearchSort, ScheduleCreationDetail, ScheduleDetail, SecretKey, SecretKeyPage, SecretKeyUsagePage, UpdatePurchaseIntentRequestFields, UploadRequestAttempt, UploadRequestAttempts, UploadRequestConstraints, UploadRequestObject, UploadRequestPage, UploadRequestReview } from "./models";
+import type { BalanceTransactionAllocationBase, BalanceTransactionPayoutAllocation, BalanceTransactionRefundAllocation, BroadcastDetail, CheckoutInvoiceView, CheckoutOrder, ChildrenPolicy, ChildrenPolicyVersionsPage, ChimeSMSSettings, ChimeTransmission, CreateDashboardSessionResponse, CreateDashboardSessionWithCapabilitiesRequest, CreatePurchaseIntentRequest, CustomerPage, CustomerSelectedAmount, CustomerSelectedAmountParams, CustomerSelectedCatalogPriceFields, DashboardOrdersFeatures, DashboardPayoutsFeaturesWithoutReconciliation, DashboardSession, DashboardSessionAccess, DashboardSessionExplicitLifetime, DashboardSessionPage, DashboardTransactionsFeatures, FileLinkAccess, FileLinkObject, FileLinkPage, FilePage, FinancialAccountPage, FinancialAccountVerification, FixedCatalogPrice, MessageTemplate, MessageTemplatesPage, OTPTransaction, OperatingPolicy, OperatingPolicyVersionsPage, Order, OrderDocumentDelivery, OrderDocumentPartialDelivery, OrderPaymentAttempt, OrderPaymentMethod, PageChimesResponse, PageFilesRequest, PageOrdersResponse, PageProductsResponse, PagePurchaseIntentsResponse, PaymentBalanceTransaction, PaymentMethodObject, PaymentMethodPageResponse, Payout, PayoutAmountLimits, PayoutAmountLimitsInput, PayoutBalanceTransaction, PolicyAmountRange, PriceEmbeddedProduct, PricePageResponse, Product, PurchaseIntent, Refund, RefundLineItem, RefundPage, ResolvedDashboardExperience, ResourceSearchPage, ResourceSearchSort, ScheduleCreationDetail, ScheduleDetail, SecretKey, SecretKeyPage, SecretKeyUsagePage, UpdatePurchaseIntentRequestFields, UploadRequestAttempt, UploadRequestAttempts, UploadRequestConstraints, UploadRequestObject, UploadRequestPage, UploadRequestReview } from "./models";
 
 /** Cross-field business invariants stated over the public payload types. */
 export interface SchemaSoundness {
@@ -83,6 +83,27 @@ export interface SchemaSoundness {
     Implies<EqualsAt<ChimeTransmission, readonly ["status"], "delivered">, readonly [StateAt<ChimeTransmission, readonly ["delivered_at"], "non-null">, StateAt<ChimeTransmission, readonly ["failed_at"], "absent">]>,
     Implies<EqualsAt<ChimeTransmission, readonly ["status"], "failed">, readonly [StateAt<ChimeTransmission, readonly ["delivered_at"], "absent">, StateAt<ChimeTransmission, readonly ["failed_at"], "non-null">]>,
   ];
+  readonly "CreateDashboardSessionResponse": readonly [
+    Ordered<CreateDashboardSessionResponse, readonly [readonly ["dashboard_session", "created_at"], readonly ["launch", "expires_at"], readonly ["dashboard_session", "expires_at"]]>,
+  ];
+  readonly "CreateDashboardSessionWithCapabilitiesRequest": readonly [
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "transactions"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "transactions:read">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "orders"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "orders:read">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "payouts"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "payouts:read">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "reports"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "reports:read">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "requirements"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "platform:view_requirements">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "overview", "features", "balances"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "balances:read">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "overview", "features", "recent_activity"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "transactions:read">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "overview", "features", "requirements"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "platform:view_requirements">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "transactions", "features", "history"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "transactions:read">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "transactions", "features", "details"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "transactions:read">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "orders", "features", "history"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "orders:read">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "orders", "features", "details"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "orders:read">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "payouts", "features", "history"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "payouts:read">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "payouts", "features", "details"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "payouts:read">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "reports", "features", "summary"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "reports:read">]>,
+    Implies<EqualsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["experience", "surfaces", "requirements", "features", "status"], true>, readonly [ContainsAt<CreateDashboardSessionWithCapabilitiesRequest, readonly ["access", "capabilities"], "platform:view_requirements">]>,
+  ];
   readonly "CreatePurchaseIntentRequest": readonly [
     Bounded<Select<CreatePurchaseIntentRequest, readonly ["quantity"]>, readonly ["max"], { readonly "minimum": Field<Select<CreatePurchaseIntentRequest, readonly ["quantity"]>, readonly ["min"]> }>,
   ];
@@ -99,6 +120,37 @@ export interface SchemaSoundness {
     Ordered<CustomerSelectedCatalogPriceFields, readonly [readonly ["created_at"], readonly ["updated_at"]]>,
     Ordered<CustomerSelectedCatalogPriceFields, readonly [readonly ["created_at"], readonly ["archived_at"]]>,
     Implies<EqualsAt<CustomerSelectedCatalogPriceFields, readonly ["active"], true>, readonly [StateAt<CustomerSelectedCatalogPriceFields, readonly ["archived_at"], "null-or-absent">]>,
+  ];
+  readonly "DashboardOrdersFeatures": readonly [
+    Implies<EqualsAt<DashboardOrdersFeatures, readonly ["details"], true>, readonly [EqualsAt<DashboardOrdersFeatures, readonly ["history"], true>]>,
+  ];
+  readonly "DashboardPayoutsFeaturesWithoutReconciliation": readonly [
+    Implies<EqualsAt<DashboardPayoutsFeaturesWithoutReconciliation, readonly ["details"], true>, readonly [EqualsAt<DashboardPayoutsFeaturesWithoutReconciliation, readonly ["history"], true>]>,
+  ];
+  readonly "DashboardSession": readonly [
+    Ordered<DashboardSession, readonly [readonly ["created_at"], readonly ["ready_at"], readonly ["activated_at"], readonly ["last_active_at"], readonly ["expires_at"]]>,
+    Lifecycle<DashboardSession, readonly ["status"], readonly ["created_at"], readonly [{ readonly from: "created"; readonly to: "ready"; readonly at: readonly ["ready_at"] }, { readonly from: "ready"; readonly to: "active"; readonly at: readonly ["activated_at"] }, { readonly from: "active"; readonly to: "ended"; readonly at: readonly ["ended_at"] }, { readonly from: readonly ["created", "ready", "active"]; readonly to: "revoked"; readonly at: readonly ["revoked_at"] }, { readonly from: readonly ["created", "ready", "active"]; readonly to: "expired"; readonly at: readonly ["expired_at"] }]>,
+    Implies<EqualsAt<DashboardSession, readonly ["status"], "active">, readonly [StateAt<DashboardSession, readonly ["last_active_at"], "non-null">]>,
+    Implies<StateAt<DashboardSession, readonly ["activated_at"], "non-null">, readonly [StateAt<DashboardSession, readonly ["last_active_at"], "non-null">]>,
+    Implies<EqualsAt<DashboardSession, readonly ["resolved_experience", "surfaces", "overview", "features", "balances"], true>, readonly [ContainsAt<DashboardSession, readonly ["access", "effective_capabilities"], "balances:read">]>,
+    Implies<EqualsAt<DashboardSession, readonly ["resolved_experience", "surfaces", "overview", "features", "requirements"], true>, readonly [ContainsAt<DashboardSession, readonly ["access", "effective_capabilities"], "platform:view_requirements">]>,
+    Implies<EqualsAt<DashboardSession, readonly ["resolved_experience", "surfaces", "requirements", "features", "status"], true>, readonly [ContainsAt<DashboardSession, readonly ["access", "effective_capabilities"], "platform:view_requirements">]>,
+  ];
+  readonly "DashboardSessionAccess": readonly [
+    SetRelationship<DashboardSessionAccess, readonly ["effective_capabilities"], "subset-of", readonly ["requested_capabilities"]>,
+    Implies<StateAt<DashboardSessionAccess, readonly ["effective_capabilities"], "present">, readonly [ContainsAt<DashboardSessionAccess, readonly ["effective_capabilities"], "platform:view_requirements">]>,
+    Implies<EqualsAt<DashboardSessionAccess, readonly ["profile"], "finance_viewer">, readonly [ContainsAt<DashboardSessionAccess, readonly ["requested_capabilities"], "balances:read">, ContainsAt<DashboardSessionAccess, readonly ["requested_capabilities"], "orders:read">, ContainsAt<DashboardSessionAccess, readonly ["requested_capabilities"], "payouts:read">, ContainsAt<DashboardSessionAccess, readonly ["requested_capabilities"], "platform:view_requirements">, ContainsAt<DashboardSessionAccess, readonly ["requested_capabilities"], "reports:read">, ContainsAt<DashboardSessionAccess, readonly ["requested_capabilities"], "transactions:read">]>,
+  ];
+  readonly "DashboardSessionExplicitLifetime": readonly [
+    Bounded<DashboardSessionExplicitLifetime, readonly ["inactivity_timeout"], { readonly "maximum": Field<DashboardSessionExplicitLifetime, readonly ["expires_in"]> }>,
+  ];
+  readonly "DashboardSessionPage": readonly [
+    Aggregate<DashboardSessionPage, readonly ["count"], "count", readonly ["dashboard_sessions", "*"], never>,
+    Bounded<DashboardSessionPage, readonly ["count"], { readonly "maximum": Field<DashboardSessionPage, readonly ["size"]> }>,
+    Implies<EqualsAt<DashboardSessionPage, readonly ["count"], 0>, readonly [EqualsAt<DashboardSessionPage, readonly ["has_more"], false>]>,
+  ];
+  readonly "DashboardTransactionsFeatures": readonly [
+    Implies<EqualsAt<DashboardTransactionsFeatures, readonly ["details"], true>, readonly [EqualsAt<DashboardTransactionsFeatures, readonly ["history"], true>]>,
   ];
   readonly "FileLinkAccess": readonly [
     Ordered<FileLinkAccess, readonly [readonly ["access_count"], readonly ["max_accesses"]]>,
@@ -326,6 +378,9 @@ export interface SchemaSoundness {
   ];
   readonly "RefundPage": readonly [
     Aggregate<RefundPage, readonly ["size"], "count", readonly ["refunds", "*"], never>,
+  ];
+  readonly "ResolvedDashboardExperience": readonly [
+    Implies<EqualsAt<ResolvedDashboardExperience, readonly ["surfaces", "overview"], false>, readonly [EqualsAt<ResolvedDashboardExperience, readonly ["entry_point"], "requirements">]>,
   ];
   readonly "ResourceSearchPage": readonly [
     Aggregate<ResourceSearchPage, readonly ["result_count"], "count", readonly ["results", "*"], never>,

@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import YAML from "yaml";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const openapiDir = resolve(scriptDir, "..");
@@ -29,6 +30,12 @@ const publicFiles = [
   "Simfile",
   "README.md",
 ];
+const contract = YAML.parse(readFileSync(resolve(openapiDir, "commerce.yml"), "utf8"));
+const publicOperationCount = Object.values(contract.paths ?? {}).reduce(
+  (count, path) => count + Object.keys(path ?? {}).filter((method) =>
+    ["delete", "get", "patch", "post", "put"].includes(method)).length,
+  0,
+);
 
 if (!existsSync(simile)) {
   throw new Error(`Simile binary not found at ${simile}; set SIMILE_BIN to override it`);
@@ -54,7 +61,10 @@ try {
     "clean-room service description retained a path into the provider monorepo",
   );
   const description = JSON.parse(descriptionOutput);
-  assert.equal(description.operationCount, 137, "clean-room composition lost public operations");
+  // Why: this clean-room check proves the published composition is complete;
+  // the operation-error inventory separately guards the reviewed fixed count.
+  assert.equal(description.operationCount, publicOperationCount,
+    "clean-room composition lost public operations");
 
   runSimile([
     "register",

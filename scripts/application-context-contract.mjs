@@ -17,6 +17,11 @@ export const applicationContextPaths = new Set([
   "/customers/page",
   "/customers/search",
   "/customers/update",
+  "/dashboard_sessions/create",
+  "/dashboard_sessions/create_launch",
+  "/dashboard_sessions/lookup",
+  "/dashboard_sessions/page",
+  "/dashboard_sessions/revoke",
   "/file_links/create",
   "/file_links/lookup",
   "/file_links/page",
@@ -114,6 +119,16 @@ export const applicationContextPaths = new Set([
   "/upload_requests/lookup",
   "/upload_requests/page",
   "/upload_requests/review",
+]);
+
+// Dashboard Access never defaults to the bearer credential's own app. Its
+// public contract requires an explicit child subject on every operation.
+export const requiredApplicationContextPaths = new Set([
+  "/dashboard_sessions/create",
+  "/dashboard_sessions/create_launch",
+  "/dashboard_sessions/lookup",
+  "/dashboard_sessions/page",
+  "/dashboard_sessions/revoke",
 ]);
 
 export const applicationContextExcludedPaths = new Set([

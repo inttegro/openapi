@@ -1,0 +1,337 @@
+{
+  "info": {
+    "name": "Inttegro API — Dashboard Access",
+    "description": "Delegates bounded Merx dashboard access from a parent application to one child application. Uses the shared Inttegro API environment. Launch URLs are single-use bearer capabilities; never log, persist, or save them into collection variables.\n\nGenerated from insomnia/14-dashboard-access.insomnia.yaml. Edit the Insomnia source and run npm run postman:generate.",
+    "version": "0.1.0-beta118",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Dashboard sessions",
+      "item": [
+        {
+          "name": "Create a dashboard session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Inttegro-App-ID",
+                "value": "{{dashboard_subject_app_id}}",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard_sessions/create"
+            },
+            "description": "Creates a bounded finance-viewer session for the child selected by the required Inttegro-App-ID header and returns an initial one-time launch URL. Treat launch.url as a secret and do not log or persist it.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"principal\": {\n    \"external_id\": \"{{dashboard_principal_external_id}}\"\n  },\n  \"access\": {\n    \"capabilities\": [\"balances:read\", \"platform:view_requirements\"]\n  },\n  \"experience\": {\n    \"catalog_version\": \"v1\",\n    \"surfaces\": {\n      \"overview\": true,\n      \"requirements\": true\n    },\n    \"entry_point\": \"overview\"\n  },\n  \"lifetime\": {\n    \"expires_in\": 14400,\n    \"inactivity_timeout\": 900\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const jsonBody = pm.response.json();",
+                  "  const sessionId = jsonBody?.dashboard_session?.id;",
+                  "  pm.test('Returns a dashboard session and one-time launch capability', () => {",
+                  "    pm.expect(sessionId).to.be.a('string').and.match(/^das_/);",
+                  "    pm.expect(jsonBody?.launch?.url).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(jsonBody?.launch?.single_use).to.equal(true);",
+                  "    pm.expect(jsonBody?.dashboard_session?.principal?.external_id)",
+                  "      .to.equal(pm.variables.get('dashboard_principal_external_id'));",
+                  "    pm.expect(jsonBody?.dashboard_session?.subject_app_id)",
+                  "      .to.equal(pm.variables.get('dashboard_subject_app_id'));",
+                  "    pm.expect(jsonBody?.dashboard_session?.access?.requested_capabilities)",
+                  "      .to.have.members(['balances:read', 'platform:view_requirements']);",
+                  "    pm.expect(jsonBody?.dashboard_session?.access?.effective_capabilities)",
+                  "      .to.have.members(['balances:read', 'platform:view_requirements']);",
+                  "    const surfaces = jsonBody?.dashboard_session?.resolved_experience?.surfaces;",
+                  "    pm.expect(surfaces?.overview?.features?.recent_activity).to.equal(false);",
+                  "    pm.expect(surfaces?.transactions).to.equal(false);",
+                  "    pm.expect(surfaces?.orders).to.equal(false);",
+                  "    pm.expect(surfaces?.payouts).to.equal(false);",
+                  "    pm.expect(surfaces?.reports).to.equal(false);",
+                  "    pm.expect(surfaces?.requirements?.features?.status).to.equal(true);",
+                  "  });",
+                  "  if (sessionId) pm.environment.set('dashboard_session_id', sessionId);",
+                  "  // Deliberately never log or persist jsonBody.launch.url.",
+                  "} else if (pm.response.code === 409 || pm.response.code === 422) {",
+                  "  const jsonBody = pm.response.json();",
+                  "  const expectedCode = pm.response.code === 409",
+                  "    ? 'idempotency_key_in_progress'",
+                  "    : 'idempotency_key_conflict';",
+                  "  pm.test('Returns the operation-specific idempotency tuple', () => {",
+                  "    pm.expect(jsonBody?.error?.code).to.equal(expectedCode);",
+                  "    pm.expect(jsonBody?.error?.cause).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(jsonBody?.error?.fix_code).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(jsonBody?.error?.type).to.equal('idempotency_error');",
+                  "    pm.expect(jsonBody?.error?.url).to.be.a('string').and.not.be.empty;",
+                  "    if (jsonBody?.error?.message !== undefined) pm.expect(jsonBody.error.message).to.be.a('string');",
+                  "    if (jsonBody?.error?.detail !== undefined) pm.expect(jsonBody.error.detail).to.be.a('string');",
+                  "    if (jsonBody?.error?.parameters !== undefined) pm.expect(jsonBody.error.parameters).to.be.an('array').and.not.be.empty;",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Look up a dashboard session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Inttegro-App-ID",
+                "value": "{{dashboard_subject_app_id}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard_sessions/lookup"
+            },
+            "description": "Returns the selected session without launch material.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{dashboard_session_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const jsonBody = pm.response.json();",
+                  "  pm.test('Returns the selected session without launch material', () => {",
+                  "    pm.expect(jsonBody?.dashboard_session?.id).to.equal(pm.variables.get('dashboard_session_id'));",
+                  "    pm.expect(jsonBody).not.to.have.property('launch');",
+                  "  });",
+                  "} else if (pm.response.code === 404) {",
+                  "  const jsonBody = pm.response.json();",
+                  "  pm.test('Returns the dashboard-session not-found tuple', () => {",
+                  "    pm.expect(jsonBody?.error?.code).to.equal('dashboard_access_session_not_found');",
+                  "    pm.expect(jsonBody?.error?.cause).to.equal('resource_not_found');",
+                  "    pm.expect(jsonBody?.error?.fix_code).to.equal('refresh_resource_state');",
+                  "    pm.expect(jsonBody?.error?.type).to.equal('not_found');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Page dashboard sessions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Inttegro-App-ID",
+                "value": "{{dashboard_subject_app_id}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard_sessions/page"
+            },
+            "description": "Returns an eventually consistent newest-first keyset page for the selected child application. For the next page, add starting_after with the last returned session id saved in dashboard_session_page_anchor.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"size\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const jsonBody = pm.response.json();",
+                  "  pm.test('Returns a dashboard session page without launch material', () => {",
+                  "    pm.expect(jsonBody?.page?.dashboard_sessions).to.be.an('array');",
+                  "    pm.expect(jsonBody?.page?.count).to.equal(jsonBody?.page?.dashboard_sessions?.length);",
+                  "    pm.expect(jsonBody?.page?.count).to.be.at.most(jsonBody?.page?.size);",
+                  "    if (jsonBody?.page?.count === 0) pm.expect(jsonBody?.page?.has_more).to.equal(false);",
+                  "    pm.expect(jsonBody?.page).not.to.have.property('number');",
+                  "    pm.expect(jsonBody?.page).not.to.have.property('total');",
+                  "    pm.expect(jsonBody).not.to.have.property('launch');",
+                  "    pm.expect(jsonBody?.page?.dashboard_sessions?.every(",
+                  "      (session) => session.subject_app_id === pm.variables.get('dashboard_subject_app_id'),",
+                  "    )).to.equal(true);",
+                  "  });",
+                  "  const sessions = jsonBody?.page?.dashboard_sessions;",
+                  "  if (jsonBody?.page?.has_more === true && sessions?.length > 0) {",
+                  "    pm.environment.set('dashboard_session_page_anchor', sessions[sessions.length - 1].id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create new dashboard launch material",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Inttegro-App-ID",
+                "value": "{{dashboard_subject_app_id}}",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard_sessions/create_launch"
+            },
+            "description": "Invalidates older unconsumed launch material and returns a fresh single-use bearer capability. Never log, persist, or save launch.url.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{dashboard_session_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const jsonBody = pm.response.json();",
+                  "  pm.test('Returns fresh single-use launch material', () => {",
+                  "    pm.expect(jsonBody?.launch?.url).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(jsonBody?.launch?.single_use).to.equal(true);",
+                  "  });",
+                  "  // Deliberately never log or persist jsonBody.launch.url.",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoke a dashboard session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Inttegro-App-ID",
+                "value": "{{dashboard_subject_app_id}}",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard_sessions/revoke"
+            },
+            "description": "Permanently revokes the selected session and invalidates its browser and launch credentials.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{dashboard_session_id}}\",\n  \"reason\": \"Access is no longer required\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const jsonBody = pm.response.json();",
+                  "  pm.test('Returns the revoked session without launch material', () => {",
+                  "    pm.expect(jsonBody?.dashboard_session?.id).to.equal(pm.variables.get('dashboard_session_id'));",
+                  "    pm.expect(jsonBody?.dashboard_session?.status).to.equal('revoked');",
+                  "    pm.expect(jsonBody).not.to.have.property('launch');",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Create, inspect, relaunch, and revoke child-bound dashboard sessions. Set dashboard_subject_app_id to an authorized child or descendant application before sending a request.",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{api_key}}",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ]
+}

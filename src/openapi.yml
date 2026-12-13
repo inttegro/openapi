@@ -5,8 +5,8 @@ info:
     description: Machine-readable reference for the public Inttegro API
     # Why: contract and client artifacts are reviewed as one immutable bundle;
     # changing soundness rules or executable examples requires a new bundle identity.
-    version: 0.1.0-beta105
-    x-inttegro-collection-version: 0.1.0-beta105
+    version: 0.1.0-beta118
+    x-inttegro-collection-version: 0.1.0-beta118
     contact:
         name: Inttegro Engineering
         url: "https://inttegro.com"
@@ -243,6 +243,16 @@ paths:
         $ref: './resources/payment-methods.yml#/paths/~1payment_methods~1unarchive'
     /payment_methods/settings:
         $ref: './resources/payment-methods.yml#/paths/~1payment_methods~1settings'
+    /dashboard_sessions/create:
+        $ref: './resources/dashboard-access.yml#/paths/~1dashboard_sessions~1create'
+    /dashboard_sessions/lookup:
+        $ref: './resources/dashboard-access.yml#/paths/~1dashboard_sessions~1lookup'
+    /dashboard_sessions/page:
+        $ref: './resources/dashboard-access.yml#/paths/~1dashboard_sessions~1page'
+    /dashboard_sessions/revoke:
+        $ref: './resources/dashboard-access.yml#/paths/~1dashboard_sessions~1revoke'
+    /dashboard_sessions/create_launch:
+        $ref: './resources/dashboard-access.yml#/paths/~1dashboard_sessions~1create_launch'
     /products/create:
         $ref: './resources/catalog.yml#/paths/~1products~1create'
     /products/add_price:
@@ -309,6 +319,10 @@ components:
             $ref: './resources/common.yml#/components/parameters/ApplicationContextAppID'
         IdempotencyKey:
             $ref: './resources/common.yml#/components/parameters/IdempotencyKey'
+        DashboardAccessApplicationContextAppID:
+            $ref: './resources/dashboard-access.yml#/components/parameters/DashboardAccessApplicationContextAppID'
+        DashboardAccessIdempotencyKey:
+            $ref: './resources/dashboard-access.yml#/components/parameters/DashboardAccessIdempotencyKey'
     schemas:
         IdempotencyKeyValue:
             $ref: './resources/common.yml#/components/schemas/IdempotencyKeyValue'
@@ -338,6 +352,10 @@ components:
             $ref: './resources/platform.yml#/components/schemas/PolicyBTAgingSpec'
         PolicyBTAgingSpecReference:
             $ref: './resources/platform.yml#/components/schemas/PolicyBTAgingSpecReference'
+        DashboardAccessReadCapability:
+            $ref: './resources/platform.yml#/components/schemas/DashboardAccessReadCapability'
+        ChildrenPolicyDashboardAccessCapabilities:
+            $ref: './resources/platform.yml#/components/schemas/ChildrenPolicyDashboardAccessCapabilities'
         ChildrenPolicyPaymentsCapabilities:
             $ref: './resources/platform.yml#/components/schemas/ChildrenPolicyPaymentsCapabilities'
         ChildrenPolicyPayoutsCapabilities:
@@ -368,6 +386,8 @@ components:
             $ref: './resources/platform.yml#/components/schemas/OperatingPolicyPaymentMethodCapabilities'
         OperatingPolicyPaymentMethodsCapabilities:
             $ref: './resources/platform.yml#/components/schemas/OperatingPolicyPaymentMethodsCapabilities'
+        OperatingPolicyDashboardAccessCapabilities:
+            $ref: './resources/platform.yml#/components/schemas/OperatingPolicyDashboardAccessCapabilities'
         OperatingPolicyCapabilitiesInput:
             $ref: './resources/platform.yml#/components/schemas/OperatingPolicyCapabilitiesInput'
         OperatingPolicyPaymentsCapabilities:
@@ -1556,3 +1576,175 @@ components:
             $ref: './resources/catalog.yml#/components/schemas/ListCountrySpecsRequest'
         ListCountrySpecsResponse:
             $ref: './resources/catalog.yml#/components/schemas/ListCountrySpecsResponse'
+        DashboardSessionID:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionID'
+        DashboardAccessPrincipalID:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessPrincipalID'
+        DashboardAccessCapability:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessCapability'
+        DashboardAccessEffectiveCapability:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessEffectiveCapability'
+        DashboardAccessEffectiveCapabilities:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessEffectiveCapabilities'
+        DashboardAccessProfile:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessProfile'
+        DashboardAccessPrincipalInput:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessPrincipalInput'
+        DashboardAccessPrincipal:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessPrincipal'
+        DashboardProfileAccessSelection:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardProfileAccessSelection'
+        DashboardCapabilityAccessSelection:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardCapabilityAccessSelection'
+        DashboardSessionLifetime:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionLifetime'
+        DashboardSessionDefaultLifetime:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionDefaultLifetime'
+        DashboardSessionAbsoluteLifetime:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionAbsoluteLifetime'
+        DashboardSessionInactivityLifetime:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionInactivityLifetime'
+        DashboardSessionExplicitLifetime:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionExplicitLifetime'
+        DashboardPayoutReconciliationConfiguration:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutReconciliationConfiguration'
+        DashboardOverviewFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOverviewFeatures'
+        DashboardTransactionsFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardTransactionsFeatures'
+        DashboardOrdersFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOrdersFeatures'
+        DashboardPayoutsFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsFeatures'
+        DashboardPayoutsFeaturesWithoutReconciliation:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsFeaturesWithoutReconciliation'
+        DashboardPayoutsFeaturesWithDefaultReconciliation:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsFeaturesWithDefaultReconciliation'
+        DashboardPayoutsFeaturesWithConfiguredReconciliation:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsFeaturesWithConfiguredReconciliation'
+        DashboardReportsFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardReportsFeatures'
+        DashboardRequirementsFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardRequirementsFeatures'
+        DashboardOverviewSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOverviewSurface'
+        DashboardTransactionsSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardTransactionsSurface'
+        DashboardOrdersSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOrdersSurface'
+        DashboardPayoutsSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsSurface'
+        DashboardReportsSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardReportsSurface'
+        DashboardRequirementsSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardRequirementsSurface'
+        DashboardExperienceSurfaces:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardExperienceSurfaces'
+        DashboardExperience:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardExperience'
+        InlineDashboardExperienceSurfaces:
+            $ref: './resources/dashboard-access.yml#/components/schemas/InlineDashboardExperienceSurfaces'
+        InlineDashboardExperience:
+            $ref: './resources/dashboard-access.yml#/components/schemas/InlineDashboardExperience'
+        ResolvedDashboardOverviewFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOverviewFeatures'
+        ResolvedDashboardRequirementsFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardRequirementsFeatures'
+        ResolvedDashboardOverviewSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOverviewSurface'
+        ResolvedDashboardRequirementsSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardRequirementsSurface'
+        ResolvedDashboardExperienceSurfaces:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardExperienceSurfaces'
+        ResolvedDashboardExperience:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardExperience'
+        CreateDashboardSessionRequest:
+            $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionRequest'
+        CreateDashboardSessionWithProfileRequest:
+            $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionWithProfileRequest'
+        CreateDashboardSessionWithCapabilitiesRequest:
+            $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionWithCapabilitiesRequest'
+        LookupDashboardSessionRequest:
+            $ref: './resources/dashboard-access.yml#/components/schemas/LookupDashboardSessionRequest'
+        CreateDashboardSessionLaunchRequest:
+            $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionLaunchRequest'
+        RevokeDashboardSessionRequest:
+            $ref: './resources/dashboard-access.yml#/components/schemas/RevokeDashboardSessionRequest'
+        DashboardSessionStatus:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionStatus'
+        DashboardSessionAccess:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionAccess'
+        DashboardSession:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSession'
+        DashboardSessionLaunch:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionLaunch'
+        CreateDashboardSessionResponse:
+            $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionResponse'
+        DashboardSessionResponse:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionResponse'
+        DashboardSessionLaunchResponse:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionLaunchResponse'
+        PageDashboardSessionsRequest:
+            $ref: './resources/dashboard-access.yml#/components/schemas/PageDashboardSessionsRequest'
+        DashboardSessionPage:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionPage'
+        DashboardSessionPageResponse:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionPageResponse'
+        DashboardAccessRequestErrorEnvelope:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessRequestErrorEnvelope'
+        DashboardAccessMutationRequestErrorEnvelope:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessMutationRequestErrorEnvelope'
+        DashboardAccessCreateRequestErrorEnvelope:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessCreateRequestErrorEnvelope'
+        DashboardAccessAuthenticationErrorEnvelope:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessAuthenticationErrorEnvelope'
+        DashboardAccessAuthorizationErrorEnvelope:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessAuthorizationErrorEnvelope'
+        DashboardAccessSessionNotFoundErrorEnvelope:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessSessionNotFoundErrorEnvelope'
+        DashboardAccessIdempotencyInProgressErrorEnvelope:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessIdempotencyInProgressErrorEnvelope'
+        DashboardAccessIdempotencyConflictErrorEnvelope:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessIdempotencyConflictErrorEnvelope'
+        DashboardAccessLaunchConflictErrorEnvelope:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessLaunchConflictErrorEnvelope'
+        DashboardAccessReadUnavailableErrorEnvelope:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessReadUnavailableErrorEnvelope'
+        DashboardAccessSessionUnavailableErrorEnvelope:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessSessionUnavailableErrorEnvelope'
+        DashboardAccessLaunchUnavailableErrorEnvelope:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessLaunchUnavailableErrorEnvelope'
+    responses:
+        DashboardAccessCreateRequestInvalid:
+            $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessCreateRequestInvalid'
+        DashboardAccessMutationRequestInvalid:
+            $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessMutationRequestInvalid'
+        DashboardAccessRequestInvalid:
+            $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessRequestInvalid'
+        DashboardAccessAuthenticationRequired:
+            $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessAuthenticationRequired'
+        DashboardAccessAuthorizationDenied:
+            $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessAuthorizationDenied'
+        DashboardAccessSessionNotFound:
+            $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessSessionNotFound'
+        DashboardAccessIdempotencyInProgress:
+            $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessIdempotencyInProgress'
+        DashboardAccessIdempotencyConflict:
+            $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessIdempotencyConflict'
+        DashboardAccessLaunchConflict:
+            $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessLaunchConflict'
+        DashboardAccessReadUnavailable:
+            $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessReadUnavailable'
+        DashboardAccessSessionUnavailable:
+            $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessSessionUnavailable'
+        DashboardAccessLaunchUnavailable:
+            $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessLaunchUnavailable'
+    examples:
+        CreatedDashboardSession:
+            $ref: './resources/dashboard-access.yml#/components/examples/CreatedDashboardSession'
+        ActiveDashboardSession:
+            $ref: './resources/dashboard-access.yml#/components/examples/ActiveDashboardSession'
+        RevokedDashboardSession:
+            $ref: './resources/dashboard-access.yml#/components/examples/RevokedDashboardSession'
+        DashboardSessionLaunchExample:
+            $ref: './resources/dashboard-access.yml#/components/examples/DashboardSessionLaunchExample'

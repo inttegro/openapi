@@ -20,6 +20,7 @@ This directory contains the public HTTP collections for the Inttegro API. The fi
 | `11-files.insomnia.yaml`                      | Files, file links, and third-party upload requests                  |
 | `12-platform.insomnia.yaml`                   | Apps, API keys, and reference data                                  |
 | `13-refunds.insomnia.yaml`                    | Refund creation, lookup, and history                                |
+| `14-dashboard-access.insomnia.yaml`           | Delegated Merx dashboard sessions and one-time launch capabilities  |
 | `workflows/checkout-quickstart.insomnia.yaml` | Safe create-and-lookup hosted checkout workflow with contract tests |
 
 ## Import and configure
@@ -81,7 +82,7 @@ The base environment separates three kinds of values:
 - Safe example inputs: customer contact fields, checkout return URLs, currency, account-number examples, and `upload_file_path`.
 - Chained runtime values: IDs such as `customer_id`, `order_id`, and `file_id`, plus bearer capability URLs such as `checkout_url`, `file_link_url`, and `upload_url`.
 
-Treat API keys, OTPs, confirmation tokens, and capability URLs as secrets. Do not paste them into the base environment or commit an exported environment containing them.
+Treat API keys, OTPs, confirmation tokens, and capability URLs as secrets. Dashboard launch URLs are single-use bearer capabilities: do not log, persist, or save them into collection variables. Do not paste secrets into the base environment or commit an exported environment containing them.
 
 `future_timestamp` is populated by a pre-request script with a value seven days in the future. File requests read `upload_file_path` from the active environment; set it to a file that exists on your machine before sending a multipart request.
 
