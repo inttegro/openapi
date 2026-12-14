@@ -1,9 +1,9 @@
 {
   "version": 5,
   "collection_version": "0.1.0-beta118",
-  "openapi_sha256": "f90fe54de151da1746b5fee9d92a1c88a5858ef38adaea5e0b4e3c1a59188247",
+  "openapi_sha256": "a4f5f51616cc599da60d25e49e006286e2a36568e7350654156b967d866e433f",
   "smithy_sha256": "7d69aa587ac1fe30afc1509337c6bf13d95810d7269224fb29064bce36011836",
-  "typescript_sha256": "4178918d3dbd906cb9bafdf6d9ec7709c1b922228d560dca92b073ebb9e98543",
+  "typescript_sha256": "4f470bd9ceccb8a93f9abf499449b86ef3428c26349168b87ed42fb1c94a2649",
   "insomnia_sha256": "395da5b844535fcb33d92aa174046e9a4b541dd99e8bcd89f68ba8822453f196",
   "postman_sha256": "e89bde26ea4150a294d21e6424da2adfecb77ea9461d641517b63b1fdb00f648",
   "operation_count": 146,

@@ -664,7 +664,7 @@ export interface OperationExamples {
             readonly "inactivity_timeout": 900;
           };
           readonly "launch": {
-            readonly "url": "https://inttegro.com/access#uC8Jw4w9sD0G5mQ2Yf6aN7xR3kP1eV9t";
+            readonly "url": "https://inttegro.com/access?launch=uC8Jw4w9sD0G5mQ2Yf6aN7xR3kP1eV9t";
             readonly "expires_at": "2026-12-12T10:05:00Z";
             readonly "single_use": true;
           };
@@ -703,7 +703,7 @@ export interface OperationExamples {
       readonly "200": {
         readonly "launch": {
           readonly "launch": {
-            readonly "url": "https://inttegro.com/access#eB6nQ2zP7tK4wV9sD1mR8xC5jH0aF3uL";
+            readonly "url": "https://inttegro.com/access?launch=eB6nQ2zP7tK4wV9sD1mR8xC5jH0aF3uL";
             readonly "expires_at": "2026-12-12T10:35:00Z";
             readonly "single_use": true;
           };

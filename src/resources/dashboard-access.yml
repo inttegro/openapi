@@ -992,7 +992,7 @@ components:
                 url:
                     type: string
                     format: uri
-                    description: Short-lived launch URL returned by create or create_launch only. It is never available through lookup, page, or revoke.
+                    description: Short-lived launch URL returned by create or create_launch only. The path is exactly /access and the single-use secret is the launch query parameter. It is never available through lookup, page, or revoke.
                 expires_at:
                     type: string
                     format: date-time
@@ -1369,7 +1369,7 @@ components:
                     expires_at: '2026-12-12T14:00:00Z'
                     inactivity_timeout: 900
                 launch:
-                    url: 'https://inttegro.com/access#uC8Jw4w9sD0G5mQ2Yf6aN7xR3kP1eV9t'
+                    url: 'https://inttegro.com/access?launch=uC8Jw4w9sD0G5mQ2Yf6aN7xR3kP1eV9t'
                     expires_at: '2026-12-12T10:05:00Z'
                     single_use: true
         ActiveDashboardSession:
@@ -1433,6 +1433,6 @@ components:
             summary: Replacement one-time launch
             value:
                 launch:
-                    url: 'https://inttegro.com/access#eB6nQ2zP7tK4wV9sD1mR8xC5jH0aF3uL'
+                    url: 'https://inttegro.com/access?launch=eB6nQ2zP7tK4wV9sD1mR8xC5jH0aF3uL'
                     expires_at: '2026-12-12T10:35:00Z'
                     single_use: true

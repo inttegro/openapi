@@ -2021,7 +2021,7 @@ export type DashboardSessionInactivityLifetime = Closed<{
 
 /** Immediate, short-lived, single-use launch handoff. Catalog v1 publishes no email, SMS, or reusable invitation mode. */
 export type DashboardSessionLaunch = Closed<{
-  /** Short-lived launch URL returned by create or create_launch only. It is never available through lookup, page, or revoke. */
+  /** Short-lived launch URL returned by create or create_launch only. The path is exactly /access and the single-use secret is the launch query parameter. It is never available through lookup, page, or revoke. */
   readonly "url": Uri;
   readonly "expires_at": DateTime;
   readonly "single_use": true;

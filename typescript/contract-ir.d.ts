@@ -1,5 +1,5 @@
 // Internal compiler IR generated from commerce.yml; DO NOT EDIT OR PUBLISH AS THE TYPESCRIPT CONTRACT.
-// OpenAPI SHA-256: f90fe54de151da1746b5fee9d92a1c88a5858ef38adaea5e0b4e3c1a59188247
+// OpenAPI SHA-256: a4f5f51616cc599da60d25e49e006286e2a36568e7350654156b967d866e433f
 // This file contains declarations only and emits no JavaScript.
 
 import type {
@@ -12,7 +12,7 @@ import type {
 } from "./proof-kernel";
 
 export type CollectionVersion = "0.1.0-beta118";
-export type SourceOpenApiSha256 = "f90fe54de151da1746b5fee9d92a1c88a5858ef38adaea5e0b4e3c1a59188247";
+export type SourceOpenApiSha256 = "a4f5f51616cc599da60d25e49e006286e2a36568e7350654156b967d866e433f";
 export type OperationCount = 146;
 export type SchemaCount = 705;
 export type ConstraintCount = 284;
@@ -129534,7 +129534,7 @@ export interface OperationExamples {
             readonly "inactivity_timeout": 900;
           };
           readonly "launch": {
-            readonly "url": "https://inttegro.com/access#uC8Jw4w9sD0G5mQ2Yf6aN7xR3kP1eV9t";
+            readonly "url": "https://inttegro.com/access?launch=uC8Jw4w9sD0G5mQ2Yf6aN7xR3kP1eV9t";
             readonly "expires_at": "2026-12-12T10:05:00Z";
             readonly "single_use": true;
           };
@@ -129573,7 +129573,7 @@ export interface OperationExamples {
       readonly "200": {
         readonly "launch": {
           readonly "launch": {
-            readonly "url": "https://inttegro.com/access#eB6nQ2zP7tK4wV9sD1mR8xC5jH0aF3uL";
+            readonly "url": "https://inttegro.com/access?launch=eB6nQ2zP7tK4wV9sD1mR8xC5jH0aF3uL";
             readonly "expires_at": "2026-12-12T10:35:00Z";
             readonly "single_use": true;
           };
