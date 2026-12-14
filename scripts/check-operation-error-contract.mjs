@@ -99,7 +99,7 @@ assert.deepEqual(
   Object.keys(expectedOperationErrorCodes).sort(),
   "operation error inventory contains missing or obsolete operations",
 );
-assert.equal(operationLocations.size, 142, "public operation inventory changed");
+assert.equal(operationLocations.size, 146, "public operation inventory changed");
 assert.equal(
   statusCount,
   Object.values(expectedOperationErrorCodes).reduce(
@@ -133,6 +133,9 @@ const representativeCases = [
   ["sendOrderInvoice", "400"],
   ["createFile", "400"],
   ["fulfillUploadRequest", "400"],
+  // Why: this provider-authored application-context example exercises the exact
+  // sibling branch added beside a payment-method-settings-specific envelope.
+  ["setPaymentMethodSettings", "403", "application_context_forbidden"],
 ];
 const work = mkdtempSync(resolve(tmpdir(), "commerce-operation-errors-"));
 try {
@@ -409,7 +412,7 @@ function operationErrorInventory(contract) {
 
     // Why: these two failures are emitted by the shared authentication boundary,
     // independently of the operation handler. Keeping them derived from the exact
-    // reviewed path manifest avoids copying the same cross-cutting errors into 118
+    // reviewed path manifest avoids copying the same cross-cutting errors into 122
     // handler inventories while still proving every published response schema.
     statuses["403"] = [...new Set([...(statuses["403"] ?? []), "application_context_forbidden"])].sort();
     statuses["503"] = [...new Set([...(statuses["503"] ?? []), "application_context_unavailable"])].sort();

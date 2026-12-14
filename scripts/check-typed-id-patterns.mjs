@@ -167,10 +167,30 @@ export function checkTypedIdentifierPatterns(document) {
 function readAt(document, path) {
   let current = document;
   for (const segment of path) {
+    if (current?.[segment] === undefined && Array.isArray(current?.allOf)) {
+      const candidates = current.allOf
+        .map((branch) => dereferenceLocalSchema(document, branch))
+        .filter((branch) => branch?.[segment] !== undefined);
+      assert.equal(
+        candidates.length,
+        1,
+        `${label(path)} must resolve through exactly one allOf branch`,
+      );
+      current = candidates[0];
+    }
     current = current?.[segment];
     assert.notEqual(current, undefined, `${label(path)} does not resolve`);
   }
   return current;
+}
+
+function dereferenceLocalSchema(document, schema) {
+  if (!schema?.$ref) return schema;
+  const prefix = "#/components/schemas/";
+  assert.ok(schema.$ref.startsWith(prefix), `unsupported schema reference ${schema.$ref}`);
+  const resolved = document.components?.schemas?.[schema.$ref.slice(prefix.length)];
+  assert.ok(resolved, `missing schema reference ${schema.$ref}`);
+  return resolved;
 }
 
 function label(path) {

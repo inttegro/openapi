@@ -21,7 +21,7 @@ const expectedEnums = new Map([
   ["ErrorCause", 28],
   ["ErrorType", 18],
   ["ErrorFixCode", 16],
-  ["ErrorCode", 327],
+  ["ErrorCode", 330],
   ["ErrorDocumentationURL", 17],
 ]);
 
@@ -44,6 +44,9 @@ for (const code of [
   "dashboard_access_session_not_found",
   "dashboard_access_session_unavailable",
   "payment_method_invalid",
+  "payment_method_settings_invalid",
+  "payment_method_settings_not_authorized",
+  "payment_method_settings_policy_unavailable",
   "payment_transition_conflict",
   "payout_bt_aging_spec_invalid",
   "payout_limits_not_authorized",
@@ -105,7 +108,7 @@ for (const [index, variant] of error.oneOf.entries()) {
     tupleCount += 1;
   }
 }
-assert.equal(tupleCount, 340, "public error tuple inventory changed");
+assert.equal(tupleCount, 343, "public error tuple inventory changed");
 const operationScopedCodes = new Set([
   "application_context_forbidden",
   "application_context_unavailable",

@@ -239,7 +239,7 @@ try {
     "an unreviewed fidelity-audit warning category appeared",
   );
   assert.equal(auditWarnings["outcome.schema_only"].length, 21, "schema-only outcome inventory drifted");
-  assert.equal(auditWarnings["state.no_effect"].length, 61, "explicit no-effect operation inventory drifted");
+  assert.equal(auditWarnings["state.no_effect"].length, 65, "explicit no-effect operation inventory drifted");
 
   // Why: compiling setup metadata does not prove that it can provision a durable profile or that
   // sensitive issued values stay out of machine-readable command output.

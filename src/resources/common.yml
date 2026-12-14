@@ -980,6 +980,9 @@ components:
                 - payment_method_not_archived
                 - payment_method_not_found
                 - payment_method_owner_address_country_required
+                - payment_method_settings_invalid
+                - payment_method_settings_not_authorized
+                - payment_method_settings_policy_unavailable
                 - payment_refresh_failed
                 - payment_transition_conflict
                 - payout_bt_aging_spec_invalid
@@ -1691,7 +1694,7 @@ components:
                   required: [cause, code, fix_code, type, url]
                   properties:
                       cause: { enum: [invalid_request_parameter] }
-                      code: { enum: [payout_bt_aging_spec_invalid, payout_limits_invalid] }
+                      code: { enum: [payment_method_settings_invalid, payout_bt_aging_spec_invalid, payout_limits_invalid] }
                       fix_code: { enum: [change_request_parameters] }
                       type: { enum: [invalid_request_parameter] }
                       url: { enum: ["https://studio.inttegro.com/errors"] }
@@ -1699,7 +1702,7 @@ components:
                   required: [cause, code, fix_code, type, url]
                   properties:
                       cause: { enum: [capability_unsupported] }
-                      code: { enum: [payout_bt_aging_spec_not_authorized, payout_limits_not_authorized] }
+                      code: { enum: [payment_method_settings_not_authorized, payout_bt_aging_spec_not_authorized, payout_limits_not_authorized] }
                       fix_code: { enum: [satisfy_precondition] }
                       type: { enum: [configuration_error] }
                       url: { enum: ["https://studio.inttegro.com/errors"] }
@@ -1715,7 +1718,7 @@ components:
                   required: [cause, code, fix_code, type, url]
                   properties:
                       cause: { enum: [dependency_unavailable] }
-                      code: { enum: [payout_policy_unavailable] }
+                      code: { enum: [payment_method_settings_policy_unavailable, payout_policy_unavailable] }
                       fix_code: { enum: [retry_with_backoff] }
                       type: { enum: [transient_error] }
                       url: { enum: ["https://studio.inttegro.com/errors"] }

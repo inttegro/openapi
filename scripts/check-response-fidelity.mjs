@@ -16,11 +16,12 @@ assertPurchaseIntentTargetUnion();
 assertOrderDeliveryResponses();
 assertPayoutLifecycleResponses();
 assertBoundedSecretKeyPage();
+assertSecretKeyUsageAttribution();
 assertOperatingPolicyUpdateRelation();
 assertTokenizationRelation();
 assertBalanceTransactionResponses();
 
-console.log("Response fidelity verified for shipment, document delivery, payouts, balance transactions, Buy links, key pages, policies, and tokenization");
+console.log("Response fidelity verified for shipment, document delivery, payouts, balance transactions, Buy links, key usage, policies, and tokenization");
 
 function assertClosedShipmentUnion() {
   const shipment = schemas.ProductShipment;
@@ -176,6 +177,33 @@ function assertBoundedSecretKeyPage() {
   assert.equal(page.properties.keys.maxItems, 100);
   assert.ok(hasBound(page, "/count", "/size"));
   assert.ok(hasBound(page, "/count", "/total"));
+}
+
+function assertSecretKeyUsageAttribution() {
+  const row = schemas.SecretKeyUsageRow;
+  assert.equal(row.additionalProperties, false);
+  assert.equal(row.properties.request_id.type, "string");
+  assert.equal(row.properties.request_id.maxLength, 256);
+  assert.equal(
+    row.properties.delegation.$ref,
+    "#/components/schemas/SecretKeyUsageDelegation",
+  );
+
+  const delegation = schemas.SecretKeyUsageDelegation;
+  assert.equal(delegation.additionalProperties, false);
+  assert.equal(delegation.minProperties, 1);
+  assert.equal(delegation.properties.actor_app_id.pattern, "^app_[A-Za-z0-9]+$");
+  assert.equal(delegation.properties.subject_app_id.pattern, "^app_[A-Za-z0-9]+$");
+  assert.equal(delegation.properties.relationship_id.pattern, "^apprel_[A-Za-z0-9]+$");
+  for (const field of ["decision_id", "route"]) {
+    assert.equal(delegation.properties[field].minLength, 1);
+    assert.ok(delegation.properties[field].maxLength > 1);
+  }
+  assert.equal(
+    Object.hasOwn(delegation.properties, "action"),
+    false,
+    "secret-key usage must not publish internal authorization vocabulary",
+  );
 }
 
 function assertOperatingPolicyUpdateRelation() {

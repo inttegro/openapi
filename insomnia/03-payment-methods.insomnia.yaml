@@ -205,6 +205,83 @@ collection:
     body:
       mimeType: application/json
       text: '{}'
+  - name: Set payment method settings
+    url: '{{ base_url }}/payment_methods/set_settings'
+    method: POST
+    meta:
+      id: req_6cb6154b5c554843a997469058fa0929
+      description: 'Public reference: https://studio.inttegro.com/payment-methods#set-payment-method-settings'
+    headers:
+    - name: Content-Type
+      value: application/json
+    - name: Idempotency-Key
+      value: call-payment-method-set-settings-001
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "settings": {
+            "card": {
+              "confirms_use": true,
+              "enabled": true
+            },
+            "mobile_money": {
+              "enabled": true
+            }
+          }
+        }
+  - name: Enable payment method type
+    url: '{{ base_url }}/payment_methods/enable_type'
+    method: POST
+    meta:
+      id: req_0cdaaa468cba4be9bb7f27ccfe21aac4
+      description: 'Public reference: https://studio.inttegro.com/payment-methods#enable-payment-method-type'
+    headers:
+    - name: Content-Type
+      value: application/json
+    - name: Idempotency-Key
+      value: call-payment-method-enable-type-001
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "type": "mobile_money"
+        }
+  - name: Disable payment method type
+    url: '{{ base_url }}/payment_methods/disable_type'
+    method: POST
+    meta:
+      id: req_e1f84ea2c6114573ad3d44dd269f33c5
+      description: 'Public reference: https://studio.inttegro.com/payment-methods#disable-payment-method-type'
+    headers:
+    - name: Content-Type
+      value: application/json
+    - name: Idempotency-Key
+      value: call-payment-method-disable-type-001
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "type": "card"
+        }
+  - name: Set payment method confirmation requirement
+    url: '{{ base_url }}/payment_methods/set_confirms_use'
+    method: POST
+    meta:
+      id: req_64ef89df25a142199540a5812a33888a
+      description: 'Public reference: https://studio.inttegro.com/payment-methods#set-payment-method-confirmation-requirements'
+    headers:
+    - name: Content-Type
+      value: application/json
+    - name: Idempotency-Key
+      value: call-payment-method-set-confirms-use-001
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "confirms_use": true,
+          "type": "mobile_money"
+        }
 environments:
   name: Base Environment
   meta:

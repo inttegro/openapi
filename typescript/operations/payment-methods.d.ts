@@ -407,6 +407,82 @@ export interface PaymentMethodsOperations {
   readonly "url": "https://studio.inttegro.com/errors";
 } } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableError };
   };
+  readonly "disablePaymentMethodType": {
+    readonly method: "POST";
+    readonly path: "/payment_methods/disable_type";
+    readonly tags: readonly ["Payment Methods"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.SetPaymentMethodTypeRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.GetPaymentMethodSettingsResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsBadRequestErrorEnvelope;
+        };
+      };
+      readonly "401": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsAuthenticationErrorEnvelope;
+        };
+      };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": (Output.PaymentMethodSettingsForbiddenErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope);
+        };
+      };
+      readonly "422": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsConflictErrorEnvelope;
+        };
+      };
+      readonly "500": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsUnexpectedErrorEnvelope;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": (Output.PaymentMethodSettingsUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope);
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.GetPaymentMethodSettingsResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsBadRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: (Output.PaymentMethodSettingsForbiddenErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope) } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsConflictErrorEnvelope } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsUnexpectedErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: (Output.PaymentMethodSettingsUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope) };
+  };
   readonly "disactivatePaymentMethod": {
     readonly method: "POST";
     readonly path: "/payment_methods/disactivate";
@@ -606,6 +682,82 @@ export interface PaymentMethodsOperations {
   readonly "type": "invalid_request_parameter";
   readonly "url": "https://studio.inttegro.com/errors";
 } } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableError };
+  };
+  readonly "enablePaymentMethodType": {
+    readonly method: "POST";
+    readonly path: "/payment_methods/enable_type";
+    readonly tags: readonly ["Payment Methods"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.SetPaymentMethodTypeRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.GetPaymentMethodSettingsResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsBadRequestErrorEnvelope;
+        };
+      };
+      readonly "401": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsAuthenticationErrorEnvelope;
+        };
+      };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": (Output.PaymentMethodSettingsForbiddenErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope);
+        };
+      };
+      readonly "422": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsConflictErrorEnvelope;
+        };
+      };
+      readonly "500": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsUnexpectedErrorEnvelope;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": (Output.PaymentMethodSettingsUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope);
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.GetPaymentMethodSettingsResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsBadRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: (Output.PaymentMethodSettingsForbiddenErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope) } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsConflictErrorEnvelope } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsUnexpectedErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: (Output.PaymentMethodSettingsUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
   readonly "getPaymentMethodSettings": {
     readonly method: "POST";
@@ -1134,6 +1286,158 @@ export interface PaymentMethodsOperations {
   readonly "type": "unknown_error";
   readonly "url": "https://studio.inttegro.com/errors";
 } } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ApplicationContextUnavailableError };
+  };
+  readonly "setPaymentMethodConfirmsUse": {
+    readonly method: "POST";
+    readonly path: "/payment_methods/set_confirms_use";
+    readonly tags: readonly ["Payment Methods"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.SetPaymentMethodConfirmsUseRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.GetPaymentMethodSettingsResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsBadRequestErrorEnvelope;
+        };
+      };
+      readonly "401": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsAuthenticationErrorEnvelope;
+        };
+      };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": (Output.PaymentMethodSettingsForbiddenErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope);
+        };
+      };
+      readonly "422": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsConflictErrorEnvelope;
+        };
+      };
+      readonly "500": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsUnexpectedErrorEnvelope;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": (Output.PaymentMethodSettingsUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope);
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.GetPaymentMethodSettingsResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsBadRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: (Output.PaymentMethodSettingsForbiddenErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope) } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsConflictErrorEnvelope } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsUnexpectedErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: (Output.PaymentMethodSettingsUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope) };
+  };
+  readonly "setPaymentMethodSettings": {
+    readonly method: "POST";
+    readonly path: "/payment_methods/set_settings";
+    readonly tags: readonly ["Payment Methods"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: { readonly "Inttegro-App-ID"?: string; readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.SetPaymentMethodSettingsRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.GetPaymentMethodSettingsResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsBadRequestErrorEnvelope;
+        };
+      };
+      readonly "401": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsAuthenticationErrorEnvelope;
+        };
+      };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": (Output.PaymentMethodSettingsForbiddenErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope);
+        };
+      };
+      readonly "422": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsConflictErrorEnvelope;
+        };
+      };
+      readonly "500": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.PaymentMethodSettingsUnexpectedErrorEnvelope;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": (Output.PaymentMethodSettingsUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope);
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.GetPaymentMethodSettingsResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsBadRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: (Output.PaymentMethodSettingsForbiddenErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope) } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsConflictErrorEnvelope } | { readonly status: 500; readonly content_type: "application/json"; readonly body: Output.PaymentMethodSettingsUnexpectedErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: (Output.PaymentMethodSettingsUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
   readonly "tokenizePaymentMethod": {
     readonly method: "POST";
@@ -1775,6 +2079,74 @@ export interface PaymentMethodsResponseRelations {
       };
     };
   };
+  readonly "disablePaymentMethodType": {
+    readonly "200": {
+      readonly "application/json": {
+        readonly "rules": readonly [
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "mobile_money";
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/mobile_money/enabled": false;
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "bank_account";
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/bank_account/enabled": false;
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "motito";
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/motito/enabled": false;
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "card";
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/card/enabled": false;
+              };
+            };
+          },
+        ];
+      };
+    };
+  };
   readonly "disactivatePaymentMethod": {
     readonly "200": {
       readonly "application/json": {
@@ -1787,6 +2159,74 @@ export interface PaymentMethodsResponseRelations {
             readonly "to": "/payment_method/active";
             readonly "value": {
               readonly "literal": false;
+            };
+          },
+        ];
+      };
+    };
+  };
+  readonly "enablePaymentMethodType": {
+    readonly "200": {
+      readonly "application/json": {
+        readonly "rules": readonly [
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "mobile_money";
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/mobile_money/enabled": true;
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "bank_account";
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/bank_account/enabled": true;
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "motito";
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/motito/enabled": true;
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "card";
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/card/enabled": true;
+              };
             };
           },
         ];
@@ -1831,6 +2271,206 @@ export interface PaymentMethodsResponseRelations {
                 readonly "/page/number": 1;
               };
             };
+          },
+        ];
+      };
+    };
+  };
+  readonly "setPaymentMethodConfirmsUse": {
+    readonly "200": {
+      readonly "application/json": {
+        readonly "rules": readonly [
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "mobile_money";
+                },
+                {
+                  readonly "request": "/confirms_use";
+                  readonly "equals": true;
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/mobile_money/confirms_use": true;
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "mobile_money";
+                },
+                {
+                  readonly "request": "/confirms_use";
+                  readonly "equals": false;
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/mobile_money/confirms_use": false;
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "bank_account";
+                },
+                {
+                  readonly "request": "/confirms_use";
+                  readonly "equals": true;
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/bank_account/confirms_use": true;
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "bank_account";
+                },
+                {
+                  readonly "request": "/confirms_use";
+                  readonly "equals": false;
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/bank_account/confirms_use": false;
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "motito";
+                },
+                {
+                  readonly "request": "/confirms_use";
+                  readonly "equals": true;
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/motito/confirms_use": true;
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "motito";
+                },
+                {
+                  readonly "request": "/confirms_use";
+                  readonly "equals": false;
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/motito/confirms_use": false;
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "card";
+                },
+                {
+                  readonly "request": "/confirms_use";
+                  readonly "equals": true;
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/card/confirms_use": true;
+              };
+            };
+          },
+          {
+            readonly "when": {
+              readonly "all": readonly [
+                {
+                  readonly "request": "/type";
+                  readonly "equals": "card";
+                },
+                {
+                  readonly "request": "/confirms_use";
+                  readonly "equals": false;
+                },
+              ];
+            };
+            readonly "then": {
+              readonly "set": {
+                readonly "/settings/card/confirms_use": false;
+              };
+            };
+          },
+        ];
+      };
+    };
+  };
+  readonly "setPaymentMethodSettings": {
+    readonly "200": {
+      readonly "application/json": {
+        readonly "bindings": readonly [
+          {
+            readonly "from": "/settings/mobile_money/enabled";
+            readonly "to": "/settings/mobile_money/enabled";
+          },
+          {
+            readonly "from": "/settings/mobile_money/confirms_use";
+            readonly "to": "/settings/mobile_money/confirms_use";
+          },
+          {
+            readonly "from": "/settings/bank_account/enabled";
+            readonly "to": "/settings/bank_account/enabled";
+          },
+          {
+            readonly "from": "/settings/bank_account/confirms_use";
+            readonly "to": "/settings/bank_account/confirms_use";
+          },
+          {
+            readonly "from": "/settings/motito/enabled";
+            readonly "to": "/settings/motito/enabled";
+          },
+          {
+            readonly "from": "/settings/motito/confirms_use";
+            readonly "to": "/settings/motito/confirms_use";
+          },
+          {
+            readonly "from": "/settings/card/enabled";
+            readonly "to": "/settings/card/enabled";
+          },
+          {
+            readonly "from": "/settings/card/confirms_use";
+            readonly "to": "/settings/card/confirms_use";
           },
         ];
       };

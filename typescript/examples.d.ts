@@ -1443,6 +1443,36 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "disablePaymentMethodType": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
   readonly "disactivatePaymentMethod": {
     readonly "responses": {
       readonly "403": {
@@ -1569,6 +1599,36 @@ export interface OperationExamples {
           readonly "fix_code": "repeat_same_request";
           readonly "type": "transient_error";
           readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "enablePaymentMethodType": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
         };
       };
     };
@@ -3602,6 +3662,66 @@ export interface OperationExamples {
           readonly "fix_code": "use_authorized_credentials";
           readonly "type": "authorization_error";
           readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "setPaymentMethodConfirmsUse": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "setPaymentMethodSettings": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
         };
       };
       readonly "503": {

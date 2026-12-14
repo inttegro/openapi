@@ -82,11 +82,13 @@ service Inttegro {
         disableAutomaticPayouts
         disableFinancialAccountPull
         disableFinancialAccountPush
+        disablePaymentMethodType
         disactivatePaymentMethod
         disconnectFinancialAccount
         enableAutomaticPayouts
         enableFinancialAccountPull
         enableFinancialAccountPush
+        enablePaymentMethodType
         finalizeOrder
         fulfillUploadRequest
         generateSecretKey
@@ -165,6 +167,8 @@ service Inttegro {
         sendChime
         sendOrderInvoice
         sendOrderReceipt
+        setPaymentMethodConfirmsUse
+        setPaymentMethodSettings
         setPayoutBTAgingSpec
         setPayoutDestinations
         setPayoutLimits
@@ -2440,6 +2444,97 @@ operation disableFinancialAccountPush {
     ]
 }
 
+@http(
+    method: "POST"
+    uri: "/payment_methods/disable_type"
+    code: 200
+)
+@tags([
+    "Payment Methods"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "rules": [
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/mobile_money/enabled": false
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "mobile_money",
+                                    "request": "/type"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/bank_account/enabled": false
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "bank_account",
+                                    "request": "/type"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/motito/enabled": false
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "motito",
+                                    "request": "/type"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/card/enabled": false
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "card",
+                                    "request": "/type"
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    }
+)
+operation disablePaymentMethodType {
+    input: disablePaymentMethodTypeInput
+    output: disablePaymentMethodType200
+    errors: [
+        disablePaymentMethodType400
+        disablePaymentMethodType401
+        disablePaymentMethodType403
+        disablePaymentMethodType422
+        disablePaymentMethodType500
+        disablePaymentMethodType503
+    ]
+}
+
 /// Mark an active payment method as inactive so it cannot be reused
 /// in new payment flows until reactivated.
 ///
@@ -2609,6 +2704,97 @@ operation enableFinancialAccountPush {
         enableFinancialAccountPush403
         enableFinancialAccountPush500
         enableFinancialAccountPush503
+    ]
+}
+
+@http(
+    method: "POST"
+    uri: "/payment_methods/enable_type"
+    code: 200
+)
+@tags([
+    "Payment Methods"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "rules": [
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/mobile_money/enabled": true
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "mobile_money",
+                                    "request": "/type"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/bank_account/enabled": true
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "bank_account",
+                                    "request": "/type"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/motito/enabled": true
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "motito",
+                                    "request": "/type"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/card/enabled": true
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "card",
+                                    "request": "/type"
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    }
+)
+operation enablePaymentMethodType {
+    input: enablePaymentMethodTypeInput
+    output: enablePaymentMethodType200
+    errors: [
+        enablePaymentMethodType400
+        enablePaymentMethodType401
+        enablePaymentMethodType403
+        enablePaymentMethodType422
+        enablePaymentMethodType500
+        enablePaymentMethodType503
     ]
 }
 
@@ -5590,6 +5776,252 @@ operation sendOrderReceipt {
         sendOrderReceipt403
         sendOrderReceipt500
         sendOrderReceipt503
+    ]
+}
+
+@http(
+    method: "POST"
+    uri: "/payment_methods/set_confirms_use"
+    code: 200
+)
+@tags([
+    "Payment Methods"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "rules": [
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/mobile_money/confirms_use": true
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "mobile_money",
+                                    "request": "/type"
+                                },
+                                {
+                                    "equals": true,
+                                    "request": "/confirms_use"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/mobile_money/confirms_use": false
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "mobile_money",
+                                    "request": "/type"
+                                },
+                                {
+                                    "equals": false,
+                                    "request": "/confirms_use"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/bank_account/confirms_use": true
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "bank_account",
+                                    "request": "/type"
+                                },
+                                {
+                                    "equals": true,
+                                    "request": "/confirms_use"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/bank_account/confirms_use": false
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "bank_account",
+                                    "request": "/type"
+                                },
+                                {
+                                    "equals": false,
+                                    "request": "/confirms_use"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/motito/confirms_use": true
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "motito",
+                                    "request": "/type"
+                                },
+                                {
+                                    "equals": true,
+                                    "request": "/confirms_use"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/motito/confirms_use": false
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "motito",
+                                    "request": "/type"
+                                },
+                                {
+                                    "equals": false,
+                                    "request": "/confirms_use"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/card/confirms_use": true
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "card",
+                                    "request": "/type"
+                                },
+                                {
+                                    "equals": true,
+                                    "request": "/confirms_use"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "then": {
+                            "set": {
+                                "/settings/card/confirms_use": false
+                            }
+                        },
+                        "when": {
+                            "all": [
+                                {
+                                    "equals": "card",
+                                    "request": "/type"
+                                },
+                                {
+                                    "equals": false,
+                                    "request": "/confirms_use"
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    }
+)
+operation setPaymentMethodConfirmsUse {
+    input: setPaymentMethodConfirmsUseInput
+    output: setPaymentMethodConfirmsUse200
+    errors: [
+        setPaymentMethodConfirmsUse400
+        setPaymentMethodConfirmsUse401
+        setPaymentMethodConfirmsUse403
+        setPaymentMethodConfirmsUse422
+        setPaymentMethodConfirmsUse500
+        setPaymentMethodConfirmsUse503
+    ]
+}
+
+@http(
+    method: "POST"
+    uri: "/payment_methods/set_settings"
+    code: 200
+)
+@tags([
+    "Payment Methods"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "bindings": [
+                    {
+                        "from": "/settings/mobile_money/enabled",
+                        "to": "/settings/mobile_money/enabled"
+                    },
+                    {
+                        "from": "/settings/mobile_money/confirms_use",
+                        "to": "/settings/mobile_money/confirms_use"
+                    },
+                    {
+                        "from": "/settings/bank_account/enabled",
+                        "to": "/settings/bank_account/enabled"
+                    },
+                    {
+                        "from": "/settings/bank_account/confirms_use",
+                        "to": "/settings/bank_account/confirms_use"
+                    },
+                    {
+                        "from": "/settings/motito/enabled",
+                        "to": "/settings/motito/enabled"
+                    },
+                    {
+                        "from": "/settings/motito/confirms_use",
+                        "to": "/settings/motito/confirms_use"
+                    },
+                    {
+                        "from": "/settings/card/enabled",
+                        "to": "/settings/card/enabled"
+                    },
+                    {
+                        "from": "/settings/card/confirms_use",
+                        "to": "/settings/card/confirms_use"
+                    }
+                ]
+            }
+        }
+    }
+)
+operation setPaymentMethodSettings {
+    input: setPaymentMethodSettingsInput
+    output: setPaymentMethodSettings200
+    errors: [
+        setPaymentMethodSettings400
+        setPaymentMethodSettings401
+        setPaymentMethodSettings403
+        setPaymentMethodSettings422
+        setPaymentMethodSettings500
+        setPaymentMethodSettings503
     ]
 }
 
@@ -15792,6 +16224,11 @@ structure CreateOperatingPolicyRequest {
                 },
                 "type": "object"
             },
+            "require_confirmation": {
+                "default": false,
+                "description": "Set to true to request customer confirmation for the payment execution started\nby this request, even when the payment-method settings do not otherwise require\nit. This is a one-way request: false or omission preserves normal settings and\noperational policy and cannot suppress confirmation they require. Operational\ncontrols can skip an unavailable confirmation path, so always follow the\nreturned payment next_action. This field has no effect unless execute_payment\nis true.\n",
+                "type": "boolean"
+            },
             "shipping": {
                 "shape": "Shipping"
             },
@@ -15873,6 +16310,15 @@ structure CreateOrderExistingCustomer {
     statement_descriptor_prefix: String
     /// Whether to execute payment immediately
     execute_payment: Boolean
+    /// Set to true to request customer confirmation for the payment execution started
+    /// by this request, even when the payment-method settings do not otherwise require
+    /// it. This is a one-way request: false or omission preserves normal settings and
+    /// operational policy and cannot suppress confirmation they require. Operational
+    /// controls can skip an unavailable confirmation path, so always follow the
+    /// returned payment next_action. This field has no effect unless execute_payment
+    /// is true.
+    ///
+    require_confirmation: Boolean
     /// Whether to explicitly finalize the order. When true, the order is finalized regardless of payment state. When false or omitted, finalization follows default heuristics (finalize if payment is executable).
     finalize: Boolean
     request_meta: CreateOrderExistingCustomerrequestMeta
@@ -16034,6 +16480,11 @@ structure CreateOrderExistingCustomerrequestMetaidempotencyKey {}
                 },
                 "type": "object"
             },
+            "require_confirmation": {
+                "default": false,
+                "description": "Set to true to request customer confirmation for the payment execution started\nby this request, even when the payment-method settings do not otherwise require\nit. This is a one-way request: false or omission preserves normal settings and\noperational policy and cannot suppress confirmation they require. Operational\ncontrols can skip an unavailable confirmation path, so always follow the\nreturned payment next_action. This field has no effect unless execute_payment\nis true.\n",
+                "type": "boolean"
+            },
             "shipping": {
                 "shape": "Shipping"
             },
@@ -16107,6 +16558,15 @@ structure CreateOrderNewCustomer {
     statement_descriptor_prefix: String
     /// Whether to execute payment immediately after order creation
     execute_payment: Boolean
+    /// Set to true to request customer confirmation for the payment execution started
+    /// by this request, even when the payment-method settings do not otherwise require
+    /// it. This is a one-way request: false or omission preserves normal settings and
+    /// operational policy and cannot suppress confirmation they require. Operational
+    /// controls can skip an unavailable confirmation path, so always follow the
+    /// returned payment next_action. This field has no effect unless execute_payment
+    /// is true.
+    ///
+    require_confirmation: Boolean
     /// Whether to explicitly finalize the order. When true, the order is finalized regardless of payment state. When false or omitted, finalization follows default heuristics (finalize if payment is executable).
     finalize: Boolean
     request_meta: CreateOrderNewCustomerrequestMeta
@@ -28243,6 +28703,207 @@ structure PaymentMethodSettings {
     motito: PaymentMethodTypeSetting
 }
 
+structure PaymentMethodSettingsAuthenticationErrorEnvelope with [ErrorEnvelope] {}
+
+structure PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure PaymentMethodSettingsBadRequestErrorEnvelope with [ErrorEnvelope] {}
+
+structure PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2 {
+    @required
+    cause: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2cause
+    @required
+    code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2code
+    @required
+    fix_code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2fixCode
+    @required
+    type: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2type
+    @required
+    url: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2url
+}
+
+structure PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3 {
+    @required
+    cause: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3cause
+    @required
+    code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3code
+    @required
+    fix_code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3fixCode
+    @required
+    type: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3type
+    @required
+    url: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3url
+}
+
+structure PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4 {
+    @required
+    cause: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4cause
+    @required
+    code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4code
+    @required
+    fix_code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4fixCode
+    @required
+    type: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4type
+    @required
+    url: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4url
+}
+
+structure PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5 {
+    @required
+    cause: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5cause
+    @required
+    code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5code
+    @required
+    fix_code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5fixCode
+    @required
+    type: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5type
+    @required
+    url: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5url
+}
+
+structure PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6 {
+    @required
+    cause: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6cause
+    @required
+    code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6code
+    @required
+    fix_code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6fixCode
+    @required
+    type: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6type
+    @required
+    url: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6url
+}
+
+structure PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7 {
+    @required
+    cause: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7cause
+    @required
+    code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7code
+    @required
+    fix_code: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7fixCode
+    @required
+    type: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7type
+    @required
+    url: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7url
+}
+
+structure PaymentMethodSettingsConflictErrorEnvelope with [ErrorEnvelope] {}
+
+structure PaymentMethodSettingsConflictErrorEnvelopeallOf1error {
+    @required
+    cause: PaymentMethodSettingsConflictErrorEnvelopeallOf1errorcause
+    @required
+    code: PaymentMethodSettingsConflictErrorEnvelopeallOf1errorcode
+    @required
+    fix_code: PaymentMethodSettingsConflictErrorEnvelopeallOf1errorfixCode
+    @required
+    type: PaymentMethodSettingsConflictErrorEnvelopeallOf1errortype
+    @required
+    url: PaymentMethodSettingsConflictErrorEnvelopeallOf1errorurl
+}
+
+structure PaymentMethodSettingsForbiddenErrorEnvelope with [ErrorEnvelope] {}
+
+structure PaymentMethodSettingsForbiddenErrorEnvelopeallOf1error {
+    @required
+    cause: PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorcause
+    @required
+    code: PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorcode
+    @required
+    fix_code: PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorfixCode
+    @required
+    type: PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errortype
+    @required
+    url: PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorurl
+}
+
+structure PaymentMethodSettingsPatch {
+    /// Whether the application can offer this payment-method type.
+    enabled: Boolean
+    /// Whether use of this payment-method type requires confirmation.
+    confirms_use: Boolean
+}
+
+structure PaymentMethodSettingsUnavailableErrorEnvelope with [ErrorEnvelope] {}
+
+structure PaymentMethodSettingsUnavailableErrorEnvelopeallOf1error {
+    @required
+    cause: PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorcause
+    @required
+    code: PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorcode
+    @required
+    fix_code: PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorfixCode
+    @required
+    type: PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errortype
+    @required
+    url: PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorurl
+}
+
+structure PaymentMethodSettingsUnexpectedErrorEnvelope with [ErrorEnvelope] {}
+
+structure PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1error {
+    @required
+    cause: PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorcause
+    @required
+    code: PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorcode
+    @required
+    fix_code: PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorfixCode
+    @required
+    type: PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errortype
+    @required
+    url: PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorurl
+}
+
 structure PaymentMethodShippingInput {
     @required
     address: PaymentMethodShippingInputaddress
@@ -28860,6 +29521,11 @@ structure PayOrderPaymentMethodData {
                 },
                 "type": "array"
             },
+            "require_confirmation": {
+                "default": false,
+                "description": "Set to true to request customer confirmation for this payment execution, even\nwhen the payment-method settings do not otherwise require it. This is a one-way\nrequest: false or omission preserves normal settings and operational policy and\ncannot suppress confirmation they require. Operational controls can skip an\nunavailable confirmation path, so always follow the returned payment next_action.\n",
+                "type": "boolean"
+            },
             "save_payment_method": {
                 "default": false,
                 "description": "Save a newly supplied payment method. When true and payment_method_data is present, billing_details is required.",
@@ -28894,6 +29560,13 @@ structure PayOrderRequest {
     payment_method_id: String
     /// Save a newly supplied payment method. When true and payment_method_data is present, billing_details is required.
     save_payment_method: Boolean
+    /// Set to true to request customer confirmation for this payment execution, even
+    /// when the payment-method settings do not otherwise require it. This is a one-way
+    /// request: false or omission preserves normal settings and operational policy and
+    /// cannot suppress confirmation they require. Operational controls can skip an
+    /// unavailable confirmation path, so always follow the returned payment next_action.
+    ///
+    require_confirmation: Boolean
     /// Set to true if payment was received outside Inttegro (cash, bank transfer, check).
     /// Marks the payment as paid offline. Mutually exclusive with payment_method_id and
     /// payment_method_data. Defaults to false.
@@ -34093,6 +34766,57 @@ structure SendChimeRequestrequestMeta {
 
 /// Unique key to prevent duplicate sends
 structure SendChimeRequestrequestMetaidempotencyKey {}
+
+@dataExamples([
+    {
+        "json": {
+            "confirms_use": true,
+            "type": "mobile_money"
+        }
+    }
+])
+structure SetPaymentMethodConfirmsUseRequest {
+    @required
+    type: SetPaymentMethodConfirmsUseRequesttype
+    @required
+    confirms_use: Boolean
+}
+
+@dataExamples([
+    {
+        "json": {
+            "settings": {
+                "mobile_money": {
+                    "confirms_use": true,
+                    "enabled": true
+                }
+            }
+        }
+    }
+])
+structure SetPaymentMethodSettingsRequest {
+    @required
+    settings: SetPaymentMethodSettingsRequestsettings
+}
+
+structure SetPaymentMethodSettingsRequestsettings {
+    mobile_money: PaymentMethodSettingsPatch
+    bank_account: PaymentMethodSettingsPatch
+    motito: PaymentMethodSettingsPatch
+    card: PaymentMethodSettingsPatch
+}
+
+@dataExamples([
+    {
+        "json": {
+            "type": "mobile_money"
+        }
+    }
+])
+structure SetPaymentMethodTypeRequest {
+    @required
+    type: SetPaymentMethodTypeRequesttype
+}
 
 structure SetPayoutBTAgingSpecBadRequestErrorEnvelope with [ErrorEnvelope] {}
 
@@ -43586,6 +44310,137 @@ structure disableFinancialAccountPushInput {
     body: FinancialAccountDisableRequest
 }
 
+structure disablePaymentMethodType200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: GetPaymentMethodSettingsResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(400)
+structure disablePaymentMethodType400 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsBadRequestErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(401)
+structure disablePaymentMethodType401 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsAuthenticationErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(403)
+structure disablePaymentMethodType403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: disablePaymentMethodType403body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(422)
+structure disablePaymentMethodType422 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsConflictErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(500)
+structure disablePaymentMethodType500 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsUnexpectedErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(503)
+structure disablePaymentMethodType503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: disablePaymentMethodType503body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+structure disablePaymentMethodTypeInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
+    /// Stable key used to replay safe retries without applying the mutation twice.
+    @httpHeader("Idempotency-Key")
+    Idempotency_Key: IdempotencyKeyValue
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: SetPaymentMethodTypeRequest
+}
+
 structure disactivatePaymentMethod200 {
     @httpPayload
     @required
@@ -44800,6 +45655,137 @@ structure enableFinancialAccountPushInput {
     @required
     @contentType("application/json")
     body: FinancialAccountIDRequest
+}
+
+structure enablePaymentMethodType200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: GetPaymentMethodSettingsResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(400)
+structure enablePaymentMethodType400 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsBadRequestErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(401)
+structure enablePaymentMethodType401 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsAuthenticationErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(403)
+structure enablePaymentMethodType403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: enablePaymentMethodType403body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(422)
+structure enablePaymentMethodType422 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsConflictErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(500)
+structure enablePaymentMethodType500 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsUnexpectedErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(503)
+structure enablePaymentMethodType503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: enablePaymentMethodType503body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+structure enablePaymentMethodTypeInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
+    /// Stable key used to replay safe retries without applying the mutation twice.
+    @httpHeader("Idempotency-Key")
+    Idempotency_Key: IdempotencyKeyValue
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: SetPaymentMethodTypeRequest
 }
 
 structure finalizeOrder200 {
@@ -66232,6 +67218,268 @@ structure sendOrderReceiptInput {
     body: OrderDocumentDeliveryRequest
 }
 
+structure setPaymentMethodConfirmsUse200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: GetPaymentMethodSettingsResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(400)
+structure setPaymentMethodConfirmsUse400 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsBadRequestErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(401)
+structure setPaymentMethodConfirmsUse401 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsAuthenticationErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(403)
+structure setPaymentMethodConfirmsUse403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: setPaymentMethodConfirmsUse403body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(422)
+structure setPaymentMethodConfirmsUse422 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsConflictErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(500)
+structure setPaymentMethodConfirmsUse500 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsUnexpectedErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(503)
+structure setPaymentMethodConfirmsUse503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: setPaymentMethodConfirmsUse503body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+structure setPaymentMethodConfirmsUseInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
+    /// Stable key used to replay safe retries without applying the mutation twice.
+    @httpHeader("Idempotency-Key")
+    Idempotency_Key: IdempotencyKeyValue
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: SetPaymentMethodConfirmsUseRequest
+}
+
+structure setPaymentMethodSettings200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: GetPaymentMethodSettingsResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(400)
+structure setPaymentMethodSettings400 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsBadRequestErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(401)
+structure setPaymentMethodSettings401 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsAuthenticationErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(403)
+structure setPaymentMethodSettings403 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: setPaymentMethodSettings403body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(422)
+structure setPaymentMethodSettings422 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsConflictErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(500)
+structure setPaymentMethodSettings500 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PaymentMethodSettingsUnexpectedErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(503)
+structure setPaymentMethodSettings503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: setPaymentMethodSettings503body
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+structure setPaymentMethodSettingsInput {
+    /// Selects a directly managed child application as the effective resource owner for
+    /// this operation. The Bearer credential remains attributable to its parent application,
+    /// and this header grants no authority by itself. Omit it for ordinary requests.
+    ///
+    @httpHeader("Inttegro-App-ID")
+    @length(
+        min: 5
+        max: 132
+    )
+    @pattern("^app_[A-Za-z0-9]+$")
+    Inttegro_App_ID: String
+    /// Stable key used to replay safe retries without applying the mutation twice.
+    @httpHeader("Idempotency-Key")
+    Idempotency_Key: IdempotencyKeyValue
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: SetPaymentMethodSettingsRequest
+}
+
 structure setPayoutBTAgingSpec200 {
     @httpPayload
     @required
@@ -72426,6 +73674,24 @@ union OrderLineItem {
 }
 
 @untagged
+union PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1error {
+    alt0: PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0
+    alt1: PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1
+}
+
+@untagged
+union PaymentMethodSettingsBadRequestErrorEnvelopeallOf1error {
+    alt0: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0
+    alt1: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1
+    alt2: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2
+    alt3: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3
+    alt4: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4
+    alt5: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5
+    alt6: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6
+    alt7: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7
+}
+
+@untagged
 union PayoutSettingsAuthenticationErrorEnvelopeallOf1error {
     alt0: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0
     alt1: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1
@@ -73282,6 +74548,18 @@ union disableFinancialAccountPush401bodyallOf1 {
 }
 
 @untagged
+union disablePaymentMethodType403body {
+    PaymentMethodSettingsForbiddenErrorEnvelope: PaymentMethodSettingsForbiddenErrorEnvelope
+    ApplicationContextForbiddenErrorEnvelope: ApplicationContextForbiddenErrorEnvelope
+}
+
+@untagged
+union disablePaymentMethodType503body {
+    PaymentMethodSettingsUnavailableErrorEnvelope: PaymentMethodSettingsUnavailableErrorEnvelope
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
 union disactivatePaymentMethod400bodyallOf1 {
     alt0: disactivatePaymentMethod400bodyallOf1oneOfalt0
     alt1: disactivatePaymentMethod400bodyallOf1oneOfalt1
@@ -73366,6 +74644,18 @@ union enableFinancialAccountPush400bodyallOf1 {
 union enableFinancialAccountPush401bodyallOf1 {
     alt0: enableFinancialAccountPush401bodyallOf1oneOfalt0
     alt1: enableFinancialAccountPush401bodyallOf1oneOfalt1
+}
+
+@untagged
+union enablePaymentMethodType403body {
+    PaymentMethodSettingsForbiddenErrorEnvelope: PaymentMethodSettingsForbiddenErrorEnvelope
+    ApplicationContextForbiddenErrorEnvelope: ApplicationContextForbiddenErrorEnvelope
+}
+
+@untagged
+union enablePaymentMethodType503body {
+    PaymentMethodSettingsUnavailableErrorEnvelope: PaymentMethodSettingsUnavailableErrorEnvelope
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
 }
 
 @untagged
@@ -75158,6 +76448,30 @@ union sendOrderReceipt503bodyoneOfalt0allOf1error {
     alt1: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt1
     alt2: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt2
     alt3: sendOrderReceipt503bodyoneOfalt0allOf1erroroneOfalt3
+}
+
+@untagged
+union setPaymentMethodConfirmsUse403body {
+    PaymentMethodSettingsForbiddenErrorEnvelope: PaymentMethodSettingsForbiddenErrorEnvelope
+    ApplicationContextForbiddenErrorEnvelope: ApplicationContextForbiddenErrorEnvelope
+}
+
+@untagged
+union setPaymentMethodConfirmsUse503body {
+    PaymentMethodSettingsUnavailableErrorEnvelope: PaymentMethodSettingsUnavailableErrorEnvelope
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
+}
+
+@untagged
+union setPaymentMethodSettings403body {
+    PaymentMethodSettingsForbiddenErrorEnvelope: PaymentMethodSettingsForbiddenErrorEnvelope
+    ApplicationContextForbiddenErrorEnvelope: ApplicationContextForbiddenErrorEnvelope
+}
+
+@untagged
+union setPaymentMethodSettings503body {
+    PaymentMethodSettingsUnavailableErrorEnvelope: PaymentMethodSettingsUnavailableErrorEnvelope
+    ApplicationContextUnavailableErrorEnvelope: ApplicationContextUnavailableErrorEnvelope
 }
 
 @untagged
@@ -82663,6 +83977,9 @@ enum ErrorCode {
     payment_method_not_archived
     payment_method_not_found
     payment_method_owner_address_country_required
+    payment_method_settings_invalid
+    payment_method_settings_not_authorized
+    payment_method_settings_policy_unavailable
     payment_refresh_failed
     payment_transition_conflict
     payout_bt_aging_spec_invalid
@@ -83368,6 +84685,304 @@ enum PaymentMethodObjecttype {
     motito
 }
 
+enum PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0cause {
+    authentication_failed
+}
+
+enum PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0code {
+    authentication_failed
+}
+
+enum PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    authenticate_request
+}
+
+enum PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0type {
+    authentication_error
+}
+
+enum PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomec_authentication_failed = "https://studio.inttegro.com/e/c-authentication_failed"
+}
+
+enum PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1cause {
+    authentication_failed
+}
+
+enum PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1code {
+    endpoint_authentication_required
+}
+
+enum PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    authenticate_request
+}
+
+enum PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1type {
+    authentication_error
+}
+
+enum PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0cause {
+    invalid_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0code {
+    idempotency_key_invalid
+    idempotency_key_mismatch
+    idempotency_key_unsupported
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    change_request_parameters
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0type {
+    idempotency_error
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1cause {
+    invalid_request_body
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1code {
+    invalid_request_body
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    change_request_parameters
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1type {
+    invalid_request
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2cause {
+    invalid_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2code {
+    invalid_request_parameter
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2fixCode {
+    change_request_parameters
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2type {
+    invalid_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3cause {
+    invalid_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3code {
+    request_parameter_choice_required
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3fixCode {
+    change_request_parameters
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3type {
+    invalid_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4cause {
+    missing_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4code {
+    missing_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4fixCode {
+    change_request_parameters
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4type {
+    invalid_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4url {
+    httpsstudiointtegrocomec_missing_request_parameter = "https://studio.inttegro.com/e/c-missing_request_parameter"
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5cause {
+    missing_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5code {
+    request_parameter_choice_required
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5fixCode {
+    change_request_parameters
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5type {
+    invalid_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6cause {
+    missing_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6code {
+    request_parameter_choice_required
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6fixCode {
+    change_request_parameters
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6type {
+    invalid_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7cause {
+    invalid_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7code {
+    payment_method_settings_invalid
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7fixCode {
+    change_request_parameters
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7type {
+    invalid_request_parameter
+}
+
+enum PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PaymentMethodSettingsConflictErrorEnvelopeallOf1errorcause {
+    idempotency_conflict
+}
+
+enum PaymentMethodSettingsConflictErrorEnvelopeallOf1errorcode {
+    idempotency_key_conflict
+}
+
+enum PaymentMethodSettingsConflictErrorEnvelopeallOf1errorfixCode {
+    use_new_idempotency_key
+}
+
+enum PaymentMethodSettingsConflictErrorEnvelopeallOf1errortype {
+    idempotency_error
+}
+
+enum PaymentMethodSettingsConflictErrorEnvelopeallOf1errorurl {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorcause {
+    capability_unsupported
+}
+
+enum PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorcode {
+    payment_method_settings_not_authorized
+}
+
+enum PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorfixCode {
+    satisfy_precondition
+}
+
+enum PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errortype {
+    configuration_error
+}
+
+enum PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorurl {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorcause {
+    dependency_unavailable
+}
+
+enum PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorcode {
+    payment_method_settings_policy_unavailable
+}
+
+enum PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorfixCode {
+    retry_with_backoff
+}
+
+enum PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errortype {
+    transient_error
+}
+
+enum PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorurl {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorcause {
+    unknown
+}
+
+enum PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorcode {
+    request_failed
+}
+
+enum PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorfixCode {
+    contact_customer_support
+}
+
+enum PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errortype {
+    unknown_error
+}
+
+enum PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorurl {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
 enum PaymentMethodType {
     bank_account
     card
@@ -83992,6 +85607,20 @@ enum SecretKeytokenType {
 enum SecretKeyUsageRowauthResult {
     succeeded
     failed
+}
+
+enum SetPaymentMethodConfirmsUseRequesttype {
+    mobile_money
+    bank_account
+    motito
+    card
+}
+
+enum SetPaymentMethodTypeRequesttype {
+    mobile_money
+    bank_account
+    motito
+    card
 }
 
 enum SetPayoutBTAgingSpecBadRequestErrorEnvelopeallOf1erroroneOfalt0cause {

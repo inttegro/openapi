@@ -243,6 +243,14 @@ paths:
         $ref: './resources/payment-methods.yml#/paths/~1payment_methods~1unarchive'
     /payment_methods/settings:
         $ref: './resources/payment-methods.yml#/paths/~1payment_methods~1settings'
+    /payment_methods/set_settings:
+        $ref: './resources/payment-methods.yml#/paths/~1payment_methods~1set_settings'
+    /payment_methods/enable_type:
+        $ref: './resources/payment-methods.yml#/paths/~1payment_methods~1enable_type'
+    /payment_methods/disable_type:
+        $ref: './resources/payment-methods.yml#/paths/~1payment_methods~1disable_type'
+    /payment_methods/set_confirms_use:
+        $ref: './resources/payment-methods.yml#/paths/~1payment_methods~1set_confirms_use'
     /dashboard_sessions/create:
         $ref: './resources/dashboard-access.yml#/paths/~1dashboard_sessions~1create'
     /dashboard_sessions/lookup:
@@ -1564,6 +1572,26 @@ components:
             $ref: './resources/payment-methods.yml#/components/schemas/GetPaymentMethodSettingsRequest'
         GetPaymentMethodSettingsResponse:
             $ref: './resources/payment-methods.yml#/components/schemas/GetPaymentMethodSettingsResponse'
+        PaymentMethodSettingsPatch:
+            $ref: './resources/payment-methods.yml#/components/schemas/PaymentMethodSettingsPatch'
+        SetPaymentMethodSettingsRequest:
+            $ref: './resources/payment-methods.yml#/components/schemas/SetPaymentMethodSettingsRequest'
+        SetPaymentMethodTypeRequest:
+            $ref: './resources/payment-methods.yml#/components/schemas/SetPaymentMethodTypeRequest'
+        SetPaymentMethodConfirmsUseRequest:
+            $ref: './resources/payment-methods.yml#/components/schemas/SetPaymentMethodConfirmsUseRequest'
+        PaymentMethodSettingsBadRequestErrorEnvelope:
+            $ref: './resources/payment-methods.yml#/components/schemas/PaymentMethodSettingsBadRequestErrorEnvelope'
+        PaymentMethodSettingsAuthenticationErrorEnvelope:
+            $ref: './resources/payment-methods.yml#/components/schemas/PaymentMethodSettingsAuthenticationErrorEnvelope'
+        PaymentMethodSettingsForbiddenErrorEnvelope:
+            $ref: './resources/payment-methods.yml#/components/schemas/PaymentMethodSettingsForbiddenErrorEnvelope'
+        PaymentMethodSettingsConflictErrorEnvelope:
+            $ref: './resources/payment-methods.yml#/components/schemas/PaymentMethodSettingsConflictErrorEnvelope'
+        PaymentMethodSettingsUnexpectedErrorEnvelope:
+            $ref: './resources/payment-methods.yml#/components/schemas/PaymentMethodSettingsUnexpectedErrorEnvelope'
+        PaymentMethodSettingsUnavailableErrorEnvelope:
+            $ref: './resources/payment-methods.yml#/components/schemas/PaymentMethodSettingsUnavailableErrorEnvelope'
         PageProductsRequest:
             $ref: './resources/catalog.yml#/components/schemas/PageProductsRequest'
         PageProductsResponse:

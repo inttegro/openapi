@@ -291,6 +291,130 @@
               }
             }
           }
+        },
+        {
+          "name": "Set payment method settings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "call-payment-method-set-settings-001",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payment_methods/set_settings"
+            },
+            "description": "Public reference: https://studio.inttegro.com/payment-methods#set-payment-method-settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"settings\": {\n    \"card\": {\n      \"confirms_use\": true,\n      \"enabled\": true\n    },\n    \"mobile_money\": {\n      \"enabled\": true\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Enable payment method type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "call-payment-method-enable-type-001",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payment_methods/enable_type"
+            },
+            "description": "Public reference: https://studio.inttegro.com/payment-methods#enable-payment-method-type",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"mobile_money\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Disable payment method type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "call-payment-method-disable-type-001",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payment_methods/disable_type"
+            },
+            "description": "Public reference: https://studio.inttegro.com/payment-methods#disable-payment-method-type",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"card\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set payment method confirmation requirement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "call-payment-method-set-confirms-use-001",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/payment_methods/set_confirms_use"
+            },
+            "description": "Public reference: https://studio.inttegro.com/payment-methods#set-payment-method-confirmation-requirements",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirms_use\": true,\n  \"type\": \"mobile_money\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ],
       "description": "Tokenize and manage saved payment methods.",

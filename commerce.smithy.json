@@ -7458,6 +7458,12 @@
                         "smithy.api#documentation": "Whether to execute payment immediately"
                     }
                 },
+                "require_confirmation": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "Set to true to request customer confirmation for the payment execution started\nby this request, even when the payment-method settings do not otherwise require\nit. This is a one-way request: false or omission preserves normal settings and\noperational policy and cannot suppress confirmation they require. Operational\ncontrols can skip an unavailable confirmation path, so always follow the\nreturned payment next_action. This field has no effect unless execute_payment\nis true.\n"
+                    }
+                },
                 "finalize": {
                     "target": "smithy.api#Boolean",
                     "traits": {
@@ -7628,6 +7634,11 @@
                                 }
                             },
                             "type": "object"
+                        },
+                        "require_confirmation": {
+                            "default": false,
+                            "description": "Set to true to request customer confirmation for the payment execution started\nby this request, even when the payment-method settings do not otherwise require\nit. This is a one-way request: false or omission preserves normal settings and\noperational policy and cannot suppress confirmation they require. Operational\ncontrols can skip an unavailable confirmation path, so always follow the\nreturned payment next_action. This field has no effect unless execute_payment\nis true.\n",
+                            "type": "boolean"
                         },
                         "shipping": {
                             "shape": "Shipping"
@@ -7819,6 +7830,12 @@
                         "smithy.api#documentation": "Whether to execute payment immediately after order creation"
                     }
                 },
+                "require_confirmation": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "Set to true to request customer confirmation for the payment execution started\nby this request, even when the payment-method settings do not otherwise require\nit. This is a one-way request: false or omission preserves normal settings and\noperational policy and cannot suppress confirmation they require. Operational\ncontrols can skip an unavailable confirmation path, so always follow the\nreturned payment next_action. This field has no effect unless execute_payment\nis true.\n"
+                    }
+                },
                 "finalize": {
                     "target": "smithy.api#Boolean",
                     "traits": {
@@ -7970,6 +7987,11 @@
                                 }
                             },
                             "type": "object"
+                        },
+                        "require_confirmation": {
+                            "default": false,
+                            "description": "Set to true to request customer confirmation for the payment execution started\nby this request, even when the payment-method settings do not otherwise require\nit. This is a one-way request: false or omission preserves normal settings and\noperational policy and cannot suppress confirmation they require. Operational\ncontrols can skip an unavailable confirmation path, so always follow the\nreturned payment next_action. This field has no effect unless execute_payment\nis true.\n",
+                            "type": "boolean"
                         },
                         "shipping": {
                             "shape": "Shipping"
@@ -17757,6 +17779,24 @@
                         "smithy.api#enumValue": "payment_method_owner_address_country_required"
                     }
                 },
+                "payment_method_settings_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_method_settings_invalid"
+                    }
+                },
+                "payment_method_settings_not_authorized": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_method_settings_not_authorized"
+                    }
+                },
+                "payment_method_settings_policy_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_method_settings_policy_unavailable"
+                    }
+                },
                 "payment_refresh_failed": {
                     "target": "smithy.api#Unit",
                     "traits": {
@@ -23462,6 +23502,9 @@
                     "target": "com.inttegro.api#disableFinancialAccountPush"
                 },
                 {
+                    "target": "com.inttegro.api#disablePaymentMethodType"
+                },
+                {
                     "target": "com.inttegro.api#disactivatePaymentMethod"
                 },
                 {
@@ -23475,6 +23518,9 @@
                 },
                 {
                     "target": "com.inttegro.api#enableFinancialAccountPush"
+                },
+                {
+                    "target": "com.inttegro.api#enablePaymentMethodType"
                 },
                 {
                     "target": "com.inttegro.api#finalizeOrder"
@@ -23709,6 +23755,12 @@
                 },
                 {
                     "target": "com.inttegro.api#sendOrderReceipt"
+                },
+                {
+                    "target": "com.inttegro.api#setPaymentMethodConfirmsUse"
+                },
+                {
+                    "target": "com.inttegro.api#setPaymentMethodSettings"
                 },
                 {
                     "target": "com.inttegro.api#setPayoutBTAgingSpec"
@@ -33277,6 +33329,12 @@
                         "smithy.api#documentation": "Save a newly supplied payment method. When true and payment_method_data is present, billing_details is required."
                     }
                 },
+                "require_confirmation": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "Set to true to request customer confirmation for this payment execution, even\nwhen the payment-method settings do not otherwise require it. This is a one-way\nrequest: false or omission preserves normal settings and operational policy and\ncannot suppress confirmation they require. Operational controls can skip an\nunavailable confirmation path, so always follow the returned payment next_action.\n"
+                    }
+                },
                 "paid_out_of_band": {
                     "target": "smithy.api#Boolean",
                     "traits": {
@@ -33400,6 +33458,11 @@
                                 "shape": "PaymentMethodType"
                             },
                             "type": "array"
+                        },
+                        "require_confirmation": {
+                            "default": false,
+                            "description": "Set to true to request customer confirmation for this payment execution, even\nwhen the payment-method settings do not otherwise require it. This is a one-way\nrequest: false or omission preserves normal settings and operational policy and\ncannot suppress confirmation they require. Operational controls can skip an\nunavailable confirmation path, so always follow the returned payment next_action.\n",
+                            "type": "boolean"
                         },
                         "save_payment_method": {
                             "default": false,
@@ -35093,6 +35156,1491 @@
             },
             "traits": {
                 "smithy.api#documentation": "Payment method acceptance configuration for an application"
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1error": {
+            "type": "union",
+            "members": {
+                "alt0": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0"
+                },
+                "alt1": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0cause": {
+            "type": "enum",
+            "members": {
+                "authentication_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authentication_failed"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0code": {
+            "type": "enum",
+            "members": {
+                "authentication_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authentication_failed"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0fixCode": {
+            "type": "enum",
+            "members": {
+                "authenticate_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authenticate_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0type": {
+            "type": "enum",
+            "members": {
+                "authentication_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authentication_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomec_authentication_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/c-authentication_failed"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1cause": {
+            "type": "enum",
+            "members": {
+                "authentication_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authentication_failed"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1code": {
+            "type": "enum",
+            "members": {
+                "endpoint_authentication_required": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "endpoint_authentication_required"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1fixCode": {
+            "type": "enum",
+            "members": {
+                "authenticate_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authenticate_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1type": {
+            "type": "enum",
+            "members": {
+                "authentication_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authentication_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt1url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1error": {
+            "type": "union",
+            "members": {
+                "alt0": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0"
+                },
+                "alt1": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1"
+                },
+                "alt2": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2"
+                },
+                "alt3": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3"
+                },
+                "alt4": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4"
+                },
+                "alt5": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5"
+                },
+                "alt6": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6"
+                },
+                "alt7": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0code": {
+            "type": "enum",
+            "members": {
+                "idempotency_key_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_key_invalid"
+                    }
+                },
+                "idempotency_key_mismatch": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_key_mismatch"
+                    }
+                },
+                "idempotency_key_unsupported": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_key_unsupported"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0type": {
+            "type": "enum",
+            "members": {
+                "idempotency_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt0url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_body": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_body"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1code": {
+            "type": "enum",
+            "members": {
+                "invalid_request_body": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_body"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1type": {
+            "type": "enum",
+            "members": {
+                "invalid_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt1url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2code": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                },
+                "request_parameter_null_rejected": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_null_rejected"
+                    }
+                },
+                "request_parameter_parse_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_parse_failed"
+                    }
+                },
+                "request_parameter_too_large": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_large"
+                    }
+                },
+                "request_parameter_too_small": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_small"
+                    }
+                },
+                "request_parameter_type_mismatch": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_type_mismatch"
+                    }
+                },
+                "request_parameter_value_not_allowed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_value_not_allowed"
+                    }
+                },
+                "request_parameters_mutually_exclusive": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameters_mutually_exclusive"
+                    }
+                },
+                "unexpected_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "unexpected_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt2url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomet_invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/t-invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3code": {
+            "type": "enum",
+            "members": {
+                "request_parameter_choice_required": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_choice_required"
+                    }
+                },
+                "request_parameter_null_rejected": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_null_rejected"
+                    }
+                },
+                "request_parameter_parse_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_parse_failed"
+                    }
+                },
+                "request_parameter_too_large": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_large"
+                    }
+                },
+                "request_parameter_too_small": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_small"
+                    }
+                },
+                "request_parameter_type_mismatch": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_type_mismatch"
+                    }
+                },
+                "request_parameter_value_not_allowed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_value_not_allowed"
+                    }
+                },
+                "request_parameters_mutually_exclusive": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameters_mutually_exclusive"
+                    }
+                },
+                "unexpected_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "unexpected_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt3url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4cause": {
+            "type": "enum",
+            "members": {
+                "missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4code": {
+            "type": "enum",
+            "members": {
+                "missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt4url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomec_missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/c-missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5cause": {
+            "type": "enum",
+            "members": {
+                "missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5code": {
+            "type": "enum",
+            "members": {
+                "request_parameter_choice_required": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_choice_required"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt5url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomet_invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/t-invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6cause": {
+            "type": "enum",
+            "members": {
+                "missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6code": {
+            "type": "enum",
+            "members": {
+                "request_parameter_choice_required": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_choice_required"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt6url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7code": {
+            "type": "enum",
+            "members": {
+                "payment_method_settings_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_method_settings_invalid"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelopeallOf1error": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelopeallOf1errorcause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelopeallOf1errorcode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelopeallOf1errorfixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelopeallOf1errortype",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelopeallOf1errorurl",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelopeallOf1errorcause": {
+            "type": "enum",
+            "members": {
+                "idempotency_conflict": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_conflict"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelopeallOf1errorcode": {
+            "type": "enum",
+            "members": {
+                "idempotency_key_conflict": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_key_conflict"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelopeallOf1errorfixCode": {
+            "type": "enum",
+            "members": {
+                "use_new_idempotency_key": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "use_new_idempotency_key"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelopeallOf1errortype": {
+            "type": "enum",
+            "members": {
+                "idempotency_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "idempotency_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelopeallOf1errorurl": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelopeallOf1error": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorcause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorcode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorfixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errortype",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorurl",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorcause": {
+            "type": "enum",
+            "members": {
+                "capability_unsupported": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "capability_unsupported"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorcode": {
+            "type": "enum",
+            "members": {
+                "payment_method_settings_not_authorized": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_method_settings_not_authorized"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorfixCode": {
+            "type": "enum",
+            "members": {
+                "satisfy_precondition": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "satisfy_precondition"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errortype": {
+            "type": "enum",
+            "members": {
+                "configuration_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "configuration_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelopeallOf1errorurl": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsPatch": {
+            "type": "structure",
+            "members": {
+                "enabled": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "Whether the application can offer this payment-method type."
+                    }
+                },
+                "confirms_use": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "Whether use of this payment-method type requires confirmation."
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelopeallOf1error": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorcause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorcode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorfixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errortype",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorurl",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorcause": {
+            "type": "enum",
+            "members": {
+                "dependency_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "dependency_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorcode": {
+            "type": "enum",
+            "members": {
+                "payment_method_settings_policy_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_method_settings_policy_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorfixCode": {
+            "type": "enum",
+            "members": {
+                "retry_with_backoff": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "retry_with_backoff"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errortype": {
+            "type": "enum",
+            "members": {
+                "transient_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "transient_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelopeallOf1errorurl": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelope": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1error": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorcause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorcode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorfixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errortype",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorurl",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorcause": {
+            "type": "enum",
+            "members": {
+                "unknown": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "unknown"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorcode": {
+            "type": "enum",
+            "members": {
+                "request_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_failed"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorfixCode": {
+            "type": "enum",
+            "members": {
+                "contact_customer_support": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "contact_customer_support"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errortype": {
+            "type": "enum",
+            "members": {
+                "unknown_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "unknown_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorurl": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
             }
         },
         "com.inttegro.api#PaymentMethodShippingInput": {
@@ -46773,6 +48321,153 @@
             "members": {},
             "traits": {
                 "smithy.api#documentation": "Unique key to prevent duplicate sends"
+            }
+        },
+        "com.inttegro.api#SetPaymentMethodConfirmsUseRequest": {
+            "type": "structure",
+            "members": {
+                "type": {
+                    "target": "com.inttegro.api#SetPaymentMethodConfirmsUseRequesttype",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "confirms_use": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#dataExamples": [
+                    {
+                        "json": {
+                            "confirms_use": true,
+                            "type": "mobile_money"
+                        }
+                    }
+                ]
+            }
+        },
+        "com.inttegro.api#SetPaymentMethodConfirmsUseRequesttype": {
+            "type": "enum",
+            "members": {
+                "mobile_money": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money"
+                    }
+                },
+                "bank_account": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "bank_account"
+                    }
+                },
+                "motito": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "motito"
+                    }
+                },
+                "card": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "card"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#SetPaymentMethodSettingsRequest": {
+            "type": "structure",
+            "members": {
+                "settings": {
+                    "target": "com.inttegro.api#SetPaymentMethodSettingsRequestsettings",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#dataExamples": [
+                    {
+                        "json": {
+                            "settings": {
+                                "mobile_money": {
+                                    "confirms_use": true,
+                                    "enabled": true
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "com.inttegro.api#SetPaymentMethodSettingsRequestsettings": {
+            "type": "structure",
+            "members": {
+                "mobile_money": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsPatch"
+                },
+                "bank_account": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsPatch"
+                },
+                "motito": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsPatch"
+                },
+                "card": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsPatch"
+                }
+            }
+        },
+        "com.inttegro.api#SetPaymentMethodTypeRequest": {
+            "type": "structure",
+            "members": {
+                "type": {
+                    "target": "com.inttegro.api#SetPaymentMethodTypeRequesttype",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#dataExamples": [
+                    {
+                        "json": {
+                            "type": "mobile_money"
+                        }
+                    }
+                ]
+            }
+        },
+        "com.inttegro.api#SetPaymentMethodTypeRequesttype": {
+            "type": "enum",
+            "members": {
+                "mobile_money": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money"
+                    }
+                },
+                "bank_account": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "bank_account"
+                    }
+                },
+                "motito": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "motito"
+                    }
+                },
+                "card": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "card"
+                    }
+                }
             }
         },
         "com.inttegro.api#SetPayoutBTAgingSpecBadRequestErrorEnvelope": {
@@ -120061,6 +121756,365 @@
                 }
             }
         },
+        "com.inttegro.api#disablePaymentMethodType": {
+            "type": "operation",
+            "input": {
+                "target": "com.inttegro.api#disablePaymentMethodTypeInput"
+            },
+            "output": {
+                "target": "com.inttegro.api#disablePaymentMethodType200"
+            },
+            "errors": [
+                {
+                    "target": "com.inttegro.api#disablePaymentMethodType400"
+                },
+                {
+                    "target": "com.inttegro.api#disablePaymentMethodType401"
+                },
+                {
+                    "target": "com.inttegro.api#disablePaymentMethodType403"
+                },
+                {
+                    "target": "com.inttegro.api#disablePaymentMethodType422"
+                },
+                {
+                    "target": "com.inttegro.api#disablePaymentMethodType500"
+                },
+                {
+                    "target": "com.inttegro.api#disablePaymentMethodType503"
+                }
+            ],
+            "traits": {
+                "com.inttegro.api#responseRelations": {
+                    "200": {
+                        "application/json": {
+                            "rules": [
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/mobile_money/enabled": false
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "mobile_money",
+                                                "request": "/type"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/bank_account/enabled": false
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "bank_account",
+                                                "request": "/type"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/motito/enabled": false
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "motito",
+                                                "request": "/type"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/card/enabled": false
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "card",
+                                                "request": "/type"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/payment_methods/disable_type",
+                    "code": 200
+                },
+                "smithy.api#tags": [
+                    "Payment Methods"
+                ]
+            }
+        },
+        "com.inttegro.api#disablePaymentMethodType200": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#GetPaymentMethodSettingsResponse",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#disablePaymentMethodType400": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 400
+            }
+        },
+        "com.inttegro.api#disablePaymentMethodType401": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 401
+            }
+        },
+        "com.inttegro.api#disablePaymentMethodType403": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#disablePaymentMethodType403body",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 403
+            }
+        },
+        "com.inttegro.api#disablePaymentMethodType403body": {
+            "type": "union",
+            "members": {
+                "PaymentMethodSettingsForbiddenErrorEnvelope": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelope"
+                },
+                "ApplicationContextForbiddenErrorEnvelope": {
+                    "target": "com.inttegro.api#ApplicationContextForbiddenErrorEnvelope"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#disablePaymentMethodType422": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 422
+            }
+        },
+        "com.inttegro.api#disablePaymentMethodType500": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 500
+            }
+        },
+        "com.inttegro.api#disablePaymentMethodType503": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#disablePaymentMethodType503body",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 503
+            }
+        },
+        "com.inttegro.api#disablePaymentMethodType503body": {
+            "type": "union",
+            "members": {
+                "PaymentMethodSettingsUnavailableErrorEnvelope": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelope"
+                },
+                "ApplicationContextUnavailableErrorEnvelope": {
+                    "target": "com.inttegro.api#ApplicationContextUnavailableErrorEnvelope"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#disablePaymentMethodTypeInput": {
+            "type": "structure",
+            "members": {
+                "Inttegro_App_ID": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Selects a directly managed child application as the effective resource owner for\nthis operation. The Bearer credential remains attributable to its parent application,\nand this header grants no authority by itself. Omit it for ordinary requests.\n",
+                        "smithy.api#httpHeader": "Inttegro-App-ID",
+                        "smithy.api#length": {
+                            "min": 5,
+                            "max": 132
+                        },
+                        "smithy.api#pattern": "^app_[A-Za-z0-9]+$"
+                    }
+                },
+                "Idempotency_Key": {
+                    "target": "com.inttegro.api#IdempotencyKeyValue",
+                    "traits": {
+                        "smithy.api#documentation": "Stable key used to replay safe retries without applying the mutation twice.",
+                        "smithy.api#httpHeader": "Idempotency-Key"
+                    }
+                },
+                "body": {
+                    "target": "com.inttegro.api#SetPaymentMethodTypeRequest",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
         "com.inttegro.api#disactivatePaymentMethod": {
             "type": "operation",
             "input": {
@@ -126721,6 +128775,365 @@
                 },
                 "body": {
                     "target": "com.inttegro.api#FinancialAccountIDRequest",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#enablePaymentMethodType": {
+            "type": "operation",
+            "input": {
+                "target": "com.inttegro.api#enablePaymentMethodTypeInput"
+            },
+            "output": {
+                "target": "com.inttegro.api#enablePaymentMethodType200"
+            },
+            "errors": [
+                {
+                    "target": "com.inttegro.api#enablePaymentMethodType400"
+                },
+                {
+                    "target": "com.inttegro.api#enablePaymentMethodType401"
+                },
+                {
+                    "target": "com.inttegro.api#enablePaymentMethodType403"
+                },
+                {
+                    "target": "com.inttegro.api#enablePaymentMethodType422"
+                },
+                {
+                    "target": "com.inttegro.api#enablePaymentMethodType500"
+                },
+                {
+                    "target": "com.inttegro.api#enablePaymentMethodType503"
+                }
+            ],
+            "traits": {
+                "com.inttegro.api#responseRelations": {
+                    "200": {
+                        "application/json": {
+                            "rules": [
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/mobile_money/enabled": true
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "mobile_money",
+                                                "request": "/type"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/bank_account/enabled": true
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "bank_account",
+                                                "request": "/type"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/motito/enabled": true
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "motito",
+                                                "request": "/type"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/card/enabled": true
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "card",
+                                                "request": "/type"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/payment_methods/enable_type",
+                    "code": 200
+                },
+                "smithy.api#tags": [
+                    "Payment Methods"
+                ]
+            }
+        },
+        "com.inttegro.api#enablePaymentMethodType200": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#GetPaymentMethodSettingsResponse",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#enablePaymentMethodType400": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 400
+            }
+        },
+        "com.inttegro.api#enablePaymentMethodType401": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 401
+            }
+        },
+        "com.inttegro.api#enablePaymentMethodType403": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#enablePaymentMethodType403body",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 403
+            }
+        },
+        "com.inttegro.api#enablePaymentMethodType403body": {
+            "type": "union",
+            "members": {
+                "PaymentMethodSettingsForbiddenErrorEnvelope": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelope"
+                },
+                "ApplicationContextForbiddenErrorEnvelope": {
+                    "target": "com.inttegro.api#ApplicationContextForbiddenErrorEnvelope"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#enablePaymentMethodType422": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 422
+            }
+        },
+        "com.inttegro.api#enablePaymentMethodType500": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 500
+            }
+        },
+        "com.inttegro.api#enablePaymentMethodType503": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#enablePaymentMethodType503body",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 503
+            }
+        },
+        "com.inttegro.api#enablePaymentMethodType503body": {
+            "type": "union",
+            "members": {
+                "PaymentMethodSettingsUnavailableErrorEnvelope": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelope"
+                },
+                "ApplicationContextUnavailableErrorEnvelope": {
+                    "target": "com.inttegro.api#ApplicationContextUnavailableErrorEnvelope"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#enablePaymentMethodTypeInput": {
+            "type": "structure",
+            "members": {
+                "Inttegro_App_ID": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Selects a directly managed child application as the effective resource owner for\nthis operation. The Bearer credential remains attributable to its parent application,\nand this header grants no authority by itself. Omit it for ordinary requests.\n",
+                        "smithy.api#httpHeader": "Inttegro-App-ID",
+                        "smithy.api#length": {
+                            "min": 5,
+                            "max": 132
+                        },
+                        "smithy.api#pattern": "^app_[A-Za-z0-9]+$"
+                    }
+                },
+                "Idempotency_Key": {
+                    "target": "com.inttegro.api#IdempotencyKeyValue",
+                    "traits": {
+                        "smithy.api#documentation": "Stable key used to replay safe retries without applying the mutation twice.",
+                        "smithy.api#httpHeader": "Idempotency-Key"
+                    }
+                },
+                "body": {
+                    "target": "com.inttegro.api#SetPaymentMethodTypeRequest",
                     "traits": {
                         "com.inttegro.api#contentType": "application/json",
                         "smithy.api#httpPayload": {},
@@ -241737,6 +244150,788 @@
                 },
                 "body": {
                     "target": "com.inttegro.api#OrderDocumentDeliveryRequest",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#setPaymentMethodConfirmsUse": {
+            "type": "operation",
+            "input": {
+                "target": "com.inttegro.api#setPaymentMethodConfirmsUseInput"
+            },
+            "output": {
+                "target": "com.inttegro.api#setPaymentMethodConfirmsUse200"
+            },
+            "errors": [
+                {
+                    "target": "com.inttegro.api#setPaymentMethodConfirmsUse400"
+                },
+                {
+                    "target": "com.inttegro.api#setPaymentMethodConfirmsUse401"
+                },
+                {
+                    "target": "com.inttegro.api#setPaymentMethodConfirmsUse403"
+                },
+                {
+                    "target": "com.inttegro.api#setPaymentMethodConfirmsUse422"
+                },
+                {
+                    "target": "com.inttegro.api#setPaymentMethodConfirmsUse500"
+                },
+                {
+                    "target": "com.inttegro.api#setPaymentMethodConfirmsUse503"
+                }
+            ],
+            "traits": {
+                "com.inttegro.api#responseRelations": {
+                    "200": {
+                        "application/json": {
+                            "rules": [
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/mobile_money/confirms_use": true
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "mobile_money",
+                                                "request": "/type"
+                                            },
+                                            {
+                                                "equals": true,
+                                                "request": "/confirms_use"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/mobile_money/confirms_use": false
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "mobile_money",
+                                                "request": "/type"
+                                            },
+                                            {
+                                                "equals": false,
+                                                "request": "/confirms_use"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/bank_account/confirms_use": true
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "bank_account",
+                                                "request": "/type"
+                                            },
+                                            {
+                                                "equals": true,
+                                                "request": "/confirms_use"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/bank_account/confirms_use": false
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "bank_account",
+                                                "request": "/type"
+                                            },
+                                            {
+                                                "equals": false,
+                                                "request": "/confirms_use"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/motito/confirms_use": true
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "motito",
+                                                "request": "/type"
+                                            },
+                                            {
+                                                "equals": true,
+                                                "request": "/confirms_use"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/motito/confirms_use": false
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "motito",
+                                                "request": "/type"
+                                            },
+                                            {
+                                                "equals": false,
+                                                "request": "/confirms_use"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/card/confirms_use": true
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "card",
+                                                "request": "/type"
+                                            },
+                                            {
+                                                "equals": true,
+                                                "request": "/confirms_use"
+                                            }
+                                        ]
+                                    }
+                                },
+                                {
+                                    "then": {
+                                        "set": {
+                                            "/settings/card/confirms_use": false
+                                        }
+                                    },
+                                    "when": {
+                                        "all": [
+                                            {
+                                                "equals": "card",
+                                                "request": "/type"
+                                            },
+                                            {
+                                                "equals": false,
+                                                "request": "/confirms_use"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/payment_methods/set_confirms_use",
+                    "code": 200
+                },
+                "smithy.api#tags": [
+                    "Payment Methods"
+                ]
+            }
+        },
+        "com.inttegro.api#setPaymentMethodConfirmsUse200": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#GetPaymentMethodSettingsResponse",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#setPaymentMethodConfirmsUse400": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 400
+            }
+        },
+        "com.inttegro.api#setPaymentMethodConfirmsUse401": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 401
+            }
+        },
+        "com.inttegro.api#setPaymentMethodConfirmsUse403": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#setPaymentMethodConfirmsUse403body",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 403
+            }
+        },
+        "com.inttegro.api#setPaymentMethodConfirmsUse403body": {
+            "type": "union",
+            "members": {
+                "PaymentMethodSettingsForbiddenErrorEnvelope": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelope"
+                },
+                "ApplicationContextForbiddenErrorEnvelope": {
+                    "target": "com.inttegro.api#ApplicationContextForbiddenErrorEnvelope"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#setPaymentMethodConfirmsUse422": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 422
+            }
+        },
+        "com.inttegro.api#setPaymentMethodConfirmsUse500": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 500
+            }
+        },
+        "com.inttegro.api#setPaymentMethodConfirmsUse503": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#setPaymentMethodConfirmsUse503body",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 503
+            }
+        },
+        "com.inttegro.api#setPaymentMethodConfirmsUse503body": {
+            "type": "union",
+            "members": {
+                "PaymentMethodSettingsUnavailableErrorEnvelope": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelope"
+                },
+                "ApplicationContextUnavailableErrorEnvelope": {
+                    "target": "com.inttegro.api#ApplicationContextUnavailableErrorEnvelope"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#setPaymentMethodConfirmsUseInput": {
+            "type": "structure",
+            "members": {
+                "Inttegro_App_ID": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Selects a directly managed child application as the effective resource owner for\nthis operation. The Bearer credential remains attributable to its parent application,\nand this header grants no authority by itself. Omit it for ordinary requests.\n",
+                        "smithy.api#httpHeader": "Inttegro-App-ID",
+                        "smithy.api#length": {
+                            "min": 5,
+                            "max": 132
+                        },
+                        "smithy.api#pattern": "^app_[A-Za-z0-9]+$"
+                    }
+                },
+                "Idempotency_Key": {
+                    "target": "com.inttegro.api#IdempotencyKeyValue",
+                    "traits": {
+                        "smithy.api#documentation": "Stable key used to replay safe retries without applying the mutation twice.",
+                        "smithy.api#httpHeader": "Idempotency-Key"
+                    }
+                },
+                "body": {
+                    "target": "com.inttegro.api#SetPaymentMethodConfirmsUseRequest",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#setPaymentMethodSettings": {
+            "type": "operation",
+            "input": {
+                "target": "com.inttegro.api#setPaymentMethodSettingsInput"
+            },
+            "output": {
+                "target": "com.inttegro.api#setPaymentMethodSettings200"
+            },
+            "errors": [
+                {
+                    "target": "com.inttegro.api#setPaymentMethodSettings400"
+                },
+                {
+                    "target": "com.inttegro.api#setPaymentMethodSettings401"
+                },
+                {
+                    "target": "com.inttegro.api#setPaymentMethodSettings403"
+                },
+                {
+                    "target": "com.inttegro.api#setPaymentMethodSettings422"
+                },
+                {
+                    "target": "com.inttegro.api#setPaymentMethodSettings500"
+                },
+                {
+                    "target": "com.inttegro.api#setPaymentMethodSettings503"
+                }
+            ],
+            "traits": {
+                "com.inttegro.api#responseRelations": {
+                    "200": {
+                        "application/json": {
+                            "bindings": [
+                                {
+                                    "from": "/settings/mobile_money/enabled",
+                                    "to": "/settings/mobile_money/enabled"
+                                },
+                                {
+                                    "from": "/settings/mobile_money/confirms_use",
+                                    "to": "/settings/mobile_money/confirms_use"
+                                },
+                                {
+                                    "from": "/settings/bank_account/enabled",
+                                    "to": "/settings/bank_account/enabled"
+                                },
+                                {
+                                    "from": "/settings/bank_account/confirms_use",
+                                    "to": "/settings/bank_account/confirms_use"
+                                },
+                                {
+                                    "from": "/settings/motito/enabled",
+                                    "to": "/settings/motito/enabled"
+                                },
+                                {
+                                    "from": "/settings/motito/confirms_use",
+                                    "to": "/settings/motito/confirms_use"
+                                },
+                                {
+                                    "from": "/settings/card/enabled",
+                                    "to": "/settings/card/enabled"
+                                },
+                                {
+                                    "from": "/settings/card/confirms_use",
+                                    "to": "/settings/card/confirms_use"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/payment_methods/set_settings",
+                    "code": 200
+                },
+                "smithy.api#tags": [
+                    "Payment Methods"
+                ]
+            }
+        },
+        "com.inttegro.api#setPaymentMethodSettings200": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#GetPaymentMethodSettingsResponse",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#setPaymentMethodSettings400": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsBadRequestErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 400
+            }
+        },
+        "com.inttegro.api#setPaymentMethodSettings401": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsAuthenticationErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 401
+            }
+        },
+        "com.inttegro.api#setPaymentMethodSettings403": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#setPaymentMethodSettings403body",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 403
+            }
+        },
+        "com.inttegro.api#setPaymentMethodSettings403body": {
+            "type": "union",
+            "members": {
+                "PaymentMethodSettingsForbiddenErrorEnvelope": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsForbiddenErrorEnvelope"
+                },
+                "ApplicationContextForbiddenErrorEnvelope": {
+                    "target": "com.inttegro.api#ApplicationContextForbiddenErrorEnvelope"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#setPaymentMethodSettings422": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsConflictErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 422
+            }
+        },
+        "com.inttegro.api#setPaymentMethodSettings500": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnexpectedErrorEnvelope",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 500
+            }
+        },
+        "com.inttegro.api#setPaymentMethodSettings503": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#setPaymentMethodSettings503body",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 503
+            }
+        },
+        "com.inttegro.api#setPaymentMethodSettings503body": {
+            "type": "union",
+            "members": {
+                "PaymentMethodSettingsUnavailableErrorEnvelope": {
+                    "target": "com.inttegro.api#PaymentMethodSettingsUnavailableErrorEnvelope"
+                },
+                "ApplicationContextUnavailableErrorEnvelope": {
+                    "target": "com.inttegro.api#ApplicationContextUnavailableErrorEnvelope"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#setPaymentMethodSettingsInput": {
+            "type": "structure",
+            "members": {
+                "Inttegro_App_ID": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Selects a directly managed child application as the effective resource owner for\nthis operation. The Bearer credential remains attributable to its parent application,\nand this header grants no authority by itself. Omit it for ordinary requests.\n",
+                        "smithy.api#httpHeader": "Inttegro-App-ID",
+                        "smithy.api#length": {
+                            "min": 5,
+                            "max": 132
+                        },
+                        "smithy.api#pattern": "^app_[A-Za-z0-9]+$"
+                    }
+                },
+                "Idempotency_Key": {
+                    "target": "com.inttegro.api#IdempotencyKeyValue",
+                    "traits": {
+                        "smithy.api#documentation": "Stable key used to replay safe retries without applying the mutation twice.",
+                        "smithy.api#httpHeader": "Idempotency-Key"
+                    }
+                },
+                "body": {
+                    "target": "com.inttegro.api#SetPaymentMethodSettingsRequest",
                     "traits": {
                         "com.inttegro.api#contentType": "application/json",
                         "smithy.api#httpPayload": {},

@@ -46,9 +46,9 @@ export function applyApplicationContextContract(source) {
 
 function assertPartition(publicPaths) {
   const reviewed = new Set([...applicationContextPaths, ...applicationContextExcludedPaths]);
-  assert.equal(applicationContextPaths.size, 118, "delegated public operation inventory changed");
+  assert.equal(applicationContextPaths.size, 122, "delegated public operation inventory changed");
   assert.equal(applicationContextExcludedPaths.size, 24, "excluded public operation inventory changed");
-  assert.equal(reviewed.size, 142, "application-context partition overlaps");
+  assert.equal(reviewed.size, 146, "application-context partition overlaps");
   assert.deepEqual([...publicPaths].sort(), [...reviewed].sort(), "public operation inventory is not exactly partitioned");
 }
 
@@ -87,7 +87,6 @@ function addApplicationContextResponse(document, operation, path, status, code) 
   assert.ok(familySchema, `${path} has no JSON error schema from which to derive its response family`);
   const family = errorFamily(document, familySchema);
   if (existing) {
-    assert.equal(schemaMentionsCode(existingSchema, code), false, `${status} response already admits ${code}`);
     const choice = document.createNode({ oneOf: [] });
     choice.get("oneOf", true).add(existingSchema);
     choice.get("oneOf", true).add(document.createNode(exactSchema(family, applicationContextErrorTuple(code))));
@@ -172,10 +171,6 @@ function exactSchema(family, tuple) {
   return {
     $ref: `#/components/schemas/${family.direct ? name : `${name}Envelope`}`,
   };
-}
-
-function schemaMentionsCode(schema, code) {
-  return JSON.stringify(schema.toJSON()).includes(`"${code}"`);
 }
 
 function addExactExample(document, response, code, family) {

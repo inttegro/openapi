@@ -2009,6 +2009,17 @@ components:
                     type: boolean
                     description: Whether to execute payment immediately after order creation
                     default: false
+                require_confirmation:
+                    type: boolean
+                    description: |
+                        Set to true to request customer confirmation for the payment execution started
+                        by this request, even when the payment-method settings do not otherwise require
+                        it. This is a one-way request: false or omission preserves normal settings and
+                        operational policy and cannot suppress confirmation they require. Operational
+                        controls can skip an unavailable confirmation path, so always follow the
+                        returned payment next_action. This field has no effect unless execute_payment
+                        is true.
+                    default: false
                 finalize:
                     type: boolean
                     description: Whether to explicitly finalize the order. When true, the order is finalized regardless of payment state. When false or omitted, finalization follows default heuristics (finalize if payment is executable).
@@ -2119,6 +2130,17 @@ components:
                 execute_payment:
                     type: boolean
                     description: Whether to execute payment immediately
+                    default: false
+                require_confirmation:
+                    type: boolean
+                    description: |
+                        Set to true to request customer confirmation for the payment execution started
+                        by this request, even when the payment-method settings do not otherwise require
+                        it. This is a one-way request: false or omission preserves normal settings and
+                        operational policy and cannot suppress confirmation they require. Operational
+                        controls can skip an unavailable confirmation path, so always follow the
+                        returned payment next_action. This field has no effect unless execute_payment
+                        is true.
                     default: false
                 finalize:
                     type: boolean
@@ -3819,6 +3841,15 @@ components:
                     type: boolean
                     default: false
                     description: Save a newly supplied payment method. When true and payment_method_data is present, billing_details is required.
+                require_confirmation:
+                    type: boolean
+                    description: |
+                        Set to true to request customer confirmation for this payment execution, even
+                        when the payment-method settings do not otherwise require it. This is a one-way
+                        request: false or omission preserves normal settings and operational policy and
+                        cannot suppress confirmation they require. Operational controls can skip an
+                        unavailable confirmation path, so always follow the returned payment next_action.
+                    default: false
                 paid_out_of_band:
                     type: boolean
                     description: |

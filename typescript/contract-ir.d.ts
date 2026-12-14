@@ -1,5 +1,5 @@
 // Internal compiler IR generated from commerce.yml; DO NOT EDIT OR PUBLISH AS THE TYPESCRIPT CONTRACT.
-// OpenAPI SHA-256: 341debe69085b8149807e97e5550ceb0e8d37ed88bdece7ced898b5eb5cddee5
+// OpenAPI SHA-256: f90fe54de151da1746b5fee9d92a1c88a5858ef38adaea5e0b4e3c1a59188247
 // This file contains declarations only and emits no JavaScript.
 
 import type {
@@ -12,11 +12,11 @@ import type {
 } from "./proof-kernel";
 
 export type CollectionVersion = "0.1.0-beta118";
-export type SourceOpenApiSha256 = "341debe69085b8149807e97e5550ceb0e8d37ed88bdece7ced898b5eb5cddee5";
-export type OperationCount = 142;
-export type SchemaCount = 695;
+export type SourceOpenApiSha256 = "f90fe54de151da1746b5fee9d92a1c88a5858ef38adaea5e0b4e3c1a59188247";
+export type OperationCount = 146;
+export type SchemaCount = 705;
 export type ConstraintCount = 284;
-export type ResponseRelationCount = 129;
+export type ResponseRelationCount = 133;
 
 /** Closed OpenAPI schema algebra. InferSchema turns a node into its payload type. */
 export interface SchemaDefinitions {
@@ -4946,6 +4946,10 @@ export interface SchemaDefinitions {
         readonly "type": "boolean";
         readonly "default": false;
       };
+      readonly "require_confirmation": {
+        readonly "type": "boolean";
+        readonly "default": false;
+      };
       readonly "finalize": {
         readonly "type": "boolean";
         readonly "default": false;
@@ -5064,6 +5068,10 @@ export interface SchemaDefinitions {
         readonly "pattern": "^[^*]+$";
       };
       readonly "execute_payment": {
+        readonly "type": "boolean";
+        readonly "default": false;
+      };
+      readonly "require_confirmation": {
         readonly "type": "boolean";
         readonly "default": false;
       };
@@ -11540,6 +11548,7 @@ export interface SchemaDefinitions {
           };
           readonly "code": {
             readonly "enum": readonly [
+              "payment_method_settings_invalid",
               "payout_bt_aging_spec_invalid",
               "payout_limits_invalid",
             ];
@@ -11578,6 +11587,7 @@ export interface SchemaDefinitions {
           };
           readonly "code": {
             readonly "enum": readonly [
+              "payment_method_settings_not_authorized",
               "payout_bt_aging_spec_not_authorized",
               "payout_limits_not_authorized",
             ];
@@ -11653,6 +11663,7 @@ export interface SchemaDefinitions {
           };
           readonly "code": {
             readonly "enum": readonly [
+              "payment_method_settings_policy_unavailable",
               "payout_policy_unavailable",
             ];
           };
@@ -12459,6 +12470,9 @@ export interface SchemaDefinitions {
       "payment_method_not_archived",
       "payment_method_not_found",
       "payment_method_owner_address_country_required",
+      "payment_method_settings_invalid",
+      "payment_method_settings_not_authorized",
+      "payment_method_settings_policy_unavailable",
       "payment_refresh_failed",
       "payment_transition_conflict",
       "payout_bt_aging_spec_invalid",
@@ -20864,6 +20878,639 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "PaymentMethodSettingsAuthenticationErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "authentication_failed",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "authentication_failed",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "authenticate_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "authentication_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/c-authentication_failed",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "authentication_failed",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "endpoint_authentication_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "authenticate_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "authentication_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "PaymentMethodSettingsBadRequestErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_key_invalid",
+                      "idempotency_key_mismatch",
+                      "idempotency_key_unsupported",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "request_parameters_mutually_exclusive",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "request_parameters_mutually_exclusive",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/c-missing_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "payment_method_settings_invalid",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "PaymentMethodSettingsConflictErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "idempotency_conflict",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "idempotency_key_conflict",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "use_new_idempotency_key",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "idempotency_error",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
+  };
+  readonly "PaymentMethodSettingsForbiddenErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "capability_unsupported",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "payment_method_settings_not_authorized",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "satisfy_precondition",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "configuration_error",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
+  };
+  readonly "PaymentMethodSettingsPatch": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "properties": {
+      readonly "enabled": {
+        readonly "type": "boolean";
+      };
+      readonly "confirms_use": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "PaymentMethodSettingsUnavailableErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "dependency_unavailable",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "payment_method_settings_policy_unavailable",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "retry_with_backoff",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "transient_error",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
+  };
+  readonly "PaymentMethodSettingsUnexpectedErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "unknown",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "request_failed",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "contact_customer_support",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "unknown_error",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
+  };
   readonly "PaymentMethodShippingInput": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -21271,6 +21918,10 @@ export interface SchemaDefinitions {
         readonly "pattern": "^pm_";
       };
       readonly "save_payment_method": {
+        readonly "type": "boolean";
+        readonly "default": false;
+      };
+      readonly "require_confirmation": {
         readonly "type": "boolean";
         readonly "default": false;
       };
@@ -21972,6 +22623,7 @@ export interface SchemaDefinitions {
       };
       readonly "public_id": {
         readonly "type": "string";
+        readonly "pattern": "^bt_aging_spec_";
         readonly "enum": readonly [
           "bt_aging_spec_immediate",
           "bt_aging_spec_24_hourly",
@@ -27597,6 +28249,74 @@ export interface SchemaDefinitions {
             readonly "$ref": "#/components/schemas/RequestResponse";
           };
         };
+      };
+    };
+  };
+  readonly "SetPaymentMethodConfirmsUseRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "type",
+      "confirms_use",
+    ];
+    readonly "properties": {
+      readonly "type": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "mobile_money",
+          "bank_account",
+          "motito",
+          "card",
+        ];
+      };
+      readonly "confirms_use": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "SetPaymentMethodSettingsRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "settings",
+    ];
+    readonly "properties": {
+      readonly "settings": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "minProperties": 1;
+        readonly "properties": {
+          readonly "mobile_money": {
+            readonly "$ref": "#/components/schemas/PaymentMethodSettingsPatch";
+          };
+          readonly "bank_account": {
+            readonly "$ref": "#/components/schemas/PaymentMethodSettingsPatch";
+          };
+          readonly "motito": {
+            readonly "$ref": "#/components/schemas/PaymentMethodSettingsPatch";
+          };
+          readonly "card": {
+            readonly "$ref": "#/components/schemas/PaymentMethodSettingsPatch";
+          };
+        };
+      };
+    };
+  };
+  readonly "SetPaymentMethodTypeRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "type",
+    ];
+    readonly "properties": {
+      readonly "type": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "mobile_money",
+          "bank_account",
+          "motito",
+          "card",
+        ];
       };
     };
   };
@@ -63765,6 +64485,236 @@ export interface OperationDefinitions {
       };
     };
   };
+  readonly "disablePaymentMethodType": {
+    readonly "method": "POST";
+    readonly "path": "/payment_methods/disable_type";
+    readonly "tags": readonly [
+      "Payment Methods",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
+        readonly "name": "Idempotency-Key";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "$ref": "#/components/schemas/IdempotencyKeyValue";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/SetPaymentMethodTypeRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/GetPaymentMethodSettingsResponse";
+            };
+            readonly "relation": {
+              readonly "rules": readonly [
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "mobile_money";
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/mobile_money/enabled": false;
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "bank_account";
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/bank_account/enabled": false;
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "motito";
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/motito/enabled": false;
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "card";
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/card/enabled": false;
+                    };
+                  };
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsBadRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/PaymentMethodSettingsForbiddenErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "422": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "500": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsUnexpectedErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/PaymentMethodSettingsUnavailableErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+    };
+  };
   readonly "disactivatePaymentMethod": {
     readonly "method": "POST";
     readonly "path": "/payment_methods/disactivate";
@@ -66599,6 +67549,236 @@ export interface OperationDefinitions {
           readonly "application/json": {
             readonly "schema": {
               readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
+    };
+  };
+  readonly "enablePaymentMethodType": {
+    readonly "method": "POST";
+    readonly "path": "/payment_methods/enable_type";
+    readonly "tags": readonly [
+      "Payment Methods",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
+        readonly "name": "Idempotency-Key";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "$ref": "#/components/schemas/IdempotencyKeyValue";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/SetPaymentMethodTypeRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/GetPaymentMethodSettingsResponse";
+            };
+            readonly "relation": {
+              readonly "rules": readonly [
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "mobile_money";
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/mobile_money/enabled": true;
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "bank_account";
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/bank_account/enabled": true;
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "motito";
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/motito/enabled": true;
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "card";
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/card/enabled": true;
+                    };
+                  };
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsBadRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/PaymentMethodSettingsForbiddenErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "422": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "500": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsUnexpectedErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/PaymentMethodSettingsUnavailableErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+                },
+              ];
             };
           };
         };
@@ -114622,6 +115802,530 @@ export interface OperationDefinitions {
       };
     };
   };
+  readonly "setPaymentMethodConfirmsUse": {
+    readonly "method": "POST";
+    readonly "path": "/payment_methods/set_confirms_use";
+    readonly "tags": readonly [
+      "Payment Methods",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
+        readonly "name": "Idempotency-Key";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "$ref": "#/components/schemas/IdempotencyKeyValue";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/SetPaymentMethodConfirmsUseRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/GetPaymentMethodSettingsResponse";
+            };
+            readonly "relation": {
+              readonly "rules": readonly [
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "mobile_money";
+                      },
+                      {
+                        readonly "request": "/confirms_use";
+                        readonly "equals": true;
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/mobile_money/confirms_use": true;
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "mobile_money";
+                      },
+                      {
+                        readonly "request": "/confirms_use";
+                        readonly "equals": false;
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/mobile_money/confirms_use": false;
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "bank_account";
+                      },
+                      {
+                        readonly "request": "/confirms_use";
+                        readonly "equals": true;
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/bank_account/confirms_use": true;
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "bank_account";
+                      },
+                      {
+                        readonly "request": "/confirms_use";
+                        readonly "equals": false;
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/bank_account/confirms_use": false;
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "motito";
+                      },
+                      {
+                        readonly "request": "/confirms_use";
+                        readonly "equals": true;
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/motito/confirms_use": true;
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "motito";
+                      },
+                      {
+                        readonly "request": "/confirms_use";
+                        readonly "equals": false;
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/motito/confirms_use": false;
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "card";
+                      },
+                      {
+                        readonly "request": "/confirms_use";
+                        readonly "equals": true;
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/card/confirms_use": true;
+                    };
+                  };
+                },
+                {
+                  readonly "when": {
+                    readonly "all": readonly [
+                      {
+                        readonly "request": "/type";
+                        readonly "equals": "card";
+                      },
+                      {
+                        readonly "request": "/confirms_use";
+                        readonly "equals": false;
+                      },
+                    ];
+                  };
+                  readonly "then": {
+                    readonly "set": {
+                      readonly "/settings/card/confirms_use": false;
+                    };
+                  };
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsBadRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/PaymentMethodSettingsForbiddenErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "422": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "500": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsUnexpectedErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/PaymentMethodSettingsUnavailableErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+    };
+  };
+  readonly "setPaymentMethodSettings": {
+    readonly "method": "POST";
+    readonly "path": "/payment_methods/set_settings";
+    readonly "tags": readonly [
+      "Payment Methods",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Inttegro-App-ID";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "type": "string";
+          readonly "minLength": 5;
+          readonly "maxLength": 132;
+          readonly "pattern": "^app_[A-Za-z0-9]+$";
+        };
+      },
+      {
+        readonly "name": "Idempotency-Key";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "$ref": "#/components/schemas/IdempotencyKeyValue";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/SetPaymentMethodSettingsRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/GetPaymentMethodSettingsResponse";
+            };
+            readonly "relation": {
+              readonly "bindings": readonly [
+                {
+                  readonly "from": "/settings/mobile_money/enabled";
+                  readonly "to": "/settings/mobile_money/enabled";
+                },
+                {
+                  readonly "from": "/settings/mobile_money/confirms_use";
+                  readonly "to": "/settings/mobile_money/confirms_use";
+                },
+                {
+                  readonly "from": "/settings/bank_account/enabled";
+                  readonly "to": "/settings/bank_account/enabled";
+                },
+                {
+                  readonly "from": "/settings/bank_account/confirms_use";
+                  readonly "to": "/settings/bank_account/confirms_use";
+                },
+                {
+                  readonly "from": "/settings/motito/enabled";
+                  readonly "to": "/settings/motito/enabled";
+                },
+                {
+                  readonly "from": "/settings/motito/confirms_use";
+                  readonly "to": "/settings/motito/confirms_use";
+                },
+                {
+                  readonly "from": "/settings/card/enabled";
+                  readonly "to": "/settings/card/enabled";
+                },
+                {
+                  readonly "from": "/settings/card/confirms_use";
+                  readonly "to": "/settings/card/confirms_use";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsBadRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/PaymentMethodSettingsForbiddenErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextForbiddenErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "422": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "500": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/PaymentMethodSettingsUnexpectedErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "oneOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/PaymentMethodSettingsUnavailableErrorEnvelope";
+                },
+                {
+                  readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
+                },
+              ];
+            };
+          };
+        };
+      };
+    };
+  };
   readonly "setPayoutBTAgingSpec": {
     readonly "method": "POST";
     readonly "path": "/payouts/set_bt_aging_spec";
@@ -128609,6 +130313,36 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "disablePaymentMethodType": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
   readonly "disactivatePaymentMethod": {
     readonly "responses": {
       readonly "403": {
@@ -128735,6 +130469,36 @@ export interface OperationExamples {
           readonly "fix_code": "repeat_same_request";
           readonly "type": "transient_error";
           readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "enablePaymentMethodType": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
         };
       };
     };
@@ -130785,6 +132549,66 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "setPaymentMethodConfirmsUse": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
+  readonly "setPaymentMethodSettings": {
+    readonly "responses": {
+      readonly "403": {
+        readonly "application_context_forbidden": {
+          readonly "error": {
+            readonly "message": "application context is not authorized";
+            readonly "detail": "the requested application context could not be authorized";
+            readonly "cause": "authorization_failed";
+            readonly "code": "application_context_forbidden";
+            readonly "fix_code": "use_authorized_credentials";
+            readonly "type": "authorization_error";
+            readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "application_context_unavailable": {
+          readonly "error": {
+            readonly "message": "application context authorization is temporarily unavailable";
+            readonly "detail": "retry the same request later";
+            readonly "cause": "service_unavailable";
+            readonly "code": "application_context_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+          };
+        };
+      };
+    };
+  };
   readonly "setPayoutBTAgingSpec": {
     readonly "request": {
       readonly "fortyEightHourly": {
@@ -132526,635 +134350,663 @@ type _RelationProof037 = Assert<
 >;
 type _RelationProof038 = Assert<
   RelationWellFormed<
+    RequestValues<"disablePaymentMethodType", "application/json">,
+    ResponseBody<"disablePaymentMethodType", "200", "application/json">,
+    ResponseRelation<"disablePaymentMethodType", "200", "application/json">
+  >
+>;
+type _RelationProof039 = Assert<
+  RelationWellFormed<
     RequestValues<"disactivatePaymentMethod", "application/json">,
     ResponseBody<"disactivatePaymentMethod", "200", "application/json">,
     ResponseRelation<"disactivatePaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof039 = Assert<
+type _RelationProof040 = Assert<
   RelationWellFormed<
     RequestValues<"disconnectFinancialAccount", "application/json">,
     ResponseBody<"disconnectFinancialAccount", "200", "application/json">,
     ResponseRelation<"disconnectFinancialAccount", "200", "application/json">
   >
 >;
-type _RelationProof040 = Assert<
+type _RelationProof041 = Assert<
   RelationWellFormed<
     RequestValues<"enableFinancialAccountPull", "application/json">,
     ResponseBody<"enableFinancialAccountPull", "200", "application/json">,
     ResponseRelation<"enableFinancialAccountPull", "200", "application/json">
   >
 >;
-type _RelationProof041 = Assert<
+type _RelationProof042 = Assert<
   RelationWellFormed<
     RequestValues<"enableFinancialAccountPush", "application/json">,
     ResponseBody<"enableFinancialAccountPush", "200", "application/json">,
     ResponseRelation<"enableFinancialAccountPush", "200", "application/json">
   >
 >;
-type _RelationProof042 = Assert<
+type _RelationProof043 = Assert<
+  RelationWellFormed<
+    RequestValues<"enablePaymentMethodType", "application/json">,
+    ResponseBody<"enablePaymentMethodType", "200", "application/json">,
+    ResponseRelation<"enablePaymentMethodType", "200", "application/json">
+  >
+>;
+type _RelationProof044 = Assert<
   RelationWellFormed<
     RequestValues<"finalizeOrder", "application/json">,
     ResponseBody<"finalizeOrder", "200", "application/json">,
     ResponseRelation<"finalizeOrder", "200", "application/json">
   >
 >;
-type _RelationProof043 = Assert<
+type _RelationProof045 = Assert<
   RelationWellFormed<
     RequestValues<"generateSecretKey", "application/json">,
     ResponseBody<"generateSecretKey", "200", "application/json">,
     ResponseRelation<"generateSecretKey", "200", "application/json">
   >
 >;
-type _RelationProof044 = Assert<
+type _RelationProof046 = Assert<
   RelationWellFormed<
     RequestValues<"initiateOTP", "application/json">,
     ResponseBody<"initiateOTP", "200", "application/json">,
     ResponseRelation<"initiateOTP", "200", "application/json">
   >
 >;
-type _RelationProof045 = Assert<
+type _RelationProof047 = Assert<
   RelationWellFormed<
     RequestValues<"lookupBalanceTransaction", "application/json">,
     ResponseBody<"lookupBalanceTransaction", "200", "application/json">,
     ResponseRelation<"lookupBalanceTransaction", "200", "application/json">
   >
 >;
-type _RelationProof046 = Assert<
+type _RelationProof048 = Assert<
   RelationWellFormed<
     RequestValues<"lookupBroadcast", "application/json">,
     ResponseBody<"lookupBroadcast", "200", "application/json">,
     ResponseRelation<"lookupBroadcast", "200", "application/json">
   >
 >;
-type _RelationProof047 = Assert<
+type _RelationProof049 = Assert<
   RelationWellFormed<
     RequestValues<"lookupCheckoutResource", "application/json">,
     ResponseBody<"lookupCheckoutResource", "200", "application/json">,
     ResponseRelation<"lookupCheckoutResource", "200", "application/json">
   >
 >;
-type _RelationProof048 = Assert<
+type _RelationProof050 = Assert<
   RelationWellFormed<
     RequestValues<"lookupChildrenPolicy", "application/json">,
     ResponseBody<"lookupChildrenPolicy", "200", "application/json">,
     ResponseRelation<"lookupChildrenPolicy", "200", "application/json">
   >
 >;
-type _RelationProof049 = Assert<
+type _RelationProof051 = Assert<
   RelationWellFormed<
     RequestValues<"lookupChime", "application/json">,
     ResponseBody<"lookupChime", "200", "application/json">,
     ResponseRelation<"lookupChime", "200", "application/json">
   >
 >;
-type _RelationProof050 = Assert<
+type _RelationProof052 = Assert<
   RelationWellFormed<
     RequestValues<"lookupCustomer", "application/json">,
     ResponseBody<"lookupCustomer", "200", "application/json">,
     ResponseRelation<"lookupCustomer", "200", "application/json">
   >
 >;
-type _RelationProof051 = Assert<
+type _RelationProof053 = Assert<
   RelationWellFormed<
     RequestValues<"lookupDashboardSession", "application/json">,
     ResponseBody<"lookupDashboardSession", "200", "application/json">,
     ResponseRelation<"lookupDashboardSession", "200", "application/json">
   >
 >;
-type _RelationProof052 = Assert<
+type _RelationProof054 = Assert<
   RelationWellFormed<
     RequestValues<"lookupFile", "application/json">,
     ResponseBody<"lookupFile", "200", "application/json">,
     ResponseRelation<"lookupFile", "200", "application/json">
   >
 >;
-type _RelationProof053 = Assert<
+type _RelationProof055 = Assert<
   RelationWellFormed<
     RequestValues<"lookupFileLink", "application/json">,
     ResponseBody<"lookupFileLink", "200", "application/json">,
     ResponseRelation<"lookupFileLink", "200", "application/json">
   >
 >;
-type _RelationProof054 = Assert<
+type _RelationProof056 = Assert<
   RelationWellFormed<
     RequestValues<"lookupFinancialAccount", "application/json">,
     ResponseBody<"lookupFinancialAccount", "200", "application/json">,
     ResponseRelation<"lookupFinancialAccount", "200", "application/json">
   >
 >;
-type _RelationProof055 = Assert<
+type _RelationProof057 = Assert<
   RelationWellFormed<
     RequestValues<"lookupMessageTemplate", "application/json">,
     ResponseBody<"lookupMessageTemplate", "200", "application/json">,
     ResponseRelation<"lookupMessageTemplate", "200", "application/json">
   >
 >;
-type _RelationProof056 = Assert<
+type _RelationProof058 = Assert<
   RelationWellFormed<
     RequestValues<"lookupOperatingPolicy", "application/json">,
     ResponseBody<"lookupOperatingPolicy", "200", "application/json">,
     ResponseRelation<"lookupOperatingPolicy", "200", "application/json">
   >
 >;
-type _RelationProof057 = Assert<
+type _RelationProof059 = Assert<
   RelationWellFormed<
     RequestValues<"lookupOrder", "application/json">,
     ResponseBody<"lookupOrder", "200", "application/json">,
     ResponseRelation<"lookupOrder", "200", "application/json">
   >
 >;
-type _RelationProof058 = Assert<
+type _RelationProof060 = Assert<
   RelationWellFormed<
     RequestValues<"lookupOTP", "application/json">,
     ResponseBody<"lookupOTP", "200", "application/json">,
     ResponseRelation<"lookupOTP", "200", "application/json">
   >
 >;
-type _RelationProof059 = Assert<
+type _RelationProof061 = Assert<
   RelationWellFormed<
     RequestValues<"lookupPaymentMethod", "application/json">,
     ResponseBody<"lookupPaymentMethod", "200", "application/json">,
     ResponseRelation<"lookupPaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof060 = Assert<
+type _RelationProof062 = Assert<
   RelationWellFormed<
     RequestValues<"lookupPayout", "application/json">,
     ResponseBody<"lookupPayout", "200", "application/json">,
     ResponseRelation<"lookupPayout", "200", "application/json">
   >
 >;
-type _RelationProof061 = Assert<
+type _RelationProof063 = Assert<
   RelationWellFormed<
     RequestValues<"lookupPrice", "application/json">,
     ResponseBody<"lookupPrice", "200", "application/json">,
     ResponseRelation<"lookupPrice", "200", "application/json">
   >
 >;
-type _RelationProof062 = Assert<
+type _RelationProof064 = Assert<
   RelationWellFormed<
     RequestValues<"lookupProduct", "application/json">,
     ResponseBody<"lookupProduct", "200", "application/json">,
     ResponseRelation<"lookupProduct", "200", "application/json">
   >
 >;
-type _RelationProof063 = Assert<
+type _RelationProof065 = Assert<
   RelationWellFormed<
     RequestValues<"lookupPurchaseIntent", "application/json">,
     ResponseBody<"lookupPurchaseIntent", "200", "application/json">,
     ResponseRelation<"lookupPurchaseIntent", "200", "application/json">
   >
 >;
-type _RelationProof064 = Assert<
+type _RelationProof066 = Assert<
   RelationWellFormed<
     RequestValues<"lookupRefund", "application/json">,
     ResponseBody<"lookupRefund", "200", "application/json">,
     ResponseRelation<"lookupRefund", "200", "application/json">
   >
 >;
-type _RelationProof065 = Assert<
+type _RelationProof067 = Assert<
   RelationWellFormed<
     RequestValues<"lookupSchedule", "application/json">,
     ResponseBody<"lookupSchedule", "200", "application/json">,
     ResponseRelation<"lookupSchedule", "200", "application/json">
   >
 >;
-type _RelationProof066 = Assert<
+type _RelationProof068 = Assert<
   RelationWellFormed<
     RequestValues<"lookupSecretKey", "application/json">,
     ResponseBody<"lookupSecretKey", "200", "application/json">,
     ResponseRelation<"lookupSecretKey", "200", "application/json">
   >
 >;
-type _RelationProof067 = Assert<
+type _RelationProof069 = Assert<
   RelationWellFormed<
     RequestValues<"lookupSecretKeyUsage", "application/json">,
     ResponseBody<"lookupSecretKeyUsage", "200", "application/json">,
     ResponseRelation<"lookupSecretKeyUsage", "200", "application/json">
   >
 >;
-type _RelationProof068 = Assert<
+type _RelationProof070 = Assert<
   RelationWellFormed<
     RequestValues<"lookupUploadRequest", "application/json">,
     ResponseBody<"lookupUploadRequest", "200", "application/json">,
     ResponseRelation<"lookupUploadRequest", "200", "application/json">
   >
 >;
-type _RelationProof069 = Assert<
+type _RelationProof071 = Assert<
   RelationWellFormed<
     RequestValues<"pageBalanceTransactions", "application/json">,
     ResponseBody<"pageBalanceTransactions", "200", "application/json">,
     ResponseRelation<"pageBalanceTransactions", "200", "application/json">
   >
 >;
-type _RelationProof070 = Assert<
+type _RelationProof072 = Assert<
   RelationWellFormed<
     RequestValues<"pageChildrenPolicyVersions", "application/json">,
     ResponseBody<"pageChildrenPolicyVersions", "200", "application/json">,
     ResponseRelation<"pageChildrenPolicyVersions", "200", "application/json">
   >
 >;
-type _RelationProof071 = Assert<
+type _RelationProof073 = Assert<
   RelationWellFormed<
     RequestValues<"pageChimes", "application/json">,
     ResponseBody<"pageChimes", "200", "application/json">,
     ResponseRelation<"pageChimes", "200", "application/json">
   >
 >;
-type _RelationProof072 = Assert<
+type _RelationProof074 = Assert<
   RelationWellFormed<
     RequestValues<"pageCustomers", "application/json">,
     ResponseBody<"pageCustomers", "200", "application/json">,
     ResponseRelation<"pageCustomers", "200", "application/json">
   >
 >;
-type _RelationProof073 = Assert<
+type _RelationProof075 = Assert<
   RelationWellFormed<
     RequestValues<"pageDashboardSessions", "application/json">,
     ResponseBody<"pageDashboardSessions", "200", "application/json">,
     ResponseRelation<"pageDashboardSessions", "200", "application/json">
   >
 >;
-type _RelationProof074 = Assert<
+type _RelationProof076 = Assert<
   RelationWellFormed<
     RequestValues<"pageFileLinks", "application/json">,
     ResponseBody<"pageFileLinks", "200", "application/json">,
     ResponseRelation<"pageFileLinks", "200", "application/json">
   >
 >;
-type _RelationProof075 = Assert<
+type _RelationProof077 = Assert<
   RelationWellFormed<
     RequestValues<"pageFiles", "application/json">,
     ResponseBody<"pageFiles", "200", "application/json">,
     ResponseRelation<"pageFiles", "200", "application/json">
   >
 >;
-type _RelationProof076 = Assert<
+type _RelationProof078 = Assert<
   RelationWellFormed<
     RequestValues<"pageFinancialAccounts", "application/json">,
     ResponseBody<"pageFinancialAccounts", "200", "application/json">,
     ResponseRelation<"pageFinancialAccounts", "200", "application/json">
   >
 >;
-type _RelationProof077 = Assert<
+type _RelationProof079 = Assert<
   RelationWellFormed<
     RequestValues<"pageMessageTemplates", "application/json">,
     ResponseBody<"pageMessageTemplates", "200", "application/json">,
     ResponseRelation<"pageMessageTemplates", "200", "application/json">
   >
 >;
-type _RelationProof078 = Assert<
+type _RelationProof080 = Assert<
   RelationWellFormed<
     RequestValues<"pageOperatingPolicyVersions", "application/json">,
     ResponseBody<"pageOperatingPolicyVersions", "200", "application/json">,
     ResponseRelation<"pageOperatingPolicyVersions", "200", "application/json">
   >
 >;
-type _RelationProof079 = Assert<
+type _RelationProof081 = Assert<
   RelationWellFormed<
     RequestValues<"pageOrders", "application/json">,
     ResponseBody<"pageOrders", "200", "application/json">,
     ResponseRelation<"pageOrders", "200", "application/json">
   >
 >;
-type _RelationProof080 = Assert<
+type _RelationProof082 = Assert<
   RelationWellFormed<
     RequestValues<"pagePaymentMethods", "application/json">,
     ResponseBody<"pagePaymentMethods", "200", "application/json">,
     ResponseRelation<"pagePaymentMethods", "200", "application/json">
   >
 >;
-type _RelationProof081 = Assert<
+type _RelationProof083 = Assert<
   RelationWellFormed<
     RequestValues<"pagePayouts", "application/json">,
     ResponseBody<"pagePayouts", "200", "application/json">,
     ResponseRelation<"pagePayouts", "200", "application/json">
   >
 >;
-type _RelationProof082 = Assert<
+type _RelationProof084 = Assert<
   RelationWellFormed<
     RequestValues<"pagePrices", "application/json">,
     ResponseBody<"pagePrices", "200", "application/json">,
     ResponseRelation<"pagePrices", "200", "application/json">
   >
 >;
-type _RelationProof083 = Assert<
+type _RelationProof085 = Assert<
   RelationWellFormed<
     RequestValues<"pageProducts", "application/json">,
     ResponseBody<"pageProducts", "200", "application/json">,
     ResponseRelation<"pageProducts", "200", "application/json">
   >
 >;
-type _RelationProof084 = Assert<
+type _RelationProof086 = Assert<
   RelationWellFormed<
     RequestValues<"pagePurchaseIntents", "application/json">,
     ResponseBody<"pagePurchaseIntents", "200", "application/json">,
     ResponseRelation<"pagePurchaseIntents", "200", "application/json">
   >
 >;
-type _RelationProof085 = Assert<
+type _RelationProof087 = Assert<
   RelationWellFormed<
     RequestValues<"pageRefunds", "application/json">,
     ResponseBody<"pageRefunds", "200", "application/json">,
     ResponseRelation<"pageRefunds", "200", "application/json">
   >
 >;
-type _RelationProof086 = Assert<
+type _RelationProof088 = Assert<
   RelationWellFormed<
     RequestValues<"pageUploadRequests", "application/json">,
     ResponseBody<"pageUploadRequests", "200", "application/json">,
     ResponseRelation<"pageUploadRequests", "200", "application/json">
   >
 >;
-type _RelationProof087 = Assert<
+type _RelationProof089 = Assert<
   RelationWellFormed<
     RequestValues<"payCheckout", "application/json">,
     ResponseBody<"payCheckout", "200", "application/json">,
     ResponseRelation<"payCheckout", "200", "application/json">
   >
 >;
-type _RelationProof088 = Assert<
+type _RelationProof090 = Assert<
   RelationWellFormed<
     RequestValues<"payOrder", "application/json">,
     ResponseBody<"payOrder", "200", "application/json">,
     ResponseRelation<"payOrder", "200", "application/json">
   >
 >;
-type _RelationProof089 = Assert<
+type _RelationProof091 = Assert<
   RelationWellFormed<
     RequestValues<"publishMessageTemplate", "application/json">,
     ResponseBody<"publishMessageTemplate", "200", "application/json">,
     ResponseRelation<"publishMessageTemplate", "200", "application/json">
   >
 >;
-type _RelationProof090 = Assert<
+type _RelationProof092 = Assert<
   RelationWellFormed<
     RequestValues<"publishProduct", "application/json">,
     ResponseBody<"publishProduct", "200", "application/json">,
     ResponseRelation<"publishProduct", "200", "application/json">
   >
 >;
-type _RelationProof091 = Assert<
+type _RelationProof093 = Assert<
   RelationWellFormed<
     RequestValues<"reconcileFileReferences", "application/json">,
     ResponseBody<"reconcileFileReferences", "200", "application/json">,
     ResponseRelation<"reconcileFileReferences", "200", "application/json">
   >
 >;
-type _RelationProof092 = Assert<
+type _RelationProof094 = Assert<
   RelationWellFormed<
     RequestValues<"reconnectFinancialAccount", "application/json">,
     ResponseBody<"reconnectFinancialAccount", "200", "application/json">,
     ResponseRelation<"reconnectFinancialAccount", "200", "application/json">
   >
 >;
-type _RelationProof093 = Assert<
+type _RelationProof095 = Assert<
   RelationWellFormed<
     RequestValues<"renderMessageTemplatePreview", "application/json">,
     ResponseBody<"renderMessageTemplatePreview", "200", "application/json">,
     ResponseRelation<"renderMessageTemplatePreview", "200", "application/json">
   >
 >;
-type _RelationProof094 = Assert<
+type _RelationProof096 = Assert<
   RelationWellFormed<
     RequestValues<"requestCheckoutConfirmation", "application/json">,
     ResponseBody<"requestCheckoutConfirmation", "200", "application/json">,
     ResponseRelation<"requestCheckoutConfirmation", "200", "application/json">
   >
 >;
-type _RelationProof095 = Assert<
+type _RelationProof097 = Assert<
   RelationWellFormed<
     RequestValues<"requestConfirmation", "application/json">,
     ResponseBody<"requestConfirmation", "200", "application/json">,
     ResponseRelation<"requestConfirmation", "200", "application/json">
   >
 >;
-type _RelationProof096 = Assert<
+type _RelationProof098 = Assert<
   RelationWellFormed<
     RequestValues<"reviewUploadRequestAttempt", "application/json">,
     ResponseBody<"reviewUploadRequestAttempt", "200", "application/json">,
     ResponseRelation<"reviewUploadRequestAttempt", "200", "application/json">
   >
 >;
-type _RelationProof097 = Assert<
+type _RelationProof099 = Assert<
   RelationWellFormed<
     RequestValues<"revokeDashboardSession", "application/json">,
     ResponseBody<"revokeDashboardSession", "200", "application/json">,
     ResponseRelation<"revokeDashboardSession", "200", "application/json">
   >
 >;
-type _RelationProof098 = Assert<
+type _RelationProof100 = Assert<
   RelationWellFormed<
     RequestValues<"revokeFileLink", "application/json">,
     ResponseBody<"revokeFileLink", "200", "application/json">,
     ResponseRelation<"revokeFileLink", "200", "application/json">
   >
 >;
-type _RelationProof099 = Assert<
+type _RelationProof101 = Assert<
   RelationWellFormed<
     RequestValues<"scheduleChime", "application/json">,
     ResponseBody<"scheduleChime", "200", "application/json">,
     ResponseRelation<"scheduleChime", "200", "application/json">
   >
 >;
-type _RelationProof100 = Assert<
+type _RelationProof102 = Assert<
   RelationWellFormed<
     RequestValues<"schedulePayout", "application/json">,
     ResponseBody<"schedulePayout", "200", "application/json">,
     ResponseRelation<"schedulePayout", "200", "application/json">
   >
 >;
-type _RelationProof101 = Assert<
+type _RelationProof103 = Assert<
   RelationWellFormed<
     RequestValues<"searchCustomers", "application/json">,
     ResponseBody<"searchCustomers", "200", "application/json">,
     ResponseRelation<"searchCustomers", "200", "application/json">
   >
 >;
-type _RelationProof102 = Assert<
+type _RelationProof104 = Assert<
   RelationWellFormed<
     RequestValues<"searchFinancialAccounts", "application/json">,
     ResponseBody<"searchFinancialAccounts", "200", "application/json">,
     ResponseRelation<"searchFinancialAccounts", "200", "application/json">
   >
 >;
-type _RelationProof103 = Assert<
+type _RelationProof105 = Assert<
   RelationWellFormed<
     RequestValues<"searchOrders", "application/json">,
     ResponseBody<"searchOrders", "200", "application/json">,
     ResponseRelation<"searchOrders", "200", "application/json">
   >
 >;
-type _RelationProof104 = Assert<
+type _RelationProof106 = Assert<
   RelationWellFormed<
     RequestValues<"searchPayouts", "application/json">,
     ResponseBody<"searchPayouts", "200", "application/json">,
     ResponseRelation<"searchPayouts", "200", "application/json">
   >
 >;
-type _RelationProof105 = Assert<
+type _RelationProof107 = Assert<
   RelationWellFormed<
     RequestValues<"searchProducts", "application/json">,
     ResponseBody<"searchProducts", "200", "application/json">,
     ResponseRelation<"searchProducts", "200", "application/json">
   >
 >;
-type _RelationProof106 = Assert<
+type _RelationProof108 = Assert<
   RelationWellFormed<
     RequestValues<"selectCheckoutAmount", "application/json">,
     ResponseBody<"selectCheckoutAmount", "200", "application/json">,
     ResponseRelation<"selectCheckoutAmount", "200", "application/json">
   >
 >;
-type _RelationProof107 = Assert<
+type _RelationProof109 = Assert<
   RelationWellFormed<
     RequestValues<"sendChime", "application/json">,
     ResponseBody<"sendChime", "200", "application/json">,
     ResponseRelation<"sendChime", "200", "application/json">
   >
 >;
-type _RelationProof108 = Assert<
+type _RelationProof110 = Assert<
   RelationWellFormed<
     RequestValues<"sendOrderInvoice", "application/json">,
     ResponseBody<"sendOrderInvoice", "200", "application/json">,
     ResponseRelation<"sendOrderInvoice", "200", "application/json">
   >
 >;
-type _RelationProof109 = Assert<
+type _RelationProof111 = Assert<
   RelationWellFormed<
     RequestValues<"sendOrderInvoice", "application/json">,
     ResponseBody<"sendOrderInvoice", "207", "application/json">,
     ResponseRelation<"sendOrderInvoice", "207", "application/json">
   >
 >;
-type _RelationProof110 = Assert<
+type _RelationProof112 = Assert<
   RelationWellFormed<
     RequestValues<"sendOrderReceipt", "application/json">,
     ResponseBody<"sendOrderReceipt", "200", "application/json">,
     ResponseRelation<"sendOrderReceipt", "200", "application/json">
   >
 >;
-type _RelationProof111 = Assert<
+type _RelationProof113 = Assert<
   RelationWellFormed<
     RequestValues<"sendOrderReceipt", "application/json">,
     ResponseBody<"sendOrderReceipt", "207", "application/json">,
     ResponseRelation<"sendOrderReceipt", "207", "application/json">
   >
 >;
-type _RelationProof112 = Assert<
+type _RelationProof114 = Assert<
+  RelationWellFormed<
+    RequestValues<"setPaymentMethodConfirmsUse", "application/json">,
+    ResponseBody<"setPaymentMethodConfirmsUse", "200", "application/json">,
+    ResponseRelation<"setPaymentMethodConfirmsUse", "200", "application/json">
+  >
+>;
+type _RelationProof115 = Assert<
+  RelationWellFormed<
+    RequestValues<"setPaymentMethodSettings", "application/json">,
+    ResponseBody<"setPaymentMethodSettings", "200", "application/json">,
+    ResponseRelation<"setPaymentMethodSettings", "200", "application/json">
+  >
+>;
+type _RelationProof116 = Assert<
   RelationWellFormed<
     RequestValues<"setPayoutBTAgingSpec", "application/json">,
     ResponseBody<"setPayoutBTAgingSpec", "200", "application/json">,
     ResponseRelation<"setPayoutBTAgingSpec", "200", "application/json">
   >
 >;
-type _RelationProof113 = Assert<
+type _RelationProof117 = Assert<
   RelationWellFormed<
     RequestValues<"setPayoutDestinations", "application/json">,
     ResponseBody<"setPayoutDestinations", "200", "application/json">,
     ResponseRelation<"setPayoutDestinations", "200", "application/json">
   >
 >;
-type _RelationProof114 = Assert<
+type _RelationProof118 = Assert<
   RelationWellFormed<
     RequestValues<"tokenizePaymentMethod", "application/json">,
     ResponseBody<"tokenizePaymentMethod", "200", "application/json">,
     ResponseRelation<"tokenizePaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof115 = Assert<
+type _RelationProof119 = Assert<
   RelationWellFormed<
     RequestValues<"unarchivePaymentMethod", "application/json">,
     ResponseBody<"unarchivePaymentMethod", "200", "application/json">,
     ResponseRelation<"unarchivePaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof116 = Assert<
+type _RelationProof120 = Assert<
   RelationWellFormed<
     RequestValues<"unpublishProduct", "application/json">,
     ResponseBody<"unpublishProduct", "200", "application/json">,
     ResponseRelation<"unpublishProduct", "200", "application/json">
   >
 >;
-type _RelationProof117 = Assert<
+type _RelationProof121 = Assert<
   RelationWellFormed<
     RequestValues<"updateApplication", "application/json">,
     ResponseBody<"updateApplication", "200", "application/json">,
     ResponseRelation<"updateApplication", "200", "application/json">
   >
 >;
-type _RelationProof118 = Assert<
+type _RelationProof122 = Assert<
   RelationWellFormed<
     RequestValues<"updateCustomer", "application/json">,
     ResponseBody<"updateCustomer", "200", "application/json">,
     ResponseRelation<"updateCustomer", "200", "application/json">
   >
 >;
-type _RelationProof119 = Assert<
+type _RelationProof123 = Assert<
   RelationWellFormed<
     RequestValues<"updateFinancialAccount", "application/json">,
     ResponseBody<"updateFinancialAccount", "200", "application/json">,
     ResponseRelation<"updateFinancialAccount", "200", "application/json">
   >
 >;
-type _RelationProof120 = Assert<
+type _RelationProof124 = Assert<
   RelationWellFormed<
     RequestValues<"updateMessageTemplate", "application/json">,
     ResponseBody<"updateMessageTemplate", "200", "application/json">,
     ResponseRelation<"updateMessageTemplate", "200", "application/json">
   >
 >;
-type _RelationProof121 = Assert<
+type _RelationProof125 = Assert<
   RelationWellFormed<
     RequestValues<"updateOperatingPolicy", "application/json">,
     ResponseBody<"updateOperatingPolicy", "200", "application/json">,
     ResponseRelation<"updateOperatingPolicy", "200", "application/json">
   >
 >;
-type _RelationProof122 = Assert<
+type _RelationProof126 = Assert<
   RelationWellFormed<
     RequestValues<"updateOrder", "application/json">,
     ResponseBody<"updateOrder", "200", "application/json">,
     ResponseRelation<"updateOrder", "200", "application/json">
   >
 >;
-type _RelationProof123 = Assert<
+type _RelationProof127 = Assert<
   RelationWellFormed<
     RequestValues<"updatePaymentMethod", "application/json">,
     ResponseBody<"updatePaymentMethod", "200", "application/json">,
     ResponseRelation<"updatePaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof124 = Assert<
+type _RelationProof128 = Assert<
   RelationWellFormed<
     RequestValues<"updatePrice", "application/json">,
     ResponseBody<"updatePrice", "200", "application/json">,
     ResponseRelation<"updatePrice", "200", "application/json">
   >
 >;
-type _RelationProof125 = Assert<
+type _RelationProof129 = Assert<
   RelationWellFormed<
     RequestValues<"updateProduct", "application/json">,
     ResponseBody<"updateProduct", "200", "application/json">,
     ResponseRelation<"updateProduct", "200", "application/json">
   >
 >;
-type _RelationProof126 = Assert<
+type _RelationProof130 = Assert<
   RelationWellFormed<
     RequestValues<"updatePurchaseIntent", "application/json">,
     ResponseBody<"updatePurchaseIntent", "200", "application/json">,
     ResponseRelation<"updatePurchaseIntent", "200", "application/json">
   >
 >;
-type _RelationProof127 = Assert<
+type _RelationProof131 = Assert<
   RelationWellFormed<
     RequestValues<"updateSecretKey", "application/json">,
     ResponseBody<"updateSecretKey", "200", "application/json">,
     ResponseRelation<"updateSecretKey", "200", "application/json">
   >
 >;
-type _RelationProof128 = Assert<
+type _RelationProof132 = Assert<
   RelationWellFormed<
     RequestValues<"verifyOTP", "application/json">,
     ResponseBody<"verifyOTP", "200", "application/json">,

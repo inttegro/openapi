@@ -4017,6 +4017,8 @@ components:
                 abide: { type: string, enum: [strictly] }
                 public_id:
                     type: string
+                    # Why: the prefix is the public resource-type discriminator; keep it machine-readable even though the closed enum is stricter.
+                    pattern: '^bt_aging_spec_'
                     enum: [bt_aging_spec_immediate, bt_aging_spec_24_hourly, bt_aging_spec_48_hourly, bt_aging_spec_168_hourly]
                 label: { type: string, enum: [immediate, 24_hours, 48_hours, 168_hours] }
                 t_plus: { type: string, enum: [0h, 24h, 48h, 168h] }

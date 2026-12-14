@@ -838,6 +838,292 @@ paths:
                                 allOf:
                                     - $ref: './common.yml#/components/schemas/Error'
                                     - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [unknown] }, code: { enum: [request_failed] }, fix_code: { enum: [contact_customer_support] }, type: { enum: [unknown_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+    /payment_methods/set_settings:
+        post:
+            summary: Set payment method settings
+            operationId: setPaymentMethodSettings
+            tags: [Payment Methods]
+            parameters:
+                - $ref: './common.yml#/components/parameters/IdempotencyKey'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SetPaymentMethodSettingsRequest'
+            responses:
+                '200':
+                    description: Payment method settings updated
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/GetPaymentMethodSettingsResponse' }
+                            # Why: every caller-supplied patch value must be observable in the merged settings snapshot.
+                            x-simile-from-request:
+                                bindings:
+                                    - { from: /settings/mobile_money/enabled, to: /settings/mobile_money/enabled }
+                                    - { from: /settings/mobile_money/confirms_use, to: /settings/mobile_money/confirms_use }
+                                    - { from: /settings/bank_account/enabled, to: /settings/bank_account/enabled }
+                                    - { from: /settings/bank_account/confirms_use, to: /settings/bank_account/confirms_use }
+                                    - { from: /settings/motito/enabled, to: /settings/motito/enabled }
+                                    - { from: /settings/motito/confirms_use, to: /settings/motito/confirms_use }
+                                    - { from: /settings/card/enabled, to: /settings/card/enabled }
+                                    - { from: /settings/card/confirms_use, to: /settings/card/confirms_use }
+                '400':
+                    description: Invalid payment method settings request
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsBadRequestErrorEnvelope' }
+                '401':
+                    description: Authorization is required
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsAuthenticationErrorEnvelope' }
+                '403':
+                    description: Payment method settings are not authorized
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsForbiddenErrorEnvelope' }
+                '422':
+                    description: Idempotency key conflicts with an accepted operation
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsConflictErrorEnvelope' }
+                '500':
+                    description: Payment method settings update failed unexpectedly
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsUnexpectedErrorEnvelope' }
+                '503':
+                    description: Payment method settings policy validation is unavailable
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsUnavailableErrorEnvelope' }
+    /payment_methods/enable_type:
+        post:
+            summary: Enable a payment method type
+            operationId: enablePaymentMethodType
+            tags: [Payment Methods]
+            parameters:
+                - $ref: './common.yml#/components/parameters/IdempotencyKey'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema: { $ref: '#/components/schemas/SetPaymentMethodTypeRequest' }
+            responses:
+                '200':
+                    description: Payment method settings updated
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/GetPaymentMethodSettingsResponse' }
+                            # Why: the selected public payment type must be enabled in the returned settings snapshot.
+                            x-simile-from-request:
+                                rules:
+                                    - { when: { all: [{ request: /type, equals: mobile_money }] }, then: { set: { /settings/mobile_money/enabled: true } } }
+                                    - { when: { all: [{ request: /type, equals: bank_account }] }, then: { set: { /settings/bank_account/enabled: true } } }
+                                    - { when: { all: [{ request: /type, equals: motito }] }, then: { set: { /settings/motito/enabled: true } } }
+                                    - { when: { all: [{ request: /type, equals: card }] }, then: { set: { /settings/card/enabled: true } } }
+                '400':
+                    description: Invalid payment method settings request
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsBadRequestErrorEnvelope' }
+                '401':
+                    description: Authorization is required
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsAuthenticationErrorEnvelope' }
+                '403':
+                    description: Payment method settings are not authorized
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsForbiddenErrorEnvelope' }
+                '422':
+                    description: Idempotency key conflicts with an accepted operation
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsConflictErrorEnvelope' }
+                '500':
+                    description: Payment method settings update failed unexpectedly
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsUnexpectedErrorEnvelope' }
+                '503':
+                    description: Payment method settings policy validation is unavailable
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsUnavailableErrorEnvelope' }
+    /payment_methods/disable_type:
+        post:
+            summary: Disable a payment method type
+            operationId: disablePaymentMethodType
+            tags: [Payment Methods]
+            parameters:
+                - $ref: './common.yml#/components/parameters/IdempotencyKey'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema: { $ref: '#/components/schemas/SetPaymentMethodTypeRequest' }
+            responses:
+                '200':
+                    description: Payment method settings updated
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/GetPaymentMethodSettingsResponse' }
+                            # Why: the selected public payment type must be disabled in the returned settings snapshot.
+                            x-simile-from-request:
+                                rules:
+                                    - { when: { all: [{ request: /type, equals: mobile_money }] }, then: { set: { /settings/mobile_money/enabled: false } } }
+                                    - { when: { all: [{ request: /type, equals: bank_account }] }, then: { set: { /settings/bank_account/enabled: false } } }
+                                    - { when: { all: [{ request: /type, equals: motito }] }, then: { set: { /settings/motito/enabled: false } } }
+                                    - { when: { all: [{ request: /type, equals: card }] }, then: { set: { /settings/card/enabled: false } } }
+                '400':
+                    description: Invalid payment method settings request
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsBadRequestErrorEnvelope' }
+                '401':
+                    description: Authorization is required
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsAuthenticationErrorEnvelope' }
+                '403':
+                    description: Payment method settings are not authorized
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsForbiddenErrorEnvelope' }
+                '422':
+                    description: Idempotency key conflicts with an accepted operation
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsConflictErrorEnvelope' }
+                '500':
+                    description: Payment method settings update failed unexpectedly
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsUnexpectedErrorEnvelope' }
+                '503':
+                    description: Payment method settings policy validation is unavailable
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsUnavailableErrorEnvelope' }
+    /payment_methods/set_confirms_use:
+        post:
+            summary: Set payment method confirmation requirements
+            operationId: setPaymentMethodConfirmsUse
+            tags: [Payment Methods]
+            parameters:
+                - $ref: './common.yml#/components/parameters/IdempotencyKey'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema: { $ref: '#/components/schemas/SetPaymentMethodConfirmsUseRequest' }
+            responses:
+                '200':
+                    description: Payment method settings updated
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/GetPaymentMethodSettingsResponse' }
+                            # Why: the returned setting must preserve the requested confirmation policy for the selected type.
+                            x-simile-from-request:
+                                rules:
+                                    - { when: { all: [{ request: /type, equals: mobile_money }, { request: /confirms_use, equals: true }] }, then: { set: { /settings/mobile_money/confirms_use: true } } }
+                                    - { when: { all: [{ request: /type, equals: mobile_money }, { request: /confirms_use, equals: false }] }, then: { set: { /settings/mobile_money/confirms_use: false } } }
+                                    - { when: { all: [{ request: /type, equals: bank_account }, { request: /confirms_use, equals: true }] }, then: { set: { /settings/bank_account/confirms_use: true } } }
+                                    - { when: { all: [{ request: /type, equals: bank_account }, { request: /confirms_use, equals: false }] }, then: { set: { /settings/bank_account/confirms_use: false } } }
+                                    - { when: { all: [{ request: /type, equals: motito }, { request: /confirms_use, equals: true }] }, then: { set: { /settings/motito/confirms_use: true } } }
+                                    - { when: { all: [{ request: /type, equals: motito }, { request: /confirms_use, equals: false }] }, then: { set: { /settings/motito/confirms_use: false } } }
+                                    - { when: { all: [{ request: /type, equals: card }, { request: /confirms_use, equals: true }] }, then: { set: { /settings/card/confirms_use: true } } }
+                                    - { when: { all: [{ request: /type, equals: card }, { request: /confirms_use, equals: false }] }, then: { set: { /settings/card/confirms_use: false } } }
+                '400':
+                    description: Invalid payment method settings request
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsBadRequestErrorEnvelope' }
+                '401':
+                    description: Authorization is required
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsAuthenticationErrorEnvelope' }
+                '403':
+                    description: Payment method settings are not authorized
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsForbiddenErrorEnvelope' }
+                '422':
+                    description: Idempotency key conflicts with an accepted operation
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsConflictErrorEnvelope' }
+                '500':
+                    description: Payment method settings update failed unexpectedly
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsUnexpectedErrorEnvelope' }
+                '503':
+                    description: Payment method settings policy validation is unavailable
+                    headers:
+                        X-Request-Id: { $ref: './common.yml#/components/headers/RequestId' }
+                    content:
+                        application/json:
+                            schema: { $ref: '#/components/schemas/PaymentMethodSettingsUnavailableErrorEnvelope' }
+
 components:
     schemas:
         PaymentMethodPageRequest:
@@ -1603,3 +1889,140 @@ components:
             properties:
                 settings:
                     $ref: '#/components/schemas/PaymentMethodSettings'
+        PaymentMethodSettingsPatch:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            properties:
+                enabled:
+                    type: boolean
+                    description: Whether the application can offer this payment-method type.
+                confirms_use:
+                    type: boolean
+                    description: Whether use of this payment-method type requires confirmation.
+        SetPaymentMethodSettingsRequest:
+            type: object
+            additionalProperties: false
+            required: [settings]
+            properties:
+                settings:
+                    type: object
+                    additionalProperties: false
+                    minProperties: 1
+                    properties:
+                        mobile_money: { $ref: '#/components/schemas/PaymentMethodSettingsPatch' }
+                        bank_account: { $ref: '#/components/schemas/PaymentMethodSettingsPatch' }
+                        motito: { $ref: '#/components/schemas/PaymentMethodSettingsPatch' }
+                        card: { $ref: '#/components/schemas/PaymentMethodSettingsPatch' }
+            example:
+                settings:
+                    mobile_money:
+                        enabled: true
+                        confirms_use: true
+        SetPaymentMethodTypeRequest:
+            type: object
+            additionalProperties: false
+            required: [type]
+            properties:
+                type:
+                    type: string
+                    enum: [mobile_money, bank_account, motito, card]
+            example:
+                type: mobile_money
+        SetPaymentMethodConfirmsUseRequest:
+            type: object
+            additionalProperties: false
+            required: [type, confirms_use]
+            properties:
+                type:
+                    type: string
+                    enum: [mobile_money, bank_account, motito, card]
+                confirms_use:
+                    type: boolean
+            example:
+                type: mobile_money
+                confirms_use: true
+        PaymentMethodSettingsBadRequestErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [idempotency_key_invalid, idempotency_key_mismatch, idempotency_key_unsupported] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_body] }, code: { enum: [invalid_request_body] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [invalid_request_parameter, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [request_parameter_choice_required, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [missing_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/c-missing_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [payment_method_settings_invalid] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+        PaymentMethodSettingsAuthenticationErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          oneOf:
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [authentication_failed] }, code: { enum: [authentication_failed] }, fix_code: { enum: [authenticate_request] }, type: { enum: [authentication_error] }, url: { enum: ["https://studio.inttegro.com/e/c-authentication_failed"] } } }
+                              - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [authentication_failed] }, code: { enum: [endpoint_authentication_required] }, fix_code: { enum: [authenticate_request] }, type: { enum: [authentication_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+        PaymentMethodSettingsForbiddenErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          type: object
+                          additionalProperties: false
+                          required: [cause, code, fix_code, type, url]
+                          properties:
+                              cause: { enum: [capability_unsupported] }
+                              code: { enum: [payment_method_settings_not_authorized] }
+                              fix_code: { enum: [satisfy_precondition] }
+                              type: { enum: [configuration_error] }
+                              url: { enum: ["https://studio.inttegro.com/errors"] }
+        PaymentMethodSettingsConflictErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          type: object
+                          additionalProperties: false
+                          required: [cause, code, fix_code, type, url]
+                          properties:
+                              cause: { enum: [idempotency_conflict] }
+                              code: { enum: [idempotency_key_conflict] }
+                              fix_code: { enum: [use_new_idempotency_key] }
+                              type: { enum: [idempotency_error] }
+                              url: { enum: ["https://studio.inttegro.com/errors"] }
+        PaymentMethodSettingsUnexpectedErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          type: object
+                          additionalProperties: false
+                          required: [cause, code, fix_code, type, url]
+                          properties:
+                              cause: { enum: [unknown] }
+                              code: { enum: [request_failed] }
+                              fix_code: { enum: [contact_customer_support] }
+                              type: { enum: [unknown_error] }
+                              url: { enum: ["https://studio.inttegro.com/errors"] }
+        PaymentMethodSettingsUnavailableErrorEnvelope:
+            allOf:
+                - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                - type: object
+                  properties:
+                      error:
+                          type: object
+                          additionalProperties: false
+                          required: [cause, code, fix_code, type, url]
+                          properties:
+                              cause: { enum: [dependency_unavailable] }
+                              code: { enum: [payment_method_settings_policy_unavailable] }
+                              fix_code: { enum: [retry_with_backoff] }
+                              type: { enum: [transient_error] }
+                              url: { enum: ["https://studio.inttegro.com/errors"] }
