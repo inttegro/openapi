@@ -33,14 +33,14 @@ structure untagged {}
 
 
 @collectionVersion(
-"0.1.0-beta118"
+"0.1.0-beta119"
 )
 @auth([
     httpBearerAuth
 ])
 @httpBearerAuth
 service Inttegro {
-    version: "0.1.0-beta118"
+    version: "0.1.0-beta119"
     operations: [
         activatePaymentMethod
         activatePrice
@@ -1483,6 +1483,10 @@ operation createMessageTemplate {
                     {
                         "from": "/capabilities/payment_methods",
                         "to": "/operating_policy/capabilities/payment_methods"
+                    },
+                    {
+                        "from": "/capabilities/dashboard_access/operator_profiles",
+                        "to": "/operating_policy/capabilities/dashboard_access/operator_profiles"
                     },
                     {
                         "from": "/capabilities/dashboard_access/read_capabilities",
@@ -6628,6 +6632,10 @@ operation updateMessageTemplate {
                     {
                         "from": "/capabilities/payment_methods",
                         "to": "/operating_policy/capabilities/payment_methods"
+                    },
+                    {
+                        "from": "/capabilities/dashboard_access/operator_profiles",
+                        "to": "/operating_policy/capabilities/dashboard_access/operator_profiles"
                     },
                     {
                         "from": "/capabilities/dashboard_access/read_capabilities",
@@ -14719,7 +14727,56 @@ structure ChildrenPolicyCapabilities {
     dashboard_access: ChildrenPolicyDashboardAccessCapabilities
 }
 
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "read_capabilities": {
+                        "minItems": 1
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "operator_profiles": {
+                        "minItems": 1
+                    }
+                },
+                "required": [
+                    "operator_profiles"
+                ]
+            }
+        ],
+        "properties": {
+            "operator_profiles": {
+                "description": "Dashboard Access operator profiles that a child's operating policy may select. Absence or an empty array permits no operator profile.",
+                "items": {
+                    "shape": "DashboardAccessOperatorProfile"
+                },
+                "maxItems": 1,
+                "type": "array",
+                "uniqueItems": true
+            },
+            "read_capabilities": {
+                "description": "Dashboard Access read capabilities that a child's operating policy may allow. The array may be empty when operator_profiles grants the full child-app operator profile. Omit dashboard_access to forbid this capability family for children.",
+                "items": {
+                    "shape": "DashboardAccessReadCapability"
+                },
+                "maxItems": 2,
+                "type": "array",
+                "uniqueItems": true
+            }
+        },
+        "required": [
+            "read_capabilities"
+        ],
+        "type": "object"
+    }
+)
 structure ChildrenPolicyDashboardAccessCapabilities {
+    operator_profiles: ChildrenPolicyDashboardAccessCapabilitiesoperatorProfiles
     @required
     read_capabilities: ChildrenPolicyDashboardAccessCapabilitiesreadCapabilities
 }
@@ -15776,22 +15833,6 @@ structure CreateDashboardSessionResponse {
                 "then": {
                     "all": [
                         {
-                            "contains": "reports:read",
-                            "path": "/access/capabilities"
-                        }
-                    ]
-                },
-                "when": {
-                    "equals": true,
-                    "path": "/experience/surfaces/reports"
-                }
-            }
-        },
-        {
-            "implies": {
-                "then": {
-                    "all": [
-                        {
                             "contains": "platform:view_requirements",
                             "path": "/access/capabilities"
                         }
@@ -15952,22 +15993,6 @@ structure CreateDashboardSessionResponse {
                 "then": {
                     "all": [
                         {
-                            "contains": "reports:read",
-                            "path": "/access/capabilities"
-                        }
-                    ]
-                },
-                "when": {
-                    "equals": true,
-                    "path": "/experience/surfaces/reports/features/summary"
-                }
-            }
-        },
-        {
-            "implies": {
-                "then": {
-                    "all": [
-                        {
                             "contains": "platform:view_requirements",
                             "path": "/access/capabilities"
                         }
@@ -15991,11 +16016,21 @@ structure CreateDashboardSessionWithCapabilitiesRequest {
     lifetime: DashboardSessionLifetime
 }
 
-structure CreateDashboardSessionWithProfileRequest {
+structure CreateDashboardSessionWithFinanceViewerRequest {
     @required
     principal: DashboardAccessPrincipalInput
     @required
-    access: DashboardProfileAccessSelection
+    access: DashboardFinanceViewerProfileAccessSelection
+    @required
+    experience: InlineDashboardExperience
+    lifetime: DashboardSessionLifetime
+}
+
+structure CreateDashboardSessionWithFullOperatorRequest {
+    @required
+    principal: DashboardAccessPrincipalInput
+    @required
+    access: DashboardFullOperatorProfileAccessSelection
     @required
     experience: DashboardExperience
     lifetime: DashboardSessionLifetime
@@ -18825,6 +18860,337 @@ structure DashboardCapabilityAccessSelection {
     capabilities: DashboardCapabilityAccessSelectioncapabilities
 }
 
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "catalog": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "catalog"
+                ]
+            },
+            {
+                "properties": {
+                    "management": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "management"
+                ]
+            }
+        ],
+        "minProperties": 1,
+        "properties": {
+            "catalog": {
+                "type": "boolean"
+            },
+            "management": {
+                "type": "boolean"
+            }
+        },
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/catalog"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/management"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/catalog"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/management"
+                }
+            }
+        }
+    ]
+)
+structure DashboardCatalogManagementFeatures {
+    catalog: Boolean
+    management: Boolean
+}
+
+structure DashboardCatalogManagementSurface {
+    @required
+    features: DashboardCatalogManagementFeatures
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "broadcasts": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "broadcasts"
+                ]
+            },
+            {
+                "properties": {
+                    "messages": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "messages"
+                ]
+            },
+            {
+                "properties": {
+                    "schedules": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "schedules"
+                ]
+            },
+            {
+                "properties": {
+                    "templates": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "templates"
+                ]
+            }
+        ],
+        "minProperties": 1,
+        "properties": {
+            "broadcasts": {
+                "type": "boolean"
+            },
+            "messages": {
+                "type": "boolean"
+            },
+            "schedules": {
+                "type": "boolean"
+            },
+            "templates": {
+                "type": "boolean"
+            }
+        },
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/messages"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/broadcasts"
+                    }
+                }
+            },
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/messages"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/schedules"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/messages"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/broadcasts"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/messages"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/schedules"
+                }
+            }
+        }
+    ]
+)
+structure DashboardCommunicationsFeatures {
+    broadcasts: Boolean
+    messages: Boolean
+    schedules: Boolean
+    templates: Boolean
+}
+
+structure DashboardCommunicationsSurface {
+    @required
+    features: DashboardCommunicationsFeatures
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "directory": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "directory"
+                ]
+            },
+            {
+                "properties": {
+                    "management": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "management"
+                ]
+            }
+        ],
+        "minProperties": 1,
+        "properties": {
+            "directory": {
+                "type": "boolean"
+            },
+            "management": {
+                "type": "boolean"
+            }
+        },
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/directory"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/management"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/directory"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/management"
+                }
+            }
+        }
+    ]
+)
+structure DashboardDirectoryManagementFeatures {
+    directory: Boolean
+    management: Boolean
+}
+
+structure DashboardDirectoryManagementSurface {
+    @required
+    features: DashboardDirectoryManagementFeatures
+}
+
 /// Presentation configuration within the effective capability ceiling. A boolean surface or feature uses defaults; an object provides its closed configuration; omission disables it.
 structure DashboardExperience {
     @required
@@ -18840,9 +19206,448 @@ structure DashboardExperienceSurfaces {
     transactions: DashboardExperienceSurfacestransactions
     orders: DashboardExperienceSurfacesorders
     payouts: DashboardExperienceSurfacespayouts
-    reports: DashboardExperienceSurfacesreports
+    reports: Boolean
+    financial_accounts: DashboardExperienceSurfacesfinancialAccounts
+    refunds: DashboardExperienceSurfacesrefunds
+    customers: DashboardExperienceSurfacescustomers
+    buy_links: DashboardExperienceSurfacesbuyLinks
+    products: DashboardExperienceSurfacesproducts
+    prices: DashboardExperienceSurfacesprices
+    communications: DashboardExperienceSurfacescommunications
+    payment_methods: DashboardExperienceSurfacespaymentMethods
     @required
     requirements: DashboardExperienceSurfacesrequirements
+}
+
+structure DashboardFinanceViewerProfileAccessSelection {
+    @required
+    profile: DashboardFinanceViewerProfileAccessSelectionprofile
+}
+
+structure DashboardFullOperatorProfileAccessSelection {
+    @required
+    profile: DashboardFullOperatorProfileAccessSelectionprofile
+}
+
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "balances:read",
+                            "path": "/effective_capabilities"
+                        },
+                        {
+                            "contains": "orders:read",
+                            "path": "/effective_capabilities"
+                        },
+                        {
+                            "contains": "payouts:read",
+                            "path": "/effective_capabilities"
+                        },
+                        {
+                            "contains": "platform:view_requirements",
+                            "path": "/effective_capabilities"
+                        },
+                        {
+                            "contains": "transactions:read",
+                            "path": "/effective_capabilities"
+                        },
+                        {
+                            "contains": "balances:read",
+                            "path": "/requested_capabilities"
+                        },
+                        {
+                            "contains": "orders:read",
+                            "path": "/requested_capabilities"
+                        },
+                        {
+                            "contains": "payouts:read",
+                            "path": "/requested_capabilities"
+                        },
+                        {
+                            "contains": "platform:view_requirements",
+                            "path": "/requested_capabilities"
+                        },
+                        {
+                            "contains": "transactions:read",
+                            "path": "/requested_capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": "full_child_app_operator",
+                    "path": "/profile"
+                }
+            }
+        }
+    ]
+)
+structure DashboardFullOperatorSessionAccess {
+    @required
+    profile: DashboardFullOperatorSessionAccessprofile
+    @required
+    requested_capabilities: DashboardFullOperatorReadCapabilities
+    @required
+    effective_capabilities: DashboardFullOperatorReadCapabilities
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "history": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "history"
+                ]
+            },
+            {
+                "properties": {
+                    "management": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "management"
+                ]
+            }
+        ],
+        "minProperties": 1,
+        "properties": {
+            "history": {
+                "type": "boolean"
+            },
+            "management": {
+                "type": "boolean"
+            }
+        },
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/history"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/management"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/history"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/management"
+                }
+            }
+        }
+    ]
+)
+structure DashboardHistoryManagementFeatures {
+    history: Boolean
+    management: Boolean
+}
+
+structure DashboardHistoryManagementSurface {
+    @required
+    features: DashboardHistoryManagementFeatures
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "history": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "history"
+                ]
+            },
+            {
+                "properties": {
+                    "details": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "details"
+                ]
+            },
+            {
+                "properties": {
+                    "management": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "management"
+                ]
+            }
+        ],
+        "minProperties": 1,
+        "properties": {
+            "details": {
+                "type": "boolean"
+            },
+            "history": {
+                "type": "boolean"
+            },
+            "management": {
+                "type": "boolean"
+            }
+        },
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/history"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/details"
+                    }
+                }
+            },
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/history"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/management"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/history"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/details"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/history"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/management"
+                }
+            }
+        }
+    ]
+)
+structure DashboardOperatorOrdersFeatures {
+    details: Boolean
+    history: Boolean
+    management: Boolean
+}
+
+structure DashboardOperatorOrdersSurface {
+    @required
+    features: DashboardOperatorOrdersFeatures
+}
+
+structure DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation {
+    details: Boolean
+    @required
+    history: Boolean
+    manual_payouts: Boolean
+    @required
+    reconciliation: DashboardPayoutReconciliationConfiguration
+}
+
+structure DashboardOperatorPayoutsFeaturesWithDefaultReconciliation {
+    details: Boolean
+    @required
+    history: Boolean
+    manual_payouts: Boolean
+    @required
+    reconciliation: Boolean
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "history": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "history"
+                ]
+            },
+            {
+                "properties": {
+                    "details": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "details"
+                ]
+            },
+            {
+                "properties": {
+                    "manual_payouts": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "manual_payouts"
+                ]
+            }
+        ],
+        "minProperties": 1,
+        "properties": {
+            "details": {
+                "type": "boolean"
+            },
+            "history": {
+                "type": "boolean"
+            },
+            "manual_payouts": {
+                "type": "boolean"
+            },
+            "reconciliation": {
+                "enum": [
+                    false
+                ],
+                "type": "boolean"
+            }
+        },
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/history"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/details"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/history"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/details"
+                }
+            }
+        }
+    ]
+)
+structure DashboardOperatorPayoutsFeaturesWithoutReconciliation {
+    details: Boolean
+    history: Boolean
+    manual_payouts: Boolean
+    reconciliation: Boolean
+}
+
+structure DashboardOperatorPayoutsSurface {
+    @required
+    features: DashboardOperatorPayoutsFeatures
 }
 
 @simileSchema(
@@ -19001,6 +19806,95 @@ structure DashboardOverviewSurface {
     features: DashboardOverviewFeatures
 }
 
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "directory": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "directory"
+                ]
+            },
+            {
+                "properties": {
+                    "settings": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                },
+                "required": [
+                    "settings"
+                ]
+            }
+        ],
+        "minProperties": 1,
+        "properties": {
+            "directory": {
+                "type": "boolean"
+            },
+            "settings": {
+                "type": "boolean"
+            }
+        },
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/directory"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/settings"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/directory"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/settings"
+                }
+            }
+        }
+    ]
+)
+structure DashboardPaymentMethodsFeatures {
+    directory: Boolean
+    settings: Boolean
+}
+
+structure DashboardPaymentMethodsSurface {
+    @required
+    features: DashboardPaymentMethodsFeatures
+}
+
 structure DashboardPayoutReconciliationConfiguration {
     @required
     export_formats: DashboardPayoutReconciliationConfigurationexportFormats
@@ -19127,20 +20021,71 @@ structure DashboardPayoutsSurface {
     features: DashboardPayoutsFeatures
 }
 
-structure DashboardProfileAccessSelection {
+@simileConstraints(
+[
+        {
+            "set": {
+                "left": "/effective_capabilities",
+                "relation": "subset-of",
+                "right": "/requested_capabilities"
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "platform:view_requirements",
+                            "path": "/effective_capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "path": "/effective_capabilities",
+                    "state": "present"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "contains": "balances:read",
+                            "path": "/requested_capabilities"
+                        },
+                        {
+                            "contains": "orders:read",
+                            "path": "/requested_capabilities"
+                        },
+                        {
+                            "contains": "payouts:read",
+                            "path": "/requested_capabilities"
+                        },
+                        {
+                            "contains": "platform:view_requirements",
+                            "path": "/requested_capabilities"
+                        },
+                        {
+                            "contains": "transactions:read",
+                            "path": "/requested_capabilities"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": "finance_viewer",
+                    "path": "/profile"
+                }
+            }
+        }
+    ]
+)
+structure DashboardReadSessionAccess {
+    profile: DashboardReadSessionAccessprofile
     @required
-    profile: DashboardAccessProfile
-}
-
-structure DashboardReportsFeatures {
+    requested_capabilities: DashboardReadSessionAccessrequestedCapabilities
     @required
-    summary: Boolean
-    exports: Boolean
-}
-
-structure DashboardReportsSurface {
-    @required
-    features: DashboardReportsFeatures
+    effective_capabilities: DashboardAccessEffectiveCapabilities
 }
 
 structure DashboardRequirementsFeatures {
@@ -19347,77 +20292,6 @@ structure DashboardSessionAbsoluteLifetime {
     expires_in: Integer
 }
 
-@simileConstraints(
-[
-        {
-            "set": {
-                "left": "/effective_capabilities",
-                "relation": "subset-of",
-                "right": "/requested_capabilities"
-            }
-        },
-        {
-            "implies": {
-                "then": {
-                    "all": [
-                        {
-                            "contains": "platform:view_requirements",
-                            "path": "/effective_capabilities"
-                        }
-                    ]
-                },
-                "when": {
-                    "path": "/effective_capabilities",
-                    "state": "present"
-                }
-            }
-        },
-        {
-            "implies": {
-                "then": {
-                    "all": [
-                        {
-                            "contains": "balances:read",
-                            "path": "/requested_capabilities"
-                        },
-                        {
-                            "contains": "orders:read",
-                            "path": "/requested_capabilities"
-                        },
-                        {
-                            "contains": "payouts:read",
-                            "path": "/requested_capabilities"
-                        },
-                        {
-                            "contains": "platform:view_requirements",
-                            "path": "/requested_capabilities"
-                        },
-                        {
-                            "contains": "reports:read",
-                            "path": "/requested_capabilities"
-                        },
-                        {
-                            "contains": "transactions:read",
-                            "path": "/requested_capabilities"
-                        }
-                    ]
-                },
-                "when": {
-                    "equals": "finance_viewer",
-                    "path": "/profile"
-                }
-            }
-        }
-    ]
-)
-structure DashboardSessionAccess {
-    profile: DashboardAccessProfile
-    @required
-    requested_capabilities: DashboardSessionAccessrequestedCapabilities
-    @required
-    effective_capabilities: DashboardAccessEffectiveCapabilities
-}
-
 structure DashboardSessionDefaultLifetime {}
 
 @simileConstraints(
@@ -19461,7 +20335,7 @@ structure DashboardSessionInactivityLifetime {
 
 /// Immediate, short-lived, single-use launch handoff. Catalog v1 publishes no email, SMS, or reusable invitation mode.
 structure DashboardSessionLaunch {
-    /// Short-lived launch URL returned by create or create_launch only. It is never available through lookup, page, or revoke.
+    /// Short-lived launch URL returned by create or create_launch only. The path is exactly /access and the single-use secret is the launch query parameter. It is never available through lookup, page, or revoke.
     @required
     url: String
     @required
@@ -21849,7 +22723,7 @@ structure InlineDashboardExperienceSurfaces {
     transactions: InlineDashboardExperienceSurfacestransactions
     orders: InlineDashboardExperienceSurfacesorders
     payouts: InlineDashboardExperienceSurfacespayouts
-    reports: InlineDashboardExperienceSurfacesreports
+    reports: Boolean
     @required
     requirements: InlineDashboardExperienceSurfacesrequirements
 }
@@ -22749,6 +23623,7 @@ structure OperatingPolicyCapabilitiesInput {
 }
 
 structure OperatingPolicyDashboardAccessCapabilities {
+    operator_profiles: OperatingPolicyDashboardAccessCapabilitiesoperatorProfiles
     @required
     read_capabilities: OperatingPolicyDashboardAccessCapabilitiesreadCapabilities
 }
@@ -33617,7 +34492,62 @@ structure RequestResponse {
     projection: RequestResponseprojection
 }
 
-/// Fully expanded catalog-v1 manifest. Every surface and every enabled surface's feature is explicit; request shorthand is never returned here.
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "catalog": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "management": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            }
+        ],
+        "properties": {
+            "catalog": {
+                "type": "boolean"
+            },
+            "management": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "catalog",
+            "management"
+        ],
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/catalog"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/management"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
 @simileConstraints(
 [
         {
@@ -33625,19 +34555,270 @@ structure RequestResponse {
                 "then": {
                     "all": [
                         {
-                            "equals": "requirements",
-                            "path": "/entry_point"
+                            "equals": true,
+                            "path": "/catalog"
                         }
                     ]
                 },
                 "when": {
-                    "equals": false,
-                    "path": "/surfaces/overview"
+                    "equals": true,
+                    "path": "/management"
                 }
             }
         }
     ]
 )
+structure ResolvedDashboardCatalogManagementFeatures {
+    @required
+    catalog: Boolean
+    @required
+    management: Boolean
+}
+
+structure ResolvedDashboardCatalogManagementSurface {
+    @required
+    features: ResolvedDashboardCatalogManagementFeatures
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "broadcasts": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "messages": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "schedules": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "templates": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            }
+        ],
+        "properties": {
+            "broadcasts": {
+                "type": "boolean"
+            },
+            "messages": {
+                "type": "boolean"
+            },
+            "schedules": {
+                "type": "boolean"
+            },
+            "templates": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "broadcasts",
+            "messages",
+            "schedules",
+            "templates"
+        ],
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/messages"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/broadcasts"
+                    }
+                }
+            },
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/messages"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/schedules"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/messages"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/broadcasts"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/messages"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/schedules"
+                }
+            }
+        }
+    ]
+)
+structure ResolvedDashboardCommunicationsFeatures {
+    @required
+    broadcasts: Boolean
+    @required
+    messages: Boolean
+    @required
+    schedules: Boolean
+    @required
+    templates: Boolean
+}
+
+structure ResolvedDashboardCommunicationsSurface {
+    @required
+    features: ResolvedDashboardCommunicationsFeatures
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "directory": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "management": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            }
+        ],
+        "properties": {
+            "directory": {
+                "type": "boolean"
+            },
+            "management": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "directory",
+            "management"
+        ],
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/directory"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/management"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/directory"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/management"
+                }
+            }
+        }
+    ]
+)
+structure ResolvedDashboardDirectoryManagementFeatures {
+    @required
+    directory: Boolean
+    @required
+    management: Boolean
+}
+
+structure ResolvedDashboardDirectoryManagementSurface {
+    @required
+    features: ResolvedDashboardDirectoryManagementFeatures
+}
+
+/// Fully expanded catalog-v1 manifest. Every surface and every enabled surface's feature is explicit; request shorthand is never returned here.
 structure ResolvedDashboardExperience {
     @required
     catalog_version: ResolvedDashboardExperiencecatalogVersion
@@ -33651,13 +34832,29 @@ structure ResolvedDashboardExperienceSurfaces {
     @required
     overview: ResolvedDashboardExperienceSurfacesoverview
     @required
-    transactions: Boolean
+    transactions: ResolvedDashboardExperienceSurfacestransactions
     @required
-    orders: Boolean
+    orders: ResolvedDashboardExperienceSurfacesorders
     @required
-    payouts: Boolean
+    payouts: ResolvedDashboardExperienceSurfacespayouts
     @required
     reports: Boolean
+    @required
+    financial_accounts: ResolvedDashboardExperienceSurfacesfinancialAccounts
+    @required
+    refunds: ResolvedDashboardExperienceSurfacesrefunds
+    @required
+    customers: ResolvedDashboardExperienceSurfacescustomers
+    @required
+    buy_links: ResolvedDashboardExperienceSurfacesbuyLinks
+    @required
+    products: ResolvedDashboardExperienceSurfacesproducts
+    @required
+    prices: ResolvedDashboardExperienceSurfacesprices
+    @required
+    communications: ResolvedDashboardExperienceSurfacescommunications
+    @required
+    payment_methods: ResolvedDashboardExperienceSurfacespaymentMethods
     @required
     requirements: ResolvedDashboardRequirementsSurface
 }
@@ -33668,7 +34865,387 @@ structure ResolvedDashboardExperienceSurfaces {
         "anyOf": [
             {
                 "properties": {
+                    "history": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "management": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            }
+        ],
+        "properties": {
+            "history": {
+                "type": "boolean"
+            },
+            "management": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "history",
+            "management"
+        ],
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/history"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/management"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/history"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/management"
+                }
+            }
+        }
+    ]
+)
+structure ResolvedDashboardHistoryManagementFeatures {
+    @required
+    history: Boolean
+    @required
+    management: Boolean
+}
+
+structure ResolvedDashboardHistoryManagementSurface {
+    @required
+    features: ResolvedDashboardHistoryManagementFeatures
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "details": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "history": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "management": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            }
+        ],
+        "properties": {
+            "details": {
+                "type": "boolean"
+            },
+            "history": {
+                "type": "boolean"
+            },
+            "management": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "details",
+            "history",
+            "management"
+        ],
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/history"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/details"
+                    }
+                }
+            },
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/history"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/management"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/history"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/details"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/history"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/management"
+                }
+            }
+        }
+    ]
+)
+structure ResolvedDashboardOperatorOrdersFeatures {
+    @required
+    details: Boolean
+    @required
+    history: Boolean
+    @required
+    management: Boolean
+}
+
+structure ResolvedDashboardOperatorOrdersSurface {
+    @required
+    features: ResolvedDashboardOperatorOrdersFeatures
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "details": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "history": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "manual_payouts": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            }
+        ],
+        "properties": {
+            "details": {
+                "type": "boolean"
+            },
+            "history": {
+                "type": "boolean"
+            },
+            "manual_payouts": {
+                "type": "boolean"
+            },
+            "reconciliation": {
+                "oneOf": [
+                    {
+                        "type": "boolean"
+                    },
+                    {
+                        "shape": "DashboardPayoutReconciliationConfiguration"
+                    }
+                ]
+            }
+        },
+        "required": [
+            "details",
+            "history",
+            "manual_payouts",
+            "reconciliation"
+        ],
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/history"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/details"
+                    }
+                }
+            },
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/history"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/reconciliation"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/history"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/details"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/history"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/reconciliation"
+                }
+            }
+        }
+    ]
+)
+structure ResolvedDashboardOperatorPayoutsFeatures {
+    @required
+    details: Boolean
+    @required
+    history: Boolean
+    @required
+    manual_payouts: Boolean
+    @required
+    reconciliation: ResolvedDashboardOperatorPayoutsFeaturesreconciliation
+}
+
+structure ResolvedDashboardOperatorPayoutsSurface {
+    @required
+    features: ResolvedDashboardOperatorPayoutsFeatures
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
                     "balances": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "recent_activity": {
                         "enum": [
                             true
                         ]
@@ -33690,9 +35267,6 @@ structure ResolvedDashboardExperienceSurfaces {
                 "type": "boolean"
             },
             "recent_activity": {
-                "enum": [
-                    false
-                ],
                 "type": "boolean"
             },
             "requirements": {
@@ -33721,6 +35295,94 @@ structure ResolvedDashboardOverviewSurface {
     features: ResolvedDashboardOverviewFeatures
 }
 
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "directory": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "settings": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            }
+        ],
+        "properties": {
+            "directory": {
+                "type": "boolean"
+            },
+            "settings": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "directory",
+            "settings"
+        ],
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/directory"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/settings"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/directory"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/settings"
+                }
+            }
+        }
+    ]
+)
+structure ResolvedDashboardPaymentMethodsFeatures {
+    @required
+    directory: Boolean
+    @required
+    settings: Boolean
+}
+
+structure ResolvedDashboardPaymentMethodsSurface {
+    @required
+    features: ResolvedDashboardPaymentMethodsFeatures
+}
+
 structure ResolvedDashboardRequirementsFeatures {
     @required
     status: Boolean
@@ -33729,6 +35391,94 @@ structure ResolvedDashboardRequirementsFeatures {
 structure ResolvedDashboardRequirementsSurface {
     @required
     features: ResolvedDashboardRequirementsFeatures
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "anyOf": [
+            {
+                "properties": {
+                    "details": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            },
+            {
+                "properties": {
+                    "history": {
+                        "enum": [
+                            true
+                        ]
+                    }
+                }
+            }
+        ],
+        "properties": {
+            "details": {
+                "type": "boolean"
+            },
+            "history": {
+                "type": "boolean"
+            }
+        },
+        "required": [
+            "details",
+            "history"
+        ],
+        "simileConstraints": [
+            {
+                "implies": {
+                    "then": {
+                        "all": [
+                            {
+                                "equals": true,
+                                "path": "/history"
+                            }
+                        ]
+                    },
+                    "when": {
+                        "equals": true,
+                        "path": "/details"
+                    }
+                }
+            }
+        ],
+        "type": "object"
+    }
+)
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": true,
+                            "path": "/history"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": true,
+                    "path": "/details"
+                }
+            }
+        }
+    ]
+)
+structure ResolvedDashboardTransactionsFeatures {
+    @required
+    details: Boolean
+    @required
+    history: Boolean
+}
+
+structure ResolvedDashboardTransactionsSurface {
+    @required
+    features: ResolvedDashboardTransactionsFeatures
 }
 
 structure ResourceSearchAmount {
@@ -73382,6 +75132,24 @@ union CreateDashboardSessionRequest {
     CreateDashboardSessionWithCapabilitiesRequest: CreateDashboardSessionWithCapabilitiesRequest
 }
 
+@untagged
+@simileSchema(
+{
+        "anyOf": [
+            {
+                "shape": "CreateDashboardSessionWithFinanceViewerRequest"
+            },
+            {
+                "shape": "CreateDashboardSessionWithFullOperatorRequest"
+            }
+        ]
+    }
+)
+union CreateDashboardSessionWithProfileRequest {
+    CreateDashboardSessionWithFinanceViewerRequest: CreateDashboardSessionWithFinanceViewerRequest
+    CreateDashboardSessionWithFullOperatorRequest: CreateDashboardSessionWithFullOperatorRequest
+}
+
 /// Create request for one reusable SMS or email message template.
 @untagged
 @simileSchema(
@@ -73482,20 +75250,48 @@ union DashboardAccessSessionUnavailableErrorEnvelopeallOf1error {
     alt3: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3
 }
 
+union DashboardExperienceSurfacesbuyLinks {
+    features: DashboardCatalogManagementFeatures
+}
+
+union DashboardExperienceSurfacescommunications {
+    features: DashboardCommunicationsFeatures
+}
+
+union DashboardExperienceSurfacescustomers {
+    features: DashboardDirectoryManagementFeatures
+}
+
+union DashboardExperienceSurfacesfinancialAccounts {
+    features: DashboardHistoryManagementFeatures
+}
+
 union DashboardExperienceSurfacesorders {
-    features: DashboardOrdersFeatures
+    features: DashboardOperatorOrdersFeatures
 }
 
 union DashboardExperienceSurfacesoverview {
     features: DashboardOverviewFeatures
 }
 
-union DashboardExperienceSurfacespayouts {
-    features: DashboardPayoutsFeatures
+union DashboardExperienceSurfacespaymentMethods {
+    features: DashboardPaymentMethodsFeatures
 }
 
-union DashboardExperienceSurfacesreports {
-    features: DashboardReportsFeatures
+union DashboardExperienceSurfacespayouts {
+    features: DashboardOperatorPayoutsFeatures
+}
+
+union DashboardExperienceSurfacesprices {
+    features: DashboardCatalogManagementFeatures
+}
+
+union DashboardExperienceSurfacesproducts {
+    features: DashboardCatalogManagementFeatures
+}
+
+union DashboardExperienceSurfacesrefunds {
+    features: DashboardHistoryManagementFeatures
 }
 
 union DashboardExperienceSurfacesrequirements {
@@ -73507,10 +75303,35 @@ union DashboardExperienceSurfacestransactions {
 }
 
 @untagged
+union DashboardOperatorPayoutsFeatures {
+    DashboardOperatorPayoutsFeaturesWithoutReconciliation: DashboardOperatorPayoutsFeaturesWithoutReconciliation
+    DashboardOperatorPayoutsFeaturesWithDefaultReconciliation: DashboardOperatorPayoutsFeaturesWithDefaultReconciliation
+    DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation: DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation
+}
+
+@untagged
 union DashboardPayoutsFeatures {
     DashboardPayoutsFeaturesWithoutReconciliation: DashboardPayoutsFeaturesWithoutReconciliation
     DashboardPayoutsFeaturesWithDefaultReconciliation: DashboardPayoutsFeaturesWithDefaultReconciliation
     DashboardPayoutsFeaturesWithConfiguredReconciliation: DashboardPayoutsFeaturesWithConfiguredReconciliation
+}
+
+@untagged
+@simileSchema(
+{
+        "anyOf": [
+            {
+                "shape": "DashboardReadSessionAccess"
+            },
+            {
+                "shape": "DashboardFullOperatorSessionAccess"
+            }
+        ]
+    }
+)
+union DashboardSessionAccess {
+    DashboardReadSessionAccess: DashboardReadSessionAccess
+    DashboardFullOperatorSessionAccess: DashboardFullOperatorSessionAccess
 }
 
 /// Bounded lifetime settings. Omitted values use the documented defaults; an explicit inactivity timeout cannot exceed the effective absolute lifetime.
@@ -73562,10 +75383,6 @@ union InlineDashboardExperienceSurfacesoverview {
 
 union InlineDashboardExperienceSurfacespayouts {
     features: DashboardPayoutsFeatures
-}
-
-union InlineDashboardExperienceSurfacesreports {
-    features: DashboardReportsFeatures
 }
 
 union InlineDashboardExperienceSurfacesrequirements {
@@ -73852,8 +75669,56 @@ union RefundSettlementPaymentMethod {
     RefundSettlementBankAccountPaymentMethod: RefundSettlementBankAccountPaymentMethod
 }
 
+union ResolvedDashboardExperienceSurfacesbuyLinks {
+    features: ResolvedDashboardCatalogManagementFeatures
+}
+
+union ResolvedDashboardExperienceSurfacescommunications {
+    features: ResolvedDashboardCommunicationsFeatures
+}
+
+union ResolvedDashboardExperienceSurfacescustomers {
+    features: ResolvedDashboardDirectoryManagementFeatures
+}
+
+union ResolvedDashboardExperienceSurfacesfinancialAccounts {
+    features: ResolvedDashboardHistoryManagementFeatures
+}
+
+union ResolvedDashboardExperienceSurfacesorders {
+    features: ResolvedDashboardOperatorOrdersFeatures
+}
+
 union ResolvedDashboardExperienceSurfacesoverview {
     features: ResolvedDashboardOverviewFeatures
+}
+
+union ResolvedDashboardExperienceSurfacespaymentMethods {
+    features: ResolvedDashboardPaymentMethodsFeatures
+}
+
+union ResolvedDashboardExperienceSurfacespayouts {
+    features: ResolvedDashboardOperatorPayoutsFeatures
+}
+
+union ResolvedDashboardExperienceSurfacesprices {
+    features: ResolvedDashboardCatalogManagementFeatures
+}
+
+union ResolvedDashboardExperienceSurfacesproducts {
+    features: ResolvedDashboardCatalogManagementFeatures
+}
+
+union ResolvedDashboardExperienceSurfacesrefunds {
+    features: ResolvedDashboardHistoryManagementFeatures
+}
+
+union ResolvedDashboardExperienceSurfacestransactions {
+    features: ResolvedDashboardTransactionsFeatures
+}
+
+union ResolvedDashboardOperatorPayoutsFeaturesreconciliation {
+    export_formats: DashboardPayoutReconciliationConfigurationexportFormats
 }
 
 @untagged
@@ -76991,9 +78856,17 @@ list CheckoutOrderSelectAmountRequestlineItems {
     member: CheckoutOrderLineItemAmountSelection
 }
 
-/// Dashboard Access read capabilities that a child's operating policy may allow. Omit dashboard_access to forbid this capability family for children.
+/// Dashboard Access operator profiles that a child's operating policy may select. Absence or an empty array permits no operator profile.
 @length(
-    min: 1
+    max: 1
+)
+@uniqueItems
+list ChildrenPolicyDashboardAccessCapabilitiesoperatorProfiles {
+    member: DashboardAccessOperatorProfile
+}
+
+/// Dashboard Access read capabilities that a child's operating policy may allow. The array may be empty when operator_profiles grants the full child-app operator profile. Omit dashboard_access to forbid this capability family for children.
+@length(
     max: 2
 )
 @uniqueItems
@@ -77218,10 +79091,10 @@ list CustomerSelectedAmountsuggestedAmounts {
     member: SuggestedAmount
 }
 
-/// Effective catalog-v1 grant. Requirements access is mandatory; balance access is optional.
+/// Effective catalog-v1 read grant. Requirements access is mandatory. The full operator authority is represented by the profile, not by an internal operation list in this array.
 @length(
     min: 1
-    max: 2
+    max: 5
 )
 @uniqueItems
 list DashboardAccessEffectiveCapabilities {
@@ -77230,11 +79103,20 @@ list DashboardAccessEffectiveCapabilities {
 
 @length(
     min: 1
-    max: 6
+    max: 5
 )
 @uniqueItems
 list DashboardCapabilityAccessSelectioncapabilities {
     member: DashboardAccessCapability
+}
+
+@length(
+    min: 5
+    max: 5
+)
+@uniqueItems
+list DashboardFullOperatorReadCapabilities {
+    member: DashboardFullOperatorReadCapability
 }
 
 @length(
@@ -77248,10 +79130,10 @@ list DashboardPayoutReconciliationConfigurationexportFormats {
 
 @length(
     min: 1
-    max: 6
+    max: 5
 )
 @uniqueItems
-list DashboardSessionAccessrequestedCapabilities {
+list DashboardReadSessionAccessrequestedCapabilities {
     member: DashboardAccessCapability
 }
 
@@ -77363,6 +79245,15 @@ list MessageTemplateVariableitems {
 
 list MessageTemplatevariablesSchema {
     member: MessageTemplateVariable
+}
+
+/// Exact Dashboard Access operator profile selected for this child. It must be a subset of the active children-policy allowance; absence or an empty array selects no operator authority.
+@length(
+    max: 1
+)
+@uniqueItems
+list OperatingPolicyDashboardAccessCapabilitiesoperatorProfiles {
+    member: DashboardAccessOperatorProfile
 }
 
 /// Exact Dashboard Access read capabilities this operating policy allows. An empty array explicitly denies all delegation.
@@ -82920,7 +84811,6 @@ enum DashboardAccessCapability {
     ordersread = "orders:read"
     payoutsread = "payouts:read"
     platformview_requirements = "platform:view_requirements"
-    reportsread = "reports:read"
     transactionsread = "transactions:read"
 }
 
@@ -83102,10 +84992,13 @@ enum DashboardAccessCreateRequestErrorEnvelopeallOf1erroroneOfalt7url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-/// Capability with a deployed, workload-authenticated Merx data path in catalog v1.
+/// Explicit read capability effective for this session. The full operator profile additionally grants the cataloged safe child-app operations identified by its profile value.
 enum DashboardAccessEffectiveCapability {
     balancesread = "balances:read"
+    ordersread = "orders:read"
+    payoutsread = "payouts:read"
     platformview_requirements = "platform:view_requirements"
+    transactionsread = "transactions:read"
 }
 
 enum DashboardAccessLaunchConflictErrorEnvelopeallOf1erroroneOfalt0cause {
@@ -83387,6 +85280,11 @@ enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
+/// Versioned Merx authority for safe public operations scoped to one pinned child application. It excludes staff, internal, organization-global, cross-application, team, key, relationship, operating-policy, and Dashboard Access administration operations.
+enum DashboardAccessOperatorProfile {
+    full_child_app_operator
+}
+
 @dataExamples([
     {
         "json": "dap_01jz8w9h6mbx7vf4d3t2q1p0nr"
@@ -83398,10 +85296,6 @@ enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6url {
 )
 @pattern("^dap_[A-Za-z0-9]+$")
 string DashboardAccessPrincipalID
-
-enum DashboardAccessProfile {
-    finance_viewer
-}
 
 /// Public read capability that a parent may delegate through Merx Dashboard Access.
 enum DashboardAccessReadCapability {
@@ -83674,12 +85568,43 @@ enum DashboardExperienceentryPoint {
     transactions
     orders
     payouts
-    reports
+    financial_accounts
+    refunds
+    customers
+    buy_links
+    products
+    prices
+    communications
+    payment_methods
     requirements
+}
+
+enum DashboardFinanceViewerProfileAccessSelectionprofile {
+    finance_viewer
+}
+
+enum DashboardFullOperatorProfileAccessSelectionprofile {
+    full_child_app_operator
+}
+
+enum DashboardFullOperatorReadCapability {
+    balancesread = "balances:read"
+    ordersread = "orders:read"
+    payoutsread = "payouts:read"
+    platformview_requirements = "platform:view_requirements"
+    transactionsread = "transactions:read"
+}
+
+enum DashboardFullOperatorSessionAccessprofile {
+    full_child_app_operator
 }
 
 enum DashboardPayoutReconciliationConfigurationexportFormatsItem {
     csv
+}
+
+enum DashboardReadSessionAccessprofile {
+    finance_viewer
 }
 
 enum DashboardSessionexperienceCatalogVersion {
@@ -84325,7 +86250,6 @@ enum InlineDashboardExperienceentryPoint {
     transactions
     orders
     payouts
-    reports
     requirements
 }
 
@@ -85481,6 +87405,17 @@ enum ResolvedDashboardExperiencecatalogVersion {
 
 enum ResolvedDashboardExperienceentryPoint {
     overview
+    transactions
+    orders
+    payouts
+    financial_accounts
+    refunds
+    customers
+    buy_links
+    products
+    prices
+    communications
+    payment_methods
     requirements
 }
 

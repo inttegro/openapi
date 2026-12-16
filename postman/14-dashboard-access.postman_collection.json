@@ -1,8 +1,8 @@
 {
   "info": {
     "name": "Inttegro API — Dashboard Access",
-    "description": "Delegates bounded Merx dashboard access from a parent application to one child application. Uses the shared Inttegro API environment. Launch URLs are single-use bearer capabilities; never log, persist, or save them into collection variables.\n\nGenerated from insomnia/14-dashboard-access.insomnia.yaml. Edit the Insomnia source and run npm run postman:generate.",
-    "version": "0.1.0-beta118",
+    "description": "Delegates bounded access to the ordinary Merx experience from a parent application to one child application. Uses the shared Inttegro API environment. Launch URLs are single-use bearer capabilities; never log, persist, or save them into collection variables.\n\nGenerated from insomnia/14-dashboard-access.insomnia.yaml. Edit the Insomnia source and run npm run postman:generate.",
+    "version": "0.1.0-beta119",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -33,10 +33,10 @@
             "url": {
               "raw": "{{base_url}}/dashboard_sessions/create"
             },
-            "description": "Creates a bounded finance-viewer session for the child selected by the required Inttegro-App-ID header and returns an initial one-time launch URL. Treat launch.url as a secret and do not log or persist it.",
+            "description": "Creates a full child-app operator session for the child selected by the required Inttegro-App-ID header and returns an initial one-time launch URL. The profile admits only the cataloged safe child-app operations and excludes reports, staff, internal, organization-global, cross-application, team, key, relationship, operating-policy, and Dashboard Access administration operations. Treat launch.url as a secret and do not log or persist it.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"principal\": {\n    \"external_id\": \"{{dashboard_principal_external_id}}\"\n  },\n  \"access\": {\n    \"capabilities\": [\"balances:read\", \"platform:view_requirements\"]\n  },\n  \"experience\": {\n    \"catalog_version\": \"v1\",\n    \"surfaces\": {\n      \"overview\": true,\n      \"requirements\": true\n    },\n    \"entry_point\": \"overview\"\n  },\n  \"lifetime\": {\n    \"expires_in\": 14400,\n    \"inactivity_timeout\": 900\n  }\n}",
+              "raw": "{\n  \"principal\": {\n    \"external_id\": \"{{dashboard_principal_external_id}}\"\n  },\n  \"access\": {\n    \"profile\": \"full_child_app_operator\"\n  },\n  \"experience\": {\n    \"catalog_version\": \"v1\",\n    \"surfaces\": {\n      \"overview\": true,\n      \"transactions\": true,\n      \"orders\": true,\n      \"payouts\": true,\n      \"financial_accounts\": true,\n      \"refunds\": true,\n      \"customers\": true,\n      \"buy_links\": true,\n      \"products\": true,\n      \"prices\": true,\n      \"communications\": true,\n      \"payment_methods\": true,\n      \"requirements\": true\n    },\n    \"entry_point\": \"overview\"\n  },\n  \"lifetime\": {\n    \"expires_in\": 14400,\n    \"inactivity_timeout\": 900\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -62,14 +62,13 @@
                   "    pm.expect(jsonBody?.dashboard_session?.subject_app_id)",
                   "      .to.equal(pm.variables.get('dashboard_subject_app_id'));",
                   "    pm.expect(jsonBody?.dashboard_session?.access?.requested_capabilities)",
-                  "      .to.have.members(['balances:read', 'platform:view_requirements']);",
+                  "      .to.have.members(['balances:read', 'orders:read', 'payouts:read', 'platform:view_requirements', 'transactions:read']);",
                   "    pm.expect(jsonBody?.dashboard_session?.access?.effective_capabilities)",
-                  "      .to.have.members(['balances:read', 'platform:view_requirements']);",
+                  "      .to.have.members(['balances:read', 'orders:read', 'payouts:read', 'platform:view_requirements', 'transactions:read']);",
                   "    const surfaces = jsonBody?.dashboard_session?.resolved_experience?.surfaces;",
-                  "    pm.expect(surfaces?.overview?.features?.recent_activity).to.equal(false);",
-                  "    pm.expect(surfaces?.transactions).to.equal(false);",
-                  "    pm.expect(surfaces?.orders).to.equal(false);",
-                  "    pm.expect(surfaces?.payouts).to.equal(false);",
+                  "    pm.expect(surfaces?.overview?.features?.recent_activity).to.equal(true);",
+                  "    pm.expect(surfaces?.orders?.features?.management).to.equal(true);",
+                  "    pm.expect(surfaces?.payouts?.features?.manual_payouts).to.equal(true);",
                   "    pm.expect(surfaces?.reports).to.equal(false);",
                   "    pm.expect(surfaces?.requirements?.features?.status).to.equal(true);",
                   "  });",

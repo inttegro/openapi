@@ -580,6 +580,7 @@ paths:
                                     - { from: /capabilities/payments/currencies, to: /operating_policy/capabilities/payments/currencies }
                                     - { from: /capabilities/payments/limits, to: /operating_policy/capabilities/payments/limits }
                                     - { from: /capabilities/payment_methods, to: /operating_policy/capabilities/payment_methods }
+                                    - { from: /capabilities/dashboard_access/operator_profiles, to: /operating_policy/capabilities/dashboard_access/operator_profiles }
                                     - { from: /capabilities/dashboard_access/read_capabilities, to: /operating_policy/capabilities/dashboard_access/read_capabilities }
                                     - { from: /capabilities/payouts/enabled, to: /operating_policy/capabilities/payouts/enabled }
                                     - { from: /capabilities/payouts/limits, to: /operating_policy/capabilities/payouts/limits }
@@ -986,6 +987,7 @@ paths:
                                     - { from: /capabilities/payments/currencies, to: /operating_policy/capabilities/payments/currencies }
                                     - { from: /capabilities/payments/limits, to: /operating_policy/capabilities/payments/limits }
                                     - { from: /capabilities/payment_methods, to: /operating_policy/capabilities/payment_methods }
+                                    - { from: /capabilities/dashboard_access/operator_profiles, to: /operating_policy/capabilities/dashboard_access/operator_profiles }
                                     - { from: /capabilities/dashboard_access/read_capabilities, to: /operating_policy/capabilities/dashboard_access/read_capabilities }
                                     - { from: /capabilities/payouts/enabled, to: /operating_policy/capabilities/payouts/enabled }
                                     - { from: /capabilities/payouts/limits, to: /operating_policy/capabilities/payouts/limits }
@@ -1819,19 +1821,35 @@ components:
                 - balances:read
                 - platform:view_requirements
             description: Public read capability that a parent may delegate through Merx Dashboard Access.
+        DashboardAccessOperatorProfile:
+            type: string
+            enum: [full_child_app_operator]
+            description: Versioned Merx authority for safe public operations scoped to one pinned child application. It excludes staff, internal, organization-global, cross-application, team, key, relationship, operating-policy, and Dashboard Access administration operations.
         ChildrenPolicyDashboardAccessCapabilities:
             type: object
             additionalProperties: false
             required: [read_capabilities]
+            anyOf:
+                - properties:
+                      read_capabilities: { minItems: 1 }
+                - required: [operator_profiles]
+                  properties:
+                      operator_profiles: { minItems: 1 }
             properties:
+                operator_profiles:
+                    type: array
+                    maxItems: 1
+                    uniqueItems: true
+                    items:
+                        $ref: '#/components/schemas/DashboardAccessOperatorProfile'
+                    description: Dashboard Access operator profiles that a child's operating policy may select. Absence or an empty array permits no operator profile.
                 read_capabilities:
                     type: array
-                    minItems: 1
                     maxItems: 2
                     uniqueItems: true
                     items:
                         $ref: '#/components/schemas/DashboardAccessReadCapability'
-                    description: Dashboard Access read capabilities that a child's operating policy may allow. Omit dashboard_access to forbid this capability family for children.
+                    description: Dashboard Access read capabilities that a child's operating policy may allow. The array may be empty when operator_profiles grants the full child-app operator profile. Omit dashboard_access to forbid this capability family for children.
         ChildrenPolicyPaymentsCapabilities:
             type: object
             additionalProperties: false
@@ -2071,6 +2089,13 @@ components:
             additionalProperties: false
             required: [read_capabilities]
             properties:
+                operator_profiles:
+                    type: array
+                    maxItems: 1
+                    uniqueItems: true
+                    items:
+                        $ref: '#/components/schemas/DashboardAccessOperatorProfile'
+                    description: Exact Dashboard Access operator profile selected for this child. It must be a subset of the active children-policy allowance; absence or an empty array selects no operator authority.
                 read_capabilities:
                     type: array
                     maxItems: 2

@@ -550,6 +550,39 @@ export interface OperationExamples {
   };
   readonly "createDashboardSession": {
     readonly "request": {
+      readonly "full_child_app_operator": {
+        readonly "principal": {
+          readonly "external_id": "user_48291";
+          readonly "display_name": "Ama Mensah";
+          readonly "email_address": "ama@example.test";
+        };
+        readonly "access": {
+          readonly "profile": "full_child_app_operator";
+        };
+        readonly "experience": {
+          readonly "catalog_version": "v1";
+          readonly "surfaces": {
+            readonly "overview": true;
+            readonly "transactions": true;
+            readonly "orders": true;
+            readonly "payouts": true;
+            readonly "financial_accounts": true;
+            readonly "refunds": true;
+            readonly "customers": true;
+            readonly "buy_links": true;
+            readonly "products": true;
+            readonly "prices": true;
+            readonly "communications": true;
+            readonly "payment_methods": true;
+            readonly "requirements": true;
+          };
+          readonly "entry_point": "overview";
+        };
+        readonly "lifetime": {
+          readonly "expires_in": 14400;
+          readonly "inactivity_timeout": 900;
+        };
+      };
       readonly "finance_viewer": {
         readonly "principal": {
           readonly "external_id": "user_48291";
@@ -621,18 +654,20 @@ export interface OperationExamples {
             };
             readonly "status": "ready";
             readonly "access": {
-              readonly "profile": "finance_viewer";
+              readonly "profile": "full_child_app_operator";
               readonly "requested_capabilities": readonly [
                 "balances:read",
                 "orders:read",
                 "payouts:read",
                 "platform:view_requirements",
-                "reports:read",
                 "transactions:read",
               ];
               readonly "effective_capabilities": readonly [
                 "balances:read",
+                "orders:read",
+                "payouts:read",
                 "platform:view_requirements",
+                "transactions:read",
               ];
             };
             readonly "experience_catalog_version": "v1";
@@ -642,14 +677,82 @@ export interface OperationExamples {
                 readonly "overview": {
                   readonly "features": {
                     readonly "balances": true;
-                    readonly "recent_activity": false;
+                    readonly "recent_activity": true;
                     readonly "requirements": true;
                   };
                 };
-                readonly "transactions": false;
-                readonly "orders": false;
-                readonly "payouts": false;
+                readonly "transactions": {
+                  readonly "features": {
+                    readonly "details": true;
+                    readonly "history": true;
+                  };
+                };
+                readonly "orders": {
+                  readonly "features": {
+                    readonly "details": true;
+                    readonly "history": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "payouts": {
+                  readonly "features": {
+                    readonly "details": true;
+                    readonly "history": true;
+                    readonly "manual_payouts": true;
+                    readonly "reconciliation": true;
+                  };
+                };
                 readonly "reports": false;
+                readonly "financial_accounts": {
+                  readonly "features": {
+                    readonly "history": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "refunds": {
+                  readonly "features": {
+                    readonly "history": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "customers": {
+                  readonly "features": {
+                    readonly "directory": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "buy_links": {
+                  readonly "features": {
+                    readonly "catalog": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "products": {
+                  readonly "features": {
+                    readonly "catalog": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "prices": {
+                  readonly "features": {
+                    readonly "catalog": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "communications": {
+                  readonly "features": {
+                    readonly "broadcasts": true;
+                    readonly "messages": true;
+                    readonly "schedules": true;
+                    readonly "templates": true;
+                  };
+                };
+                readonly "payment_methods": {
+                  readonly "features": {
+                    readonly "directory": true;
+                    readonly "settings": true;
+                  };
+                };
                 readonly "requirements": {
                   readonly "features": {
                     readonly "status": true;
@@ -1956,6 +2059,14 @@ export interface OperationExamples {
                 readonly "orders": false;
                 readonly "payouts": false;
                 readonly "reports": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
                 readonly "requirements": {
                   readonly "features": {
                     readonly "status": true;
@@ -2536,6 +2647,14 @@ export interface OperationExamples {
                     readonly "orders": false;
                     readonly "payouts": false;
                     readonly "reports": false;
+                    readonly "financial_accounts": false;
+                    readonly "refunds": false;
+                    readonly "customers": false;
+                    readonly "buy_links": false;
+                    readonly "products": false;
+                    readonly "prices": false;
+                    readonly "communications": false;
+                    readonly "payment_methods": false;
                     readonly "requirements": {
                       readonly "features": {
                         readonly "status": true;
@@ -3163,6 +3282,14 @@ export interface OperationExamples {
                 readonly "orders": false;
                 readonly "payouts": false;
                 readonly "reports": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
                 readonly "requirements": {
                   readonly "features": {
                     readonly "status": true;

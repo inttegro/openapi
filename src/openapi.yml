@@ -5,8 +5,8 @@ info:
     description: Machine-readable reference for the public Inttegro API
     # Why: contract and client artifacts are reviewed as one immutable bundle;
     # changing soundness rules or executable examples requires a new bundle identity.
-    version: 0.1.0-beta118
-    x-inttegro-collection-version: 0.1.0-beta118
+    version: 0.1.0-beta119
+    x-inttegro-collection-version: 0.1.0-beta119
     contact:
         name: Inttegro Engineering
         url: "https://inttegro.com"
@@ -362,6 +362,8 @@ components:
             $ref: './resources/platform.yml#/components/schemas/PolicyBTAgingSpecReference'
         DashboardAccessReadCapability:
             $ref: './resources/platform.yml#/components/schemas/DashboardAccessReadCapability'
+        DashboardAccessOperatorProfile:
+            $ref: './resources/platform.yml#/components/schemas/DashboardAccessOperatorProfile'
         ChildrenPolicyDashboardAccessCapabilities:
             $ref: './resources/platform.yml#/components/schemas/ChildrenPolicyDashboardAccessCapabilities'
         ChildrenPolicyPaymentsCapabilities:
@@ -1614,14 +1616,18 @@ components:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessEffectiveCapability'
         DashboardAccessEffectiveCapabilities:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessEffectiveCapabilities'
-        DashboardAccessProfile:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessProfile'
+        DashboardFullOperatorReadCapability:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardFullOperatorReadCapability'
+        DashboardFullOperatorReadCapabilities:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardFullOperatorReadCapabilities'
         DashboardAccessPrincipalInput:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessPrincipalInput'
         DashboardAccessPrincipal:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessPrincipal'
-        DashboardProfileAccessSelection:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardProfileAccessSelection'
+        DashboardFinanceViewerProfileAccessSelection:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardFinanceViewerProfileAccessSelection'
+        DashboardFullOperatorProfileAccessSelection:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardFullOperatorProfileAccessSelection'
         DashboardCapabilityAccessSelection:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardCapabilityAccessSelection'
         DashboardSessionLifetime:
@@ -1642,6 +1648,8 @@ components:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardTransactionsFeatures'
         DashboardOrdersFeatures:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOrdersFeatures'
+        DashboardOperatorOrdersFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorOrdersFeatures'
         DashboardPayoutsFeatures:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsFeatures'
         DashboardPayoutsFeaturesWithoutReconciliation:
@@ -1650,8 +1658,24 @@ components:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsFeaturesWithDefaultReconciliation'
         DashboardPayoutsFeaturesWithConfiguredReconciliation:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsFeaturesWithConfiguredReconciliation'
-        DashboardReportsFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardReportsFeatures'
+        DashboardOperatorPayoutsFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorPayoutsFeatures'
+        DashboardOperatorPayoutsFeaturesWithoutReconciliation:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorPayoutsFeaturesWithoutReconciliation'
+        DashboardOperatorPayoutsFeaturesWithDefaultReconciliation:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorPayoutsFeaturesWithDefaultReconciliation'
+        DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation'
+        DashboardHistoryManagementFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardHistoryManagementFeatures'
+        DashboardDirectoryManagementFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardDirectoryManagementFeatures'
+        DashboardCatalogManagementFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardCatalogManagementFeatures'
+        DashboardCommunicationsFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardCommunicationsFeatures'
+        DashboardPaymentMethodsFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPaymentMethodsFeatures'
         DashboardRequirementsFeatures:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardRequirementsFeatures'
         DashboardOverviewSurface:
@@ -1660,10 +1684,22 @@ components:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardTransactionsSurface'
         DashboardOrdersSurface:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOrdersSurface'
+        DashboardOperatorOrdersSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorOrdersSurface'
         DashboardPayoutsSurface:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsSurface'
-        DashboardReportsSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardReportsSurface'
+        DashboardOperatorPayoutsSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorPayoutsSurface'
+        DashboardHistoryManagementSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardHistoryManagementSurface'
+        DashboardDirectoryManagementSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardDirectoryManagementSurface'
+        DashboardCatalogManagementSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardCatalogManagementSurface'
+        DashboardCommunicationsSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardCommunicationsSurface'
+        DashboardPaymentMethodsSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPaymentMethodsSurface'
         DashboardRequirementsSurface:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardRequirementsSurface'
         DashboardExperienceSurfaces:
@@ -1676,10 +1712,42 @@ components:
             $ref: './resources/dashboard-access.yml#/components/schemas/InlineDashboardExperience'
         ResolvedDashboardOverviewFeatures:
             $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOverviewFeatures'
+        ResolvedDashboardTransactionsFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardTransactionsFeatures'
+        ResolvedDashboardOperatorOrdersFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOperatorOrdersFeatures'
+        ResolvedDashboardOperatorPayoutsFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOperatorPayoutsFeatures'
+        ResolvedDashboardHistoryManagementFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardHistoryManagementFeatures'
+        ResolvedDashboardDirectoryManagementFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardDirectoryManagementFeatures'
+        ResolvedDashboardCatalogManagementFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardCatalogManagementFeatures'
+        ResolvedDashboardCommunicationsFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardCommunicationsFeatures'
+        ResolvedDashboardPaymentMethodsFeatures:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardPaymentMethodsFeatures'
         ResolvedDashboardRequirementsFeatures:
             $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardRequirementsFeatures'
         ResolvedDashboardOverviewSurface:
             $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOverviewSurface'
+        ResolvedDashboardTransactionsSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardTransactionsSurface'
+        ResolvedDashboardOperatorOrdersSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOperatorOrdersSurface'
+        ResolvedDashboardOperatorPayoutsSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOperatorPayoutsSurface'
+        ResolvedDashboardHistoryManagementSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardHistoryManagementSurface'
+        ResolvedDashboardDirectoryManagementSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardDirectoryManagementSurface'
+        ResolvedDashboardCatalogManagementSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardCatalogManagementSurface'
+        ResolvedDashboardCommunicationsSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardCommunicationsSurface'
+        ResolvedDashboardPaymentMethodsSurface:
+            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardPaymentMethodsSurface'
         ResolvedDashboardRequirementsSurface:
             $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardRequirementsSurface'
         ResolvedDashboardExperienceSurfaces:
@@ -1690,6 +1758,10 @@ components:
             $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionRequest'
         CreateDashboardSessionWithProfileRequest:
             $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionWithProfileRequest'
+        CreateDashboardSessionWithFinanceViewerRequest:
+            $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionWithFinanceViewerRequest'
+        CreateDashboardSessionWithFullOperatorRequest:
+            $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionWithFullOperatorRequest'
         CreateDashboardSessionWithCapabilitiesRequest:
             $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionWithCapabilitiesRequest'
         LookupDashboardSessionRequest:
@@ -1702,6 +1774,10 @@ components:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionStatus'
         DashboardSessionAccess:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionAccess'
+        DashboardReadSessionAccess:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardReadSessionAccess'
+        DashboardFullOperatorSessionAccess:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardFullOperatorSessionAccess'
         DashboardSession:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSession'
         DashboardSessionLaunch:

@@ -581,9 +581,15 @@ export namespace Output {
     readonly "dashboard_access"?: Output.ChildrenPolicyDashboardAccessCapabilities;
   }>;
   export type ChildrenPolicyDashboardAccessCapabilities = Closed<{
-    /** Dashboard Access read capabilities that a child's operating policy may allow. Omit dashboard_access to forbid this capability family for children. */
+    /** Dashboard Access operator profiles that a child's operating policy may select. Absence or an empty array permits no operator profile. */
+    readonly "operator_profiles"?: readonly (Output.DashboardAccessOperatorProfile)[];
+    /** Dashboard Access read capabilities that a child's operating policy may allow. The array may be empty when operator_profiles grants the full child-app operator profile. Omit dashboard_access to forbid this capability family for children. */
     readonly "read_capabilities": readonly (Output.DashboardAccessReadCapability)[];
-  }>;
+  }> & ({
+    readonly "read_capabilities"?: unknown;
+  } | {
+    readonly "operator_profiles": unknown;
+  });
   export type ChildrenPolicyPaymentMethodCapabilities = Closed<{
     readonly "enabled": readonly (boolean)[];
     readonly "confirms_use": readonly (boolean)[];
@@ -906,12 +912,19 @@ export namespace Output {
     readonly "experience": Output.InlineDashboardExperience;
     readonly "lifetime"?: Output.DashboardSessionLifetime;
   }>;
-  export type CreateDashboardSessionWithProfileRequest = Closed<{
+  export type CreateDashboardSessionWithFinanceViewerRequest = Closed<{
     readonly "principal": Output.DashboardAccessPrincipalInput;
-    readonly "access": Output.DashboardProfileAccessSelection;
+    readonly "access": Output.DashboardFinanceViewerProfileAccessSelection;
+    readonly "experience": Output.InlineDashboardExperience;
+    readonly "lifetime"?: Output.DashboardSessionLifetime;
+  }>;
+  export type CreateDashboardSessionWithFullOperatorRequest = Closed<{
+    readonly "principal": Output.DashboardAccessPrincipalInput;
+    readonly "access": Output.DashboardFullOperatorProfileAccessSelection;
     readonly "experience": Output.DashboardExperience;
     readonly "lifetime"?: Output.DashboardSessionLifetime;
   }>;
+  export type CreateDashboardSessionWithProfileRequest = (Output.CreateDashboardSessionWithFinanceViewerRequest | Output.CreateDashboardSessionWithFullOperatorRequest);
   export type CreateEmailMessageTemplateRequest = Closed<{
     readonly "about"?: string;
     readonly "attachments"?: Output.MessageTemplateAttachmentIDs;
@@ -1378,7 +1391,7 @@ export namespace Output {
       readonly "url": "https://studio.inttegro.com/errors";
     });
   }));
-  export type DashboardAccessCapability = ("balances:read" | "orders:read" | "payouts:read" | "platform:view_requirements" | "reports:read" | "transactions:read");
+  export type DashboardAccessCapability = ("balances:read" | "orders:read" | "payouts:read" | "platform:view_requirements" | "transactions:read");
   export type DashboardAccessCreateRequestErrorEnvelope = Output.ErrorEnvelope & (({
     readonly "error"?: ({
       readonly "cause": "invalid_request_body";
@@ -1431,7 +1444,7 @@ export namespace Output {
     });
   }));
   export type DashboardAccessEffectiveCapabilities = readonly (Output.DashboardAccessEffectiveCapability)[];
-  export type DashboardAccessEffectiveCapability = ("balances:read" | "platform:view_requirements");
+  export type DashboardAccessEffectiveCapability = ("balances:read" | "orders:read" | "payouts:read" | "platform:view_requirements" | "transactions:read");
   export type DashboardAccessIdempotencyConflictErrorEnvelope = Output.ErrorEnvelope & {
     readonly "error"?: {
       readonly "cause": "idempotency_conflict";
@@ -1537,6 +1550,7 @@ export namespace Output {
       readonly "url": "https://studio.inttegro.com/errors";
     })));
   }));
+  export type DashboardAccessOperatorProfile = "full_child_app_operator";
   export type DashboardAccessPrincipal = Closed<{
     readonly "id": Output.DashboardAccessPrincipalID;
     readonly "external_id": string;
@@ -1550,7 +1564,6 @@ export namespace Output {
     readonly "display_name"?: string;
     readonly "email_address"?: EmailAddress;
   }>;
-  export type DashboardAccessProfile = "finance_viewer";
   export type DashboardAccessReadCapability = ("balances:read" | "platform:view_requirements");
   export type DashboardAccessReadUnavailableErrorEnvelope = Output.ErrorEnvelope & (({
     readonly "error"?: ({
@@ -1645,19 +1658,132 @@ export namespace Output {
   export type DashboardCapabilityAccessSelection = Closed<{
     readonly "capabilities": readonly (Output.DashboardAccessCapability)[];
   }>;
+  export type DashboardCatalogManagementFeatures = ((Closed<{
+    readonly "catalog"?: boolean;
+    readonly "management"?: boolean;
+  }>) & ((({ readonly "management": true }) & ({ readonly "catalog": true })) | ({ readonly "management"?: Exclude<boolean, true> }))) & ({
+    readonly "catalog": true;
+  } | {
+    readonly "management": true;
+  });
+  export type DashboardCatalogManagementSurface = Closed<{
+    readonly "features": Output.DashboardCatalogManagementFeatures;
+  }>;
+  export type DashboardCommunicationsFeatures = ((Closed<{
+    readonly "broadcasts"?: boolean;
+    readonly "messages"?: boolean;
+    readonly "schedules"?: boolean;
+    readonly "templates"?: boolean;
+  }>) & ((({ readonly "broadcasts": true }) & ({ readonly "messages": true })) | ({ readonly "broadcasts"?: Exclude<boolean, true> })) & ((({ readonly "schedules": true }) & ({ readonly "messages": true })) | ({ readonly "schedules"?: Exclude<boolean, true> }))) & ({
+    readonly "broadcasts": true;
+  } | {
+    readonly "messages": true;
+  } | {
+    readonly "schedules": true;
+  } | {
+    readonly "templates": true;
+  });
+  export type DashboardCommunicationsSurface = Closed<{
+    readonly "features": Output.DashboardCommunicationsFeatures;
+  }>;
+  export type DashboardDirectoryManagementFeatures = ((Closed<{
+    readonly "directory"?: boolean;
+    readonly "management"?: boolean;
+  }>) & ((({ readonly "management": true }) & ({ readonly "directory": true })) | ({ readonly "management"?: Exclude<boolean, true> }))) & ({
+    readonly "directory": true;
+  } | {
+    readonly "management": true;
+  });
+  export type DashboardDirectoryManagementSurface = Closed<{
+    readonly "features": Output.DashboardDirectoryManagementFeatures;
+  }>;
   export type DashboardExperience = (Closed<{
     readonly "catalog_version": "v1";
     readonly "surfaces": Output.DashboardExperienceSurfaces;
-    readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "reports" | "requirements");
+    readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "financial_accounts" | "refunds" | "customers" | "buy_links" | "products" | "prices" | "communications" | "payment_methods" | "requirements");
   }>);
   export type DashboardExperienceSurfaces = (Closed<{
     readonly "overview"?: (boolean | Output.DashboardOverviewSurface);
     readonly "transactions"?: (boolean | Output.DashboardTransactionsSurface);
-    readonly "orders"?: (boolean | Output.DashboardOrdersSurface);
-    readonly "payouts"?: (boolean | Output.DashboardPayoutsSurface);
-    readonly "reports"?: (boolean | Output.DashboardReportsSurface);
+    readonly "orders"?: (boolean | Output.DashboardOperatorOrdersSurface);
+    readonly "payouts"?: (boolean | Output.DashboardOperatorPayoutsSurface);
+    readonly "reports"?: false;
+    readonly "financial_accounts"?: (boolean | Output.DashboardHistoryManagementSurface);
+    readonly "refunds"?: (boolean | Output.DashboardHistoryManagementSurface);
+    readonly "customers"?: (boolean | Output.DashboardDirectoryManagementSurface);
+    readonly "buy_links"?: (boolean | Output.DashboardCatalogManagementSurface);
+    readonly "products"?: (boolean | Output.DashboardCatalogManagementSurface);
+    readonly "prices"?: (boolean | Output.DashboardCatalogManagementSurface);
+    readonly "communications"?: (boolean | Output.DashboardCommunicationsSurface);
+    readonly "payment_methods"?: (boolean | Output.DashboardPaymentMethodsSurface);
     readonly "requirements": (true | Output.DashboardRequirementsSurface);
   }>);
+  export type DashboardFinanceViewerProfileAccessSelection = Closed<{
+    readonly "profile": "finance_viewer";
+  }>;
+  export type DashboardFullOperatorProfileAccessSelection = Closed<{
+    readonly "profile": "full_child_app_operator";
+  }>;
+  export type DashboardFullOperatorReadCapabilities = readonly (Output.DashboardFullOperatorReadCapability)[];
+  export type DashboardFullOperatorReadCapability = ("balances:read" | "orders:read" | "payouts:read" | "platform:view_requirements" | "transactions:read");
+  export type DashboardFullOperatorSessionAccess = Closed<{
+    readonly "profile": "full_child_app_operator";
+    readonly "requested_capabilities": Output.DashboardFullOperatorReadCapabilities;
+    readonly "effective_capabilities": Output.DashboardFullOperatorReadCapabilities;
+  }>;
+  export type DashboardHistoryManagementFeatures = ((Closed<{
+    readonly "history"?: boolean;
+    readonly "management"?: boolean;
+  }>) & ((({ readonly "management": true }) & ({ readonly "history": true })) | ({ readonly "management"?: Exclude<boolean, true> }))) & ({
+    readonly "history": true;
+  } | {
+    readonly "management": true;
+  });
+  export type DashboardHistoryManagementSurface = Closed<{
+    readonly "features": Output.DashboardHistoryManagementFeatures;
+  }>;
+  export type DashboardOperatorOrdersFeatures = ((Closed<{
+    readonly "details"?: boolean;
+    readonly "history"?: boolean;
+    readonly "management"?: boolean;
+  }>) & ((({ readonly "details": true }) & ({ readonly "history": true })) | ({ readonly "details"?: Exclude<boolean, true> })) & ((({ readonly "management": true }) & ({ readonly "history": true })) | ({ readonly "management"?: Exclude<boolean, true> }))) & ({
+    readonly "history": true;
+  } | {
+    readonly "details": true;
+  } | {
+    readonly "management": true;
+  });
+  export type DashboardOperatorOrdersSurface = Closed<{
+    readonly "features": Output.DashboardOperatorOrdersFeatures;
+  }>;
+  export type DashboardOperatorPayoutsFeatures = (Output.DashboardOperatorPayoutsFeaturesWithoutReconciliation | Output.DashboardOperatorPayoutsFeaturesWithDefaultReconciliation | Output.DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation);
+  export type DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation = Closed<{
+    readonly "details"?: boolean;
+    readonly "history": true;
+    readonly "manual_payouts"?: boolean;
+    readonly "reconciliation": Output.DashboardPayoutReconciliationConfiguration;
+  }>;
+  export type DashboardOperatorPayoutsFeaturesWithDefaultReconciliation = Closed<{
+    readonly "details"?: boolean;
+    readonly "history": true;
+    readonly "manual_payouts"?: boolean;
+    readonly "reconciliation": true;
+  }>;
+  export type DashboardOperatorPayoutsFeaturesWithoutReconciliation = ((Closed<{
+    readonly "details"?: boolean;
+    readonly "history"?: boolean;
+    readonly "manual_payouts"?: boolean;
+    readonly "reconciliation"?: false;
+  }>) & ((({ readonly "details": true }) & ({ readonly "history": true })) | ({ readonly "details"?: Exclude<boolean, true> }))) & ({
+    readonly "history": true;
+  } | {
+    readonly "details": true;
+  } | {
+    readonly "manual_payouts": true;
+  });
+  export type DashboardOperatorPayoutsSurface = Closed<{
+    readonly "features": Output.DashboardOperatorPayoutsFeatures;
+  }>;
   export type DashboardOrdersFeatures = ((Closed<{
     readonly "history"?: boolean;
     readonly "details"?: boolean;
@@ -1682,6 +1808,17 @@ export namespace Output {
   });
   export type DashboardOverviewSurface = Closed<{
     readonly "features": Output.DashboardOverviewFeatures;
+  }>;
+  export type DashboardPaymentMethodsFeatures = ((Closed<{
+    readonly "directory"?: boolean;
+    readonly "settings"?: boolean;
+  }>) & ((({ readonly "settings": true }) & ({ readonly "directory": true })) | ({ readonly "settings"?: Exclude<boolean, true> }))) & ({
+    readonly "directory": true;
+  } | {
+    readonly "settings": true;
+  });
+  export type DashboardPaymentMethodsSurface = Closed<{
+    readonly "features": Output.DashboardPaymentMethodsFeatures;
   }>;
   export type DashboardPayoutReconciliationConfiguration = Closed<{
     readonly "export_formats": readonly ("csv")[];
@@ -1712,15 +1849,10 @@ export namespace Output {
   export type DashboardPayoutsSurface = Closed<{
     readonly "features": Output.DashboardPayoutsFeatures;
   }>;
-  export type DashboardProfileAccessSelection = Closed<{
-    readonly "profile": Output.DashboardAccessProfile;
-  }>;
-  export type DashboardReportsFeatures = Closed<{
-    readonly "summary": true;
-    readonly "exports"?: false;
-  }>;
-  export type DashboardReportsSurface = Closed<{
-    readonly "features": Output.DashboardReportsFeatures;
+  export type DashboardReadSessionAccess = Closed<{
+    readonly "profile"?: "finance_viewer";
+    readonly "requested_capabilities": readonly (Output.DashboardAccessCapability)[];
+    readonly "effective_capabilities": Output.DashboardAccessEffectiveCapabilities;
   }>;
   export type DashboardRequirementsFeatures = Closed<{
     readonly "status": true;
@@ -1754,11 +1886,7 @@ export namespace Output {
     /** Absolute session lifetime in seconds. The 900-second lower bound preserves the default inactivity timeout. */
     readonly "expires_in": number;
   }>;
-  export type DashboardSessionAccess = Closed<{
-    readonly "profile"?: Output.DashboardAccessProfile;
-    readonly "requested_capabilities": readonly (Output.DashboardAccessCapability)[];
-    readonly "effective_capabilities": Output.DashboardAccessEffectiveCapabilities;
-  }>;
+  export type DashboardSessionAccess = (Output.DashboardReadSessionAccess | Output.DashboardFullOperatorSessionAccess);
   export type DashboardSessionDefaultLifetime = Record<string, never>;
   export type DashboardSessionExplicitLifetime = Closed<{
     /** Absolute session lifetime in seconds. Activity never extends this limit. */
@@ -2831,14 +2959,14 @@ export namespace Output {
   export type InlineDashboardExperience = (Closed<{
     readonly "catalog_version": "v1";
     readonly "surfaces": Output.InlineDashboardExperienceSurfaces;
-    readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "reports" | "requirements");
+    readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "requirements");
   }>);
   export type InlineDashboardExperienceSurfaces = (Closed<{
     readonly "overview"?: (boolean | Output.DashboardOverviewSurface);
     readonly "transactions"?: (boolean | Output.DashboardTransactionsSurface);
     readonly "orders"?: (boolean | Output.DashboardOrdersSurface);
     readonly "payouts"?: (boolean | Output.DashboardPayoutsSurface);
-    readonly "reports"?: (boolean | Output.DashboardReportsSurface);
+    readonly "reports"?: false;
     readonly "requirements": (true | Output.DashboardRequirementsSurface);
   }>);
   export type InlineOperatingPolicySelection = Closed<{
@@ -3148,6 +3276,8 @@ export namespace Output {
     readonly "dashboard_access"?: Output.OperatingPolicyDashboardAccessCapabilities;
   }>;
   export type OperatingPolicyDashboardAccessCapabilities = Closed<{
+    /** Exact Dashboard Access operator profile selected for this child. It must be a subset of the active children-policy allowance; absence or an empty array selects no operator authority. */
+    readonly "operator_profiles"?: readonly (Output.DashboardAccessOperatorProfile)[];
     /** Exact Dashboard Access read capabilities this operating policy allows. An empty array explicitly denies all delegation. */
     readonly "read_capabilities": readonly (Output.DashboardAccessReadCapability)[];
   }>;
@@ -5169,36 +5299,147 @@ export namespace Output {
     /** Public property selections keyed by the endpoint's response resource names. */
     readonly "projection": Readonly<Record<string, Output.RequestPropertySelection>>;
   }>;
+  export type ResolvedDashboardCatalogManagementFeatures = ((Closed<{
+    readonly "catalog": boolean;
+    readonly "management": boolean;
+  }>) & ((({ readonly "management": true }) & ({ readonly "catalog": true })) | ({ readonly "management"?: Exclude<boolean, true> }))) & ({
+    readonly "catalog"?: true;
+  } | {
+    readonly "management"?: true;
+  });
+  export type ResolvedDashboardCatalogManagementSurface = Closed<{
+    readonly "features": Output.ResolvedDashboardCatalogManagementFeatures;
+  }>;
+  export type ResolvedDashboardCommunicationsFeatures = ((Closed<{
+    readonly "broadcasts": boolean;
+    readonly "messages": boolean;
+    readonly "schedules": boolean;
+    readonly "templates": boolean;
+  }>) & ((({ readonly "broadcasts": true }) & ({ readonly "messages": true })) | ({ readonly "broadcasts"?: Exclude<boolean, true> })) & ((({ readonly "schedules": true }) & ({ readonly "messages": true })) | ({ readonly "schedules"?: Exclude<boolean, true> }))) & ({
+    readonly "broadcasts"?: true;
+  } | {
+    readonly "messages"?: true;
+  } | {
+    readonly "schedules"?: true;
+  } | {
+    readonly "templates"?: true;
+  });
+  export type ResolvedDashboardCommunicationsSurface = Closed<{
+    readonly "features": Output.ResolvedDashboardCommunicationsFeatures;
+  }>;
+  export type ResolvedDashboardDirectoryManagementFeatures = ((Closed<{
+    readonly "directory": boolean;
+    readonly "management": boolean;
+  }>) & ((({ readonly "management": true }) & ({ readonly "directory": true })) | ({ readonly "management"?: Exclude<boolean, true> }))) & ({
+    readonly "directory"?: true;
+  } | {
+    readonly "management"?: true;
+  });
+  export type ResolvedDashboardDirectoryManagementSurface = Closed<{
+    readonly "features": Output.ResolvedDashboardDirectoryManagementFeatures;
+  }>;
   export type ResolvedDashboardExperience = (Closed<{
     readonly "catalog_version": "v1";
     readonly "surfaces": Output.ResolvedDashboardExperienceSurfaces;
-    readonly "entry_point": ("overview" | "requirements");
+    readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "financial_accounts" | "refunds" | "customers" | "buy_links" | "products" | "prices" | "communications" | "payment_methods" | "requirements");
   }>);
   export type ResolvedDashboardExperienceSurfaces = (Closed<{
     readonly "overview": (false | Output.ResolvedDashboardOverviewSurface);
-    readonly "transactions": false;
-    readonly "orders": false;
-    readonly "payouts": false;
+    readonly "transactions": (false | Output.ResolvedDashboardTransactionsSurface);
+    readonly "orders": (false | Output.ResolvedDashboardOperatorOrdersSurface);
+    readonly "payouts": (false | Output.ResolvedDashboardOperatorPayoutsSurface);
     readonly "reports": false;
+    readonly "financial_accounts": (false | Output.ResolvedDashboardHistoryManagementSurface);
+    readonly "refunds": (false | Output.ResolvedDashboardHistoryManagementSurface);
+    readonly "customers": (false | Output.ResolvedDashboardDirectoryManagementSurface);
+    readonly "buy_links": (false | Output.ResolvedDashboardCatalogManagementSurface);
+    readonly "products": (false | Output.ResolvedDashboardCatalogManagementSurface);
+    readonly "prices": (false | Output.ResolvedDashboardCatalogManagementSurface);
+    readonly "communications": (false | Output.ResolvedDashboardCommunicationsSurface);
+    readonly "payment_methods": (false | Output.ResolvedDashboardPaymentMethodsSurface);
     readonly "requirements": Output.ResolvedDashboardRequirementsSurface;
   }>);
+  export type ResolvedDashboardHistoryManagementFeatures = ((Closed<{
+    readonly "history": boolean;
+    readonly "management": boolean;
+  }>) & ((({ readonly "management": true }) & ({ readonly "history": true })) | ({ readonly "management"?: Exclude<boolean, true> }))) & ({
+    readonly "history"?: true;
+  } | {
+    readonly "management"?: true;
+  });
+  export type ResolvedDashboardHistoryManagementSurface = Closed<{
+    readonly "features": Output.ResolvedDashboardHistoryManagementFeatures;
+  }>;
+  export type ResolvedDashboardOperatorOrdersFeatures = ((Closed<{
+    readonly "details": boolean;
+    readonly "history": boolean;
+    readonly "management": boolean;
+  }>) & ((({ readonly "details": true }) & ({ readonly "history": true })) | ({ readonly "details"?: Exclude<boolean, true> })) & ((({ readonly "management": true }) & ({ readonly "history": true })) | ({ readonly "management"?: Exclude<boolean, true> }))) & ({
+    readonly "details"?: true;
+  } | {
+    readonly "history"?: true;
+  } | {
+    readonly "management"?: true;
+  });
+  export type ResolvedDashboardOperatorOrdersSurface = Closed<{
+    readonly "features": Output.ResolvedDashboardOperatorOrdersFeatures;
+  }>;
+  export type ResolvedDashboardOperatorPayoutsFeatures = ((Closed<{
+    readonly "details": boolean;
+    readonly "history": boolean;
+    readonly "manual_payouts": boolean;
+    readonly "reconciliation": (boolean | Output.DashboardPayoutReconciliationConfiguration);
+  }>) & ((({ readonly "details": true }) & ({ readonly "history": true })) | ({ readonly "details"?: Exclude<boolean, true> }))) & ({
+    readonly "details"?: true;
+  } | {
+    readonly "history"?: true;
+  } | {
+    readonly "manual_payouts"?: true;
+  });
+  export type ResolvedDashboardOperatorPayoutsSurface = Closed<{
+    readonly "features": Output.ResolvedDashboardOperatorPayoutsFeatures;
+  }>;
   export type ResolvedDashboardOverviewFeatures = Closed<{
     readonly "balances": boolean;
-    readonly "recent_activity": false;
+    readonly "recent_activity": boolean;
     readonly "requirements": boolean;
   }> & ({
     readonly "balances"?: true;
+  } | {
+    readonly "recent_activity"?: true;
   } | {
     readonly "requirements"?: true;
   });
   export type ResolvedDashboardOverviewSurface = Closed<{
     readonly "features": Output.ResolvedDashboardOverviewFeatures;
   }>;
+  export type ResolvedDashboardPaymentMethodsFeatures = ((Closed<{
+    readonly "directory": boolean;
+    readonly "settings": boolean;
+  }>) & ((({ readonly "settings": true }) & ({ readonly "directory": true })) | ({ readonly "settings"?: Exclude<boolean, true> }))) & ({
+    readonly "directory"?: true;
+  } | {
+    readonly "settings"?: true;
+  });
+  export type ResolvedDashboardPaymentMethodsSurface = Closed<{
+    readonly "features": Output.ResolvedDashboardPaymentMethodsFeatures;
+  }>;
   export type ResolvedDashboardRequirementsFeatures = Closed<{
     readonly "status": true;
   }>;
   export type ResolvedDashboardRequirementsSurface = Closed<{
     readonly "features": Output.ResolvedDashboardRequirementsFeatures;
+  }>;
+  export type ResolvedDashboardTransactionsFeatures = ((Closed<{
+    readonly "details": boolean;
+    readonly "history": boolean;
+  }>) & ((({ readonly "details": true }) & ({ readonly "history": true })) | ({ readonly "details"?: Exclude<boolean, true> }))) & ({
+    readonly "details"?: true;
+  } | {
+    readonly "history"?: true;
+  });
+  export type ResolvedDashboardTransactionsSurface = Closed<{
+    readonly "features": Output.ResolvedDashboardTransactionsFeatures;
   }>;
   export type ResourceSearchAmount = Closed<{
     /** ISO 4217 currency code. */

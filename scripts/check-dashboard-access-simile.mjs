@@ -53,6 +53,40 @@ assert.equal(profile.dashboard_session.subject_app_id, "app_2LBJqPrTzbXW9E7lFZgM
 assert.equal(profile.dashboard_session.access.profile, "finance_viewer");
 assert.equal(profile.dashboard_session.inactivity_timeout, 900);
 
+const operatorRequest = {
+  principal: { external_id: "operator-user-19", display_name: "Kwame Mensah" },
+  access: { profile: "full_child_app_operator" },
+  experience: {
+    catalog_version: "v1",
+    surfaces: {
+      overview: true,
+      transactions: true,
+      orders: true,
+      payouts: true,
+      financial_accounts: true,
+      refunds: true,
+      customers: true,
+      buy_links: true,
+      products: true,
+      prices: true,
+      communications: true,
+      payment_methods: true,
+      requirements: true,
+    },
+    entry_point: "overview",
+  },
+};
+const operator = assertDashboardAccessSynthesis(
+  "createDashboardSession",
+  run("createDashboardSession", operatorRequest, {
+    "Inttegro-App-ID": "app_2LBJqPrTzbXW9E7lFZgMhFtfoytCxewNwXqoUAXe",
+    "Idempotency-Key": "dashboard-operator-contract-1",
+  }),
+);
+assert.equal(operator.dashboard_session.principal.external_id, operatorRequest.principal.external_id);
+assert.equal(operator.dashboard_session.access.profile, "full_child_app_operator");
+assert.equal(operator.dashboard_session.resolved_experience.surfaces.reports, false);
+
 const inlineRequest = {
   principal: { external_id: "support-user-11" },
   access: { capabilities: ["balances:read", "platform:view_requirements"] },
@@ -103,7 +137,7 @@ for (const session of page.page.dashboard_sessions) {
   );
 }
 
-console.log("Dashboard Access Simile synthesis verified: 5 operations, 4 supplied-request relations, 1 fixed-subject page outcome");
+console.log("Dashboard Access Simile synthesis verified: 5 operations, 5 supplied-request relations, 1 fixed-subject page outcome");
 
 function run(operationId, body, headers, outcome) {
   const args = [

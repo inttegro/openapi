@@ -18,6 +18,35 @@ paths:
                         schema:
                             $ref: '#/components/schemas/CreateDashboardSessionRequest'
                         examples:
+                            full_child_app_operator:
+                                summary: Full child-app Merx operator profile
+                                value:
+                                    principal:
+                                        external_id: user_48291
+                                        display_name: Ama Mensah
+                                        email_address: ama@example.test
+                                    access:
+                                        profile: full_child_app_operator
+                                    experience:
+                                        catalog_version: v1
+                                        surfaces:
+                                            overview: true
+                                            transactions: true
+                                            orders: true
+                                            payouts: true
+                                            financial_accounts: true
+                                            refunds: true
+                                            customers: true
+                                            buy_links: true
+                                            products: true
+                                            prices: true
+                                            communications: true
+                                            payment_methods: true
+                                            requirements: true
+                                        entry_point: overview
+                                    lifetime:
+                                        expires_in: 14400
+                                        inactivity_timeout: 900
                             finance_viewer:
                                 summary: Provider-authored finance viewer profile
                                 value:
@@ -192,6 +221,14 @@ paths:
                                                           orders: false
                                                           payouts: false
                                                           reports: false
+                                                          financial_accounts: false
+                                                          refunds: false
+                                                          customers: false
+                                                          buy_links: false
+                                                          products: false
+                                                          prices: false
+                                                          communications: false
+                                                          payment_methods: false
                                                           requirements: { features: { status: true } }
                                                       entry_point: overview
                                                   created_at: '2026-12-12T10:00:00Z'
@@ -336,23 +373,29 @@ components:
                 - orders:read
                 - payouts:read
                 - platform:view_requirements
-                - reports:read
                 - transactions:read
         DashboardAccessEffectiveCapability:
             type: string
-            description: Capability with a deployed, workload-authenticated Merx data path in catalog v1.
-            enum: [balances:read, platform:view_requirements]
+            description: Explicit read capability effective for this session. The full operator profile additionally grants the cataloged safe child-app operations identified by its profile value.
+            enum: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
         DashboardAccessEffectiveCapabilities:
-            description: Effective catalog-v1 grant. Requirements access is mandatory; balance access is optional.
+            description: Effective catalog-v1 read grant. Requirements access is mandatory. The full operator authority is represented by the profile, not by an internal operation list in this array.
             type: array
             minItems: 1
-            maxItems: 2
+            maxItems: 5
             uniqueItems: true
             items:
                 $ref: '#/components/schemas/DashboardAccessEffectiveCapability'
-        DashboardAccessProfile:
+        DashboardFullOperatorReadCapability:
             type: string
-            enum: [finance_viewer]
+            enum: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
+        DashboardFullOperatorReadCapabilities:
+            type: array
+            minItems: 5
+            maxItems: 5
+            uniqueItems: true
+            items:
+                $ref: '#/components/schemas/DashboardFullOperatorReadCapability'
         DashboardAccessPrincipalInput:
             type: object
             additionalProperties: false
@@ -390,13 +433,18 @@ components:
                     type: string
                     format: email
                     maxLength: 320
-        DashboardProfileAccessSelection:
+        DashboardFinanceViewerProfileAccessSelection:
             type: object
             additionalProperties: false
             required: [profile]
             properties:
-                profile:
-                    $ref: '#/components/schemas/DashboardAccessProfile'
+                profile: { type: string, enum: [finance_viewer] }
+        DashboardFullOperatorProfileAccessSelection:
+            type: object
+            additionalProperties: false
+            required: [profile]
+            properties:
+                profile: { type: string, enum: [full_child_app_operator] }
         DashboardCapabilityAccessSelection:
             type: object
             additionalProperties: false
@@ -405,7 +453,7 @@ components:
                 capabilities:
                     type: array
                     minItems: 1
-                    maxItems: 6
+                    maxItems: 5
                     uniqueItems: true
                     items:
                         $ref: '#/components/schemas/DashboardAccessCapability'
@@ -523,6 +571,24 @@ components:
             properties:
                 history: { type: boolean }
                 details: { type: boolean }
+        DashboardOperatorOrdersFeatures:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            anyOf:
+                - required: [history]
+                  properties: { history: { enum: [true] } }
+                - required: [details]
+                  properties: { details: { enum: [true] } }
+                - required: [management]
+                  properties: { management: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /details, equals: true }, then: { all: [{ path: /history, equals: true }] } }
+                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /history, equals: true }] } }
+            properties:
+                details: { type: boolean }
+                history: { type: boolean }
+                management: { type: boolean }
         DashboardPayoutsFeatures:
             oneOf:
                 - $ref: '#/components/schemas/DashboardPayoutsFeaturesWithoutReconciliation'
@@ -565,16 +631,125 @@ components:
                 manual_payouts: { type: boolean, enum: [false] }
                 reconciliation:
                     $ref: '#/components/schemas/DashboardPayoutReconciliationConfiguration'
-        DashboardReportsFeatures:
+        DashboardOperatorPayoutsFeatures:
+            oneOf:
+                - $ref: '#/components/schemas/DashboardOperatorPayoutsFeaturesWithoutReconciliation'
+                - $ref: '#/components/schemas/DashboardOperatorPayoutsFeaturesWithDefaultReconciliation'
+                - $ref: '#/components/schemas/DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation'
+        DashboardOperatorPayoutsFeaturesWithoutReconciliation:
             type: object
             additionalProperties: false
             minProperties: 1
-            required: [summary]
+            anyOf:
+                - required: [history]
+                  properties: { history: { enum: [true] } }
+                - required: [details]
+                  properties: { details: { enum: [true] } }
+                - required: [manual_payouts]
+                  properties: { manual_payouts: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /details, equals: true }, then: { all: [{ path: /history, equals: true }] } }
             properties:
-                summary: { type: boolean, enum: [true] }
-                # Why: export authorization is not published in the v1 capability
-                # catalog; callers can state the disabled result but cannot enable it.
-                exports: { type: boolean, enum: [false] }
+                details: { type: boolean }
+                history: { type: boolean }
+                manual_payouts: { type: boolean }
+                reconciliation: { type: boolean, enum: [false] }
+        DashboardOperatorPayoutsFeaturesWithDefaultReconciliation:
+            type: object
+            additionalProperties: false
+            required: [history, reconciliation]
+            properties:
+                details: { type: boolean }
+                history: { type: boolean, enum: [true] }
+                manual_payouts: { type: boolean }
+                reconciliation: { type: boolean, enum: [true] }
+        DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation:
+            type: object
+            additionalProperties: false
+            required: [history, reconciliation]
+            properties:
+                details: { type: boolean }
+                history: { type: boolean, enum: [true] }
+                manual_payouts: { type: boolean }
+                reconciliation:
+                    $ref: '#/components/schemas/DashboardPayoutReconciliationConfiguration'
+        DashboardHistoryManagementFeatures:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            anyOf:
+                - required: [history]
+                  properties: { history: { enum: [true] } }
+                - required: [management]
+                  properties: { management: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /history, equals: true }] } }
+            properties:
+                history: { type: boolean }
+                management: { type: boolean }
+        DashboardDirectoryManagementFeatures:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            anyOf:
+                - required: [directory]
+                  properties: { directory: { enum: [true] } }
+                - required: [management]
+                  properties: { management: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /directory, equals: true }] } }
+            properties:
+                directory: { type: boolean }
+                management: { type: boolean }
+        DashboardCatalogManagementFeatures:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            anyOf:
+                - required: [catalog]
+                  properties: { catalog: { enum: [true] } }
+                - required: [management]
+                  properties: { management: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /catalog, equals: true }] } }
+            properties:
+                catalog: { type: boolean }
+                management: { type: boolean }
+        DashboardCommunicationsFeatures:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            anyOf:
+                - required: [broadcasts]
+                  properties: { broadcasts: { enum: [true] } }
+                - required: [messages]
+                  properties: { messages: { enum: [true] } }
+                - required: [schedules]
+                  properties: { schedules: { enum: [true] } }
+                - required: [templates]
+                  properties: { templates: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /broadcasts, equals: true }, then: { all: [{ path: /messages, equals: true }] } }
+                - implies: { when: { path: /schedules, equals: true }, then: { all: [{ path: /messages, equals: true }] } }
+            properties:
+                broadcasts: { type: boolean }
+                messages: { type: boolean }
+                schedules: { type: boolean }
+                templates: { type: boolean }
+        DashboardPaymentMethodsFeatures:
+            type: object
+            additionalProperties: false
+            minProperties: 1
+            anyOf:
+                - required: [directory]
+                  properties: { directory: { enum: [true] } }
+                - required: [settings]
+                  properties: { settings: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /settings, equals: true }, then: { all: [{ path: /directory, equals: true }] } }
+            properties:
+                directory: { type: boolean }
+                settings: { type: boolean }
         DashboardRequirementsFeatures:
             type: object
             additionalProperties: false
@@ -602,6 +777,13 @@ components:
             properties:
                 features:
                     $ref: '#/components/schemas/DashboardOrdersFeatures'
+        DashboardOperatorOrdersSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features:
+                    $ref: '#/components/schemas/DashboardOperatorOrdersFeatures'
         DashboardPayoutsSurface:
             type: object
             additionalProperties: false
@@ -609,13 +791,48 @@ components:
             properties:
                 features:
                     $ref: '#/components/schemas/DashboardPayoutsFeatures'
-        DashboardReportsSurface:
+        DashboardOperatorPayoutsSurface:
             type: object
             additionalProperties: false
             required: [features]
             properties:
                 features:
-                    $ref: '#/components/schemas/DashboardReportsFeatures'
+                    $ref: '#/components/schemas/DashboardOperatorPayoutsFeatures'
+        DashboardHistoryManagementSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features:
+                    $ref: '#/components/schemas/DashboardHistoryManagementFeatures'
+        DashboardDirectoryManagementSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features:
+                    $ref: '#/components/schemas/DashboardDirectoryManagementFeatures'
+        DashboardCatalogManagementSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features:
+                    $ref: '#/components/schemas/DashboardCatalogManagementFeatures'
+        DashboardCommunicationsSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features:
+                    $ref: '#/components/schemas/DashboardCommunicationsFeatures'
+        DashboardPaymentMethodsSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features:
+                    $ref: '#/components/schemas/DashboardPaymentMethodsFeatures'
         DashboardRequirementsSurface:
             type: object
             additionalProperties: false
@@ -640,15 +857,46 @@ components:
                 orders:
                     oneOf:
                         - type: boolean
-                        - $ref: '#/components/schemas/DashboardOrdersSurface'
+                        - $ref: '#/components/schemas/DashboardOperatorOrdersSurface'
                 payouts:
                     oneOf:
                         - type: boolean
-                        - $ref: '#/components/schemas/DashboardPayoutsSurface'
+                        - $ref: '#/components/schemas/DashboardOperatorPayoutsSurface'
                 reports:
+                    type: boolean
+                    enum: [false]
+                financial_accounts:
                     oneOf:
                         - type: boolean
-                        - $ref: '#/components/schemas/DashboardReportsSurface'
+                        - $ref: '#/components/schemas/DashboardHistoryManagementSurface'
+                refunds:
+                    oneOf:
+                        - type: boolean
+                        - $ref: '#/components/schemas/DashboardHistoryManagementSurface'
+                customers:
+                    oneOf:
+                        - type: boolean
+                        - $ref: '#/components/schemas/DashboardDirectoryManagementSurface'
+                buy_links:
+                    oneOf:
+                        - type: boolean
+                        - $ref: '#/components/schemas/DashboardCatalogManagementSurface'
+                products:
+                    oneOf:
+                        - type: boolean
+                        - $ref: '#/components/schemas/DashboardCatalogManagementSurface'
+                prices:
+                    oneOf:
+                        - type: boolean
+                        - $ref: '#/components/schemas/DashboardCatalogManagementSurface'
+                communications:
+                    oneOf:
+                        - type: boolean
+                        - $ref: '#/components/schemas/DashboardCommunicationsSurface'
+                payment_methods:
+                    oneOf:
+                        - type: boolean
+                        - $ref: '#/components/schemas/DashboardPaymentMethodsSurface'
                 requirements:
                     oneOf:
                         - type: boolean
@@ -671,7 +919,7 @@ components:
                     # that union without also matching explicit false, so request
                     # validation and dashboard-access contract tests enforce it.
                     type: string
-                    enum: [overview, transactions, orders, payouts, reports, requirements]
+                    enum: [overview, transactions, orders, payouts, financial_accounts, refunds, customers, buy_links, products, prices, communications, payment_methods, requirements]
         InlineDashboardExperienceSurfaces:
             type: object
             additionalProperties: false
@@ -696,9 +944,8 @@ components:
                         - { type: boolean }
                         - $ref: '#/components/schemas/DashboardPayoutsSurface'
                 reports:
-                    oneOf:
-                        - { type: boolean }
-                        - $ref: '#/components/schemas/DashboardReportsSurface'
+                    type: boolean
+                    enum: [false]
                 requirements:
                     oneOf:
                         - { type: boolean, enum: [true] }
@@ -713,18 +960,130 @@ components:
                 # Why: the enabled-surface relation crosses a false-or-object
                 # union and remains enforced by request validation and focused
                 # fidelity tests rather than an unconstructible approximation.
-                entry_point: { type: string, enum: [overview, transactions, orders, payouts, reports, requirements] }
+                entry_point: { type: string, enum: [overview, transactions, orders, payouts, requirements] }
         ResolvedDashboardOverviewFeatures:
             type: object
             additionalProperties: false
             required: [balances, recent_activity, requirements]
             anyOf:
                 - properties: { balances: { enum: [true] } }
+                - properties: { recent_activity: { enum: [true] } }
                 - properties: { requirements: { enum: [true] } }
             properties:
                 balances: { type: boolean }
-                recent_activity: { type: boolean, enum: [false] }
+                recent_activity: { type: boolean }
                 requirements: { type: boolean }
+        ResolvedDashboardTransactionsFeatures:
+            type: object
+            additionalProperties: false
+            required: [details, history]
+            anyOf:
+                - properties: { details: { enum: [true] } }
+                - properties: { history: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /details, equals: true }, then: { all: [{ path: /history, equals: true }] } }
+            properties:
+                details: { type: boolean }
+                history: { type: boolean }
+        ResolvedDashboardOperatorOrdersFeatures:
+            type: object
+            additionalProperties: false
+            required: [details, history, management]
+            anyOf:
+                - properties: { details: { enum: [true] } }
+                - properties: { history: { enum: [true] } }
+                - properties: { management: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /details, equals: true }, then: { all: [{ path: /history, equals: true }] } }
+                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /history, equals: true }] } }
+            properties:
+                details: { type: boolean }
+                history: { type: boolean }
+                management: { type: boolean }
+        ResolvedDashboardOperatorPayoutsFeatures:
+            type: object
+            additionalProperties: false
+            required: [details, history, manual_payouts, reconciliation]
+            anyOf:
+                - properties: { details: { enum: [true] } }
+                - properties: { history: { enum: [true] } }
+                - properties: { manual_payouts: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /details, equals: true }, then: { all: [{ path: /history, equals: true }] } }
+                - implies: { when: { path: /reconciliation, equals: true }, then: { all: [{ path: /history, equals: true }] } }
+            properties:
+                details: { type: boolean }
+                history: { type: boolean }
+                manual_payouts: { type: boolean }
+                reconciliation:
+                    oneOf:
+                        - { type: boolean }
+                        - $ref: '#/components/schemas/DashboardPayoutReconciliationConfiguration'
+        ResolvedDashboardHistoryManagementFeatures:
+            type: object
+            additionalProperties: false
+            required: [history, management]
+            anyOf:
+                - properties: { history: { enum: [true] } }
+                - properties: { management: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /history, equals: true }] } }
+            properties:
+                history: { type: boolean }
+                management: { type: boolean }
+        ResolvedDashboardDirectoryManagementFeatures:
+            type: object
+            additionalProperties: false
+            required: [directory, management]
+            anyOf:
+                - properties: { directory: { enum: [true] } }
+                - properties: { management: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /directory, equals: true }] } }
+            properties:
+                directory: { type: boolean }
+                management: { type: boolean }
+        ResolvedDashboardCatalogManagementFeatures:
+            type: object
+            additionalProperties: false
+            required: [catalog, management]
+            anyOf:
+                - properties: { catalog: { enum: [true] } }
+                - properties: { management: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /catalog, equals: true }] } }
+            properties:
+                catalog: { type: boolean }
+                management: { type: boolean }
+        ResolvedDashboardCommunicationsFeatures:
+            type: object
+            additionalProperties: false
+            required: [broadcasts, messages, schedules, templates]
+            anyOf:
+                - properties: { broadcasts: { enum: [true] } }
+                - properties: { messages: { enum: [true] } }
+                - properties: { schedules: { enum: [true] } }
+                - properties: { templates: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /broadcasts, equals: true }, then: { all: [{ path: /messages, equals: true }] } }
+                - implies: { when: { path: /schedules, equals: true }, then: { all: [{ path: /messages, equals: true }] } }
+            properties:
+                broadcasts: { type: boolean }
+                messages: { type: boolean }
+                schedules: { type: boolean }
+                templates: { type: boolean }
+        ResolvedDashboardPaymentMethodsFeatures:
+            type: object
+            additionalProperties: false
+            required: [directory, settings]
+            anyOf:
+                - properties: { directory: { enum: [true] } }
+                - properties: { settings: { enum: [true] } }
+            x-simile-constraints:
+                - implies: { when: { path: /settings, equals: true }, then: { all: [{ path: /directory, equals: true }] } }
+            properties:
+                directory: { type: boolean }
+                settings: { type: boolean }
         ResolvedDashboardRequirementsFeatures:
             type: object
             additionalProperties: false
@@ -737,6 +1096,54 @@ components:
             required: [features]
             properties:
                 features: { $ref: '#/components/schemas/ResolvedDashboardOverviewFeatures' }
+        ResolvedDashboardTransactionsSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features: { $ref: '#/components/schemas/ResolvedDashboardTransactionsFeatures' }
+        ResolvedDashboardOperatorOrdersSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features: { $ref: '#/components/schemas/ResolvedDashboardOperatorOrdersFeatures' }
+        ResolvedDashboardOperatorPayoutsSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features: { $ref: '#/components/schemas/ResolvedDashboardOperatorPayoutsFeatures' }
+        ResolvedDashboardHistoryManagementSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features: { $ref: '#/components/schemas/ResolvedDashboardHistoryManagementFeatures' }
+        ResolvedDashboardDirectoryManagementSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features: { $ref: '#/components/schemas/ResolvedDashboardDirectoryManagementFeatures' }
+        ResolvedDashboardCatalogManagementSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features: { $ref: '#/components/schemas/ResolvedDashboardCatalogManagementFeatures' }
+        ResolvedDashboardCommunicationsSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features: { $ref: '#/components/schemas/ResolvedDashboardCommunicationsFeatures' }
+        ResolvedDashboardPaymentMethodsSurface:
+            type: object
+            additionalProperties: false
+            required: [features]
+            properties:
+                features: { $ref: '#/components/schemas/ResolvedDashboardPaymentMethodsFeatures' }
         ResolvedDashboardRequirementsSurface:
             type: object
             additionalProperties: false
@@ -746,16 +1153,59 @@ components:
         ResolvedDashboardExperienceSurfaces:
             type: object
             additionalProperties: false
-            required: [overview, transactions, orders, payouts, reports, requirements]
+            required: [overview, transactions, orders, payouts, reports, financial_accounts, refunds, customers, buy_links, products, prices, communications, payment_methods, requirements]
             properties:
                 overview:
                     oneOf:
                         - { type: boolean, enum: [false] }
                         - $ref: '#/components/schemas/ResolvedDashboardOverviewSurface'
-                transactions: { type: boolean, enum: [false] }
-                orders: { type: boolean, enum: [false] }
-                payouts: { type: boolean, enum: [false] }
-                reports: { type: boolean, enum: [false] }
+                transactions:
+                    oneOf:
+                        - { type: boolean, enum: [false] }
+                        - $ref: '#/components/schemas/ResolvedDashboardTransactionsSurface'
+                orders:
+                    oneOf:
+                        - { type: boolean, enum: [false] }
+                        - $ref: '#/components/schemas/ResolvedDashboardOperatorOrdersSurface'
+                payouts:
+                    oneOf:
+                        - { type: boolean, enum: [false] }
+                        - $ref: '#/components/schemas/ResolvedDashboardOperatorPayoutsSurface'
+                reports:
+                    type: boolean
+                    enum: [false]
+                financial_accounts:
+                    oneOf:
+                        - { type: boolean, enum: [false] }
+                        - $ref: '#/components/schemas/ResolvedDashboardHistoryManagementSurface'
+                refunds:
+                    oneOf:
+                        - { type: boolean, enum: [false] }
+                        - $ref: '#/components/schemas/ResolvedDashboardHistoryManagementSurface'
+                customers:
+                    oneOf:
+                        - { type: boolean, enum: [false] }
+                        - $ref: '#/components/schemas/ResolvedDashboardDirectoryManagementSurface'
+                buy_links:
+                    oneOf:
+                        - { type: boolean, enum: [false] }
+                        - $ref: '#/components/schemas/ResolvedDashboardCatalogManagementSurface'
+                products:
+                    oneOf:
+                        - { type: boolean, enum: [false] }
+                        - $ref: '#/components/schemas/ResolvedDashboardCatalogManagementSurface'
+                prices:
+                    oneOf:
+                        - { type: boolean, enum: [false] }
+                        - $ref: '#/components/schemas/ResolvedDashboardCatalogManagementSurface'
+                communications:
+                    oneOf:
+                        - { type: boolean, enum: [false] }
+                        - $ref: '#/components/schemas/ResolvedDashboardCommunicationsSurface'
+                payment_methods:
+                    oneOf:
+                        - { type: boolean, enum: [false] }
+                        - $ref: '#/components/schemas/ResolvedDashboardPaymentMethodsSurface'
                 requirements:
                     $ref: '#/components/schemas/ResolvedDashboardRequirementsSurface'
         ResolvedDashboardExperience:
@@ -763,14 +1213,10 @@ components:
             additionalProperties: false
             required: [catalog_version, surfaces, entry_point]
             description: Fully expanded catalog-v1 manifest. Every surface and every enabled surface's feature is explicit; request shorthand is never returned here.
-            x-simile-constraints:
-                - implies:
-                      when: { path: /surfaces/overview, equals: false }
-                      then: { all: [{ path: /entry_point, equals: requirements }] }
             properties:
                 catalog_version: { type: string, enum: [v1] }
                 surfaces: { $ref: '#/components/schemas/ResolvedDashboardExperienceSurfaces' }
-                entry_point: { type: string, enum: [overview, requirements] }
+                entry_point: { type: string, enum: [overview, transactions, orders, payouts, financial_accounts, refunds, customers, buy_links, products, prices, communications, payment_methods, requirements] }
         CreateDashboardSessionRequest:
             description: Creates an immediate-launch v1 session. Email, SMS, and other verification modes are not part of this contract.
             # The two branches are disjoint because each closed access object
@@ -780,6 +1226,10 @@ components:
                 - $ref: '#/components/schemas/CreateDashboardSessionWithProfileRequest'
                 - $ref: '#/components/schemas/CreateDashboardSessionWithCapabilitiesRequest'
         CreateDashboardSessionWithProfileRequest:
+            anyOf:
+                - $ref: '#/components/schemas/CreateDashboardSessionWithFinanceViewerRequest'
+                - $ref: '#/components/schemas/CreateDashboardSessionWithFullOperatorRequest'
+        CreateDashboardSessionWithFinanceViewerRequest:
             type: object
             additionalProperties: false
             required: [principal, access, experience]
@@ -787,7 +1237,20 @@ components:
                 principal:
                     $ref: '#/components/schemas/DashboardAccessPrincipalInput'
                 access:
-                    $ref: '#/components/schemas/DashboardProfileAccessSelection'
+                    $ref: '#/components/schemas/DashboardFinanceViewerProfileAccessSelection'
+                experience:
+                    $ref: '#/components/schemas/InlineDashboardExperience'
+                lifetime:
+                    $ref: '#/components/schemas/DashboardSessionLifetime'
+        CreateDashboardSessionWithFullOperatorRequest:
+            type: object
+            additionalProperties: false
+            required: [principal, access, experience]
+            properties:
+                principal:
+                    $ref: '#/components/schemas/DashboardAccessPrincipalInput'
+                access:
+                    $ref: '#/components/schemas/DashboardFullOperatorProfileAccessSelection'
                 experience:
                     $ref: '#/components/schemas/DashboardExperience'
                 lifetime:
@@ -804,7 +1267,6 @@ components:
                 - implies: { when: { path: /experience/surfaces/transactions, equals: true }, then: { all: [{ path: /access/capabilities, contains: transactions:read }] } }
                 - implies: { when: { path: /experience/surfaces/orders, equals: true }, then: { all: [{ path: /access/capabilities, contains: orders:read }] } }
                 - implies: { when: { path: /experience/surfaces/payouts, equals: true }, then: { all: [{ path: /access/capabilities, contains: payouts:read }] } }
-                - implies: { when: { path: /experience/surfaces/reports, equals: true }, then: { all: [{ path: /access/capabilities, contains: reports:read }] } }
                 - implies: { when: { path: /experience/surfaces/requirements, equals: true }, then: { all: [{ path: /access/capabilities, contains: platform:view_requirements }] } }
                 - implies: { when: { path: /experience/surfaces/overview/features/balances, equals: true }, then: { all: [{ path: /access/capabilities, contains: balances:read }] } }
                 - implies: { when: { path: /experience/surfaces/overview/features/recent_activity, equals: true }, then: { all: [{ path: /access/capabilities, contains: transactions:read }] } }
@@ -815,7 +1277,6 @@ components:
                 - implies: { when: { path: /experience/surfaces/orders/features/details, equals: true }, then: { all: [{ path: /access/capabilities, contains: orders:read }] } }
                 - implies: { when: { path: /experience/surfaces/payouts/features/history, equals: true }, then: { all: [{ path: /access/capabilities, contains: payouts:read }] } }
                 - implies: { when: { path: /experience/surfaces/payouts/features/details, equals: true }, then: { all: [{ path: /access/capabilities, contains: payouts:read }] } }
-                - implies: { when: { path: /experience/surfaces/reports/features/summary, equals: true }, then: { all: [{ path: /access/capabilities, contains: reports:read }] } }
                 - implies: { when: { path: /experience/surfaces/requirements/features/status, equals: true }, then: { all: [{ path: /access/capabilities, contains: platform:view_requirements }] } }
             properties:
                 principal:
@@ -853,16 +1314,23 @@ components:
             type: string
             enum: [active, created, ended, expired, ready, revoked]
         DashboardSessionAccess:
+            # The closed branches are disjoint by profile value; anyOf avoids
+            # OpenAPI 3.0 tooling that cannot prove enum-based exclusivity.
+            anyOf:
+                - $ref: '#/components/schemas/DashboardReadSessionAccess'
+                - $ref: '#/components/schemas/DashboardFullOperatorSessionAccess'
+        DashboardReadSessionAccess:
             type: object
             additionalProperties: false
             required: [requested_capabilities, effective_capabilities]
             properties:
                 profile:
-                    $ref: '#/components/schemas/DashboardAccessProfile'
+                    type: string
+                    enum: [finance_viewer]
                 requested_capabilities:
                     type: array
                     minItems: 1
-                    maxItems: 6
+                    maxItems: 5
                     uniqueItems: true
                     items:
                         $ref: '#/components/schemas/DashboardAccessCapability'
@@ -889,7 +1357,31 @@ components:
                               - { path: /requested_capabilities, contains: orders:read }
                               - { path: /requested_capabilities, contains: payouts:read }
                               - { path: /requested_capabilities, contains: platform:view_requirements }
-                              - { path: /requested_capabilities, contains: reports:read }
+                              - { path: /requested_capabilities, contains: transactions:read }
+        DashboardFullOperatorSessionAccess:
+            type: object
+            additionalProperties: false
+            required: [profile, requested_capabilities, effective_capabilities]
+            properties:
+                profile: { type: string, enum: [full_child_app_operator] }
+                requested_capabilities:
+                    $ref: '#/components/schemas/DashboardFullOperatorReadCapabilities'
+                effective_capabilities:
+                    $ref: '#/components/schemas/DashboardFullOperatorReadCapabilities'
+            x-simile-constraints:
+                - implies:
+                      when: { path: /profile, equals: full_child_app_operator }
+                      then:
+                          all:
+                              - { path: /effective_capabilities, contains: balances:read }
+                              - { path: /effective_capabilities, contains: orders:read }
+                              - { path: /effective_capabilities, contains: payouts:read }
+                              - { path: /effective_capabilities, contains: platform:view_requirements }
+                              - { path: /effective_capabilities, contains: transactions:read }
+                              - { path: /requested_capabilities, contains: balances:read }
+                              - { path: /requested_capabilities, contains: orders:read }
+                              - { path: /requested_capabilities, contains: payouts:read }
+                              - { path: /requested_capabilities, contains: platform:view_requirements }
                               - { path: /requested_capabilities, contains: transactions:read }
         DashboardSession:
             type: object
@@ -1350,18 +1842,26 @@ components:
                         email_address: ama@example.test
                     status: ready
                     access:
-                        profile: finance_viewer
-                        requested_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, reports:read, transactions:read]
-                        effective_capabilities: [balances:read, platform:view_requirements]
+                        profile: full_child_app_operator
+                        requested_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
+                        effective_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
                     experience_catalog_version: v1
                     resolved_experience:
                         catalog_version: v1
                         surfaces:
-                            overview: { features: { balances: true, recent_activity: false, requirements: true } }
-                            transactions: false
-                            orders: false
-                            payouts: false
+                            overview: { features: { balances: true, recent_activity: true, requirements: true } }
+                            transactions: { features: { details: true, history: true } }
+                            orders: { features: { details: true, history: true, management: true } }
+                            payouts: { features: { details: true, history: true, manual_payouts: true, reconciliation: true } }
                             reports: false
+                            financial_accounts: { features: { history: true, management: true } }
+                            refunds: { features: { history: true, management: true } }
+                            customers: { features: { directory: true, management: true } }
+                            buy_links: { features: { catalog: true, management: true } }
+                            products: { features: { catalog: true, management: true } }
+                            prices: { features: { catalog: true, management: true } }
+                            communications: { features: { broadcasts: true, messages: true, schedules: true, templates: true } }
+                            payment_methods: { features: { directory: true, settings: true } }
                             requirements: { features: { status: true } }
                         entry_point: overview
                     created_at: '2026-12-12T10:00:00Z'
@@ -1393,6 +1893,14 @@ components:
                             orders: false
                             payouts: false
                             reports: false
+                            financial_accounts: false
+                            refunds: false
+                            customers: false
+                            buy_links: false
+                            products: false
+                            prices: false
+                            communications: false
+                            payment_methods: false
                             requirements: { features: { status: true } }
                         entry_point: overview
                     created_at: '2026-12-12T10:00:00Z'
@@ -1422,6 +1930,14 @@ components:
                             orders: false
                             payouts: false
                             reports: false
+                            financial_accounts: false
+                            refunds: false
+                            customers: false
+                            buy_links: false
+                            products: false
+                            prices: false
+                            communications: false
+                            payment_methods: false
                             requirements: { features: { status: true } }
                         entry_point: overview
                     created_at: '2026-12-12T10:00:00Z'

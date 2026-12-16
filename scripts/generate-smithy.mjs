@@ -185,6 +185,11 @@ function prepareProjectionInput(document, source) {
     );
   }
 
+  const disjointAnyOfSchemas = new Set([
+    "CreateDashboardSessionRequest",
+    "CreateDashboardSessionWithProfileRequest",
+    "DashboardSessionAccess",
+  ]);
   let disjointAnyOfProjectionCount = 0;
   for (const [name, schema] of Object.entries(
     document.components?.schemas ?? {},
@@ -195,7 +200,7 @@ function prepareProjectionInput(document, source) {
       // through translation so they can become a local Smithy trait in the standalone model.
       schema["x-inttegro-smithy-schema"] = standaloneSchema(sourceSchema);
     }
-    if (name === "CreateDashboardSessionRequest") {
+    if (disjointAnyOfSchemas.has(name)) {
       if (
         !Array.isArray(schema.anyOf) ||
         schema.anyOf.length !== 2 ||
@@ -206,7 +211,7 @@ function prepareProjectionInput(document, source) {
         )
       ) {
         throw new Error(
-          "CreateDashboardSessionRequest must remain a two-reference anyOf",
+          `${name} must remain a two-reference anyOf`,
         );
       }
       // Why: these closed request branches are structurally disjoint, but the
@@ -219,9 +224,9 @@ function prepareProjectionInput(document, source) {
       disjointAnyOfProjectionCount += 1;
     }
   }
-  if (disjointAnyOfProjectionCount !== 1) {
+  if (disjointAnyOfProjectionCount !== disjointAnyOfSchemas.size) {
     throw new Error(
-      `Expected one disjoint anyOf projection, found ${disjointAnyOfProjectionCount}`,
+      `Expected ${disjointAnyOfSchemas.size} disjoint anyOf projections, found ${disjointAnyOfProjectionCount}`,
     );
   }
 }

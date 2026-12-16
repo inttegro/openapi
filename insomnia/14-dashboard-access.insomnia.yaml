@@ -3,7 +3,7 @@ schema_version: '5.1'
 name: Inttegro API — Dashboard Access
 meta:
   id: wrk_2db1a4a2edb64d8ca5c67f66374f3a90
-  description: Delegates bounded Merx dashboard access from a parent application to one child application. Uses the shared Inttegro API environment. Launch URLs are single-use bearer capabilities; never log, persist, or save them into collection variables.
+  description: Delegates bounded access to the ordinary Merx experience from a parent application to one child application. Uses the shared Inttegro API environment. Launch URLs are single-use bearer capabilities; never log, persist, or save them into collection variables.
 collection:
 - name: Dashboard sessions
   meta:
@@ -19,7 +19,7 @@ collection:
     method: POST
     meta:
       id: req_37f9352ad536468db314746859cb152a
-      description: Creates a bounded finance-viewer session for the child selected by the required Inttegro-App-ID header and returns an initial one-time launch URL. Treat launch.url as a secret and do not log or persist it.
+      description: Creates a full child-app operator session for the child selected by the required Inttegro-App-ID header and returns an initial one-time launch URL. The profile admits only the cataloged safe child-app operations and excludes reports, staff, internal, organization-global, cross-application, team, key, relationship, operating-policy, and Dashboard Access administration operations. Treat launch.url as a secret and do not log or persist it.
     headers:
     - name: Inttegro-App-ID
       value: '{{ dashboard_subject_app_id }}'
@@ -35,12 +35,23 @@ collection:
             "external_id": "{{ dashboard_principal_external_id }}"
           },
           "access": {
-            "capabilities": ["balances:read", "platform:view_requirements"]
+            "profile": "full_child_app_operator"
           },
           "experience": {
             "catalog_version": "v1",
             "surfaces": {
               "overview": true,
+              "transactions": true,
+              "orders": true,
+              "payouts": true,
+              "financial_accounts": true,
+              "refunds": true,
+              "customers": true,
+              "buy_links": true,
+              "products": true,
+              "prices": true,
+              "communications": true,
+              "payment_methods": true,
               "requirements": true
             },
             "entry_point": "overview"
@@ -64,14 +75,13 @@ collection:
             insomnia.expect(jsonBody?.dashboard_session?.subject_app_id)
               .to.equal(insomnia.variables.get('dashboard_subject_app_id'));
             insomnia.expect(jsonBody?.dashboard_session?.access?.requested_capabilities)
-              .to.have.members(['balances:read', 'platform:view_requirements']);
+              .to.have.members(['balances:read', 'orders:read', 'payouts:read', 'platform:view_requirements', 'transactions:read']);
             insomnia.expect(jsonBody?.dashboard_session?.access?.effective_capabilities)
-              .to.have.members(['balances:read', 'platform:view_requirements']);
+              .to.have.members(['balances:read', 'orders:read', 'payouts:read', 'platform:view_requirements', 'transactions:read']);
             const surfaces = jsonBody?.dashboard_session?.resolved_experience?.surfaces;
-            insomnia.expect(surfaces?.overview?.features?.recent_activity).to.equal(false);
-            insomnia.expect(surfaces?.transactions).to.equal(false);
-            insomnia.expect(surfaces?.orders).to.equal(false);
-            insomnia.expect(surfaces?.payouts).to.equal(false);
+            insomnia.expect(surfaces?.overview?.features?.recent_activity).to.equal(true);
+            insomnia.expect(surfaces?.orders?.features?.management).to.equal(true);
+            insomnia.expect(surfaces?.payouts?.features?.manual_payouts).to.equal(true);
             insomnia.expect(surfaces?.reports).to.equal(false);
             insomnia.expect(surfaces?.requirements?.features?.status).to.equal(true);
           });

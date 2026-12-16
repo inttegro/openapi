@@ -1,5 +1,5 @@
 // Internal compiler IR generated from commerce.yml; DO NOT EDIT OR PUBLISH AS THE TYPESCRIPT CONTRACT.
-// OpenAPI SHA-256: a4f5f51616cc599da60d25e49e006286e2a36568e7350654156b967d866e433f
+// OpenAPI SHA-256: 33a20fd873d34aba812274130bd1ae44c148ec3f9f745f3312beaf6305a90071
 // This file contains declarations only and emits no JavaScript.
 
 import type {
@@ -11,11 +11,11 @@ import type {
   RelationWellFormed,
 } from "./proof-kernel";
 
-export type CollectionVersion = "0.1.0-beta118";
-export type SourceOpenApiSha256 = "a4f5f51616cc599da60d25e49e006286e2a36568e7350654156b967d866e433f";
+export type CollectionVersion = "0.1.0-beta119";
+export type SourceOpenApiSha256 = "33a20fd873d34aba812274130bd1ae44c148ec3f9f745f3312beaf6305a90071";
 export type OperationCount = 146;
-export type SchemaCount = 705;
-export type ConstraintCount = 284;
+export type SchemaCount = 743;
+export type ConstraintCount = 302;
 export type ResponseRelationCount = 133;
 
 /** Closed OpenAPI schema algebra. InferSchema turns a node into its payload type. */
@@ -3126,10 +3126,36 @@ export interface SchemaDefinitions {
     readonly "required": readonly [
       "read_capabilities",
     ];
+    readonly "anyOf": readonly [
+      {
+        readonly "properties": {
+          readonly "read_capabilities": {
+            readonly "minItems": 1;
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "operator_profiles",
+        ];
+        readonly "properties": {
+          readonly "operator_profiles": {
+            readonly "minItems": 1;
+          };
+        };
+      },
+    ];
     readonly "properties": {
+      readonly "operator_profiles": {
+        readonly "type": "array";
+        readonly "maxItems": 1;
+        readonly "uniqueItems": true;
+        readonly "items": {
+          readonly "$ref": "#/components/schemas/DashboardAccessOperatorProfile";
+        };
+      };
       readonly "read_capabilities": {
         readonly "type": "array";
-        readonly "minItems": 1;
         readonly "maxItems": 2;
         readonly "uniqueItems": true;
         readonly "items": {
@@ -4460,22 +4486,6 @@ export interface SchemaDefinitions {
       {
         readonly "implies": {
           readonly "when": {
-            readonly "path": "/experience/surfaces/reports";
-            readonly "equals": true;
-          };
-          readonly "then": {
-            readonly "all": readonly [
-              {
-                readonly "path": "/access/capabilities";
-                readonly "contains": "reports:read";
-              },
-            ];
-          };
-        };
-      },
-      {
-        readonly "implies": {
-          readonly "when": {
             readonly "path": "/experience/surfaces/requirements";
             readonly "equals": true;
           };
@@ -4636,22 +4646,6 @@ export interface SchemaDefinitions {
       {
         readonly "implies": {
           readonly "when": {
-            readonly "path": "/experience/surfaces/reports/features/summary";
-            readonly "equals": true;
-          };
-          readonly "then": {
-            readonly "all": readonly [
-              {
-                readonly "path": "/access/capabilities";
-                readonly "contains": "reports:read";
-              },
-            ];
-          };
-        };
-      },
-      {
-        readonly "implies": {
-          readonly "when": {
             readonly "path": "/experience/surfaces/requirements/features/status";
             readonly "equals": true;
           };
@@ -4681,7 +4675,7 @@ export interface SchemaDefinitions {
       };
     };
   };
-  readonly "CreateDashboardSessionWithProfileRequest": {
+  readonly "CreateDashboardSessionWithFinanceViewerRequest": {
     readonly "type": "object";
     readonly "additionalProperties": false;
     readonly "required": readonly [
@@ -4694,7 +4688,30 @@ export interface SchemaDefinitions {
         readonly "$ref": "#/components/schemas/DashboardAccessPrincipalInput";
       };
       readonly "access": {
-        readonly "$ref": "#/components/schemas/DashboardProfileAccessSelection";
+        readonly "$ref": "#/components/schemas/DashboardFinanceViewerProfileAccessSelection";
+      };
+      readonly "experience": {
+        readonly "$ref": "#/components/schemas/InlineDashboardExperience";
+      };
+      readonly "lifetime": {
+        readonly "$ref": "#/components/schemas/DashboardSessionLifetime";
+      };
+    };
+  };
+  readonly "CreateDashboardSessionWithFullOperatorRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "principal",
+      "access",
+      "experience",
+    ];
+    readonly "properties": {
+      readonly "principal": {
+        readonly "$ref": "#/components/schemas/DashboardAccessPrincipalInput";
+      };
+      readonly "access": {
+        readonly "$ref": "#/components/schemas/DashboardFullOperatorProfileAccessSelection";
       };
       readonly "experience": {
         readonly "$ref": "#/components/schemas/DashboardExperience";
@@ -4703,6 +4720,16 @@ export interface SchemaDefinitions {
         readonly "$ref": "#/components/schemas/DashboardSessionLifetime";
       };
     };
+  };
+  readonly "CreateDashboardSessionWithProfileRequest": {
+    readonly "anyOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/CreateDashboardSessionWithFinanceViewerRequest";
+      },
+      {
+        readonly "$ref": "#/components/schemas/CreateDashboardSessionWithFullOperatorRequest";
+      },
+    ];
   };
   readonly "CreateEmailMessageTemplateRequest": {
     readonly "type": "object";
@@ -6928,7 +6955,6 @@ export interface SchemaDefinitions {
       "orders:read",
       "payouts:read",
       "platform:view_requirements",
-      "reports:read",
       "transactions:read",
     ];
   };
@@ -7265,7 +7291,7 @@ export interface SchemaDefinitions {
   readonly "DashboardAccessEffectiveCapabilities": {
     readonly "type": "array";
     readonly "minItems": 1;
-    readonly "maxItems": 2;
+    readonly "maxItems": 5;
     readonly "uniqueItems": true;
     readonly "items": {
       readonly "$ref": "#/components/schemas/DashboardAccessEffectiveCapability";
@@ -7275,7 +7301,10 @@ export interface SchemaDefinitions {
     readonly "type": "string";
     readonly "enum": readonly [
       "balances:read",
+      "orders:read",
+      "payouts:read",
       "platform:view_requirements",
+      "transactions:read",
     ];
   };
   readonly "DashboardAccessIdempotencyConflictErrorEnvelope": {
@@ -7926,6 +7955,12 @@ export interface SchemaDefinitions {
       },
     ];
   };
+  readonly "DashboardAccessOperatorProfile": {
+    readonly "type": "string";
+    readonly "enum": readonly [
+      "full_child_app_operator",
+    ];
+  };
   readonly "DashboardAccessPrincipal": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -7983,12 +8018,6 @@ export interface SchemaDefinitions {
         readonly "maxLength": 320;
       };
     };
-  };
-  readonly "DashboardAccessProfile": {
-    readonly "type": "string";
-    readonly "enum": readonly [
-      "finance_viewer",
-    ];
   };
   readonly "DashboardAccessReadCapability": {
     readonly "type": "string";
@@ -8565,11 +8594,264 @@ export interface SchemaDefinitions {
       readonly "capabilities": {
         readonly "type": "array";
         readonly "minItems": 1;
-        readonly "maxItems": 6;
+        readonly "maxItems": 5;
         readonly "uniqueItems": true;
         readonly "items": {
           readonly "$ref": "#/components/schemas/DashboardAccessCapability";
         };
+      };
+    };
+  };
+  readonly "DashboardCatalogManagementFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "anyOf": readonly [
+      {
+        readonly "required": readonly [
+          "catalog",
+        ];
+        readonly "properties": {
+          readonly "catalog": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "management",
+        ];
+        readonly "properties": {
+          readonly "management": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/catalog";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "catalog": {
+        readonly "type": "boolean";
+      };
+      readonly "management": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "DashboardCatalogManagementSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/DashboardCatalogManagementFeatures";
+      };
+    };
+  };
+  readonly "DashboardCommunicationsFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "anyOf": readonly [
+      {
+        readonly "required": readonly [
+          "broadcasts",
+        ];
+        readonly "properties": {
+          readonly "broadcasts": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "messages",
+        ];
+        readonly "properties": {
+          readonly "messages": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "schedules",
+        ];
+        readonly "properties": {
+          readonly "schedules": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "templates",
+        ];
+        readonly "properties": {
+          readonly "templates": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/broadcasts";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/messages";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/schedules";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/messages";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "broadcasts": {
+        readonly "type": "boolean";
+      };
+      readonly "messages": {
+        readonly "type": "boolean";
+      };
+      readonly "schedules": {
+        readonly "type": "boolean";
+      };
+      readonly "templates": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "DashboardCommunicationsSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/DashboardCommunicationsFeatures";
+      };
+    };
+  };
+  readonly "DashboardDirectoryManagementFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "anyOf": readonly [
+      {
+        readonly "required": readonly [
+          "directory",
+        ];
+        readonly "properties": {
+          readonly "directory": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "management",
+        ];
+        readonly "properties": {
+          readonly "management": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/directory";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "directory": {
+        readonly "type": "boolean";
+      };
+      readonly "management": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "DashboardDirectoryManagementSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/DashboardDirectoryManagementFeatures";
       };
     };
   };
@@ -8598,7 +8880,14 @@ export interface SchemaDefinitions {
           "transactions",
           "orders",
           "payouts",
-          "reports",
+          "financial_accounts",
+          "refunds",
+          "customers",
+          "buy_links",
+          "products",
+          "prices",
+          "communications",
+          "payment_methods",
           "requirements",
         ];
       };
@@ -8638,7 +8927,7 @@ export interface SchemaDefinitions {
             readonly "type": "boolean";
           },
           {
-            readonly "$ref": "#/components/schemas/DashboardOrdersSurface";
+            readonly "$ref": "#/components/schemas/DashboardOperatorOrdersSurface";
           },
         ];
       };
@@ -8648,17 +8937,93 @@ export interface SchemaDefinitions {
             readonly "type": "boolean";
           },
           {
-            readonly "$ref": "#/components/schemas/DashboardPayoutsSurface";
+            readonly "$ref": "#/components/schemas/DashboardOperatorPayoutsSurface";
           },
         ];
       };
       readonly "reports": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          false,
+        ];
+      };
+      readonly "financial_accounts": {
         readonly "oneOf": readonly [
           {
             readonly "type": "boolean";
           },
           {
-            readonly "$ref": "#/components/schemas/DashboardReportsSurface";
+            readonly "$ref": "#/components/schemas/DashboardHistoryManagementSurface";
+          },
+        ];
+      };
+      readonly "refunds": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardHistoryManagementSurface";
+          },
+        ];
+      };
+      readonly "customers": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardDirectoryManagementSurface";
+          },
+        ];
+      };
+      readonly "buy_links": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardCatalogManagementSurface";
+          },
+        ];
+      };
+      readonly "products": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardCatalogManagementSurface";
+          },
+        ];
+      };
+      readonly "prices": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardCatalogManagementSurface";
+          },
+        ];
+      };
+      readonly "communications": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardCommunicationsSurface";
+          },
+        ];
+      };
+      readonly "payment_methods": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardPaymentMethodsSurface";
           },
         ];
       };
@@ -8674,6 +9039,457 @@ export interface SchemaDefinitions {
             readonly "$ref": "#/components/schemas/DashboardRequirementsSurface";
           },
         ];
+      };
+    };
+  };
+  readonly "DashboardFinanceViewerProfileAccessSelection": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "profile",
+    ];
+    readonly "properties": {
+      readonly "profile": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "finance_viewer",
+        ];
+      };
+    };
+  };
+  readonly "DashboardFullOperatorProfileAccessSelection": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "profile",
+    ];
+    readonly "properties": {
+      readonly "profile": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "full_child_app_operator",
+        ];
+      };
+    };
+  };
+  readonly "DashboardFullOperatorReadCapabilities": {
+    readonly "type": "array";
+    readonly "minItems": 5;
+    readonly "maxItems": 5;
+    readonly "uniqueItems": true;
+    readonly "items": {
+      readonly "$ref": "#/components/schemas/DashboardFullOperatorReadCapability";
+    };
+  };
+  readonly "DashboardFullOperatorReadCapability": {
+    readonly "type": "string";
+    readonly "enum": readonly [
+      "balances:read",
+      "orders:read",
+      "payouts:read",
+      "platform:view_requirements",
+      "transactions:read",
+    ];
+  };
+  readonly "DashboardFullOperatorSessionAccess": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "profile",
+      "requested_capabilities",
+      "effective_capabilities",
+    ];
+    readonly "properties": {
+      readonly "profile": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "full_child_app_operator",
+        ];
+      };
+      readonly "requested_capabilities": {
+        readonly "$ref": "#/components/schemas/DashboardFullOperatorReadCapabilities";
+      };
+      readonly "effective_capabilities": {
+        readonly "$ref": "#/components/schemas/DashboardFullOperatorReadCapabilities";
+      };
+    };
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/profile";
+            readonly "equals": "full_child_app_operator";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "balances:read";
+              },
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "orders:read";
+              },
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "payouts:read";
+              },
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "transactions:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "balances:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "orders:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "payouts:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "transactions:read";
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardHistoryManagementFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "anyOf": readonly [
+      {
+        readonly "required": readonly [
+          "history",
+        ];
+        readonly "properties": {
+          readonly "history": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "management",
+        ];
+        readonly "properties": {
+          readonly "management": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "history": {
+        readonly "type": "boolean";
+      };
+      readonly "management": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "DashboardHistoryManagementSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/DashboardHistoryManagementFeatures";
+      };
+    };
+  };
+  readonly "DashboardOperatorOrdersFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "anyOf": readonly [
+      {
+        readonly "required": readonly [
+          "history",
+        ];
+        readonly "properties": {
+          readonly "history": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "details",
+        ];
+        readonly "properties": {
+          readonly "details": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "management",
+        ];
+        readonly "properties": {
+          readonly "management": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "details": {
+        readonly "type": "boolean";
+      };
+      readonly "history": {
+        readonly "type": "boolean";
+      };
+      readonly "management": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "DashboardOperatorOrdersSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/DashboardOperatorOrdersFeatures";
+      };
+    };
+  };
+  readonly "DashboardOperatorPayoutsFeatures": {
+    readonly "oneOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/DashboardOperatorPayoutsFeaturesWithoutReconciliation";
+      },
+      {
+        readonly "$ref": "#/components/schemas/DashboardOperatorPayoutsFeaturesWithDefaultReconciliation";
+      },
+      {
+        readonly "$ref": "#/components/schemas/DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation";
+      },
+    ];
+  };
+  readonly "DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "history",
+      "reconciliation",
+    ];
+    readonly "properties": {
+      readonly "details": {
+        readonly "type": "boolean";
+      };
+      readonly "history": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          true,
+        ];
+      };
+      readonly "manual_payouts": {
+        readonly "type": "boolean";
+      };
+      readonly "reconciliation": {
+        readonly "$ref": "#/components/schemas/DashboardPayoutReconciliationConfiguration";
+      };
+    };
+  };
+  readonly "DashboardOperatorPayoutsFeaturesWithDefaultReconciliation": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "history",
+      "reconciliation",
+    ];
+    readonly "properties": {
+      readonly "details": {
+        readonly "type": "boolean";
+      };
+      readonly "history": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          true,
+        ];
+      };
+      readonly "manual_payouts": {
+        readonly "type": "boolean";
+      };
+      readonly "reconciliation": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          true,
+        ];
+      };
+    };
+  };
+  readonly "DashboardOperatorPayoutsFeaturesWithoutReconciliation": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "anyOf": readonly [
+      {
+        readonly "required": readonly [
+          "history",
+        ];
+        readonly "properties": {
+          readonly "history": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "details",
+        ];
+        readonly "properties": {
+          readonly "details": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "manual_payouts",
+        ];
+        readonly "properties": {
+          readonly "manual_payouts": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "details": {
+        readonly "type": "boolean";
+      };
+      readonly "history": {
+        readonly "type": "boolean";
+      };
+      readonly "manual_payouts": {
+        readonly "type": "boolean";
+      };
+      readonly "reconciliation": {
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          false,
+        ];
+      };
+    };
+  };
+  readonly "DashboardOperatorPayoutsSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/DashboardOperatorPayoutsFeatures";
       };
     };
   };
@@ -8809,6 +9625,75 @@ export interface SchemaDefinitions {
     readonly "properties": {
       readonly "features": {
         readonly "$ref": "#/components/schemas/DashboardOverviewFeatures";
+      };
+    };
+  };
+  readonly "DashboardPaymentMethodsFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "minProperties": 1;
+    readonly "anyOf": readonly [
+      {
+        readonly "required": readonly [
+          "directory",
+        ];
+        readonly "properties": {
+          readonly "directory": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "settings",
+        ];
+        readonly "properties": {
+          readonly "settings": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/settings";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/directory";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "directory": {
+        readonly "type": "boolean";
+      };
+      readonly "settings": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "DashboardPaymentMethodsSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/DashboardPaymentMethodsFeatures";
       };
     };
   };
@@ -8986,51 +9871,90 @@ export interface SchemaDefinitions {
       };
     };
   };
-  readonly "DashboardProfileAccessSelection": {
+  readonly "DashboardReadSessionAccess": {
     readonly "type": "object";
     readonly "additionalProperties": false;
     readonly "required": readonly [
-      "profile",
+      "requested_capabilities",
+      "effective_capabilities",
     ];
     readonly "properties": {
       readonly "profile": {
-        readonly "$ref": "#/components/schemas/DashboardAccessProfile";
-      };
-    };
-  };
-  readonly "DashboardReportsFeatures": {
-    readonly "type": "object";
-    readonly "additionalProperties": false;
-    readonly "minProperties": 1;
-    readonly "required": readonly [
-      "summary",
-    ];
-    readonly "properties": {
-      readonly "summary": {
-        readonly "type": "boolean";
+        readonly "type": "string";
         readonly "enum": readonly [
-          true,
+          "finance_viewer",
         ];
       };
-      readonly "exports": {
-        readonly "type": "boolean";
-        readonly "enum": readonly [
-          false,
-        ];
+      readonly "requested_capabilities": {
+        readonly "type": "array";
+        readonly "minItems": 1;
+        readonly "maxItems": 5;
+        readonly "uniqueItems": true;
+        readonly "items": {
+          readonly "$ref": "#/components/schemas/DashboardAccessCapability";
+        };
+      };
+      readonly "effective_capabilities": {
+        readonly "$ref": "#/components/schemas/DashboardAccessEffectiveCapabilities";
       };
     };
-  };
-  readonly "DashboardReportsSurface": {
-    readonly "type": "object";
-    readonly "additionalProperties": false;
-    readonly "required": readonly [
-      "features",
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "set": {
+          readonly "left": "/effective_capabilities";
+          readonly "relation": "subset-of";
+          readonly "right": "/requested_capabilities";
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/effective_capabilities";
+            readonly "state": "present";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/profile";
+            readonly "equals": "finance_viewer";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "balances:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "orders:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "payouts:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "transactions:read";
+              },
+            ];
+          };
+        };
+      },
     ];
-    readonly "properties": {
-      readonly "features": {
-        readonly "$ref": "#/components/schemas/DashboardReportsFeatures";
-      };
-    };
   };
   readonly "DashboardRequirementsFeatures": {
     readonly "type": "object";
@@ -9293,88 +10217,12 @@ export interface SchemaDefinitions {
     };
   };
   readonly "DashboardSessionAccess": {
-    readonly "type": "object";
-    readonly "additionalProperties": false;
-    readonly "required": readonly [
-      "requested_capabilities",
-      "effective_capabilities",
-    ];
-    readonly "properties": {
-      readonly "profile": {
-        readonly "$ref": "#/components/schemas/DashboardAccessProfile";
-      };
-      readonly "requested_capabilities": {
-        readonly "type": "array";
-        readonly "minItems": 1;
-        readonly "maxItems": 6;
-        readonly "uniqueItems": true;
-        readonly "items": {
-          readonly "$ref": "#/components/schemas/DashboardAccessCapability";
-        };
-      };
-      readonly "effective_capabilities": {
-        readonly "$ref": "#/components/schemas/DashboardAccessEffectiveCapabilities";
-      };
-    };
-    readonly "x-simile-constraints": readonly [
+    readonly "anyOf": readonly [
       {
-        readonly "set": {
-          readonly "left": "/effective_capabilities";
-          readonly "relation": "subset-of";
-          readonly "right": "/requested_capabilities";
-        };
+        readonly "$ref": "#/components/schemas/DashboardReadSessionAccess";
       },
       {
-        readonly "implies": {
-          readonly "when": {
-            readonly "path": "/effective_capabilities";
-            readonly "state": "present";
-          };
-          readonly "then": {
-            readonly "all": readonly [
-              {
-                readonly "path": "/effective_capabilities";
-                readonly "contains": "platform:view_requirements";
-              },
-            ];
-          };
-        };
-      },
-      {
-        readonly "implies": {
-          readonly "when": {
-            readonly "path": "/profile";
-            readonly "equals": "finance_viewer";
-          };
-          readonly "then": {
-            readonly "all": readonly [
-              {
-                readonly "path": "/requested_capabilities";
-                readonly "contains": "balances:read";
-              },
-              {
-                readonly "path": "/requested_capabilities";
-                readonly "contains": "orders:read";
-              },
-              {
-                readonly "path": "/requested_capabilities";
-                readonly "contains": "payouts:read";
-              },
-              {
-                readonly "path": "/requested_capabilities";
-                readonly "contains": "platform:view_requirements";
-              },
-              {
-                readonly "path": "/requested_capabilities";
-                readonly "contains": "reports:read";
-              },
-              {
-                readonly "path": "/requested_capabilities";
-                readonly "contains": "transactions:read";
-              },
-            ];
-          };
-        };
+        readonly "$ref": "#/components/schemas/DashboardFullOperatorSessionAccess";
       },
     ];
   };
@@ -15299,7 +16147,6 @@ export interface SchemaDefinitions {
           "transactions",
           "orders",
           "payouts",
-          "reports",
           "requirements",
         ];
       };
@@ -15354,13 +16201,9 @@ export interface SchemaDefinitions {
         ];
       };
       readonly "reports": {
-        readonly "oneOf": readonly [
-          {
-            readonly "type": "boolean";
-          },
-          {
-            readonly "$ref": "#/components/schemas/DashboardReportsSurface";
-          },
+        readonly "type": "boolean";
+        readonly "enum": readonly [
+          false,
         ];
       };
       readonly "requirements": {
@@ -16654,6 +17497,14 @@ export interface SchemaDefinitions {
       "read_capabilities",
     ];
     readonly "properties": {
+      readonly "operator_profiles": {
+        readonly "type": "array";
+        readonly "maxItems": 1;
+        readonly "uniqueItems": true;
+        readonly "items": {
+          readonly "$ref": "#/components/schemas/DashboardAccessOperatorProfile";
+        };
+      };
       readonly "read_capabilities": {
         readonly "type": "array";
         readonly "maxItems": 2;
@@ -26611,6 +27462,246 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "ResolvedDashboardCatalogManagementFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "catalog",
+      "management",
+    ];
+    readonly "anyOf": readonly [
+      {
+        readonly "properties": {
+          readonly "catalog": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
+          readonly "management": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/catalog";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "catalog": {
+        readonly "type": "boolean";
+      };
+      readonly "management": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "ResolvedDashboardCatalogManagementSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardCatalogManagementFeatures";
+      };
+    };
+  };
+  readonly "ResolvedDashboardCommunicationsFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "broadcasts",
+      "messages",
+      "schedules",
+      "templates",
+    ];
+    readonly "anyOf": readonly [
+      {
+        readonly "properties": {
+          readonly "broadcasts": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
+          readonly "messages": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
+          readonly "schedules": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
+          readonly "templates": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/broadcasts";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/messages";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/schedules";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/messages";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "broadcasts": {
+        readonly "type": "boolean";
+      };
+      readonly "messages": {
+        readonly "type": "boolean";
+      };
+      readonly "schedules": {
+        readonly "type": "boolean";
+      };
+      readonly "templates": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "ResolvedDashboardCommunicationsSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardCommunicationsFeatures";
+      };
+    };
+  };
+  readonly "ResolvedDashboardDirectoryManagementFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "directory",
+      "management",
+    ];
+    readonly "anyOf": readonly [
+      {
+        readonly "properties": {
+          readonly "directory": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
+          readonly "management": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/directory";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "directory": {
+        readonly "type": "boolean";
+      };
+      readonly "management": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "ResolvedDashboardDirectoryManagementSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardDirectoryManagementFeatures";
+      };
+    };
+  };
   readonly "ResolvedDashboardExperience": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -26618,24 +27709,6 @@ export interface SchemaDefinitions {
       "catalog_version",
       "surfaces",
       "entry_point",
-    ];
-    readonly "x-simile-constraints": readonly [
-      {
-        readonly "implies": {
-          readonly "when": {
-            readonly "path": "/surfaces/overview";
-            readonly "equals": false;
-          };
-          readonly "then": {
-            readonly "all": readonly [
-              {
-                readonly "path": "/entry_point";
-                readonly "equals": "requirements";
-              },
-            ];
-          };
-        };
-      },
     ];
     readonly "properties": {
       readonly "catalog_version": {
@@ -26651,6 +27724,17 @@ export interface SchemaDefinitions {
         readonly "type": "string";
         readonly "enum": readonly [
           "overview",
+          "transactions",
+          "orders",
+          "payouts",
+          "financial_accounts",
+          "refunds",
+          "customers",
+          "buy_links",
+          "products",
+          "prices",
+          "communications",
+          "payment_methods",
           "requirements",
         ];
       };
@@ -26665,6 +27749,14 @@ export interface SchemaDefinitions {
       "orders",
       "payouts",
       "reports",
+      "financial_accounts",
+      "refunds",
+      "customers",
+      "buy_links",
+      "products",
+      "prices",
+      "communications",
+      "payment_methods",
       "requirements",
     ];
     readonly "properties": {
@@ -26682,21 +27774,42 @@ export interface SchemaDefinitions {
         ];
       };
       readonly "transactions": {
-        readonly "type": "boolean";
-        readonly "enum": readonly [
-          false,
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              false,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/ResolvedDashboardTransactionsSurface";
+          },
         ];
       };
       readonly "orders": {
-        readonly "type": "boolean";
-        readonly "enum": readonly [
-          false,
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              false,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/ResolvedDashboardOperatorOrdersSurface";
+          },
         ];
       };
       readonly "payouts": {
-        readonly "type": "boolean";
-        readonly "enum": readonly [
-          false,
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              false,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/ResolvedDashboardOperatorPayoutsSurface";
+          },
         ];
       };
       readonly "reports": {
@@ -26705,8 +27818,379 @@ export interface SchemaDefinitions {
           false,
         ];
       };
+      readonly "financial_accounts": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              false,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/ResolvedDashboardHistoryManagementSurface";
+          },
+        ];
+      };
+      readonly "refunds": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              false,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/ResolvedDashboardHistoryManagementSurface";
+          },
+        ];
+      };
+      readonly "customers": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              false,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/ResolvedDashboardDirectoryManagementSurface";
+          },
+        ];
+      };
+      readonly "buy_links": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              false,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/ResolvedDashboardCatalogManagementSurface";
+          },
+        ];
+      };
+      readonly "products": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              false,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/ResolvedDashboardCatalogManagementSurface";
+          },
+        ];
+      };
+      readonly "prices": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              false,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/ResolvedDashboardCatalogManagementSurface";
+          },
+        ];
+      };
+      readonly "communications": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              false,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/ResolvedDashboardCommunicationsSurface";
+          },
+        ];
+      };
+      readonly "payment_methods": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+            readonly "enum": readonly [
+              false,
+            ];
+          },
+          {
+            readonly "$ref": "#/components/schemas/ResolvedDashboardPaymentMethodsSurface";
+          },
+        ];
+      };
       readonly "requirements": {
         readonly "$ref": "#/components/schemas/ResolvedDashboardRequirementsSurface";
+      };
+    };
+  };
+  readonly "ResolvedDashboardHistoryManagementFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "history",
+      "management",
+    ];
+    readonly "anyOf": readonly [
+      {
+        readonly "properties": {
+          readonly "history": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
+          readonly "management": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "history": {
+        readonly "type": "boolean";
+      };
+      readonly "management": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "ResolvedDashboardHistoryManagementSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardHistoryManagementFeatures";
+      };
+    };
+  };
+  readonly "ResolvedDashboardOperatorOrdersFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "details",
+      "history",
+      "management",
+    ];
+    readonly "anyOf": readonly [
+      {
+        readonly "properties": {
+          readonly "details": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
+          readonly "history": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
+          readonly "management": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "details": {
+        readonly "type": "boolean";
+      };
+      readonly "history": {
+        readonly "type": "boolean";
+      };
+      readonly "management": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "ResolvedDashboardOperatorOrdersSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardOperatorOrdersFeatures";
+      };
+    };
+  };
+  readonly "ResolvedDashboardOperatorPayoutsFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "details",
+      "history",
+      "manual_payouts",
+      "reconciliation",
+    ];
+    readonly "anyOf": readonly [
+      {
+        readonly "properties": {
+          readonly "details": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
+          readonly "history": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
+          readonly "manual_payouts": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/reconciliation";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "details": {
+        readonly "type": "boolean";
+      };
+      readonly "history": {
+        readonly "type": "boolean";
+      };
+      readonly "manual_payouts": {
+        readonly "type": "boolean";
+      };
+      readonly "reconciliation": {
+        readonly "oneOf": readonly [
+          {
+            readonly "type": "boolean";
+          },
+          {
+            readonly "$ref": "#/components/schemas/DashboardPayoutReconciliationConfiguration";
+          },
+        ];
+      };
+    };
+  };
+  readonly "ResolvedDashboardOperatorPayoutsSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardOperatorPayoutsFeatures";
       };
     };
   };
@@ -26730,6 +28214,15 @@ export interface SchemaDefinitions {
       },
       {
         readonly "properties": {
+          readonly "recent_activity": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
           readonly "requirements": {
             readonly "enum": readonly [
               true,
@@ -26744,9 +28237,6 @@ export interface SchemaDefinitions {
       };
       readonly "recent_activity": {
         readonly "type": "boolean";
-        readonly "enum": readonly [
-          false,
-        ];
       };
       readonly "requirements": {
         readonly "type": "boolean";
@@ -26762,6 +28252,72 @@ export interface SchemaDefinitions {
     readonly "properties": {
       readonly "features": {
         readonly "$ref": "#/components/schemas/ResolvedDashboardOverviewFeatures";
+      };
+    };
+  };
+  readonly "ResolvedDashboardPaymentMethodsFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "directory",
+      "settings",
+    ];
+    readonly "anyOf": readonly [
+      {
+        readonly "properties": {
+          readonly "directory": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
+          readonly "settings": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/settings";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/directory";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "directory": {
+        readonly "type": "boolean";
+      };
+      readonly "settings": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "ResolvedDashboardPaymentMethodsSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardPaymentMethodsFeatures";
       };
     };
   };
@@ -26789,6 +28345,72 @@ export interface SchemaDefinitions {
     readonly "properties": {
       readonly "features": {
         readonly "$ref": "#/components/schemas/ResolvedDashboardRequirementsFeatures";
+      };
+    };
+  };
+  readonly "ResolvedDashboardTransactionsFeatures": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "details",
+      "history",
+    ];
+    readonly "anyOf": readonly [
+      {
+        readonly "properties": {
+          readonly "details": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+      {
+        readonly "properties": {
+          readonly "history": {
+            readonly "enum": readonly [
+              true,
+            ];
+          };
+        };
+      },
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "details": {
+        readonly "type": "boolean";
+      };
+      readonly "history": {
+        readonly "type": "boolean";
+      };
+    };
+  };
+  readonly "ResolvedDashboardTransactionsSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardTransactionsFeatures";
       };
     };
   };
@@ -31935,22 +33557,6 @@ export interface SchemaConstraintSites {
       {
         readonly "implies": {
           readonly "when": {
-            readonly "path": "/experience/surfaces/reports";
-            readonly "equals": true;
-          };
-          readonly "then": {
-            readonly "all": readonly [
-              {
-                readonly "path": "/access/capabilities";
-                readonly "contains": "reports:read";
-              },
-            ];
-          };
-        };
-      },
-      {
-        readonly "implies": {
-          readonly "when": {
             readonly "path": "/experience/surfaces/requirements";
             readonly "equals": true;
           };
@@ -32111,22 +33717,6 @@ export interface SchemaConstraintSites {
       {
         readonly "implies": {
           readonly "when": {
-            readonly "path": "/experience/surfaces/reports/features/summary";
-            readonly "equals": true;
-          };
-          readonly "then": {
-            readonly "all": readonly [
-              {
-                readonly "path": "/access/capabilities";
-                readonly "contains": "reports:read";
-              },
-            ];
-          };
-        };
-      },
-      {
-        readonly "implies": {
-          readonly "when": {
             readonly "path": "/experience/surfaces/requirements/features/status";
             readonly "equals": true;
           };
@@ -32225,6 +33815,214 @@ export interface SchemaConstraintSites {
       },
     ];
   };
+  readonly "DashboardCatalogManagementFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/catalog";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardCommunicationsFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/broadcasts";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/messages";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/schedules";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/messages";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardDirectoryManagementFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/directory";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardFullOperatorSessionAccess": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/profile";
+            readonly "equals": "full_child_app_operator";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "balances:read";
+              },
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "orders:read";
+              },
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "payouts:read";
+              },
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "transactions:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "balances:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "orders:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "payouts:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "transactions:read";
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardHistoryManagementFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardOperatorOrdersFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardOperatorPayoutsFeaturesWithoutReconciliation": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
   readonly "DashboardOrdersFeatures": {
     readonly "/": readonly [
       {
@@ -32237,6 +34035,26 @@ export interface SchemaConstraintSites {
             readonly "all": readonly [
               {
                 readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardPaymentMethodsFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/settings";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/directory";
                 readonly "equals": true;
               },
             ];
@@ -32258,6 +34076,65 @@ export interface SchemaConstraintSites {
               {
                 readonly "path": "/history";
                 readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardReadSessionAccess": {
+    readonly "/": readonly [
+      {
+        readonly "set": {
+          readonly "left": "/effective_capabilities";
+          readonly "relation": "subset-of";
+          readonly "right": "/requested_capabilities";
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/effective_capabilities";
+            readonly "state": "present";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/effective_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/profile";
+            readonly "equals": "finance_viewer";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "balances:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "orders:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "payouts:read";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "platform:view_requirements";
+              },
+              {
+                readonly "path": "/requested_capabilities";
+                readonly "contains": "transactions:read";
               },
             ];
           };
@@ -32394,69 +34271,6 @@ export interface SchemaConstraintSites {
               {
                 readonly "path": "/access/effective_capabilities";
                 readonly "contains": "platform:view_requirements";
-              },
-            ];
-          };
-        };
-      },
-    ];
-  };
-  readonly "DashboardSessionAccess": {
-    readonly "/": readonly [
-      {
-        readonly "set": {
-          readonly "left": "/effective_capabilities";
-          readonly "relation": "subset-of";
-          readonly "right": "/requested_capabilities";
-        };
-      },
-      {
-        readonly "implies": {
-          readonly "when": {
-            readonly "path": "/effective_capabilities";
-            readonly "state": "present";
-          };
-          readonly "then": {
-            readonly "all": readonly [
-              {
-                readonly "path": "/effective_capabilities";
-                readonly "contains": "platform:view_requirements";
-              },
-            ];
-          };
-        };
-      },
-      {
-        readonly "implies": {
-          readonly "when": {
-            readonly "path": "/profile";
-            readonly "equals": "finance_viewer";
-          };
-          readonly "then": {
-            readonly "all": readonly [
-              {
-                readonly "path": "/requested_capabilities";
-                readonly "contains": "balances:read";
-              },
-              {
-                readonly "path": "/requested_capabilities";
-                readonly "contains": "orders:read";
-              },
-              {
-                readonly "path": "/requested_capabilities";
-                readonly "contains": "payouts:read";
-              },
-              {
-                readonly "path": "/requested_capabilities";
-                readonly "contains": "platform:view_requirements";
-              },
-              {
-                readonly "path": "/requested_capabilities";
-                readonly "contains": "reports:read";
-              },
-              {
-                readonly "path": "/requested_capabilities";
-                readonly "contains": "transactions:read";
               },
             ];
           };
@@ -35088,19 +36902,207 @@ export interface SchemaConstraintSites {
       },
     ];
   };
-  readonly "ResolvedDashboardExperience": {
+  readonly "ResolvedDashboardCatalogManagementFeatures": {
     readonly "/": readonly [
       {
         readonly "implies": {
           readonly "when": {
-            readonly "path": "/surfaces/overview";
-            readonly "equals": false;
+            readonly "path": "/management";
+            readonly "equals": true;
           };
           readonly "then": {
             readonly "all": readonly [
               {
-                readonly "path": "/entry_point";
-                readonly "equals": "requirements";
+                readonly "path": "/catalog";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "ResolvedDashboardCommunicationsFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/broadcasts";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/messages";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/schedules";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/messages";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "ResolvedDashboardDirectoryManagementFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/directory";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "ResolvedDashboardHistoryManagementFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "ResolvedDashboardOperatorOrdersFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/management";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "ResolvedDashboardOperatorPayoutsFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/reconciliation";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "ResolvedDashboardPaymentMethodsFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/settings";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/directory";
+                readonly "equals": true;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "ResolvedDashboardTransactionsFeatures": {
+    readonly "/": readonly [
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/details";
+            readonly "equals": true;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/history";
+                readonly "equals": true;
               },
             ];
           };
@@ -54241,6 +56243,10 @@ export interface OperationDefinitions {
                 {
                   readonly "from": "/capabilities/payment_methods";
                   readonly "to": "/operating_policy/capabilities/payment_methods";
+                },
+                {
+                  readonly "from": "/capabilities/dashboard_access/operator_profiles";
+                  readonly "to": "/operating_policy/capabilities/dashboard_access/operator_profiles";
                 },
                 {
                   readonly "from": "/capabilities/dashboard_access/read_capabilities";
@@ -122781,6 +124787,10 @@ export interface OperationDefinitions {
                   readonly "to": "/operating_policy/capabilities/payment_methods";
                 },
                 {
+                  readonly "from": "/capabilities/dashboard_access/operator_profiles";
+                  readonly "to": "/operating_policy/capabilities/dashboard_access/operator_profiles";
+                },
+                {
                   readonly "from": "/capabilities/dashboard_access/read_capabilities";
                   readonly "to": "/operating_policy/capabilities/dashboard_access/read_capabilities";
                 },
@@ -129420,6 +131430,39 @@ export interface OperationExamples {
   };
   readonly "createDashboardSession": {
     readonly "request": {
+      readonly "full_child_app_operator": {
+        readonly "principal": {
+          readonly "external_id": "user_48291";
+          readonly "display_name": "Ama Mensah";
+          readonly "email_address": "ama@example.test";
+        };
+        readonly "access": {
+          readonly "profile": "full_child_app_operator";
+        };
+        readonly "experience": {
+          readonly "catalog_version": "v1";
+          readonly "surfaces": {
+            readonly "overview": true;
+            readonly "transactions": true;
+            readonly "orders": true;
+            readonly "payouts": true;
+            readonly "financial_accounts": true;
+            readonly "refunds": true;
+            readonly "customers": true;
+            readonly "buy_links": true;
+            readonly "products": true;
+            readonly "prices": true;
+            readonly "communications": true;
+            readonly "payment_methods": true;
+            readonly "requirements": true;
+          };
+          readonly "entry_point": "overview";
+        };
+        readonly "lifetime": {
+          readonly "expires_in": 14400;
+          readonly "inactivity_timeout": 900;
+        };
+      };
       readonly "finance_viewer": {
         readonly "principal": {
           readonly "external_id": "user_48291";
@@ -129491,18 +131534,20 @@ export interface OperationExamples {
             };
             readonly "status": "ready";
             readonly "access": {
-              readonly "profile": "finance_viewer";
+              readonly "profile": "full_child_app_operator";
               readonly "requested_capabilities": readonly [
                 "balances:read",
                 "orders:read",
                 "payouts:read",
                 "platform:view_requirements",
-                "reports:read",
                 "transactions:read",
               ];
               readonly "effective_capabilities": readonly [
                 "balances:read",
+                "orders:read",
+                "payouts:read",
                 "platform:view_requirements",
+                "transactions:read",
               ];
             };
             readonly "experience_catalog_version": "v1";
@@ -129512,14 +131557,82 @@ export interface OperationExamples {
                 readonly "overview": {
                   readonly "features": {
                     readonly "balances": true;
-                    readonly "recent_activity": false;
+                    readonly "recent_activity": true;
                     readonly "requirements": true;
                   };
                 };
-                readonly "transactions": false;
-                readonly "orders": false;
-                readonly "payouts": false;
+                readonly "transactions": {
+                  readonly "features": {
+                    readonly "details": true;
+                    readonly "history": true;
+                  };
+                };
+                readonly "orders": {
+                  readonly "features": {
+                    readonly "details": true;
+                    readonly "history": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "payouts": {
+                  readonly "features": {
+                    readonly "details": true;
+                    readonly "history": true;
+                    readonly "manual_payouts": true;
+                    readonly "reconciliation": true;
+                  };
+                };
                 readonly "reports": false;
+                readonly "financial_accounts": {
+                  readonly "features": {
+                    readonly "history": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "refunds": {
+                  readonly "features": {
+                    readonly "history": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "customers": {
+                  readonly "features": {
+                    readonly "directory": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "buy_links": {
+                  readonly "features": {
+                    readonly "catalog": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "products": {
+                  readonly "features": {
+                    readonly "catalog": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "prices": {
+                  readonly "features": {
+                    readonly "catalog": true;
+                    readonly "management": true;
+                  };
+                };
+                readonly "communications": {
+                  readonly "features": {
+                    readonly "broadcasts": true;
+                    readonly "messages": true;
+                    readonly "schedules": true;
+                    readonly "templates": true;
+                  };
+                };
+                readonly "payment_methods": {
+                  readonly "features": {
+                    readonly "directory": true;
+                    readonly "settings": true;
+                  };
+                };
                 readonly "requirements": {
                   readonly "features": {
                     readonly "status": true;
@@ -130826,6 +132939,14 @@ export interface OperationExamples {
                 readonly "orders": false;
                 readonly "payouts": false;
                 readonly "reports": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
                 readonly "requirements": {
                   readonly "features": {
                     readonly "status": true;
@@ -131406,6 +133527,14 @@ export interface OperationExamples {
                     readonly "orders": false;
                     readonly "payouts": false;
                     readonly "reports": false;
+                    readonly "financial_accounts": false;
+                    readonly "refunds": false;
+                    readonly "customers": false;
+                    readonly "buy_links": false;
+                    readonly "products": false;
+                    readonly "prices": false;
+                    readonly "communications": false;
+                    readonly "payment_methods": false;
                     readonly "requirements": {
                       readonly "features": {
                         readonly "status": true;
@@ -132033,6 +134162,14 @@ export interface OperationExamples {
                 readonly "orders": false;
                 readonly "payouts": false;
                 readonly "reports": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
                 readonly "requirements": {
                   readonly "features": {
                     readonly "status": true;
@@ -133445,639 +135582,693 @@ type _ConstraintProof071 = Assert<
   ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][13]]>
 >;
 type _ConstraintProof072 = Assert<
-  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][14]]>
->;
-type _ConstraintProof073 = Assert<
-  ConstraintsWellFormed<Schema<"CreateDashboardSessionWithCapabilitiesRequest">, readonly [SchemaConstraintSites["CreateDashboardSessionWithCapabilitiesRequest"]["/"][15]]>
->;
-type _ConstraintProof074 = Assert<
   ConstraintsWellFormed<PathValue<Schema<"CreatePurchaseIntentRequest">, "/quantity">, readonly [SchemaConstraintSites["CreatePurchaseIntentRequest"]["/quantity"][0]]>
 >;
-type _ConstraintProof075 = Assert<
+type _ConstraintProof073 = Assert<
   ConstraintsWellFormed<Schema<"CustomerPage">, readonly [SchemaConstraintSites["CustomerPage"]["/"][0]]>
 >;
-type _ConstraintProof076 = Assert<
+type _ConstraintProof074 = Assert<
   ConstraintsWellFormed<Schema<"CustomerSelectedAmount">, readonly [SchemaConstraintSites["CustomerSelectedAmount"]["/"][0]]>
 >;
-type _ConstraintProof077 = Assert<
+type _ConstraintProof075 = Assert<
   ConstraintsWellFormed<Schema<"CustomerSelectedAmountParams">, readonly [SchemaConstraintSites["CustomerSelectedAmountParams"]["/"][0]]>
 >;
-type _ConstraintProof078 = Assert<
+type _ConstraintProof076 = Assert<
   ConstraintsWellFormed<Schema<"CustomerSelectedCatalogPriceFields">, readonly [SchemaConstraintSites["CustomerSelectedCatalogPriceFields"]["/"][0]]>
 >;
-type _ConstraintProof079 = Assert<
+type _ConstraintProof077 = Assert<
   ConstraintsWellFormed<Schema<"CustomerSelectedCatalogPriceFields">, readonly [SchemaConstraintSites["CustomerSelectedCatalogPriceFields"]["/"][1]]>
 >;
-type _ConstraintProof080 = Assert<
+type _ConstraintProof078 = Assert<
   ConstraintsWellFormed<Schema<"CustomerSelectedCatalogPriceFields">, readonly [SchemaConstraintSites["CustomerSelectedCatalogPriceFields"]["/"][2]]>
 >;
+type _ConstraintProof079 = Assert<
+  ConstraintsWellFormed<Schema<"DashboardCatalogManagementFeatures">, readonly [SchemaConstraintSites["DashboardCatalogManagementFeatures"]["/"][0]]>
+>;
+type _ConstraintProof080 = Assert<
+  ConstraintsWellFormed<Schema<"DashboardCommunicationsFeatures">, readonly [SchemaConstraintSites["DashboardCommunicationsFeatures"]["/"][0]]>
+>;
 type _ConstraintProof081 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardOrdersFeatures">, readonly [SchemaConstraintSites["DashboardOrdersFeatures"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardCommunicationsFeatures">, readonly [SchemaConstraintSites["DashboardCommunicationsFeatures"]["/"][1]]>
 >;
 type _ConstraintProof082 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardPayoutsFeaturesWithoutReconciliation">, readonly [SchemaConstraintSites["DashboardPayoutsFeaturesWithoutReconciliation"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardDirectoryManagementFeatures">, readonly [SchemaConstraintSites["DashboardDirectoryManagementFeatures"]["/"][0]]>
 >;
 type _ConstraintProof083 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardFullOperatorSessionAccess">, readonly [SchemaConstraintSites["DashboardFullOperatorSessionAccess"]["/"][0]]>
 >;
 type _ConstraintProof084 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"DashboardHistoryManagementFeatures">, readonly [SchemaConstraintSites["DashboardHistoryManagementFeatures"]["/"][0]]>
 >;
 type _ConstraintProof085 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"DashboardOperatorOrdersFeatures">, readonly [SchemaConstraintSites["DashboardOperatorOrdersFeatures"]["/"][0]]>
 >;
 type _ConstraintProof086 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"DashboardOperatorOrdersFeatures">, readonly [SchemaConstraintSites["DashboardOperatorOrdersFeatures"]["/"][1]]>
 >;
 type _ConstraintProof087 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"DashboardOperatorPayoutsFeaturesWithoutReconciliation">, readonly [SchemaConstraintSites["DashboardOperatorPayoutsFeaturesWithoutReconciliation"]["/"][0]]>
 >;
 type _ConstraintProof088 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"DashboardOrdersFeatures">, readonly [SchemaConstraintSites["DashboardOrdersFeatures"]["/"][0]]>
 >;
 type _ConstraintProof089 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"DashboardPaymentMethodsFeatures">, readonly [SchemaConstraintSites["DashboardPaymentMethodsFeatures"]["/"][0]]>
 >;
 type _ConstraintProof090 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionAccess">, readonly [SchemaConstraintSites["DashboardSessionAccess"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardPayoutsFeaturesWithoutReconciliation">, readonly [SchemaConstraintSites["DashboardPayoutsFeaturesWithoutReconciliation"]["/"][0]]>
 >;
 type _ConstraintProof091 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionAccess">, readonly [SchemaConstraintSites["DashboardSessionAccess"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"DashboardReadSessionAccess">, readonly [SchemaConstraintSites["DashboardReadSessionAccess"]["/"][0]]>
 >;
 type _ConstraintProof092 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionAccess">, readonly [SchemaConstraintSites["DashboardSessionAccess"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"DashboardReadSessionAccess">, readonly [SchemaConstraintSites["DashboardReadSessionAccess"]["/"][1]]>
 >;
 type _ConstraintProof093 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionExplicitLifetime">, readonly [SchemaConstraintSites["DashboardSessionExplicitLifetime"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardReadSessionAccess">, readonly [SchemaConstraintSites["DashboardReadSessionAccess"]["/"][2]]>
 >;
 type _ConstraintProof094 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][0]]>
 >;
 type _ConstraintProof095 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][1]]>
 >;
 type _ConstraintProof096 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][2]]>
 >;
 type _ConstraintProof097 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardTransactionsFeatures">, readonly [SchemaConstraintSites["DashboardTransactionsFeatures"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][3]]>
 >;
 type _ConstraintProof098 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkAccess">, readonly [SchemaConstraintSites["FileLinkAccess"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][4]]>
 >;
 type _ConstraintProof099 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][5]]>
 >;
 type _ConstraintProof100 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][6]]>
 >;
 type _ConstraintProof101 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionExplicitLifetime">, readonly [SchemaConstraintSites["DashboardSessionExplicitLifetime"]["/"][0]]>
 >;
 type _ConstraintProof102 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][0]]>
 >;
 type _ConstraintProof103 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][1]]>
 >;
 type _ConstraintProof104 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][2]]>
 >;
 type _ConstraintProof105 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"DashboardTransactionsFeatures">, readonly [SchemaConstraintSites["DashboardTransactionsFeatures"]["/"][0]]>
 >;
 type _ConstraintProof106 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkPage">, readonly [SchemaConstraintSites["FileLinkPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FileLinkAccess">, readonly [SchemaConstraintSites["FileLinkAccess"]["/"][0]]>
 >;
 type _ConstraintProof107 = Assert<
-  ConstraintsWellFormed<Schema<"FilePage">, readonly [SchemaConstraintSites["FilePage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][0]]>
 >;
 type _ConstraintProof108 = Assert<
-  ConstraintsWellFormed<Schema<"FinancialAccountPage">, readonly [SchemaConstraintSites["FinancialAccountPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][1]]>
 >;
 type _ConstraintProof109 = Assert<
-  ConstraintsWellFormed<Schema<"FinancialAccountVerification">, readonly [SchemaConstraintSites["FinancialAccountVerification"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][2]]>
 >;
 type _ConstraintProof110 = Assert<
-  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][3]]>
 >;
 type _ConstraintProof111 = Assert<
-  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][4]]>
 >;
 type _ConstraintProof112 = Assert<
-  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][5]]>
 >;
 type _ConstraintProof113 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][6]]>
 >;
 type _ConstraintProof114 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"FileLinkPage">, readonly [SchemaConstraintSites["FileLinkPage"]["/"][0]]>
 >;
 type _ConstraintProof115 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"FilePage">, readonly [SchemaConstraintSites["FilePage"]["/"][0]]>
 >;
 type _ConstraintProof116 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"FinancialAccountPage">, readonly [SchemaConstraintSites["FinancialAccountPage"]["/"][0]]>
 >;
 type _ConstraintProof117 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplatesPage">, readonly [SchemaConstraintSites["MessageTemplatesPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FinancialAccountVerification">, readonly [SchemaConstraintSites["FinancialAccountVerification"]["/"][0]]>
 >;
 type _ConstraintProof118 = Assert<
-  ConstraintsWellFormed<Schema<"OperatingPolicy">, readonly [SchemaConstraintSites["OperatingPolicy"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][0]]>
 >;
 type _ConstraintProof119 = Assert<
-  ConstraintsWellFormed<Schema<"OperatingPolicy">, readonly [SchemaConstraintSites["OperatingPolicy"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][1]]>
 >;
 type _ConstraintProof120 = Assert<
-  ConstraintsWellFormed<Schema<"OperatingPolicyVersionsPage">, readonly [SchemaConstraintSites["OperatingPolicyVersionsPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][2]]>
 >;
 type _ConstraintProof121 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][0]]>
 >;
 type _ConstraintProof122 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][1]]>
 >;
 type _ConstraintProof123 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][2]]>
 >;
 type _ConstraintProof124 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][3]]>
 >;
 type _ConstraintProof125 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"MessageTemplatesPage">, readonly [SchemaConstraintSites["MessageTemplatesPage"]["/"][0]]>
 >;
 type _ConstraintProof126 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"OperatingPolicy">, readonly [SchemaConstraintSites["OperatingPolicy"]["/"][0]]>
 >;
 type _ConstraintProof127 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"OperatingPolicy">, readonly [SchemaConstraintSites["OperatingPolicy"]["/"][1]]>
 >;
 type _ConstraintProof128 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"OperatingPolicyVersionsPage">, readonly [SchemaConstraintSites["OperatingPolicyVersionsPage"]["/"][0]]>
 >;
 type _ConstraintProof129 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][0]]>
 >;
 type _ConstraintProof130 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][1]]>
 >;
 type _ConstraintProof131 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][2]]>
 >;
 type _ConstraintProof132 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][11]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][3]]>
 >;
 type _ConstraintProof133 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][0]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][4]]>
 >;
 type _ConstraintProof134 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][1]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][5]]>
 >;
 type _ConstraintProof135 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][2]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][6]]>
 >;
 type _ConstraintProof136 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][3]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][7]]>
 >;
 type _ConstraintProof137 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][4]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][8]]>
 >;
 type _ConstraintProof138 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][5]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][9]]>
 >;
 type _ConstraintProof139 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][6]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][10]]>
 >;
 type _ConstraintProof140 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][7]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][11]]>
 >;
 type _ConstraintProof141 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][8]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][0]]>
 >;
 type _ConstraintProof142 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][9]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][1]]>
 >;
 type _ConstraintProof143 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][10]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][2]]>
 >;
 type _ConstraintProof144 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][11]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][3]]>
 >;
 type _ConstraintProof145 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][12]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][4]]>
 >;
 type _ConstraintProof146 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][13]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][5]]>
 >;
 type _ConstraintProof147 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][6]]>
 >;
 type _ConstraintProof148 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][1]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][7]]>
 >;
 type _ConstraintProof149 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][8]]>
 >;
 type _ConstraintProof150 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentDelivery">, readonly [SchemaConstraintSites["OrderDocumentDelivery"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][9]]>
 >;
 type _ConstraintProof151 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentDelivery">, readonly [SchemaConstraintSites["OrderDocumentDelivery"]["/"][1]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][10]]>
 >;
 type _ConstraintProof152 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][11]]>
 >;
 type _ConstraintProof153 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][1]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][12]]>
 >;
 type _ConstraintProof154 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][13]]>
 >;
 type _ConstraintProof155 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][0]]>
 >;
 type _ConstraintProof156 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][1]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][1]]>
 >;
 type _ConstraintProof157 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][2]]>
 >;
 type _ConstraintProof158 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentDelivery">, readonly [SchemaConstraintSites["OrderDocumentDelivery"]["/"][0]]>
 >;
 type _ConstraintProof159 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentDelivery">, readonly [SchemaConstraintSites["OrderDocumentDelivery"]["/"][1]]>
 >;
 type _ConstraintProof160 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][0]]>
 >;
 type _ConstraintProof161 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][1]]>
 >;
 type _ConstraintProof162 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][2]]>
 >;
 type _ConstraintProof163 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][0]]>
 >;
 type _ConstraintProof164 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][1]]>
 >;
 type _ConstraintProof165 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][2]]>
 >;
 type _ConstraintProof166 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][0]]>
 >;
 type _ConstraintProof167 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][1]]>
 >;
 type _ConstraintProof168 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][2]]>
 >;
 type _ConstraintProof169 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][3]]>
 >;
 type _ConstraintProof170 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][4]]>
 >;
 type _ConstraintProof171 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][5]]>
 >;
 type _ConstraintProof172 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][6]]>
 >;
 type _ConstraintProof173 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][0]]>
 >;
 type _ConstraintProof174 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][1]]>
 >;
 type _ConstraintProof175 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PageChimesResponse">, "/page">, readonly [SchemaConstraintSites["PageChimesResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][2]]>
 >;
 type _ConstraintProof176 = Assert<
-  ConstraintsWellFormed<Schema<"PageFilesRequest">, readonly [SchemaConstraintSites["PageFilesRequest"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][3]]>
 >;
 type _ConstraintProof177 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PageOrdersResponse">, "/page">, readonly [SchemaConstraintSites["PageOrdersResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][4]]>
 >;
 type _ConstraintProof178 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PageProductsResponse">, "/page">, readonly [SchemaConstraintSites["PageProductsResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][5]]>
 >;
 type _ConstraintProof179 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PagePurchaseIntentsResponse">, "/page">, readonly [SchemaConstraintSites["PagePurchaseIntentsResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][6]]>
 >;
 type _ConstraintProof180 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][7]]>
 >;
 type _ConstraintProof181 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][8]]>
 >;
 type _ConstraintProof182 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][9]]>
 >;
 type _ConstraintProof183 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][3]]>
+  ConstraintsWellFormed<PathValue<Schema<"PageChimesResponse">, "/page">, readonly [SchemaConstraintSites["PageChimesResponse"]["/page"][0]]>
 >;
 type _ConstraintProof184 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"PageFilesRequest">, readonly [SchemaConstraintSites["PageFilesRequest"]["/"][0]]>
 >;
 type _ConstraintProof185 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"PageOrdersResponse">, "/page">, readonly [SchemaConstraintSites["PageOrdersResponse"]["/page"][0]]>
 >;
 type _ConstraintProof186 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][1]]>
+  ConstraintsWellFormed<PathValue<Schema<"PageProductsResponse">, "/page">, readonly [SchemaConstraintSites["PageProductsResponse"]["/page"][0]]>
 >;
 type _ConstraintProof187 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"PagePurchaseIntentsResponse">, "/page">, readonly [SchemaConstraintSites["PagePurchaseIntentsResponse"]["/page"][0]]>
 >;
 type _ConstraintProof188 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][0]]>
 >;
 type _ConstraintProof189 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][1]]>
 >;
 type _ConstraintProof190 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][2]]>
 >;
 type _ConstraintProof191 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][3]]>
 >;
 type _ConstraintProof192 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][4]]>
 >;
 type _ConstraintProof193 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][0]]>
 >;
 type _ConstraintProof194 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][1]]>
 >;
 type _ConstraintProof195 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][2]]>
 >;
 type _ConstraintProof196 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][11]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][3]]>
 >;
 type _ConstraintProof197 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][12]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][4]]>
 >;
 type _ConstraintProof198 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][13]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][5]]>
 >;
 type _ConstraintProof199 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][14]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][6]]>
 >;
 type _ConstraintProof200 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodObject">, "/mobile_money">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/mobile_money"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][7]]>
 >;
 type _ConstraintProof201 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodPageResponse">, "/page">, readonly [SchemaConstraintSites["PaymentMethodPageResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][8]]>
 >;
 type _ConstraintProof202 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][9]]>
 >;
 type _ConstraintProof203 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][10]]>
 >;
 type _ConstraintProof204 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][11]]>
 >;
 type _ConstraintProof205 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][12]]>
 >;
 type _ConstraintProof206 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][13]]>
 >;
 type _ConstraintProof207 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][14]]>
 >;
 type _ConstraintProof208 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][6]]>
+  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodObject">, "/mobile_money">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/mobile_money"][0]]>
 >;
 type _ConstraintProof209 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][7]]>
+  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodPageResponse">, "/page">, readonly [SchemaConstraintSites["PaymentMethodPageResponse"]["/page"][0]]>
 >;
 type _ConstraintProof210 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][0]]>
 >;
 type _ConstraintProof211 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][1]]>
 >;
 type _ConstraintProof212 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][2]]>
 >;
 type _ConstraintProof213 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][11]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][3]]>
 >;
 type _ConstraintProof214 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][12]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][4]]>
 >;
 type _ConstraintProof215 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][13]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][5]]>
 >;
 type _ConstraintProof216 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutAmountLimits">, readonly [SchemaConstraintSites["PayoutAmountLimits"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][6]]>
 >;
 type _ConstraintProof217 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutAmountLimitsInput">, readonly [SchemaConstraintSites["PayoutAmountLimitsInput"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][7]]>
 >;
 type _ConstraintProof218 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][8]]>
 >;
 type _ConstraintProof219 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][9]]>
 >;
 type _ConstraintProof220 = Assert<
-  ConstraintsWellFormed<Schema<"PolicyAmountRange">, readonly [SchemaConstraintSites["PolicyAmountRange"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][10]]>
 >;
 type _ConstraintProof221 = Assert<
-  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][11]]>
 >;
 type _ConstraintProof222 = Assert<
-  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][12]]>
 >;
 type _ConstraintProof223 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PricePageResponse">, "/page">, readonly [SchemaConstraintSites["PricePageResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][13]]>
 >;
 type _ConstraintProof224 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PayoutAmountLimits">, readonly [SchemaConstraintSites["PayoutAmountLimits"]["/"][0]]>
 >;
 type _ConstraintProof225 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PayoutAmountLimitsInput">, readonly [SchemaConstraintSites["PayoutAmountLimitsInput"]["/"][0]]>
 >;
 type _ConstraintProof226 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][0]]>
 >;
 type _ConstraintProof227 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][1]]>
 >;
 type _ConstraintProof228 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PolicyAmountRange">, readonly [SchemaConstraintSites["PolicyAmountRange"]["/"][0]]>
 >;
 type _ConstraintProof229 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][0]]>
 >;
 type _ConstraintProof230 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][1]]>
 >;
 type _ConstraintProof231 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][4]]>
+  ConstraintsWellFormed<PathValue<Schema<"PricePageResponse">, "/page">, readonly [SchemaConstraintSites["PricePageResponse"]["/page"][0]]>
 >;
 type _ConstraintProof232 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][0]]>
 >;
 type _ConstraintProof233 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][1]]>
 >;
 type _ConstraintProof234 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][2]]>
 >;
 type _ConstraintProof235 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][0]]>
 >;
 type _ConstraintProof236 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][1]]>
 >;
 type _ConstraintProof237 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][2]]>
 >;
 type _ConstraintProof238 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PurchaseIntent">, "/quantity">, readonly [SchemaConstraintSites["PurchaseIntent"]["/quantity"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][3]]>
 >;
 type _ConstraintProof239 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][4]]>
 >;
 type _ConstraintProof240 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][5]]>
 >;
 type _ConstraintProof241 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][6]]>
 >;
 type _ConstraintProof242 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][7]]>
 >;
 type _ConstraintProof243 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][8]]>
 >;
 type _ConstraintProof244 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][9]]>
 >;
 type _ConstraintProof245 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][10]]>
 >;
 type _ConstraintProof246 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][7]]>
+  ConstraintsWellFormed<PathValue<Schema<"PurchaseIntent">, "/quantity">, readonly [SchemaConstraintSites["PurchaseIntent"]["/quantity"][0]]>
 >;
 type _ConstraintProof247 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][0]]>
 >;
 type _ConstraintProof248 = Assert<
-  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][1]]>
 >;
 type _ConstraintProof249 = Assert<
-  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][2]]>
 >;
 type _ConstraintProof250 = Assert<
-  ConstraintsWellFormed<Schema<"RefundPage">, readonly [SchemaConstraintSites["RefundPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][3]]>
 >;
 type _ConstraintProof251 = Assert<
-  ConstraintsWellFormed<Schema<"ResolvedDashboardExperience">, readonly [SchemaConstraintSites["ResolvedDashboardExperience"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][4]]>
 >;
 type _ConstraintProof252 = Assert<
-  ConstraintsWellFormed<Schema<"ResourceSearchPage">, readonly [SchemaConstraintSites["ResourceSearchPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][5]]>
 >;
 type _ConstraintProof253 = Assert<
-  ConstraintsWellFormed<Schema<"ResourceSearchSort">, readonly [SchemaConstraintSites["ResourceSearchSort"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][6]]>
 >;
 type _ConstraintProof254 = Assert<
-  ConstraintsWellFormed<Schema<"ScheduleCreationDetail">, readonly [SchemaConstraintSites["ScheduleCreationDetail"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][7]]>
 >;
 type _ConstraintProof255 = Assert<
-  ConstraintsWellFormed<Schema<"ScheduleDetail">, readonly [SchemaConstraintSites["ScheduleDetail"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][8]]>
 >;
 type _ConstraintProof256 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][0]]>
 >;
 type _ConstraintProof257 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][1]]>
 >;
 type _ConstraintProof258 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"RefundPage">, readonly [SchemaConstraintSites["RefundPage"]["/"][0]]>
 >;
 type _ConstraintProof259 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"ResolvedDashboardCatalogManagementFeatures">, readonly [SchemaConstraintSites["ResolvedDashboardCatalogManagementFeatures"]["/"][0]]>
 >;
 type _ConstraintProof260 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"ResolvedDashboardCommunicationsFeatures">, readonly [SchemaConstraintSites["ResolvedDashboardCommunicationsFeatures"]["/"][0]]>
 >;
 type _ConstraintProof261 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"ResolvedDashboardCommunicationsFeatures">, readonly [SchemaConstraintSites["ResolvedDashboardCommunicationsFeatures"]["/"][1]]>
 >;
 type _ConstraintProof262 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"ResolvedDashboardDirectoryManagementFeatures">, readonly [SchemaConstraintSites["ResolvedDashboardDirectoryManagementFeatures"]["/"][0]]>
 >;
 type _ConstraintProof263 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"ResolvedDashboardHistoryManagementFeatures">, readonly [SchemaConstraintSites["ResolvedDashboardHistoryManagementFeatures"]["/"][0]]>
 >;
 type _ConstraintProof264 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"ResolvedDashboardOperatorOrdersFeatures">, readonly [SchemaConstraintSites["ResolvedDashboardOperatorOrdersFeatures"]["/"][0]]>
 >;
 type _ConstraintProof265 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyUsagePage">, readonly [SchemaConstraintSites["SecretKeyUsagePage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"ResolvedDashboardOperatorOrdersFeatures">, readonly [SchemaConstraintSites["ResolvedDashboardOperatorOrdersFeatures"]["/"][1]]>
 >;
 type _ConstraintProof266 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"UpdatePurchaseIntentRequestFields">, "/quantity">, readonly [SchemaConstraintSites["UpdatePurchaseIntentRequestFields"]["/quantity"][0]]>
+  ConstraintsWellFormed<Schema<"ResolvedDashboardOperatorPayoutsFeatures">, readonly [SchemaConstraintSites["ResolvedDashboardOperatorPayoutsFeatures"]["/"][0]]>
 >;
 type _ConstraintProof267 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"ResolvedDashboardOperatorPayoutsFeatures">, readonly [SchemaConstraintSites["ResolvedDashboardOperatorPayoutsFeatures"]["/"][1]]>
 >;
 type _ConstraintProof268 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"ResolvedDashboardPaymentMethodsFeatures">, readonly [SchemaConstraintSites["ResolvedDashboardPaymentMethodsFeatures"]["/"][0]]>
 >;
 type _ConstraintProof269 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempts">, readonly [SchemaConstraintSites["UploadRequestAttempts"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"ResolvedDashboardTransactionsFeatures">, readonly [SchemaConstraintSites["ResolvedDashboardTransactionsFeatures"]["/"][0]]>
 >;
 type _ConstraintProof270 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestConstraints">, readonly [SchemaConstraintSites["UploadRequestConstraints"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"ResourceSearchPage">, readonly [SchemaConstraintSites["ResourceSearchPage"]["/"][0]]>
 >;
 type _ConstraintProof271 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"ResourceSearchSort">, readonly [SchemaConstraintSites["ResourceSearchSort"]["/"][0]]>
 >;
 type _ConstraintProof272 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"ScheduleCreationDetail">, readonly [SchemaConstraintSites["ScheduleCreationDetail"]["/"][0]]>
 >;
 type _ConstraintProof273 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"ScheduleDetail">, readonly [SchemaConstraintSites["ScheduleDetail"]["/"][0]]>
 >;
 type _ConstraintProof274 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][0]]>
 >;
 type _ConstraintProof275 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][1]]>
 >;
 type _ConstraintProof276 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][2]]>
 >;
 type _ConstraintProof277 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][3]]>
 >;
 type _ConstraintProof278 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][4]]>
 >;
 type _ConstraintProof279 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][5]]>
 >;
 type _ConstraintProof280 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][0]]>
 >;
 type _ConstraintProof281 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][1]]>
 >;
 type _ConstraintProof282 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestPage">, readonly [SchemaConstraintSites["UploadRequestPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][2]]>
 >;
 type _ConstraintProof283 = Assert<
+  ConstraintsWellFormed<Schema<"SecretKeyUsagePage">, readonly [SchemaConstraintSites["SecretKeyUsagePage"]["/"][0]]>
+>;
+type _ConstraintProof284 = Assert<
+  ConstraintsWellFormed<PathValue<Schema<"UpdatePurchaseIntentRequestFields">, "/quantity">, readonly [SchemaConstraintSites["UpdatePurchaseIntentRequestFields"]["/quantity"][0]]>
+>;
+type _ConstraintProof285 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][0]]>
+>;
+type _ConstraintProof286 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][1]]>
+>;
+type _ConstraintProof287 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestAttempts">, readonly [SchemaConstraintSites["UploadRequestAttempts"]["/"][0]]>
+>;
+type _ConstraintProof288 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestConstraints">, readonly [SchemaConstraintSites["UploadRequestConstraints"]["/"][0]]>
+>;
+type _ConstraintProof289 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][0]]>
+>;
+type _ConstraintProof290 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][1]]>
+>;
+type _ConstraintProof291 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][2]]>
+>;
+type _ConstraintProof292 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][3]]>
+>;
+type _ConstraintProof293 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][4]]>
+>;
+type _ConstraintProof294 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][5]]>
+>;
+type _ConstraintProof295 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][6]]>
+>;
+type _ConstraintProof296 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][7]]>
+>;
+type _ConstraintProof297 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][8]]>
+>;
+type _ConstraintProof298 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][9]]>
+>;
+type _ConstraintProof299 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][10]]>
+>;
+type _ConstraintProof300 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestPage">, readonly [SchemaConstraintSites["UploadRequestPage"]["/"][0]]>
+>;
+type _ConstraintProof301 = Assert<
   ConstraintsWellFormed<Schema<"UploadRequestReview">, readonly [SchemaConstraintSites["UploadRequestReview"]["/"][0]]>
 >;
 

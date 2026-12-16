@@ -48,6 +48,29 @@ const synthesisRegressions = [
     },
     lifetime: { expires_in: 14_400, inactivity_timeout: 900 },
   }],
+  ["createDashboardSession", {
+    principal: { external_id: "operator-user-19", display_name: "Kwame Mensah" },
+    access: { profile: "full_child_app_operator" },
+    experience: {
+      catalog_version: "v1",
+      surfaces: {
+        overview: true,
+        transactions: true,
+        orders: true,
+        payouts: true,
+        financial_accounts: true,
+        refunds: true,
+        customers: true,
+        buy_links: true,
+        products: true,
+        prices: true,
+        communications: true,
+        payment_methods: true,
+        requirements: true,
+      },
+      entry_point: "overview",
+    },
+  }],
 ];
 
 const namedOutcomes = [

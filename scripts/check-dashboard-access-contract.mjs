@@ -8,8 +8,10 @@ import { requiredApplicationContextPaths } from "./application-context-contract.
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const resource = YAML.parse(readFileSync(resolve(scriptDir, "../src/resources/dashboard-access.yml"), "utf8"));
+const platform = YAML.parse(readFileSync(resolve(scriptDir, "../src/resources/platform.yml"), "utf8"));
 const common = YAML.parse(readFileSync(resolve(scriptDir, "../src/resources/common.yml"), "utf8"));
 const schemas = resource.components.schemas;
+const platformSchemas = platform.components.schemas;
 
 assert.deepEqual(Object.keys(resource.paths), [
   "/dashboard_sessions/create",
@@ -86,6 +88,22 @@ assert.deepEqual(
   ],
 );
 assert.deepEqual(
+  schemas.CreateDashboardSessionWithProfileRequest.anyOf.map((entry) => entry.$ref),
+  [
+    "#/components/schemas/CreateDashboardSessionWithFinanceViewerRequest",
+    "#/components/schemas/CreateDashboardSessionWithFullOperatorRequest",
+  ],
+);
+assert.deepEqual(schemas.DashboardFinanceViewerProfileAccessSelection.properties.profile.enum, ["finance_viewer"]);
+assert.deepEqual(schemas.DashboardFullOperatorProfileAccessSelection.properties.profile.enum, ["full_child_app_operator"]);
+assert.deepEqual(platformSchemas.DashboardAccessOperatorProfile.enum, ["full_child_app_operator"]);
+for (const name of ["ChildrenPolicyDashboardAccessCapabilities", "OperatingPolicyDashboardAccessCapabilities"]) {
+  const operatorProfiles = platformSchemas[name].properties.operator_profiles;
+  assert.equal(operatorProfiles.maxItems, 1, `${name} must allow at most one operator profile`);
+  assert.equal(operatorProfiles.uniqueItems, true, `${name} must reject duplicate operator profiles`);
+  assert.equal(operatorProfiles.items.$ref, "#/components/schemas/DashboardAccessOperatorProfile");
+}
+assert.deepEqual(
   schemas.DashboardPayoutsFeatures.oneOf.map((entry) => entry.$ref),
   [
     "#/components/schemas/DashboardPayoutsFeaturesWithoutReconciliation",
@@ -94,31 +112,59 @@ assert.deepEqual(
   ],
 );
 assert.deepEqual(schemas.DashboardPayoutsFeaturesWithoutReconciliation.properties.manual_payouts.enum, [false]);
-assert.deepEqual(schemas.DashboardReportsFeatures.properties.exports.enum, [false]);
+assert.deepEqual(schemas.DashboardAccessCapability.enum, [
+  "balances:read",
+  "orders:read",
+  "payouts:read",
+  "platform:view_requirements",
+  "transactions:read",
+]);
 assert.deepEqual(schemas.DashboardAccessEffectiveCapability.enum, [
   "balances:read",
+  "orders:read",
+  "payouts:read",
   "platform:view_requirements",
+  "transactions:read",
 ]);
 assert.equal(schemas.DashboardAccessEffectiveCapabilities.type, "array");
 assert.equal(schemas.DashboardAccessEffectiveCapabilities.minItems, 1);
-assert.equal(schemas.DashboardAccessEffectiveCapabilities.maxItems, 2);
-assert.ok(schemas.DashboardSessionAccess["x-simile-constraints"].some((constraint) =>
+assert.equal(schemas.DashboardAccessEffectiveCapabilities.maxItems, 5);
+assert.deepEqual(schemas.DashboardFullOperatorReadCapability.enum, [
+  "balances:read",
+  "orders:read",
+  "payouts:read",
+  "platform:view_requirements",
+  "transactions:read",
+]);
+assert.equal(schemas.DashboardFullOperatorReadCapabilities.minItems, 5);
+assert.equal(schemas.DashboardFullOperatorReadCapabilities.maxItems, 5);
+assert.ok(schemas.DashboardReadSessionAccess["x-simile-constraints"].some((constraint) =>
   constraint.implies?.when?.path === "/effective_capabilities" &&
   constraint.implies.when.state === "present" &&
   constraint.implies.then.all.some((predicate) =>
     predicate.path === "/effective_capabilities" &&
     predicate.contains === "platform:view_requirements")),
 "every successful grant must retain mandatory requirements access");
-assert.deepEqual(schemas.ResolvedDashboardOverviewFeatures.properties.recent_activity.enum, [false]);
+assert.equal(schemas.ResolvedDashboardOverviewFeatures.properties.recent_activity.type, "boolean");
 assert.deepEqual(
   schemas.ResolvedDashboardExperienceSurfaces.required,
-  ["overview", "transactions", "orders", "payouts", "reports", "requirements"],
+  ["overview", "transactions", "orders", "payouts", "reports", "financial_accounts", "refunds", "customers", "buy_links", "products", "prices", "communications", "payment_methods", "requirements"],
 );
-for (const surface of ["transactions", "orders", "payouts", "reports"]) {
-  assert.deepEqual(schemas.ResolvedDashboardExperienceSurfaces.properties[surface].enum, [false],
-    `${surface} must remain disabled until a workload-authenticated Merx data path is deployed`);
-}
-assert.deepEqual(schemas.ResolvedDashboardExperience.properties.entry_point.enum, ["overview", "requirements"]);
+assert.deepEqual(schemas.DashboardExperienceSurfaces.properties.reports.enum, [false],
+  "the full operator manifest must exclude reports until Gauss accepts dashboard-v2 evidence");
+assert.deepEqual(schemas.InlineDashboardExperienceSurfaces.properties.reports.enum, [false],
+  "inline grants must exclude reports until Gauss accepts dashboard-v2 evidence");
+assert.deepEqual(schemas.ResolvedDashboardExperienceSurfaces.properties.reports.enum, [false],
+  "every resolved v1 manifest must preserve the reports exclusion");
+assert.ok(schemas.ResolvedDashboardExperienceSurfaces.properties.orders.oneOf,
+  "ordinary Merx operator surfaces must be representable in resolved manifests");
+assert.deepEqual(schemas.ResolvedDashboardExperience.properties.entry_point.enum, [
+  "overview", "transactions", "orders", "payouts", "financial_accounts", "refunds",
+  "customers", "buy_links", "products", "prices", "communications", "payment_methods",
+  "requirements",
+]);
+assert.ok(!schemas.InlineDashboardExperience.properties.entry_point.enum.includes("reports"),
+  "inline grants must reject the unavailable reports entry point");
 assert.deepEqual(schemas.CreateDashboardSessionResponse["x-simile-constraints"], [{
   ordered: {
     paths: [
@@ -182,7 +228,6 @@ for (const [surface, capability] of Object.entries({
   transactions: "transactions:read",
   orders: "orders:read",
   payouts: "payouts:read",
-  reports: "reports:read",
   requirements: "platform:view_requirements",
 })) {
   assert.ok(inlineConstraints.some((constraint) =>
@@ -289,19 +334,38 @@ assert.equal("transactions" in profile.experience.surfaces, false,
   "published profile example must not request the unavailable transactions surface");
 assert.equal("payouts" in profile.experience.surfaces, false,
   "published profile example must not request the unavailable payouts surface");
+const operatorRequest = resource.paths["/dashboard_sessions/create"].post.requestBody.content["application/json"]
+  .examples.full_child_app_operator.value;
+assert.equal(operatorRequest.access.profile, "full_child_app_operator");
+for (const surface of [
+  "overview", "transactions", "orders", "payouts", "financial_accounts", "refunds", "customers",
+  "buy_links", "products", "prices", "communications", "payment_methods", "requirements",
+]) {
+  assert.equal(operatorRequest.experience.surfaces[surface], true,
+    `full operator example must request ${surface}`);
+}
+assert.equal("reports" in operatorRequest.experience.surfaces, false,
+  "full operator example must not claim unauditable Gauss reports access");
 const createdProfile = resource.components.examples.CreatedDashboardSession.value.dashboard_session;
 assert.deepEqual(createdProfile.access.requested_capabilities, [
   "balances:read",
   "orders:read",
   "payouts:read",
   "platform:view_requirements",
-  "reports:read",
   "transactions:read",
-], "finance_viewer must disclose the full requested profile grant");
+], "full operator must disclose its canonical non-Gauss read grant");
 assert.deepEqual(createdProfile.access.effective_capabilities, [
   "balances:read",
+  "orders:read",
+  "payouts:read",
   "platform:view_requirements",
-], "effective capabilities must disclose the narrower deployed grant");
+  "transactions:read",
+], "full operator effective reads must equal its canonical non-Gauss read grant");
+assert.equal(createdProfile.access.profile, "full_child_app_operator");
+assert.equal(createdProfile.resolved_experience.surfaces.reports, false,
+  "full operator response must retain the explicit reports exclusion");
+assert.equal(createdProfile.resolved_experience.surfaces.orders.features.management, true,
+  "full operator response must expose ordinary Merx order management");
 
 const balancesOnly = mutate(inline, (value) => {
   value.access.capabilities = ["balances:read", "platform:view_requirements"];
@@ -328,6 +392,14 @@ assert.deepEqual(resolveAuthorizedDefaults(balancesOnlyShorthand), {
     orders: false,
     payouts: false,
     reports: false,
+    financial_accounts: false,
+    refunds: false,
+    customers: false,
+    buy_links: false,
+    products: false,
+    prices: false,
+    communications: false,
+    payment_methods: false,
     requirements: { features: { status: true } },
   },
   entry_point: "overview",
@@ -337,7 +409,6 @@ const trueSurfaceCapabilities = {
   transactions: "transactions:read",
   orders: "orders:read",
   payouts: "payouts:read",
-  reports: "reports:read",
 };
 for (const [surface, capability] of Object.entries(trueSurfaceCapabilities)) {
   const sound = mutate(balancesOnly, (value) => {
@@ -376,9 +447,8 @@ const invalidFixtures = [
     value.access.capabilities.push("payouts:read");
     value.experience.surfaces.payouts = { features: { manual_payouts: true } };
   })],
-  ["report export", mutate(inline, (value) => {
-    value.access.capabilities.push("reports:read");
-    value.experience.surfaces.reports = { features: { exports: true } };
+  ["reports surface", mutate(inline, (value) => {
+    value.experience.surfaces.reports = true;
   })],
   ["disabled entry point", mutate(inline, (value) => {
     value.experience.surfaces.overview = false;
@@ -450,14 +520,12 @@ function inlineViolations(value) {
     transactions: { history: "transactions:read", details: "transactions:read" },
     orders: { history: "orders:read", details: "orders:read" },
     payouts: { history: "payouts:read", details: "payouts:read" },
-    reports: { summary: "reports:read" },
     requirements: { status: "platform:view_requirements" },
   };
   const shorthandCapabilities = {
     transactions: "transactions:read",
     orders: "orders:read",
     payouts: "payouts:read",
-    reports: "reports:read",
     requirements: "platform:view_requirements",
   };
 
@@ -474,7 +542,7 @@ function inlineViolations(value) {
     const features = configured.features ?? {};
     const enabled = Object.entries(features).filter(([, setting]) => setting === true ||
       (typeof setting === "object" && setting !== null));
-    const meaningful = enabled.filter(([feature]) => !["manual_payouts", "exports"].includes(feature));
+    const meaningful = enabled.filter(([feature]) => feature !== "manual_payouts");
     if (meaningful.length === 0) violations.push(`${surface} must enable at least one feature`);
     for (const [feature, capability] of Object.entries(capabilityByFeature)) {
       if (features[feature] === true && !capabilities.has(capability)) {
@@ -492,8 +560,9 @@ function inlineViolations(value) {
       payoutFeatures.history !== true) violations.push("payouts.reconciliation requires history");
   if (surfaces.payouts?.features?.manual_payouts !== undefined &&
       surfaces.payouts.features.manual_payouts !== false) violations.push("manual_payouts is unpublished");
-  if (surfaces.reports?.features?.exports !== undefined &&
-      surfaces.reports.features.exports !== false) violations.push("reports.exports is unpublished");
+  if (surfaces.reports !== undefined && surfaces.reports !== false) {
+    violations.push("reports is unavailable");
+  }
   const entry = value.experience?.entry_point;
   if (!entry || !(entry in surfaces) || surfaces[entry] === false) violations.push("entry_point is disabled");
   if (!("requirements" in surfaces) || surfaces.requirements === false) violations.push("requirements is mandatory");
@@ -515,6 +584,14 @@ function resolveAuthorizedDefaults(value) {
     orders: false,
     payouts: false,
     reports: false,
+    financial_accounts: false,
+    refunds: false,
+    customers: false,
+    buy_links: false,
+    products: false,
+    prices: false,
+    communications: false,
+    payment_methods: false,
     requirements: false,
   };
   if (requested.overview === true) {

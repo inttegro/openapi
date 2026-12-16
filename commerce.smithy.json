@@ -4557,12 +4557,76 @@
         "com.inttegro.api#ChildrenPolicyDashboardAccessCapabilities": {
             "type": "structure",
             "members": {
+                "operator_profiles": {
+                    "target": "com.inttegro.api#ChildrenPolicyDashboardAccessCapabilitiesoperatorProfiles"
+                },
                 "read_capabilities": {
                     "target": "com.inttegro.api#ChildrenPolicyDashboardAccessCapabilitiesreadCapabilities",
                     "traits": {
                         "smithy.api#required": {}
                     }
                 }
+            },
+            "traits": {
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "read_capabilities": {
+                                    "minItems": 1
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "operator_profiles": {
+                                    "minItems": 1
+                                }
+                            },
+                            "required": [
+                                "operator_profiles"
+                            ]
+                        }
+                    ],
+                    "properties": {
+                        "operator_profiles": {
+                            "description": "Dashboard Access operator profiles that a child's operating policy may select. Absence or an empty array permits no operator profile.",
+                            "items": {
+                                "shape": "DashboardAccessOperatorProfile"
+                            },
+                            "maxItems": 1,
+                            "type": "array",
+                            "uniqueItems": true
+                        },
+                        "read_capabilities": {
+                            "description": "Dashboard Access read capabilities that a child's operating policy may allow. The array may be empty when operator_profiles grants the full child-app operator profile. Omit dashboard_access to forbid this capability family for children.",
+                            "items": {
+                                "shape": "DashboardAccessReadCapability"
+                            },
+                            "maxItems": 2,
+                            "type": "array",
+                            "uniqueItems": true
+                        }
+                    },
+                    "required": [
+                        "read_capabilities"
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#ChildrenPolicyDashboardAccessCapabilitiesoperatorProfiles": {
+            "type": "list",
+            "member": {
+                "target": "com.inttegro.api#DashboardAccessOperatorProfile"
+            },
+            "traits": {
+                "smithy.api#documentation": "Dashboard Access operator profiles that a child's operating policy may select. Absence or an empty array permits no operator profile.",
+                "smithy.api#length": {
+                    "max": 1
+                },
+                "smithy.api#uniqueItems": {}
             }
         },
         "com.inttegro.api#ChildrenPolicyDashboardAccessCapabilitiesreadCapabilities": {
@@ -4571,9 +4635,8 @@
                 "target": "com.inttegro.api#DashboardAccessReadCapability"
             },
             "traits": {
-                "smithy.api#documentation": "Dashboard Access read capabilities that a child's operating policy may allow. Omit dashboard_access to forbid this capability family for children.",
+                "smithy.api#documentation": "Dashboard Access read capabilities that a child's operating policy may allow. The array may be empty when operator_profiles grants the full child-app operator profile. Omit dashboard_access to forbid this capability family for children.",
                 "smithy.api#length": {
-                    "min": 1,
                     "max": 2
                 },
                 "smithy.api#uniqueItems": {}
@@ -6908,22 +6971,6 @@
                             "then": {
                                 "all": [
                                     {
-                                        "contains": "reports:read",
-                                        "path": "/access/capabilities"
-                                    }
-                                ]
-                            },
-                            "when": {
-                                "equals": true,
-                                "path": "/experience/surfaces/reports"
-                            }
-                        }
-                    },
-                    {
-                        "implies": {
-                            "then": {
-                                "all": [
-                                    {
                                         "contains": "platform:view_requirements",
                                         "path": "/access/capabilities"
                                     }
@@ -7084,22 +7131,6 @@
                             "then": {
                                 "all": [
                                     {
-                                        "contains": "reports:read",
-                                        "path": "/access/capabilities"
-                                    }
-                                ]
-                            },
-                            "when": {
-                                "equals": true,
-                                "path": "/experience/surfaces/reports/features/summary"
-                            }
-                        }
-                    },
-                    {
-                        "implies": {
-                            "then": {
-                                "all": [
-                                    {
                                         "contains": "platform:view_requirements",
                                         "path": "/access/capabilities"
                                     }
@@ -7114,7 +7145,7 @@
                 ]
             }
         },
-        "com.inttegro.api#CreateDashboardSessionWithProfileRequest": {
+        "com.inttegro.api#CreateDashboardSessionWithFinanceViewerRequest": {
             "type": "structure",
             "members": {
                 "principal": {
@@ -7124,7 +7155,33 @@
                     }
                 },
                 "access": {
-                    "target": "com.inttegro.api#DashboardProfileAccessSelection",
+                    "target": "com.inttegro.api#DashboardFinanceViewerProfileAccessSelection",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "experience": {
+                    "target": "com.inttegro.api#InlineDashboardExperience",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "lifetime": {
+                    "target": "com.inttegro.api#DashboardSessionLifetime"
+                }
+            }
+        },
+        "com.inttegro.api#CreateDashboardSessionWithFullOperatorRequest": {
+            "type": "structure",
+            "members": {
+                "principal": {
+                    "target": "com.inttegro.api#DashboardAccessPrincipalInput",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "access": {
+                    "target": "com.inttegro.api#DashboardFullOperatorProfileAccessSelection",
                     "traits": {
                         "smithy.api#required": {}
                     }
@@ -7138,6 +7195,30 @@
                 "lifetime": {
                     "target": "com.inttegro.api#DashboardSessionLifetime"
                 }
+            }
+        },
+        "com.inttegro.api#CreateDashboardSessionWithProfileRequest": {
+            "type": "union",
+            "members": {
+                "CreateDashboardSessionWithFinanceViewerRequest": {
+                    "target": "com.inttegro.api#CreateDashboardSessionWithFinanceViewerRequest"
+                },
+                "CreateDashboardSessionWithFullOperatorRequest": {
+                    "target": "com.inttegro.api#CreateDashboardSessionWithFullOperatorRequest"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileSchema": {
+                    "anyOf": [
+                        {
+                            "shape": "CreateDashboardSessionWithFinanceViewerRequest"
+                        },
+                        {
+                            "shape": "CreateDashboardSessionWithFullOperatorRequest"
+                        }
+                    ]
+                },
+                "com.inttegro.api#untagged": {}
             }
         },
         "com.inttegro.api#CreateEmailMessageTemplateRequest": {
@@ -10923,12 +11004,6 @@
                         "smithy.api#enumValue": "platform:view_requirements"
                     }
                 },
-                "reportsread": {
-                    "target": "smithy.api#Unit",
-                    "traits": {
-                        "smithy.api#enumValue": "reports:read"
-                    }
-                },
                 "transactionsread": {
                     "target": "smithy.api#Unit",
                     "traits": {
@@ -11812,10 +11887,10 @@
                 "target": "com.inttegro.api#DashboardAccessEffectiveCapability"
             },
             "traits": {
-                "smithy.api#documentation": "Effective catalog-v1 grant. Requirements access is mandatory; balance access is optional.",
+                "smithy.api#documentation": "Effective catalog-v1 read grant. Requirements access is mandatory. The full operator authority is represented by the profile, not by an internal operation list in this array.",
                 "smithy.api#length": {
                     "min": 1,
-                    "max": 2
+                    "max": 5
                 },
                 "smithy.api#uniqueItems": {}
             }
@@ -11829,15 +11904,33 @@
                         "smithy.api#enumValue": "balances:read"
                     }
                 },
+                "ordersread": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "orders:read"
+                    }
+                },
+                "payoutsread": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payouts:read"
+                    }
+                },
                 "platformview_requirements": {
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "platform:view_requirements"
                     }
+                },
+                "transactionsread": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "transactions:read"
+                    }
                 }
             },
             "traits": {
-                "smithy.api#documentation": "Capability with a deployed, workload-authenticated Merx data path in catalog v1."
+                "smithy.api#documentation": "Explicit read capability effective for this session. The full operator profile additionally grants the cataloged safe child-app operations identified by its profile value."
             }
         },
         "com.inttegro.api#DashboardAccessIdempotencyConflictErrorEnvelope": {
@@ -13232,6 +13325,20 @@
                 }
             }
         },
+        "com.inttegro.api#DashboardAccessOperatorProfile": {
+            "type": "enum",
+            "members": {
+                "full_child_app_operator": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "full_child_app_operator"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Versioned Merx authority for safe public operations scoped to one pinned child application. It excludes staff, internal, organization-global, cross-application, team, key, relationship, operating-policy, and Dashboard Access administration operations."
+            }
+        },
         "com.inttegro.api#DashboardAccessPrincipal": {
             "type": "structure",
             "members": {
@@ -13314,17 +13421,6 @@
                         "smithy.api#length": {
                             "max": 320
                         }
-                    }
-                }
-            }
-        },
-        "com.inttegro.api#DashboardAccessProfile": {
-            "type": "enum",
-            "members": {
-                "finance_viewer": {
-                    "target": "smithy.api#Unit",
-                    "traits": {
-                        "smithy.api#enumValue": "finance_viewer"
                     }
                 }
             }
@@ -14640,9 +14736,374 @@
             "traits": {
                 "smithy.api#length": {
                     "min": 1,
-                    "max": 6
+                    "max": 5
                 },
                 "smithy.api#uniqueItems": {}
+            }
+        },
+        "com.inttegro.api#DashboardCatalogManagementFeatures": {
+            "type": "structure",
+            "members": {
+                "catalog": {
+                    "target": "smithy.api#Boolean"
+                },
+                "management": {
+                    "target": "smithy.api#Boolean"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/catalog"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/management"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "catalog": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "catalog"
+                            ]
+                        },
+                        {
+                            "properties": {
+                                "management": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "management"
+                            ]
+                        }
+                    ],
+                    "minProperties": 1,
+                    "properties": {
+                        "catalog": {
+                            "type": "boolean"
+                        },
+                        "management": {
+                            "type": "boolean"
+                        }
+                    },
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/catalog"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/management"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#DashboardCatalogManagementSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardCatalogManagementFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardCommunicationsFeatures": {
+            "type": "structure",
+            "members": {
+                "broadcasts": {
+                    "target": "smithy.api#Boolean"
+                },
+                "messages": {
+                    "target": "smithy.api#Boolean"
+                },
+                "schedules": {
+                    "target": "smithy.api#Boolean"
+                },
+                "templates": {
+                    "target": "smithy.api#Boolean"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/messages"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/broadcasts"
+                            }
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/messages"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/schedules"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "broadcasts": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "broadcasts"
+                            ]
+                        },
+                        {
+                            "properties": {
+                                "messages": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "messages"
+                            ]
+                        },
+                        {
+                            "properties": {
+                                "schedules": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "schedules"
+                            ]
+                        },
+                        {
+                            "properties": {
+                                "templates": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "templates"
+                            ]
+                        }
+                    ],
+                    "minProperties": 1,
+                    "properties": {
+                        "broadcasts": {
+                            "type": "boolean"
+                        },
+                        "messages": {
+                            "type": "boolean"
+                        },
+                        "schedules": {
+                            "type": "boolean"
+                        },
+                        "templates": {
+                            "type": "boolean"
+                        }
+                    },
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/messages"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/broadcasts"
+                                }
+                            }
+                        },
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/messages"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/schedules"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#DashboardCommunicationsSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardCommunicationsFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardDirectoryManagementFeatures": {
+            "type": "structure",
+            "members": {
+                "directory": {
+                    "target": "smithy.api#Boolean"
+                },
+                "management": {
+                    "target": "smithy.api#Boolean"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/directory"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/management"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "directory": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "directory"
+                            ]
+                        },
+                        {
+                            "properties": {
+                                "management": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "management"
+                            ]
+                        }
+                    ],
+                    "minProperties": 1,
+                    "properties": {
+                        "directory": {
+                            "type": "boolean"
+                        },
+                        "management": {
+                            "type": "boolean"
+                        }
+                    },
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/directory"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/management"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#DashboardDirectoryManagementSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardDirectoryManagementFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
             }
         },
         "com.inttegro.api#DashboardExperience": {
@@ -14687,7 +15148,31 @@
                     "target": "com.inttegro.api#DashboardExperienceSurfacespayouts"
                 },
                 "reports": {
-                    "target": "com.inttegro.api#DashboardExperienceSurfacesreports"
+                    "target": "smithy.api#Boolean"
+                },
+                "financial_accounts": {
+                    "target": "com.inttegro.api#DashboardExperienceSurfacesfinancialAccounts"
+                },
+                "refunds": {
+                    "target": "com.inttegro.api#DashboardExperienceSurfacesrefunds"
+                },
+                "customers": {
+                    "target": "com.inttegro.api#DashboardExperienceSurfacescustomers"
+                },
+                "buy_links": {
+                    "target": "com.inttegro.api#DashboardExperienceSurfacesbuyLinks"
+                },
+                "products": {
+                    "target": "com.inttegro.api#DashboardExperienceSurfacesproducts"
+                },
+                "prices": {
+                    "target": "com.inttegro.api#DashboardExperienceSurfacesprices"
+                },
+                "communications": {
+                    "target": "com.inttegro.api#DashboardExperienceSurfacescommunications"
+                },
+                "payment_methods": {
+                    "target": "com.inttegro.api#DashboardExperienceSurfacespaymentMethods"
                 },
                 "requirements": {
                     "target": "com.inttegro.api#DashboardExperienceSurfacesrequirements",
@@ -14697,11 +15182,43 @@
                 }
             }
         },
+        "com.inttegro.api#DashboardExperienceSurfacesbuyLinks": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardCatalogManagementFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#DashboardExperienceSurfacescommunications": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardCommunicationsFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#DashboardExperienceSurfacescustomers": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardDirectoryManagementFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#DashboardExperienceSurfacesfinancialAccounts": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardHistoryManagementFeatures"
+                }
+            }
+        },
         "com.inttegro.api#DashboardExperienceSurfacesorders": {
             "type": "union",
             "members": {
                 "features": {
-                    "target": "com.inttegro.api#DashboardOrdersFeatures"
+                    "target": "com.inttegro.api#DashboardOperatorOrdersFeatures"
                 }
             }
         },
@@ -14713,19 +15230,43 @@
                 }
             }
         },
+        "com.inttegro.api#DashboardExperienceSurfacespaymentMethods": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardPaymentMethodsFeatures"
+                }
+            }
+        },
         "com.inttegro.api#DashboardExperienceSurfacespayouts": {
             "type": "union",
             "members": {
                 "features": {
-                    "target": "com.inttegro.api#DashboardPayoutsFeatures"
+                    "target": "com.inttegro.api#DashboardOperatorPayoutsFeatures"
                 }
             }
         },
-        "com.inttegro.api#DashboardExperienceSurfacesreports": {
+        "com.inttegro.api#DashboardExperienceSurfacesprices": {
             "type": "union",
             "members": {
                 "features": {
-                    "target": "com.inttegro.api#DashboardReportsFeatures"
+                    "target": "com.inttegro.api#DashboardCatalogManagementFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#DashboardExperienceSurfacesproducts": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardCatalogManagementFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#DashboardExperienceSurfacesrefunds": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardHistoryManagementFeatures"
                 }
             }
         },
@@ -14783,16 +15324,677 @@
                         "smithy.api#enumValue": "payouts"
                     }
                 },
-                "reports": {
+                "financial_accounts": {
                     "target": "smithy.api#Unit",
                     "traits": {
-                        "smithy.api#enumValue": "reports"
+                        "smithy.api#enumValue": "financial_accounts"
+                    }
+                },
+                "refunds": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "refunds"
+                    }
+                },
+                "customers": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "customers"
+                    }
+                },
+                "buy_links": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "buy_links"
+                    }
+                },
+                "products": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "products"
+                    }
+                },
+                "prices": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "prices"
+                    }
+                },
+                "communications": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "communications"
+                    }
+                },
+                "payment_methods": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_methods"
                     }
                 },
                 "requirements": {
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "requirements"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardFinanceViewerProfileAccessSelection": {
+            "type": "structure",
+            "members": {
+                "profile": {
+                    "target": "com.inttegro.api#DashboardFinanceViewerProfileAccessSelectionprofile",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardFinanceViewerProfileAccessSelectionprofile": {
+            "type": "enum",
+            "members": {
+                "finance_viewer": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "finance_viewer"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardFullOperatorProfileAccessSelection": {
+            "type": "structure",
+            "members": {
+                "profile": {
+                    "target": "com.inttegro.api#DashboardFullOperatorProfileAccessSelectionprofile",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardFullOperatorProfileAccessSelectionprofile": {
+            "type": "enum",
+            "members": {
+                "full_child_app_operator": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "full_child_app_operator"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardFullOperatorReadCapabilities": {
+            "type": "list",
+            "member": {
+                "target": "com.inttegro.api#DashboardFullOperatorReadCapability"
+            },
+            "traits": {
+                "smithy.api#length": {
+                    "min": 5,
+                    "max": 5
+                },
+                "smithy.api#uniqueItems": {}
+            }
+        },
+        "com.inttegro.api#DashboardFullOperatorReadCapability": {
+            "type": "enum",
+            "members": {
+                "balancesread": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "balances:read"
+                    }
+                },
+                "ordersread": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "orders:read"
+                    }
+                },
+                "payoutsread": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payouts:read"
+                    }
+                },
+                "platformview_requirements": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "platform:view_requirements"
+                    }
+                },
+                "transactionsread": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "transactions:read"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardFullOperatorSessionAccess": {
+            "type": "structure",
+            "members": {
+                "profile": {
+                    "target": "com.inttegro.api#DashboardFullOperatorSessionAccessprofile",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "requested_capabilities": {
+                    "target": "com.inttegro.api#DashboardFullOperatorReadCapabilities",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "effective_capabilities": {
+                    "target": "com.inttegro.api#DashboardFullOperatorReadCapabilities",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "contains": "balances:read",
+                                        "path": "/effective_capabilities"
+                                    },
+                                    {
+                                        "contains": "orders:read",
+                                        "path": "/effective_capabilities"
+                                    },
+                                    {
+                                        "contains": "payouts:read",
+                                        "path": "/effective_capabilities"
+                                    },
+                                    {
+                                        "contains": "platform:view_requirements",
+                                        "path": "/effective_capabilities"
+                                    },
+                                    {
+                                        "contains": "transactions:read",
+                                        "path": "/effective_capabilities"
+                                    },
+                                    {
+                                        "contains": "balances:read",
+                                        "path": "/requested_capabilities"
+                                    },
+                                    {
+                                        "contains": "orders:read",
+                                        "path": "/requested_capabilities"
+                                    },
+                                    {
+                                        "contains": "payouts:read",
+                                        "path": "/requested_capabilities"
+                                    },
+                                    {
+                                        "contains": "platform:view_requirements",
+                                        "path": "/requested_capabilities"
+                                    },
+                                    {
+                                        "contains": "transactions:read",
+                                        "path": "/requested_capabilities"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": "full_child_app_operator",
+                                "path": "/profile"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "com.inttegro.api#DashboardFullOperatorSessionAccessprofile": {
+            "type": "enum",
+            "members": {
+                "full_child_app_operator": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "full_child_app_operator"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardHistoryManagementFeatures": {
+            "type": "structure",
+            "members": {
+                "history": {
+                    "target": "smithy.api#Boolean"
+                },
+                "management": {
+                    "target": "smithy.api#Boolean"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/history"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/management"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "history": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "history"
+                            ]
+                        },
+                        {
+                            "properties": {
+                                "management": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "management"
+                            ]
+                        }
+                    ],
+                    "minProperties": 1,
+                    "properties": {
+                        "history": {
+                            "type": "boolean"
+                        },
+                        "management": {
+                            "type": "boolean"
+                        }
+                    },
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/history"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/management"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#DashboardHistoryManagementSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardHistoryManagementFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardOperatorOrdersFeatures": {
+            "type": "structure",
+            "members": {
+                "details": {
+                    "target": "smithy.api#Boolean"
+                },
+                "history": {
+                    "target": "smithy.api#Boolean"
+                },
+                "management": {
+                    "target": "smithy.api#Boolean"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/history"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/details"
+                            }
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/history"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/management"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "history": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "history"
+                            ]
+                        },
+                        {
+                            "properties": {
+                                "details": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "details"
+                            ]
+                        },
+                        {
+                            "properties": {
+                                "management": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "management"
+                            ]
+                        }
+                    ],
+                    "minProperties": 1,
+                    "properties": {
+                        "details": {
+                            "type": "boolean"
+                        },
+                        "history": {
+                            "type": "boolean"
+                        },
+                        "management": {
+                            "type": "boolean"
+                        }
+                    },
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/history"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/details"
+                                }
+                            }
+                        },
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/history"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/management"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#DashboardOperatorOrdersSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardOperatorOrdersFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardOperatorPayoutsFeatures": {
+            "type": "union",
+            "members": {
+                "DashboardOperatorPayoutsFeaturesWithoutReconciliation": {
+                    "target": "com.inttegro.api#DashboardOperatorPayoutsFeaturesWithoutReconciliation"
+                },
+                "DashboardOperatorPayoutsFeaturesWithDefaultReconciliation": {
+                    "target": "com.inttegro.api#DashboardOperatorPayoutsFeaturesWithDefaultReconciliation"
+                },
+                "DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation": {
+                    "target": "com.inttegro.api#DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation": {
+            "type": "structure",
+            "members": {
+                "details": {
+                    "target": "smithy.api#Boolean"
+                },
+                "history": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "manual_payouts": {
+                    "target": "smithy.api#Boolean"
+                },
+                "reconciliation": {
+                    "target": "com.inttegro.api#DashboardPayoutReconciliationConfiguration",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardOperatorPayoutsFeaturesWithDefaultReconciliation": {
+            "type": "structure",
+            "members": {
+                "details": {
+                    "target": "smithy.api#Boolean"
+                },
+                "history": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "manual_payouts": {
+                    "target": "smithy.api#Boolean"
+                },
+                "reconciliation": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardOperatorPayoutsFeaturesWithoutReconciliation": {
+            "type": "structure",
+            "members": {
+                "details": {
+                    "target": "smithy.api#Boolean"
+                },
+                "history": {
+                    "target": "smithy.api#Boolean"
+                },
+                "manual_payouts": {
+                    "target": "smithy.api#Boolean"
+                },
+                "reconciliation": {
+                    "target": "smithy.api#Boolean"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/history"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/details"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "history": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "history"
+                            ]
+                        },
+                        {
+                            "properties": {
+                                "details": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "details"
+                            ]
+                        },
+                        {
+                            "properties": {
+                                "manual_payouts": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "manual_payouts"
+                            ]
+                        }
+                    ],
+                    "minProperties": 1,
+                    "properties": {
+                        "details": {
+                            "type": "boolean"
+                        },
+                        "history": {
+                            "type": "boolean"
+                        },
+                        "manual_payouts": {
+                            "type": "boolean"
+                        },
+                        "reconciliation": {
+                            "enum": [
+                                false
+                            ],
+                            "type": "boolean"
+                        }
+                    },
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/history"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/details"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#DashboardOperatorPayoutsSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardOperatorPayoutsFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
                     }
                 }
             }
@@ -14971,6 +16173,105 @@
             "members": {
                 "features": {
                     "target": "com.inttegro.api#DashboardOverviewFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardPaymentMethodsFeatures": {
+            "type": "structure",
+            "members": {
+                "directory": {
+                    "target": "smithy.api#Boolean"
+                },
+                "settings": {
+                    "target": "smithy.api#Boolean"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/directory"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/settings"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "directory": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "directory"
+                            ]
+                        },
+                        {
+                            "properties": {
+                                "settings": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "settings"
+                            ]
+                        }
+                    ],
+                    "minProperties": 1,
+                    "properties": {
+                        "directory": {
+                            "type": "boolean"
+                        },
+                        "settings": {
+                            "type": "boolean"
+                        }
+                    },
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/directory"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/settings"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#DashboardPaymentMethodsSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#DashboardPaymentMethodsFeatures",
                     "traits": {
                         "smithy.api#required": {}
                     }
@@ -15192,40 +16493,107 @@
                 }
             }
         },
-        "com.inttegro.api#DashboardProfileAccessSelection": {
+        "com.inttegro.api#DashboardReadSessionAccess": {
             "type": "structure",
             "members": {
                 "profile": {
-                    "target": "com.inttegro.api#DashboardAccessProfile",
-                    "traits": {
-                        "smithy.api#required": {}
-                    }
-                }
-            }
-        },
-        "com.inttegro.api#DashboardReportsFeatures": {
-            "type": "structure",
-            "members": {
-                "summary": {
-                    "target": "smithy.api#Boolean",
+                    "target": "com.inttegro.api#DashboardReadSessionAccessprofile"
+                },
+                "requested_capabilities": {
+                    "target": "com.inttegro.api#DashboardReadSessionAccessrequestedCapabilities",
                     "traits": {
                         "smithy.api#required": {}
                     }
                 },
-                "exports": {
-                    "target": "smithy.api#Boolean"
-                }
-            }
-        },
-        "com.inttegro.api#DashboardReportsSurface": {
-            "type": "structure",
-            "members": {
-                "features": {
-                    "target": "com.inttegro.api#DashboardReportsFeatures",
+                "effective_capabilities": {
+                    "target": "com.inttegro.api#DashboardAccessEffectiveCapabilities",
                     "traits": {
                         "smithy.api#required": {}
                     }
                 }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "set": {
+                            "left": "/effective_capabilities",
+                            "relation": "subset-of",
+                            "right": "/requested_capabilities"
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "contains": "platform:view_requirements",
+                                        "path": "/effective_capabilities"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "path": "/effective_capabilities",
+                                "state": "present"
+                            }
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "contains": "balances:read",
+                                        "path": "/requested_capabilities"
+                                    },
+                                    {
+                                        "contains": "orders:read",
+                                        "path": "/requested_capabilities"
+                                    },
+                                    {
+                                        "contains": "payouts:read",
+                                        "path": "/requested_capabilities"
+                                    },
+                                    {
+                                        "contains": "platform:view_requirements",
+                                        "path": "/requested_capabilities"
+                                    },
+                                    {
+                                        "contains": "transactions:read",
+                                        "path": "/requested_capabilities"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": "finance_viewer",
+                                "path": "/profile"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "com.inttegro.api#DashboardReadSessionAccessprofile": {
+            "type": "enum",
+            "members": {
+                "finance_viewer": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "finance_viewer"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardReadSessionAccessrequestedCapabilities": {
+            "type": "list",
+            "member": {
+                "target": "com.inttegro.api#DashboardAccessCapability"
+            },
+            "traits": {
+                "smithy.api#length": {
+                    "min": 1,
+                    "max": 5
+                },
+                "smithy.api#uniqueItems": {}
             }
         },
         "com.inttegro.api#DashboardRequirementsFeatures": {
@@ -15521,99 +16889,27 @@
             }
         },
         "com.inttegro.api#DashboardSessionAccess": {
-            "type": "structure",
+            "type": "union",
             "members": {
-                "profile": {
-                    "target": "com.inttegro.api#DashboardAccessProfile"
+                "DashboardReadSessionAccess": {
+                    "target": "com.inttegro.api#DashboardReadSessionAccess"
                 },
-                "requested_capabilities": {
-                    "target": "com.inttegro.api#DashboardSessionAccessrequestedCapabilities",
-                    "traits": {
-                        "smithy.api#required": {}
-                    }
-                },
-                "effective_capabilities": {
-                    "target": "com.inttegro.api#DashboardAccessEffectiveCapabilities",
-                    "traits": {
-                        "smithy.api#required": {}
-                    }
+                "DashboardFullOperatorSessionAccess": {
+                    "target": "com.inttegro.api#DashboardFullOperatorSessionAccess"
                 }
             },
             "traits": {
-                "com.inttegro.api#simileConstraints": [
-                    {
-                        "set": {
-                            "left": "/effective_capabilities",
-                            "relation": "subset-of",
-                            "right": "/requested_capabilities"
+                "com.inttegro.api#simileSchema": {
+                    "anyOf": [
+                        {
+                            "shape": "DashboardReadSessionAccess"
+                        },
+                        {
+                            "shape": "DashboardFullOperatorSessionAccess"
                         }
-                    },
-                    {
-                        "implies": {
-                            "then": {
-                                "all": [
-                                    {
-                                        "contains": "platform:view_requirements",
-                                        "path": "/effective_capabilities"
-                                    }
-                                ]
-                            },
-                            "when": {
-                                "path": "/effective_capabilities",
-                                "state": "present"
-                            }
-                        }
-                    },
-                    {
-                        "implies": {
-                            "then": {
-                                "all": [
-                                    {
-                                        "contains": "balances:read",
-                                        "path": "/requested_capabilities"
-                                    },
-                                    {
-                                        "contains": "orders:read",
-                                        "path": "/requested_capabilities"
-                                    },
-                                    {
-                                        "contains": "payouts:read",
-                                        "path": "/requested_capabilities"
-                                    },
-                                    {
-                                        "contains": "platform:view_requirements",
-                                        "path": "/requested_capabilities"
-                                    },
-                                    {
-                                        "contains": "reports:read",
-                                        "path": "/requested_capabilities"
-                                    },
-                                    {
-                                        "contains": "transactions:read",
-                                        "path": "/requested_capabilities"
-                                    }
-                                ]
-                            },
-                            "when": {
-                                "equals": "finance_viewer",
-                                "path": "/profile"
-                            }
-                        }
-                    }
-                ]
-            }
-        },
-        "com.inttegro.api#DashboardSessionAccessrequestedCapabilities": {
-            "type": "list",
-            "member": {
-                "target": "com.inttegro.api#DashboardAccessCapability"
-            },
-            "traits": {
-                "smithy.api#length": {
-                    "min": 1,
-                    "max": 6
+                    ]
                 },
-                "smithy.api#uniqueItems": {}
+                "com.inttegro.api#untagged": {}
             }
         },
         "com.inttegro.api#DashboardSessionDefaultLifetime": {
@@ -15696,7 +16992,7 @@
                 "url": {
                     "target": "smithy.api#String",
                     "traits": {
-                        "smithy.api#documentation": "Short-lived launch URL returned by create or create_launch only. It is never available through lookup, page, or revoke.",
+                        "smithy.api#documentation": "Short-lived launch URL returned by create or create_launch only. The path is exactly /access and the single-use secret is the launch query parameter. It is never available through lookup, page, or revoke.",
                         "smithy.api#required": {}
                     }
                 },
@@ -23129,7 +24425,7 @@
                     "target": "com.inttegro.api#InlineDashboardExperienceSurfacespayouts"
                 },
                 "reports": {
-                    "target": "com.inttegro.api#InlineDashboardExperienceSurfacesreports"
+                    "target": "smithy.api#Boolean"
                 },
                 "requirements": {
                     "target": "com.inttegro.api#InlineDashboardExperienceSurfacesrequirements",
@@ -23163,14 +24459,6 @@
             "members": {
                 "features": {
                     "target": "com.inttegro.api#DashboardPayoutsFeatures"
-                }
-            }
-        },
-        "com.inttegro.api#InlineDashboardExperienceSurfacesreports": {
-            "type": "union",
-            "members": {
-                "features": {
-                    "target": "com.inttegro.api#DashboardReportsFeatures"
                 }
             }
         },
@@ -23226,12 +24514,6 @@
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "payouts"
-                    }
-                },
-                "reports": {
-                    "target": "smithy.api#Unit",
-                    "traits": {
-                        "smithy.api#enumValue": "reports"
                     }
                 },
                 "requirements": {
@@ -23379,7 +24661,7 @@
         },
         "com.inttegro.api#Inttegro": {
             "type": "service",
-            "version": "0.1.0-beta118",
+            "version": "0.1.0-beta119",
             "operations": [
                 {
                     "target": "com.inttegro.api#activatePaymentMethod"
@@ -23821,7 +25103,7 @@
                 }
             ],
             "traits": {
-                "com.inttegro.api#collectionVersion": "0.1.0-beta118",
+                "com.inttegro.api#collectionVersion": "0.1.0-beta119",
                 "smithy.api#auth": [
                     "smithy.api#httpBearerAuth"
                 ],
@@ -26389,12 +27671,28 @@
         "com.inttegro.api#OperatingPolicyDashboardAccessCapabilities": {
             "type": "structure",
             "members": {
+                "operator_profiles": {
+                    "target": "com.inttegro.api#OperatingPolicyDashboardAccessCapabilitiesoperatorProfiles"
+                },
                 "read_capabilities": {
                     "target": "com.inttegro.api#OperatingPolicyDashboardAccessCapabilitiesreadCapabilities",
                     "traits": {
                         "smithy.api#required": {}
                     }
                 }
+            }
+        },
+        "com.inttegro.api#OperatingPolicyDashboardAccessCapabilitiesoperatorProfiles": {
+            "type": "list",
+            "member": {
+                "target": "com.inttegro.api#DashboardAccessOperatorProfile"
+            },
+            "traits": {
+                "smithy.api#documentation": "Exact Dashboard Access operator profile selected for this child. It must be a subset of the active children-policy allowance; absence or an empty array selects no operator authority.",
+                "smithy.api#length": {
+                    "max": 1
+                },
+                "smithy.api#uniqueItems": {}
             }
         },
         "com.inttegro.api#OperatingPolicyDashboardAccessCapabilitiesreadCapabilities": {
@@ -45624,6 +46922,382 @@
                 "smithy.api#documentation": "Public property selections keyed by the endpoint's response resource names."
             }
         },
+        "com.inttegro.api#ResolvedDashboardCatalogManagementFeatures": {
+            "type": "structure",
+            "members": {
+                "catalog": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "management": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/catalog"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/management"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "catalog": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "management": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "properties": {
+                        "catalog": {
+                            "type": "boolean"
+                        },
+                        "management": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "catalog",
+                        "management"
+                    ],
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/catalog"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/management"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardCatalogManagementSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardCatalogManagementFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardCommunicationsFeatures": {
+            "type": "structure",
+            "members": {
+                "broadcasts": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "messages": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "schedules": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "templates": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/messages"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/broadcasts"
+                            }
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/messages"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/schedules"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "broadcasts": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "messages": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "schedules": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "templates": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "properties": {
+                        "broadcasts": {
+                            "type": "boolean"
+                        },
+                        "messages": {
+                            "type": "boolean"
+                        },
+                        "schedules": {
+                            "type": "boolean"
+                        },
+                        "templates": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "broadcasts",
+                        "messages",
+                        "schedules",
+                        "templates"
+                    ],
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/messages"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/broadcasts"
+                                }
+                            }
+                        },
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/messages"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/schedules"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardCommunicationsSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardCommunicationsFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardDirectoryManagementFeatures": {
+            "type": "structure",
+            "members": {
+                "directory": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "management": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/directory"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/management"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "directory": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "management": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "properties": {
+                        "directory": {
+                            "type": "boolean"
+                        },
+                        "management": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "directory",
+                        "management"
+                    ],
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/directory"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/management"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardDirectoryManagementSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardDirectoryManagementFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
         "com.inttegro.api#ResolvedDashboardExperience": {
             "type": "structure",
             "members": {
@@ -45647,24 +47321,6 @@
                 }
             },
             "traits": {
-                "com.inttegro.api#simileConstraints": [
-                    {
-                        "implies": {
-                            "then": {
-                                "all": [
-                                    {
-                                        "equals": "requirements",
-                                        "path": "/entry_point"
-                                    }
-                                ]
-                            },
-                            "when": {
-                                "equals": false,
-                                "path": "/surfaces/overview"
-                            }
-                        }
-                    }
-                ],
                 "smithy.api#documentation": "Fully expanded catalog-v1 manifest. Every surface and every enabled surface's feature is explicit; request shorthand is never returned here."
             }
         },
@@ -45678,25 +47334,73 @@
                     }
                 },
                 "transactions": {
-                    "target": "smithy.api#Boolean",
+                    "target": "com.inttegro.api#ResolvedDashboardExperienceSurfacestransactions",
                     "traits": {
                         "smithy.api#required": {}
                     }
                 },
                 "orders": {
-                    "target": "smithy.api#Boolean",
+                    "target": "com.inttegro.api#ResolvedDashboardExperienceSurfacesorders",
                     "traits": {
                         "smithy.api#required": {}
                     }
                 },
                 "payouts": {
-                    "target": "smithy.api#Boolean",
+                    "target": "com.inttegro.api#ResolvedDashboardExperienceSurfacespayouts",
                     "traits": {
                         "smithy.api#required": {}
                     }
                 },
                 "reports": {
                     "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "financial_accounts": {
+                    "target": "com.inttegro.api#ResolvedDashboardExperienceSurfacesfinancialAccounts",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "refunds": {
+                    "target": "com.inttegro.api#ResolvedDashboardExperienceSurfacesrefunds",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "customers": {
+                    "target": "com.inttegro.api#ResolvedDashboardExperienceSurfacescustomers",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "buy_links": {
+                    "target": "com.inttegro.api#ResolvedDashboardExperienceSurfacesbuyLinks",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "products": {
+                    "target": "com.inttegro.api#ResolvedDashboardExperienceSurfacesproducts",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "prices": {
+                    "target": "com.inttegro.api#ResolvedDashboardExperienceSurfacesprices",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "communications": {
+                    "target": "com.inttegro.api#ResolvedDashboardExperienceSurfacescommunications",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "payment_methods": {
+                    "target": "com.inttegro.api#ResolvedDashboardExperienceSurfacespaymentMethods",
                     "traits": {
                         "smithy.api#required": {}
                     }
@@ -45709,11 +47413,99 @@
                 }
             }
         },
+        "com.inttegro.api#ResolvedDashboardExperienceSurfacesbuyLinks": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardCatalogManagementFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardExperienceSurfacescommunications": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardCommunicationsFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardExperienceSurfacescustomers": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardDirectoryManagementFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardExperienceSurfacesfinancialAccounts": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardHistoryManagementFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardExperienceSurfacesorders": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardOperatorOrdersFeatures"
+                }
+            }
+        },
         "com.inttegro.api#ResolvedDashboardExperienceSurfacesoverview": {
             "type": "union",
             "members": {
                 "features": {
                     "target": "com.inttegro.api#ResolvedDashboardOverviewFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardExperienceSurfacespaymentMethods": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardPaymentMethodsFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardExperienceSurfacespayouts": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardOperatorPayoutsFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardExperienceSurfacesprices": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardCatalogManagementFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardExperienceSurfacesproducts": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardCatalogManagementFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardExperienceSurfacesrefunds": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardHistoryManagementFeatures"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardExperienceSurfacestransactions": {
+            "type": "union",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardTransactionsFeatures"
                 }
             }
         },
@@ -45737,10 +47529,509 @@
                         "smithy.api#enumValue": "overview"
                     }
                 },
+                "transactions": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "transactions"
+                    }
+                },
+                "orders": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "orders"
+                    }
+                },
+                "payouts": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payouts"
+                    }
+                },
+                "financial_accounts": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "financial_accounts"
+                    }
+                },
+                "refunds": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "refunds"
+                    }
+                },
+                "customers": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "customers"
+                    }
+                },
+                "buy_links": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "buy_links"
+                    }
+                },
+                "products": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "products"
+                    }
+                },
+                "prices": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "prices"
+                    }
+                },
+                "communications": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "communications"
+                    }
+                },
+                "payment_methods": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_methods"
+                    }
+                },
                 "requirements": {
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "requirements"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardHistoryManagementFeatures": {
+            "type": "structure",
+            "members": {
+                "history": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "management": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/history"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/management"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "history": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "management": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "properties": {
+                        "history": {
+                            "type": "boolean"
+                        },
+                        "management": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "history",
+                        "management"
+                    ],
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/history"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/management"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardHistoryManagementSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardHistoryManagementFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardOperatorOrdersFeatures": {
+            "type": "structure",
+            "members": {
+                "details": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "history": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "management": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/history"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/details"
+                            }
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/history"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/management"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "details": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "history": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "management": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "properties": {
+                        "details": {
+                            "type": "boolean"
+                        },
+                        "history": {
+                            "type": "boolean"
+                        },
+                        "management": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "details",
+                        "history",
+                        "management"
+                    ],
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/history"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/details"
+                                }
+                            }
+                        },
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/history"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/management"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardOperatorOrdersSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardOperatorOrdersFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardOperatorPayoutsFeatures": {
+            "type": "structure",
+            "members": {
+                "details": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "history": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "manual_payouts": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "reconciliation": {
+                    "target": "com.inttegro.api#ResolvedDashboardOperatorPayoutsFeaturesreconciliation",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/history"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/details"
+                            }
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/history"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/reconciliation"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "details": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "history": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "manual_payouts": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "properties": {
+                        "details": {
+                            "type": "boolean"
+                        },
+                        "history": {
+                            "type": "boolean"
+                        },
+                        "manual_payouts": {
+                            "type": "boolean"
+                        },
+                        "reconciliation": {
+                            "oneOf": [
+                                {
+                                    "type": "boolean"
+                                },
+                                {
+                                    "shape": "DashboardPayoutReconciliationConfiguration"
+                                }
+                            ]
+                        }
+                    },
+                    "required": [
+                        "details",
+                        "history",
+                        "manual_payouts",
+                        "reconciliation"
+                    ],
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/history"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/details"
+                                }
+                            }
+                        },
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/history"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/reconciliation"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardOperatorPayoutsFeaturesreconciliation": {
+            "type": "union",
+            "members": {
+                "export_formats": {
+                    "target": "com.inttegro.api#DashboardPayoutReconciliationConfigurationexportFormats"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardOperatorPayoutsSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardOperatorPayoutsFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
                     }
                 }
             }
@@ -45782,6 +48073,15 @@
                         },
                         {
                             "properties": {
+                                "recent_activity": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
                                 "requirements": {
                                     "enum": [
                                         true
@@ -45795,9 +48095,6 @@
                             "type": "boolean"
                         },
                         "recent_activity": {
-                            "enum": [
-                                false
-                            ],
                             "type": "boolean"
                         },
                         "requirements": {
@@ -45824,6 +48121,108 @@
                 }
             }
         },
+        "com.inttegro.api#ResolvedDashboardPaymentMethodsFeatures": {
+            "type": "structure",
+            "members": {
+                "directory": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "settings": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/directory"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/settings"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "directory": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "settings": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "properties": {
+                        "directory": {
+                            "type": "boolean"
+                        },
+                        "settings": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "directory",
+                        "settings"
+                    ],
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/directory"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/settings"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardPaymentMethodsSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardPaymentMethodsFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
         "com.inttegro.api#ResolvedDashboardRequirementsFeatures": {
             "type": "structure",
             "members": {
@@ -45840,6 +48239,108 @@
             "members": {
                 "features": {
                     "target": "com.inttegro.api#ResolvedDashboardRequirementsFeatures",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardTransactionsFeatures": {
+            "type": "structure",
+            "members": {
+                "details": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "history": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": true,
+                                        "path": "/history"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": true,
+                                "path": "/details"
+                            }
+                        }
+                    }
+                ],
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "anyOf": [
+                        {
+                            "properties": {
+                                "details": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "properties": {
+                                "history": {
+                                    "enum": [
+                                        true
+                                    ]
+                                }
+                            }
+                        }
+                    ],
+                    "properties": {
+                        "details": {
+                            "type": "boolean"
+                        },
+                        "history": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "details",
+                        "history"
+                    ],
+                    "simileConstraints": [
+                        {
+                            "implies": {
+                                "then": {
+                                    "all": [
+                                        {
+                                            "equals": true,
+                                            "path": "/history"
+                                        }
+                                    ]
+                                },
+                                "when": {
+                                    "equals": true,
+                                    "path": "/details"
+                                }
+                            }
+                        }
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#ResolvedDashboardTransactionsSurface": {
+            "type": "structure",
+            "members": {
+                "features": {
+                    "target": "com.inttegro.api#ResolvedDashboardTransactionsFeatures",
                     "traits": {
                         "smithy.api#required": {}
                     }
@@ -97423,6 +99924,10 @@
                                 {
                                     "from": "/capabilities/payment_methods",
                                     "to": "/operating_policy/capabilities/payment_methods"
+                                },
+                                {
+                                    "from": "/capabilities/dashboard_access/operator_profiles",
+                                    "to": "/operating_policy/capabilities/dashboard_access/operator_profiles"
                                 },
                                 {
                                     "from": "/capabilities/dashboard_access/read_capabilities",
@@ -260068,6 +262573,10 @@
                                 {
                                     "from": "/capabilities/payment_methods",
                                     "to": "/operating_policy/capabilities/payment_methods"
+                                },
+                                {
+                                    "from": "/capabilities/dashboard_access/operator_profiles",
+                                    "to": "/operating_policy/capabilities/dashboard_access/operator_profiles"
                                 },
                                 {
                                     "from": "/capabilities/dashboard_access/read_capabilities",

@@ -1,13 +1,27 @@
 import assert from "node:assert/strict";
 
-const deployedCapabilities = ["balances:read", "platform:view_requirements"];
 const financeViewerCapabilities = [
   "balances:read",
   "orders:read",
   "payouts:read",
   "platform:view_requirements",
-  "reports:read",
   "transactions:read",
+];
+const fullOperatorCapabilities = [
+  "balances:read",
+  "orders:read",
+  "payouts:read",
+  "platform:view_requirements",
+  "transactions:read",
+];
+const allSurfaces = [
+  "overview", "transactions", "orders", "payouts", "reports", "financial_accounts", "refunds",
+  "customers", "buy_links", "products", "prices", "communications", "payment_methods",
+  "requirements",
+];
+const operatorOnlySurfaces = [
+  "financial_accounts", "refunds", "customers", "buy_links", "products", "prices", "communications",
+  "payment_methods",
 ];
 
 export function assertDashboardAccessSynthesis(operationId, output) {
@@ -38,19 +52,39 @@ export function assertDashboardAccessSynthesis(operationId, output) {
     assert.ok(Array.isArray(effective), `${operationId} omitted effective capabilities`);
     assert.ok(effective.includes("platform:view_requirements"),
       `${operationId} omitted mandatory requirements access`);
-    assert.ok(effective.every((capability) => deployedCapabilities.includes(capability)),
-      `${operationId} synthesized an undeployed effective capability`);
     const surfaces = session.resolved_experience?.surfaces;
-    assert.equal(surfaces?.overview === false || surfaces?.overview?.features?.recent_activity === false, true,
-      `${operationId} synthesized undeployed recent activity`);
-    for (const surface of ["transactions", "orders", "payouts", "reports"]) {
-      assert.equal(surfaces?.[surface], false,
-        `${operationId} synthesized undeployed ${surface} access`);
-    }
+    assert.deepEqual(Object.keys(surfaces ?? {}).sort(), [...allSurfaces].sort(),
+      `${operationId} did not synthesize the complete resolved surface manifest`);
+    assert.notEqual(surfaces?.requirements, false,
+      `${operationId} omitted mandatory requirements access`);
     assert.equal(surfaces?.requirements?.features?.status, true,
       `${operationId} omitted mandatory requirements status`);
-    assert.ok(["overview", "requirements"].includes(session.resolved_experience?.entry_point),
-      `${operationId} synthesized an unavailable entry point`);
+    assert.equal(surfaces?.reports, false,
+      `${operationId} exposed unauditable Gauss reports in Dashboard Access v1`);
+    const entryPoint = session.resolved_experience?.entry_point;
+    assert.ok(entryPoint in surfaces && surfaces[entryPoint] !== false,
+      `${operationId} synthesized a disabled entry point`);
+    if (session.access?.profile === "full_child_app_operator") {
+      assert.deepEqual([...session.access.requested_capabilities].sort(), fullOperatorCapabilities,
+        `${operationId} lost the operator requested read catalog`);
+      assert.deepEqual([...effective].sort(), fullOperatorCapabilities,
+        `${operationId} lost the operator effective read catalog`);
+    } else {
+      assert.ok(effective.every((capability) => financeViewerCapabilities.includes(capability)),
+        `${operationId} synthesized an unknown read capability`);
+      for (const surface of operatorOnlySurfaces) {
+        assert.equal(surfaces?.[surface], false,
+          `${operationId} exposed operator-only ${surface} to a read grant`);
+      }
+      if (surfaces?.orders !== false) {
+        assert.equal(surfaces.orders.features.management, false,
+          `${operationId} exposed order management to a read grant`);
+      }
+      if (surfaces?.payouts !== false) {
+        assert.equal(surfaces.payouts.features.manual_payouts, false,
+          `${operationId} exposed manual payouts to a read grant`);
+      }
+    }
     if (session.access?.profile === "finance_viewer") {
       assert.deepEqual([...session.access.requested_capabilities].sort(), financeViewerCapabilities,
         `${operationId} lost the finance-viewer requested catalog`);
