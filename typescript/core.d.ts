@@ -4,8 +4,8 @@
 export type CollectionVersion = "0.1.0-beta119";
 export type ServiceName = "Inttegro API";
 export type OperationCount = 146;
-export type SchemaCount = 743;
-export type ConstraintCount = 302;
+export type SchemaCount = 791;
+export type ConstraintCount = 596;
 export type ResponseRelationCount = 133;
 
 /** An RFC 3339 timestamp carried by the public API. */

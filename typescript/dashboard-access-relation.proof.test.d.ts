@@ -42,6 +42,10 @@ type CreateResponse = {
     };
     readonly subject_app_id: "app_child17";
     readonly experience_catalog_version: "v1";
+    readonly resolved_experience: {
+      readonly catalog_version: "v1";
+      readonly entry_point: "overview";
+    };
     readonly access: { readonly profile: "finance_viewer" };
     readonly inactivity_timeout: 900;
   };

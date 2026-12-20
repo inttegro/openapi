@@ -188,7 +188,6 @@ function prepareProjectionInput(document, source) {
   const disjointAnyOfSchemas = new Set([
     "CreateDashboardSessionRequest",
     "CreateDashboardSessionWithProfileRequest",
-    "DashboardSessionAccess",
   ]);
   let disjointAnyOfProjectionCount = 0;
   for (const [name, schema] of Object.entries(

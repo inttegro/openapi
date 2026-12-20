@@ -1,17 +1,44 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
 import { relationExceptions } from "./request-response-relation-exceptions.mjs";
 import { requiredApplicationContextPaths } from "./application-context-contract.mjs";
+import { assertDashboardAccessSynthesis } from "./dashboard-access-simile-assertions.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const resource = YAML.parse(readFileSync(resolve(scriptDir, "../src/resources/dashboard-access.yml"), "utf8"));
+const actionResource = YAML.parse(readFileSync(resolve(scriptDir, "../src/resources/dashboard-access-actions.generated.yml"), "utf8"));
+const actionCatalog = JSON.parse(readFileSync(resolve(scriptDir, "../src/catalogs/dashboard-access-actions.v1.json"), "utf8"));
+const bundled = YAML.parse(readFileSync(resolve(scriptDir, "../commerce.yml"), "utf8"));
 const platform = YAML.parse(readFileSync(resolve(scriptDir, "../src/resources/platform.yml"), "utf8"));
 const common = YAML.parse(readFileSync(resolve(scriptDir, "../src/resources/common.yml"), "utf8"));
 const schemas = resource.components.schemas;
+const actionSchemas = actionResource.components.schemas;
 const platformSchemas = platform.components.schemas;
+
+assert.equal(schemas?.DashboardAccessPrincipalInput?.properties?.external_id?.pattern,
+  "^\\S(?:.*\\S)?$", "principal external_id must reject surrounding whitespace before exact echo");
+assert.equal(schemas?.DashboardAccessPrincipal?.properties?.external_id?.pattern,
+  "^\\S(?:.*\\S)?$", "response principal external_id must preserve the canonical request value");
+
+const privateTopologyFingerprint = "3b8d14199277153e41eae9674136add80f12c2e06a04df0cbf33e999f4583ef2";
+for (const relativePath of [
+  "scripts/check-dashboard-access-contract.mjs",
+  "scripts/check-dashboard-access-simile.mjs",
+  "scripts/dashboard-access-simile-assertions.mjs",
+  "src/catalogs/dashboard-access-actions.v1.json",
+  "src/resources/dashboard-access-actions.generated.yml",
+  "src/resources/dashboard-access.yml",
+]) {
+  const contents = readFileSync(resolve(scriptDir, "..", relativePath), "utf8");
+  const tokenFingerprints = (contents.toLowerCase().match(/[a-z][a-z0-9_-]*/g) ?? [])
+    .map((token) => createHash("sha256").update(token).digest("hex"));
+  assert.ok(!tokenFingerprints.includes(privateTopologyFingerprint),
+    `${relativePath} exposes a private topology identifier`);
+}
 
 assert.deepEqual(Object.keys(resource.paths), [
   "/dashboard_sessions/create",
@@ -27,6 +54,11 @@ for (const [path, item] of Object.entries(resource.paths)) {
   assert.ok(!(item.post.parameters ?? []).some((parameter) =>
     parameter.$ref === "#/components/parameters/DashboardAccessApplicationContextAppID"),
   `${path} must not duplicate the path-level application context overlay`);
+  assert.deepEqual(
+    bundled.paths[path].parameters,
+    [{ $ref: "#/components/parameters/DashboardAccessApplicationContextAppID" }],
+    `${path} must declare the required child selector at the bundled Path Item boundary`,
+  );
 }
 
 for (const path of ["/dashboard_sessions/create", "/dashboard_sessions/create_launch"]) {
@@ -54,10 +86,26 @@ assert.deepEqual(relationInventory.get("createDashboardSession"), {
     { from: "/principal/external_id", to: "/dashboard_session/principal/external_id" },
     { from: { header: "Inttegro-App-ID" }, to: "/dashboard_session/subject_app_id" },
     { from: "/experience/catalog_version", to: "/dashboard_session/experience_catalog_version" },
+    { from: "/experience/catalog_version", to: "/dashboard_session/resolved_experience/catalog_version" },
+    { from: "/experience/entry_point", to: "/dashboard_session/resolved_experience/entry_point" },
+    { from: "/experience/action_catalog_version", to: "/dashboard_session/access/action_catalog_version" },
+    { from: "/experience/action_catalog_version", to: "/dashboard_session/resolved_experience/action_catalog_version" },
     { from: "/access/profile", to: "/dashboard_session/access/profile" },
     { from: "/lifetime/inactivity_timeout", to: "/dashboard_session/inactivity_timeout", default: 900 },
   ],
 });
+const createExamples = resource.paths["/dashboard_sessions/create"].post.requestBody
+  .content["application/json"].examples;
+assert.equal(createExamples.full_child_app_operator.value.experience.entry_point, "overview");
+assert.equal(createExamples.action_aware_operator.value.experience.entry_point, "requirements");
+assert.equal(createExamples.action_aware_orders.value.experience.catalog_version, "v2");
+assert.equal(createExamples.action_aware_orders.value.experience.entry_point, "orders");
+assert.equal(createExamples.action_aware_orders.value.experience.surfaces.orders, true);
+const actionAccessLoss = resource.components.examples.ActionAwareAccessLossDashboardSession.value;
+const actionAccessLossPage = resource.components.examples.ActionAwareAccessLossDashboardSessionPage.value;
+assertDashboardAccessSynthesis("lookupDashboardSession", actionAccessLoss);
+assertDashboardAccessSynthesis("pageDashboardSessions", actionAccessLossPage);
+assertDashboardAccessSynthesis("revokeDashboardSession", actionAccessLoss);
 assert.deepEqual(relationInventory.get("lookupDashboardSession"), {
   bindings: [
     { from: "/id", to: "/dashboard_session/id" },
@@ -97,11 +145,38 @@ assert.deepEqual(
 assert.deepEqual(schemas.DashboardFinanceViewerProfileAccessSelection.properties.profile.enum, ["finance_viewer"]);
 assert.deepEqual(schemas.DashboardFullOperatorProfileAccessSelection.properties.profile.enum, ["full_child_app_operator"]);
 assert.deepEqual(platformSchemas.DashboardAccessOperatorProfile.enum, ["full_child_app_operator"]);
-for (const name of ["ChildrenPolicyDashboardAccessCapabilities", "OperatingPolicyDashboardAccessCapabilities"]) {
+for (const name of ["ChildrenPolicyDashboardAccessLegacyCapabilities", "OperatingPolicyDashboardAccessLegacyCapabilities"]) {
   const operatorProfiles = platformSchemas[name].properties.operator_profiles;
   assert.equal(operatorProfiles.maxItems, 1, `${name} must allow at most one operator profile`);
   assert.equal(operatorProfiles.uniqueItems, true, `${name} must reject duplicate operator profiles`);
   assert.equal(operatorProfiles.items.$ref, "#/components/schemas/DashboardAccessOperatorProfile");
+}
+for (const prefix of ["ChildrenPolicy", "OperatingPolicy"]) {
+  const wrapper = platformSchemas[`${prefix}DashboardAccessCapabilities`];
+  assert.deepEqual(wrapper.oneOf.map((entry) => entry.$ref), [
+    `#/components/schemas/${prefix}DashboardAccessLegacyCapabilities`,
+    `#/components/schemas/${prefix}DashboardAccessActionCapabilities`,
+  ]);
+  const actionWrapper = platformSchemas[`${prefix}DashboardAccessActionCapabilities`];
+  assert.deepEqual(actionWrapper.anyOf.map((entry) => entry.$ref), [
+    `#/components/schemas/${prefix}DashboardAccessActionCapabilitiesDenyAll`,
+    `#/components/schemas/${prefix}DashboardAccessActionCapabilitiesAllow`,
+  ]);
+  const denyAll = platformSchemas[`${prefix}DashboardAccessActionCapabilitiesDenyAll`];
+  const allow = platformSchemas[`${prefix}DashboardAccessActionCapabilitiesAllow`];
+  for (const branch of [denyAll, allow]) {
+    assert.deepEqual(branch.required, [
+      "operator_profiles", "read_capabilities", "action_catalog_version", "allowed_action_ids",
+    ]);
+    assert.equal(branch.properties.operator_profiles.minItems, 1);
+    assert.equal(branch.properties.operator_profiles.maxItems, 1);
+  }
+  assert.equal(denyAll.properties.allowed_action_ids.allOf[1].maxItems, 0);
+  assert.equal(allow.properties.allowed_action_ids.allOf[1].minItems, 1);
+  assert.ok(allow["x-simile-constraints"].some((constraint) =>
+    constraint.implies?.then?.all?.some((predicate) =>
+      predicate.path === "/allowed_action_ids" && predicate.contains === "requirements.view")),
+  `${prefix} nonempty action ceiling must retain mandatory requirements access`);
 }
 assert.deepEqual(
   schemas.DashboardPayoutsFeatures.oneOf.map((entry) => entry.$ref),
@@ -151,9 +226,9 @@ assert.deepEqual(
   ["overview", "transactions", "orders", "payouts", "reports", "financial_accounts", "refunds", "customers", "buy_links", "products", "prices", "communications", "payment_methods", "requirements"],
 );
 assert.deepEqual(schemas.DashboardExperienceSurfaces.properties.reports.enum, [false],
-  "the full operator manifest must exclude reports until Gauss accepts dashboard-v2 evidence");
+  "the full operator manifest must exclude reports until the reporting surface accepts dashboard-v2 evidence");
 assert.deepEqual(schemas.InlineDashboardExperienceSurfaces.properties.reports.enum, [false],
-  "inline grants must exclude reports until Gauss accepts dashboard-v2 evidence");
+  "inline grants must exclude reports until the reporting surface accepts dashboard-v2 evidence");
 assert.deepEqual(schemas.ResolvedDashboardExperienceSurfaces.properties.reports.enum, [false],
   "every resolved v1 manifest must preserve the reports exclusion");
 assert.ok(schemas.ResolvedDashboardExperienceSurfaces.properties.orders.oneOf,
@@ -165,6 +240,137 @@ assert.deepEqual(schemas.ResolvedDashboardExperience.properties.entry_point.enum
 ]);
 assert.ok(!schemas.InlineDashboardExperience.properties.entry_point.enum.includes("reports"),
   "inline grants must reject the unavailable reports entry point");
+
+assert.deepEqual(Object.keys(actionCatalog).sort(), ["actions", "surfaces", "version"],
+  "the public action catalog must not carry private transport metadata");
+assert.equal(actionCatalog.version, "v1");
+const serializedActionCatalog = JSON.stringify(actionCatalog);
+for (const privateTerm of [
+  "transport_execution_id", "reviewed_transports", "transport_executions", "local_executions",
+  "deferred_local_bindings", "support_local_bindings", "unbound_transports", "page_routes",
+]) {
+  assert.ok(!serializedActionCatalog.includes(`\"${privateTerm}\"`),
+    `public action catalog must not expose ${privateTerm}`);
+}
+const publicActionIDs = actionCatalog.actions.map((action) => action.id).sort();
+assert.deepEqual(actionSchemas.DashboardAccessActionID.enum, publicActionIDs,
+  "generated action enum must exactly match the public catalog");
+assert.equal(actionSchemas.DashboardAccessAllowedActionIDs.minItems, 0,
+  "policy action ceilings must preserve explicit deny-all");
+assert.equal(actionSchemas.DashboardAccessRequestedActionIDs.minItems, 1);
+assert.equal(actionSchemas.DashboardAccessEffectiveActionIDs.minItems, 0,
+  "terminal action-aware sessions must be able to disclose complete access loss");
+assert.deepEqual(actionSchemas.DashboardActionAwareExperience.required,
+  ["catalog_version", "action_catalog_version", "surfaces", "entry_point"]);
+assert.deepEqual(actionSchemas.DashboardActionAwareExperience.properties.catalog_version.enum, ["v2"]);
+assert.deepEqual(actionSchemas.ResolvedDashboardActionAwareExperience.anyOf.map((entry) => entry.$ref), [
+  "#/components/schemas/ResolvedDashboardActiveActionAwareExperience",
+  "#/components/schemas/ResolvedDashboardTerminalActionAwareExperience",
+], "active resolved experiences are also valid terminal snapshots, so this union must not be oneOf");
+assert.deepEqual(actionSchemas.ResolvedDashboardActiveActionAwareExperience.properties.catalog_version.enum, ["v2"]);
+assert.deepEqual(actionSchemas.ResolvedDashboardTerminalActionAwareExperience.properties.catalog_version.enum, ["v2"]);
+assert.ok(actionSchemas.DashboardActionAwareExperience.properties.surfaces.required.includes("requirements"));
+assert.deepEqual(actionSchemas.DashboardActionAwareExperience.properties.surfaces.properties.reports.enum, [false]);
+assert.deepEqual(actionSchemas.ResolvedDashboardActiveActionAwareExperience.properties.surfaces.properties.reports.enum, [false]);
+assert.deepEqual(actionSchemas.ResolvedDashboardTerminalActionAwareExperience.properties.surfaces.properties.reports.enum, [false]);
+assert.deepEqual(
+  actionSchemas.ResolvedDashboardTerminalActionAwareExperience.properties.surfaces.properties.requirements.oneOf[0].enum,
+  [false],
+  "terminal access-loss sessions must be able to disable the mandatory live requirements surface",
+);
+assert.ok(
+  actionSchemas.ResolvedDashboardTerminalActionAwareExperience.properties.surfaces.properties.requirements.oneOf[1],
+  "terminal sessions must also be able to retain their last fully resolved requirements snapshot",
+);
+assert.equal(
+  actionSchemas.ResolvedDashboardTerminalActionAwareExperience.oneOf,
+  undefined,
+  "terminal snapshots must not require their historical entry point to remain enabled",
+);
+assert.deepEqual(actionSchemas.DashboardActionAwareSessionAccess.anyOf.map((entry) => entry.$ref), [
+  "#/components/schemas/DashboardActionAwareNonemptySessionAccess",
+  "#/components/schemas/DashboardActionAwareEmptySessionAccess",
+], "the broad access projection accepts either live authority or complete terminal access loss");
+assert.equal(
+  actionSchemas.DashboardActionAwareEmptySessionAccess.properties.effective_action_ids.allOf[2].maxItems,
+  0,
+);
+assert.equal(
+  actionSchemas.DashboardActionAwareNonemptySessionAccess.properties.effective_action_ids.allOf[1].minItems,
+  1,
+);
+for (const [name, experience] of Object.entries({
+  DashboardActionAwareExperience: actionSchemas.DashboardActionAwareExperience,
+  ResolvedDashboardActiveActionAwareExperience: actionSchemas.ResolvedDashboardActiveActionAwareExperience,
+})) {
+  assert.equal(experience.oneOf.length, actionCatalog.surfaces.length,
+    `${name} must bind every entry point to an enabled surface`);
+  for (const surface of actionCatalog.surfaces) {
+    assert.ok(experience.oneOf.some((alternative) =>
+      alternative.properties?.entry_point?.enum?.[0] === surface.id &&
+      alternative.properties?.surfaces?.required?.includes(surface.id) &&
+      alternative.properties?.surfaces?.properties?.[surface.id]),
+    `${name} must reject entry_point=${surface.id} when that surface is disabled or absent`);
+  }
+}
+assert.deepEqual(
+  schemas.CreateDashboardSessionWithFullOperatorRequest.properties.experience.oneOf.map((entry) => entry.$ref),
+  [
+    "#/components/schemas/DashboardExperience",
+    "./dashboard-access-actions.generated.yml#/components/schemas/DashboardActionAwareExperience",
+  ],
+);
+assert.deepEqual(schemas.DashboardLegacySession.properties.experience_catalog_version.enum, ["v1"]);
+assert.deepEqual(schemas.DashboardSession.oneOf.map((entry) => entry.$ref), [
+  "#/components/schemas/DashboardLegacySession",
+  "./dashboard-access-actions.generated.yml#/components/schemas/DashboardActionAwareSession",
+]);
+assert.equal(
+  schemas.DashboardSession.discriminator.propertyName,
+  "experience_catalog_version",
+  "session schema must reject mixed experience and action projections",
+);
+const actionSessionStatusBranches = actionSchemas.DashboardActionAwareSession.allOf[0].oneOf;
+assert.deepEqual(actionSessionStatusBranches[0].required, ["status", "access", "resolved_experience"]);
+assert.deepEqual(actionSessionStatusBranches[0].properties.status.enum, ["created", "ready", "active"]);
+assert.equal(
+  actionSessionStatusBranches[0].properties.access.$ref,
+  "#/components/schemas/DashboardActionAwareNonemptySessionAccess",
+  "live action-aware sessions must retain at least one effective action",
+);
+assert.equal(
+  actionSessionStatusBranches[0].properties.resolved_experience.$ref,
+  "#/components/schemas/ResolvedDashboardActiveActionAwareExperience",
+  "live action-aware sessions must retain requirements and a usable entry point",
+);
+assert.deepEqual(actionSessionStatusBranches[1].properties.status.enum, ["ended", "expired", "revoked"]);
+assert.deepEqual(actionSessionStatusBranches[1].required, ["status", "resolved_experience"]);
+assert.equal(
+  actionSessionStatusBranches[1].properties.resolved_experience.$ref,
+  "#/components/schemas/ResolvedDashboardTerminalActionAwareExperience",
+  "terminal action-aware sessions must remain representable after complete access loss",
+);
+const actionConsistency = actionSchemas.DashboardActionAwareSession["x-simile-constraints"];
+for (const action of actionCatalog.actions) {
+  for (const state of action.risk === "write" ? ["enabled", "read_only"] : ["enabled"]) {
+    const pointer = `/resolved_experience/surfaces/${action.surface}/features/${action.feature}/actions/${action.id}`;
+    assert.ok(actionConsistency.some((constraint) =>
+      constraint.implies?.when?.path === pointer &&
+      constraint.implies.when.equals === state &&
+      constraint.implies.then.all.some((predicate) =>
+        predicate.path === "/access/effective_action_ids" && predicate.contains === action.id)),
+    `${action.id}=${state} must be projected into effective_action_ids`);
+  }
+  if (action.risk === "read") {
+    const pointer = `/resolved_experience/surfaces/${action.surface}/features/${action.feature}/actions/${action.id}`;
+    assert.ok(actionConsistency.some((constraint) =>
+      constraint.implies?.when?.path === "/access/effective_action_ids" &&
+      constraint.implies.when.contains === action.id &&
+      constraint.implies.then.all.some((predicate) =>
+        predicate.path === pointer && predicate.equals === "enabled")),
+    `${action.id} effective membership must require its only visible read state`);
+  }
+}
 assert.deepEqual(schemas.CreateDashboardSessionResponse["x-simile-constraints"], [{
   ordered: {
     paths: [
@@ -242,14 +448,14 @@ assert.ok(!inlineConstraints.some((constraint) =>
   constraint.implies.when.equals === true),
 "overview:true must remain the authorized default intersection");
 
-const transitions = schemas.DashboardSession["x-simile-constraints"]
+const transitions = schemas.DashboardLegacySession["x-simile-constraints"]
   .find((constraint) => constraint.lifecycle).lifecycle.transitions;
 assert.deepEqual(
   transitions.find((transition) => transition.to === "ended").from,
   "active",
 );
 assert.ok(
-  schemas.DashboardSession["x-simile-constraints"].some((constraint) =>
+  schemas.DashboardLegacySession["x-simile-constraints"].some((constraint) =>
     constraint.implies?.when?.path === "/status" &&
     constraint.implies.when.equals === "active" &&
     constraint.implies.then.all.some((predicate) =>
@@ -257,7 +463,7 @@ assert.ok(
   "active sessions must require last_active_at",
 );
 assert.ok(
-  schemas.DashboardSession["x-simile-constraints"].some((constraint) =>
+  schemas.DashboardLegacySession["x-simile-constraints"].some((constraint) =>
     constraint.implies?.when?.path === "/activated_at" &&
     constraint.implies.when.state === "non-null" &&
     constraint.implies.then.all.some((predicate) =>
@@ -345,7 +551,7 @@ for (const surface of [
     `full operator example must request ${surface}`);
 }
 assert.equal("reports" in operatorRequest.experience.surfaces, false,
-  "full operator example must not claim unauditable Gauss reports access");
+  "full operator example must not claim unavailable reports access");
 const createdProfile = resource.components.examples.CreatedDashboardSession.value.dashboard_session;
 assert.deepEqual(createdProfile.access.requested_capabilities, [
   "balances:read",
@@ -353,19 +559,102 @@ assert.deepEqual(createdProfile.access.requested_capabilities, [
   "payouts:read",
   "platform:view_requirements",
   "transactions:read",
-], "full operator must disclose its canonical non-Gauss read grant");
+], "full operator must disclose its canonical non-reporting read grant");
 assert.deepEqual(createdProfile.access.effective_capabilities, [
   "balances:read",
   "orders:read",
   "payouts:read",
   "platform:view_requirements",
   "transactions:read",
-], "full operator effective reads must equal its canonical non-Gauss read grant");
+], "full operator effective reads must equal its canonical non-reporting read grant");
 assert.equal(createdProfile.access.profile, "full_child_app_operator");
 assert.equal(createdProfile.resolved_experience.surfaces.reports, false,
   "full operator response must retain the explicit reports exclusion");
 assert.equal(createdProfile.resolved_experience.surfaces.orders.features.management, true,
   "full operator response must expose ordinary Merx order management");
+const createdActionAware = resource.paths["/dashboard_sessions/create"].post.responses["200"]
+  .content["application/json"].examples.action_aware_ready.value.dashboard_session;
+assert.equal(createdActionAware.experience_catalog_version, "v2");
+assert.equal(createdActionAware.access.action_catalog_version, "v1");
+assert.deepEqual(createdActionAware.access.requested_action_ids, ["requirements.view"]);
+assert.deepEqual(createdActionAware.access.effective_action_ids, ["requirements.view"]);
+assert.equal(
+  createdActionAware.resolved_experience.surfaces.requirements.features.status.actions["requirements.view"],
+  "enabled",
+);
+assert.equal(createdActionAware.resolved_experience.action_catalog_version,
+  createdActionAware.access.action_catalog_version,
+  "session action catalog projections must agree");
+
+const actionAwareRequest = {
+  principal: { external_id: "merchant-user-42" },
+  access: { profile: "full_child_app_operator" },
+  experience: {
+    catalog_version: "v2",
+    action_catalog_version: "v1",
+    surfaces: { requirements: true },
+    entry_point: "requirements",
+  },
+};
+assert.deepEqual(actionAwareViolations(actionAwareRequest), [],
+  "mandatory requirements-only action-aware request must be sound");
+const readOnlyOrderManagement = mutate(actionAwareRequest, (value) => {
+  value.experience.surfaces.orders = {
+    features: {
+      history: true,
+      management: {
+        actions: Object.fromEntries(actionCatalog.actions
+          .filter((action) => action.surface === "orders" && action.feature === "management")
+          .map((action) => [action.id, action.id === "orders.create" ? "read_only" : "hidden"])),
+      },
+    },
+  };
+  value.experience.entry_point = "orders";
+});
+assert.deepEqual(actionAwareViolations(readOnlyOrderManagement), [],
+  "a write action may remain visibly read-only while invocation stays denied");
+const actionAwareInvalidFixtures = [
+  ["private reports surface", mutate(actionAwareRequest, (value) => {
+    value.experience.surfaces.reports = true;
+  })],
+  ["read action marked read_only", mutate(actionAwareRequest, (value) => {
+    value.experience.surfaces.requirements = {
+      features: { status: { actions: { "requirements.view": "read_only" } } },
+    };
+  })],
+  ["cross-feature action override", mutate(actionAwareRequest, (value) => {
+    value.experience.surfaces.requirements = {
+      features: { status: { actions: { "orders.create": "hidden" } } },
+    };
+  })],
+  ["mandatory action hidden", mutate(actionAwareRequest, (value) => {
+    value.experience.surfaces.requirements = {
+      features: { status: { actions: { "requirements.view": "hidden" } } },
+    };
+  })],
+  ["feature dependency missing", mutate(actionAwareRequest, (value) => {
+    value.experience.surfaces.orders = { features: { details: true, history: false } };
+    value.experience.entry_point = "orders";
+  })],
+];
+for (const [name, fixture] of actionAwareInvalidFixtures) {
+  assert.ok(actionAwareViolations(fixture).length > 0, `${name} must remain unsound`);
+}
+const disabledDependentFeature = mutate(actionAwareRequest, (value) => {
+  value.experience.surfaces.payouts = {
+    features: {
+      details: {
+        actions: Object.fromEntries(actionCatalog.actions
+          .filter((action) => action.surface === "payouts" && action.feature === "details")
+          .map((action) => [action.id, "hidden"])),
+      },
+      manual_payouts: true,
+    },
+  };
+  value.experience.entry_point = "payouts";
+});
+assert.deepEqual(actionAwareViolations(disabledDependentFeature), [],
+  "a fully hidden feature must not require its dependency when another feature keeps the surface enabled");
 
 const balancesOnly = mutate(inline, (value) => {
   value.access.capabilities = ["balances:read", "platform:view_requirements"];
@@ -566,6 +855,99 @@ function inlineViolations(value) {
   const entry = value.experience?.entry_point;
   if (!entry || !(entry in surfaces) || surfaces[entry] === false) violations.push("entry_point is disabled");
   if (!("requirements" in surfaces) || surfaces.requirements === false) violations.push("requirements is mandatory");
+  return violations;
+}
+
+function actionAwareViolations(value) {
+  const violations = [];
+  const experience = value.experience ?? {};
+  if (value.access?.profile !== "full_child_app_operator") violations.push("full operator profile is required");
+  if (experience.catalog_version !== "v2") violations.push("experience catalog v2 is required");
+  if (experience.action_catalog_version !== actionCatalog.version) violations.push("action catalog version is unsupported");
+
+  const surfaceCatalog = new Map(actionCatalog.surfaces.map((surface) => [surface.id, surface]));
+  const actionByID = new Map(actionCatalog.actions.map((action) => [action.id, action]));
+  const surfaces = experience.surfaces ?? {};
+  if (surfaces.reports !== undefined && surfaces.reports !== false) violations.push("reports is unavailable");
+
+  const surfaceEnabled = new Map();
+  for (const [surfaceID, configured] of Object.entries(surfaces)) {
+    if (surfaceID === "reports") continue;
+    const definition = surfaceCatalog.get(surfaceID);
+    if (!definition) {
+      violations.push(`unknown surface ${surfaceID}`);
+      continue;
+    }
+    if (configured === false) {
+      surfaceEnabled.set(surfaceID, false);
+      continue;
+    }
+    if (configured === true) {
+      surfaceEnabled.set(surfaceID, true);
+      continue;
+    }
+    if (!configured || typeof configured !== "object" || !configured.features || typeof configured.features !== "object") {
+      violations.push(`invalid surface ${surfaceID}`);
+      continue;
+    }
+    const featureCatalog = new Map(definition.features.map((feature) => [feature.id, feature]));
+    const featureEnabled = new Map();
+    for (const [featureID, featureValue] of Object.entries(configured.features)) {
+      const feature = featureCatalog.get(featureID);
+      if (!feature) {
+        violations.push(`unknown feature ${surfaceID}.${featureID}`);
+        continue;
+      }
+      if (featureValue === false) {
+        featureEnabled.set(featureID, false);
+        continue;
+      }
+      if (featureValue === true) {
+        featureEnabled.set(featureID, true);
+        continue;
+      }
+      if (!featureValue || typeof featureValue !== "object") {
+        violations.push(`invalid feature ${surfaceID}.${featureID}`);
+        continue;
+      }
+      const featureActions = actionCatalog.actions.filter((action) =>
+        action.surface === surfaceID && action.feature === featureID);
+      const overrides = featureValue.actions ?? {};
+      if (!overrides || typeof overrides !== "object" || Array.isArray(overrides)) {
+        violations.push(`invalid action map ${surfaceID}.${featureID}`);
+        continue;
+      }
+      for (const [actionID, state] of Object.entries(overrides)) {
+        const action = actionByID.get(actionID);
+        if (!action || action.surface !== surfaceID || action.feature !== featureID) {
+          violations.push(`action ${actionID} does not belong to ${surfaceID}.${featureID}`);
+          continue;
+        }
+        if (!action.supported_states.includes(state)) violations.push(`unsupported state ${state} for ${actionID}`);
+      }
+      const visible = featureActions.some((action) => {
+        const state = Object.hasOwn(overrides, action.id) ? overrides[action.id] : "enabled";
+        return state === "enabled" || state === "read_only";
+      });
+      featureEnabled.set(featureID, visible);
+    }
+    for (const feature of definition.features) {
+      if (!featureEnabled.get(feature.id)) continue;
+      for (const dependency of feature.dependencies) {
+        if (!featureEnabled.get(dependency)) {
+          violations.push(`${surfaceID}.${feature.id} requires ${dependency}`);
+        }
+      }
+    }
+    surfaceEnabled.set(surfaceID, [...featureEnabled.values()].some(Boolean));
+  }
+  if (!surfaceEnabled.get("requirements")) violations.push("requirements is mandatory");
+  const requirements = surfaces.requirements;
+  if (requirements && requirements !== true && requirements !== false) {
+    const state = requirements.features?.status?.actions?.["requirements.view"] ?? "enabled";
+    if (state !== "enabled") violations.push("requirements.view must be enabled");
+  }
+  if (!surfaceEnabled.get(experience.entry_point)) violations.push("entry_point is disabled");
   return violations;
 }
 

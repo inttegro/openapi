@@ -6,7 +6,7 @@ paths:
     /dashboard_sessions/create:
         post:
             summary: Create a dashboard session
-            description: Creates a child-bound Merx Access session and returns its initial short-lived, single-use launch URL. Catalog v1 supports only this immediate launch handoff; email, SMS, and other verification modes are not published. The authenticated parent remains the issuer and the required Inttegro-App-ID header selects the child application.
+            description: Creates a child-bound Merx Access session and returns its initial short-lived, single-use launch URL. The published experience catalogs support only this immediate launch handoff; email, SMS, and other verification modes are not published. The authenticated parent remains the issuer and the required Inttegro-App-ID header selects the child application.
             operationId: createDashboardSession
             tags: [Dashboard access]
             parameters:
@@ -44,6 +44,43 @@ paths:
                                             payment_methods: true
                                             requirements: true
                                         entry_point: overview
+                                    lifetime:
+                                        expires_in: 14400
+                                        inactivity_timeout: 900
+                            action_aware_operator:
+                                summary: Operator narrowed to account requirements
+                                value:
+                                    principal:
+                                        external_id: user_48291
+                                        display_name: Ama Mensah
+                                        email_address: ama@example.test
+                                    access:
+                                        profile: full_child_app_operator
+                                    experience:
+                                        catalog_version: v2
+                                        action_catalog_version: v1
+                                        surfaces:
+                                            requirements: true
+                                        entry_point: requirements
+                                    lifetime:
+                                        expires_in: 14400
+                                        inactivity_timeout: 900
+                            action_aware_orders:
+                                summary: Action-aware operator entering the orders surface
+                                value:
+                                    principal:
+                                        external_id: user_48291
+                                        display_name: Ama Mensah
+                                        email_address: ama@example.test
+                                    access:
+                                        profile: full_child_app_operator
+                                    experience:
+                                        catalog_version: v2
+                                        action_catalog_version: v1
+                                        surfaces:
+                                            orders: true
+                                            requirements: true
+                                        entry_point: orders
                                     lifetime:
                                         expires_in: 14400
                                         inactivity_timeout: 900
@@ -110,11 +147,72 @@ paths:
                                     - { from: /principal/external_id, to: /dashboard_session/principal/external_id }
                                     - { from: { header: Inttegro-App-ID }, to: /dashboard_session/subject_app_id }
                                     - { from: /experience/catalog_version, to: /dashboard_session/experience_catalog_version }
+                                    - { from: /experience/catalog_version, to: /dashboard_session/resolved_experience/catalog_version }
+                                    - { from: /experience/entry_point, to: /dashboard_session/resolved_experience/entry_point }
+                                    - { from: /experience/action_catalog_version, to: /dashboard_session/access/action_catalog_version }
+                                    - { from: /experience/action_catalog_version, to: /dashboard_session/resolved_experience/action_catalog_version }
                                     - { from: /access/profile, to: /dashboard_session/access/profile }
                                     - { from: /lifetime/inactivity_timeout, to: /dashboard_session/inactivity_timeout, default: 900 }
                             examples:
                                 ready:
                                     $ref: '#/components/examples/CreatedDashboardSession'
+                                action_aware_ready:
+                                    # Why: write-action effective membership cannot yet be
+                                    # expressed in reverse through the current Simile constraint
+                                    # language (`enabled OR read_only`). Keep this exact witness
+                                    # inline so Simile treats the v2 success as a provider-authored
+                                    # outcome instead of a merely schema-shaped approximation.
+                                    summary: Ready action-aware session with its initial launch
+                                    value:
+                                        dashboard_session:
+                                            id: das_01jz8w9h6mbx7vf4d3t2q1p0ns
+                                            issuer_app_id: app_parentexample1
+                                            subject_app_id: app_childexample1
+                                            principal:
+                                                id: dap_01jz8w9h6mbx7vf4d3t2q1p0ns
+                                                external_id: user_48291
+                                                display_name: Ama Mensah
+                                                email_address: ama@example.test
+                                            status: ready
+                                            access:
+                                                profile: full_child_app_operator
+                                                requested_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
+                                                effective_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
+                                                action_catalog_version: v1
+                                                requested_action_ids: [requirements.view]
+                                                effective_action_ids: [requirements.view]
+                                            experience_catalog_version: v2
+                                            resolved_experience:
+                                                catalog_version: v2
+                                                action_catalog_version: v1
+                                                surfaces:
+                                                    overview: false
+                                                    transactions: false
+                                                    orders: false
+                                                    payouts: false
+                                                    reports: false
+                                                    financial_accounts: false
+                                                    refunds: false
+                                                    customers: false
+                                                    buy_links: false
+                                                    products: false
+                                                    prices: false
+                                                    communications: false
+                                                    payment_methods: false
+                                                    requirements:
+                                                        features:
+                                                            status:
+                                                                actions:
+                                                                    requirements.view: enabled
+                                                entry_point: requirements
+                                            created_at: '2026-12-12T10:00:00Z'
+                                            ready_at: '2026-12-12T10:00:00Z'
+                                            expires_at: '2026-12-12T14:00:00Z'
+                                            inactivity_timeout: 900
+                                        launch:
+                                            url: 'https://inttegro.com/access?launch=tM7Qp2xV9cN4kL6sR1wB8hF3dJ5aE0uZ'
+                                            expires_at: '2026-12-12T10:05:00Z'
+                                            single_use: true
                 '400':
                     $ref: '#/components/responses/DashboardAccessCreateRequestInvalid'
                 '401':
@@ -156,6 +254,8 @@ paths:
                             examples:
                                 active:
                                     $ref: '#/components/examples/ActiveDashboardSession'
+                                action_aware_access_lost:
+                                    $ref: '#/components/examples/ActionAwareAccessLossDashboardSession'
                 '400':
                     $ref: '#/components/responses/DashboardAccessRequestInvalid'
                 '401':
@@ -235,6 +335,8 @@ paths:
                                                   ready_at: '2026-12-12T10:00:00Z'
                                                   expires_at: '2026-12-12T14:00:00Z'
                                                   inactivity_timeout: 900
+                                action_aware_access_lost:
+                                    $ref: '#/components/examples/ActionAwareAccessLossDashboardSessionPage'
                 '400':
                     $ref: '#/components/responses/DashboardAccessRequestInvalid'
                 '401':
@@ -274,6 +376,8 @@ paths:
                             examples:
                                 revoked:
                                     $ref: '#/components/examples/RevokedDashboardSession'
+                                action_aware_access_lost:
+                                    $ref: '#/components/examples/ActionAwareAccessLossDashboardSession'
                 '400':
                     $ref: '#/components/responses/DashboardAccessMutationRequestInvalid'
                 '401':
@@ -405,6 +509,7 @@ components:
                     type: string
                     minLength: 1
                     maxLength: 200
+                    pattern: '^\S(?:.*\S)?$'
                     description: Stable opaque identifier for this person within the parent application's namespace.
                 display_name:
                     type: string
@@ -425,6 +530,7 @@ components:
                     type: string
                     minLength: 1
                     maxLength: 200
+                    pattern: '^\S(?:.*\S)?$'
                 display_name:
                     type: string
                     minLength: 1
@@ -1218,7 +1324,7 @@ components:
                 surfaces: { $ref: '#/components/schemas/ResolvedDashboardExperienceSurfaces' }
                 entry_point: { type: string, enum: [overview, transactions, orders, payouts, financial_accounts, refunds, customers, buy_links, products, prices, communications, payment_methods, requirements] }
         CreateDashboardSessionRequest:
-            description: Creates an immediate-launch v1 session. Email, SMS, and other verification modes are not part of this contract.
+            description: Creates an immediate-launch dashboard session. Experience catalog v1 grants a selected profile at feature granularity; catalog v2 additionally narrows the full operator profile through the public action catalog. Email, SMS, and other verification modes are not part of this contract.
             # The two branches are disjoint because each closed access object
             # accepts only `profile` or only `capabilities`; `anyOf` avoids an
             # OpenAPI 3.0 tooling false-positive while preserving XOR behavior.
@@ -1252,7 +1358,9 @@ components:
                 access:
                     $ref: '#/components/schemas/DashboardFullOperatorProfileAccessSelection'
                 experience:
-                    $ref: '#/components/schemas/DashboardExperience'
+                    oneOf:
+                        - $ref: '#/components/schemas/DashboardExperience'
+                        - $ref: './dashboard-access-actions.generated.yml#/components/schemas/DashboardActionAwareExperience'
                 lifetime:
                     $ref: '#/components/schemas/DashboardSessionLifetime'
         CreateDashboardSessionWithCapabilitiesRequest:
@@ -1313,12 +1421,6 @@ components:
         DashboardSessionStatus:
             type: string
             enum: [active, created, ended, expired, ready, revoked]
-        DashboardSessionAccess:
-            # The closed branches are disjoint by profile value; anyOf avoids
-            # OpenAPI 3.0 tooling that cannot prove enum-based exclusivity.
-            anyOf:
-                - $ref: '#/components/schemas/DashboardReadSessionAccess'
-                - $ref: '#/components/schemas/DashboardFullOperatorSessionAccess'
         DashboardReadSessionAccess:
             type: object
             additionalProperties: false
@@ -1383,7 +1485,7 @@ components:
                               - { path: /requested_capabilities, contains: payouts:read }
                               - { path: /requested_capabilities, contains: platform:view_requirements }
                               - { path: /requested_capabilities, contains: transactions:read }
-        DashboardSession:
+        DashboardLegacySession:
             type: object
             additionalProperties: false
             required: [id, issuer_app_id, subject_app_id, principal, status, access, experience_catalog_version, resolved_experience, created_at, expires_at, inactivity_timeout]
@@ -1440,7 +1542,9 @@ components:
                 status:
                     $ref: '#/components/schemas/DashboardSessionStatus'
                 access:
-                    $ref: '#/components/schemas/DashboardSessionAccess'
+                    anyOf:
+                        - $ref: '#/components/schemas/DashboardReadSessionAccess'
+                        - $ref: '#/components/schemas/DashboardFullOperatorSessionAccess'
                 experience_catalog_version:
                     type: string
                     enum: [v1]
@@ -1475,6 +1579,15 @@ components:
                     type: integer
                     minimum: 60
                     maximum: 3600
+        DashboardSession:
+            oneOf:
+                - $ref: '#/components/schemas/DashboardLegacySession'
+                - $ref: './dashboard-access-actions.generated.yml#/components/schemas/DashboardActionAwareSession'
+            discriminator:
+                propertyName: experience_catalog_version
+                mapping:
+                    v1: '#/components/schemas/DashboardLegacySession'
+                    v2: './dashboard-access-actions.generated.yml#/components/schemas/DashboardActionAwareSession'
         DashboardSessionLaunch:
             type: object
             additionalProperties: false
@@ -1945,6 +2058,90 @@ components:
                     revoked_at: '2026-12-12T10:20:00Z'
                     expires_at: '2026-12-12T14:00:00Z'
                     inactivity_timeout: 900
+        ActionAwareAccessLossDashboardSession:
+            summary: Revoked action-aware session after complete access loss
+            value:
+                dashboard_session:
+                    id: das_01jz8w9h6mbx7vf4d3t2q1p0nt
+                    issuer_app_id: app_parentexample1
+                    subject_app_id: app_childexample1
+                    principal: { id: dap_01jz8w9h6mbx7vf4d3t2q1p0nt, external_id: user_48291 }
+                    status: revoked
+                    access:
+                        profile: full_child_app_operator
+                        requested_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
+                        effective_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
+                        action_catalog_version: v1
+                        requested_action_ids: [requirements.view]
+                        effective_action_ids: []
+                    experience_catalog_version: v2
+                    resolved_experience:
+                        catalog_version: v2
+                        action_catalog_version: v1
+                        surfaces:
+                            overview: false
+                            transactions: false
+                            orders: false
+                            payouts: false
+                            reports: false
+                            financial_accounts: false
+                            refunds: false
+                            customers: false
+                            buy_links: false
+                            products: false
+                            prices: false
+                            communications: false
+                            payment_methods: false
+                            requirements: false
+                        entry_point: requirements
+                    created_at: '2026-12-12T10:00:00Z'
+                    revoked_at: '2026-12-12T10:20:00Z'
+                    expires_at: '2026-12-12T14:00:00Z'
+                    inactivity_timeout: 900
+        ActionAwareAccessLossDashboardSessionPage:
+            summary: Page containing an action-aware session after complete access loss
+            value:
+                page:
+                    size: 20
+                    count: 1
+                    has_more: false
+                    dashboard_sessions:
+                        - id: das_01jz8w9h6mbx7vf4d3t2q1p0nt
+                          issuer_app_id: app_parentexample1
+                          subject_app_id: app_childexample1
+                          principal: { id: dap_01jz8w9h6mbx7vf4d3t2q1p0nt, external_id: user_48291 }
+                          status: revoked
+                          access:
+                              profile: full_child_app_operator
+                              requested_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
+                              effective_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
+                              action_catalog_version: v1
+                              requested_action_ids: [requirements.view]
+                              effective_action_ids: []
+                          experience_catalog_version: v2
+                          resolved_experience:
+                              catalog_version: v2
+                              action_catalog_version: v1
+                              surfaces:
+                                  overview: false
+                                  transactions: false
+                                  orders: false
+                                  payouts: false
+                                  reports: false
+                                  financial_accounts: false
+                                  refunds: false
+                                  customers: false
+                                  buy_links: false
+                                  products: false
+                                  prices: false
+                                  communications: false
+                                  payment_methods: false
+                                  requirements: false
+                              entry_point: requirements
+                          created_at: '2026-12-12T10:00:00Z'
+                          revoked_at: '2026-12-12T10:20:00Z'
+                          expires_at: '2026-12-12T14:00:00Z'
+                          inactivity_timeout: 900
         DashboardSessionLaunchExample:
             summary: Replacement one-time launch
             value:

@@ -55,15 +55,58 @@ export function assertDashboardAccessSynthesis(operationId, output) {
     const surfaces = session.resolved_experience?.surfaces;
     assert.deepEqual(Object.keys(surfaces ?? {}).sort(), [...allSurfaces].sort(),
       `${operationId} did not synthesize the complete resolved surface manifest`);
-    assert.notEqual(surfaces?.requirements, false,
-      `${operationId} omitted mandatory requirements access`);
-    assert.equal(surfaces?.requirements?.features?.status, true,
-      `${operationId} omitted mandatory requirements status`);
+    const actionAware = session.experience_catalog_version === "v2";
+    const terminal = ["ended", "expired", "revoked"].includes(session.status);
+    const actionAccessLost = actionAware && terminal &&
+      session.access?.effective_action_ids?.length === 0;
+    if (!actionAccessLost) {
+      assert.notEqual(surfaces?.requirements, false,
+        `${operationId} omitted mandatory requirements access`);
+    }
+    if (actionAware) {
+      assert.equal(session.access?.action_catalog_version, "v1",
+        `${operationId} omitted the action catalog version`);
+      assert.ok(session.access?.requested_action_ids?.includes("requirements.view"),
+        `${operationId} omitted requirements.view from requested actions`);
+      if (actionAccessLost) {
+        assert.deepEqual(session.access.effective_action_ids, [],
+          `${operationId} retained action authority after terminal access loss`);
+        for (const [surface, state] of Object.entries(surfaces)) {
+          assert.equal(state, false,
+            `${operationId} retained ${surface} after terminal access loss`);
+        }
+      } else {
+        assert.ok(session.access?.effective_action_ids?.includes("requirements.view"),
+          `${operationId} omitted requirements.view from effective actions`);
+        assert.equal(surfaces?.requirements?.features?.status?.actions?.["requirements.view"], "enabled",
+          `${operationId} omitted mandatory action-aware requirements status`);
+      }
+      const resolvedActionIds = Object.values(surfaces ?? {})
+        .filter((surface) => surface && typeof surface === "object")
+        .flatMap((surface) => Object.values(surface.features ?? {}))
+        .filter((feature) => feature && typeof feature === "object" && feature.actions)
+        .flatMap((feature) => Object.entries(feature.actions)
+          .filter(([, state]) => state === "enabled" || state === "read_only")
+          .map(([actionId]) => actionId))
+        .sort();
+      assert.deepEqual([...session.access.effective_action_ids].sort(), resolvedActionIds,
+        `${operationId} effective action authority diverged from the resolved action states`);
+      assert.ok(resolvedActionIds.every((actionId) =>
+        session.access.requested_action_ids.includes(actionId)),
+      `${operationId} omitted a resolved action from requested authority`);
+    } else {
+      assert.equal(surfaces?.requirements?.features?.status, true,
+        `${operationId} omitted mandatory requirements status`);
+    }
     assert.equal(surfaces?.reports, false,
-      `${operationId} exposed unauditable Gauss reports in Dashboard Access v1`);
+      `${operationId} exposed unavailable reports in Dashboard Access`);
     const entryPoint = session.resolved_experience?.entry_point;
-    assert.ok(entryPoint in surfaces && surfaces[entryPoint] !== false,
-      `${operationId} synthesized a disabled entry point`);
+    assert.ok(entryPoint in surfaces,
+      `${operationId} synthesized an unknown entry point`);
+    if (!actionAccessLost) {
+      assert.notEqual(surfaces[entryPoint], false,
+        `${operationId} synthesized a disabled entry point`);
+    }
     if (session.access?.profile === "full_child_app_operator") {
       assert.deepEqual([...session.access.requested_capabilities].sort(), fullOperatorCapabilities,
         `${operationId} lost the operator requested read catalog`);

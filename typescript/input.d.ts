@@ -580,7 +580,21 @@ export namespace Input {
     readonly "payment_methods"?: Input.ChildrenPolicyPaymentMethodsCapabilities;
     readonly "dashboard_access"?: Input.ChildrenPolicyDashboardAccessCapabilities;
   }>;
-  export type ChildrenPolicyDashboardAccessCapabilities = Closed<{
+  export type ChildrenPolicyDashboardAccessActionCapabilities = (Input.ChildrenPolicyDashboardAccessActionCapabilitiesDenyAll | Input.ChildrenPolicyDashboardAccessActionCapabilitiesAllow);
+  export type ChildrenPolicyDashboardAccessActionCapabilitiesAllow = Closed<{
+    readonly "operator_profiles": readonly (Input.DashboardAccessOperatorProfile)[];
+    readonly "read_capabilities": readonly (Input.DashboardAccessReadCapability)[];
+    readonly "action_catalog_version": Input.DashboardAccessActionCatalogVersion;
+    readonly "allowed_action_ids": Input.DashboardAccessAllowedActionIDs & unknown;
+  }>;
+  export type ChildrenPolicyDashboardAccessActionCapabilitiesDenyAll = Closed<{
+    readonly "operator_profiles": readonly (Input.DashboardAccessOperatorProfile)[];
+    readonly "read_capabilities": readonly (Input.DashboardAccessReadCapability)[];
+    readonly "action_catalog_version": Input.DashboardAccessActionCatalogVersion;
+    readonly "allowed_action_ids": Input.DashboardAccessAllowedActionIDs & unknown;
+  }>;
+  export type ChildrenPolicyDashboardAccessCapabilities = (Input.ChildrenPolicyDashboardAccessLegacyCapabilities | Input.ChildrenPolicyDashboardAccessActionCapabilities);
+  export type ChildrenPolicyDashboardAccessLegacyCapabilities = Closed<{
     /** Dashboard Access operator profiles that a child's operating policy may select. Absence or an empty array permits no operator profile. */
     readonly "operator_profiles"?: readonly (Input.DashboardAccessOperatorProfile)[];
     /** Dashboard Access read capabilities that a child's operating policy may allow. The array may be empty when operator_profiles grants the full child-app operator profile. Omit dashboard_access to forbid this capability family for children. */
@@ -918,12 +932,12 @@ export namespace Input {
     readonly "experience": Input.InlineDashboardExperience;
     readonly "lifetime"?: Input.DashboardSessionLifetime;
   }>;
-  export type CreateDashboardSessionWithFullOperatorRequest = Closed<{
+  export type CreateDashboardSessionWithFullOperatorRequest = (Closed<{
     readonly "principal": Input.DashboardAccessPrincipalInput;
     readonly "access": Input.DashboardFullOperatorProfileAccessSelection;
-    readonly "experience": Input.DashboardExperience;
+    readonly "experience": (Input.DashboardExperience | Input.DashboardActionAwareExperience);
     readonly "lifetime"?: Input.DashboardSessionLifetime;
-  }>;
+  }>);
   export type CreateDashboardSessionWithProfileRequest = (Input.CreateDashboardSessionWithFinanceViewerRequest | Input.CreateDashboardSessionWithFullOperatorRequest);
   export type CreateEmailMessageTemplateRequest = Closed<{
     readonly "about"?: string;
@@ -1367,6 +1381,10 @@ export namespace Input {
     readonly "type": "customer_selected_amount";
     readonly "customer_selected_amount": Input.CustomerSelectedAmount;
   }>);
+  export type DashboardAccessActionCatalogVersion = "v1";
+  export type DashboardAccessActionID = ("buy_links.cancel" | "buy_links.create" | "buy_links.list" | "buy_links.sync_product_links" | "buy_links.update" | "buy_links.view" | "buy_links.view_activity" | "communications.archive_sender_id" | "communications.archive_template" | "communications.cancel_broadcast" | "communications.cancel_schedule" | "communications.create_sender_id" | "communications.create_template" | "communications.list_messages" | "communications.list_sender_ids" | "communications.list_templates" | "communications.preview_template" | "communications.publish_template" | "communications.schedule_message" | "communications.send_broadcast" | "communications.send_message" | "communications.update_template" | "communications.view_broadcast" | "communications.view_message" | "communications.view_schedule" | "communications.view_sender_id" | "communications.view_settings" | "communications.view_template" | "customers.create" | "customers.list" | "customers.start_merge" | "customers.update" | "customers.update_preferences" | "customers.view" | "customers.view_merge_candidates" | "customers.view_preferences" | "financial_accounts.connect" | "financial_accounts.create_connection_link" | "financial_accounts.disable_direct_charges" | "financial_accounts.disable_payouts" | "financial_accounts.disconnect" | "financial_accounts.enable_direct_charges" | "financial_accounts.enable_payouts" | "financial_accounts.list" | "financial_accounts.reconnect" | "financial_accounts.send_connection_request" | "financial_accounts.update" | "financial_accounts.view" | "orders.cancel" | "orders.complete" | "orders.confirm_payment" | "orders.create" | "orders.download_invoice" | "orders.download_receipt" | "orders.finalize" | "orders.list" | "orders.mark_paid" | "orders.pay" | "orders.preview" | "orders.request_confirmation" | "orders.send_invoice" | "orders.send_receipt" | "orders.update" | "orders.view" | "overview.view_balances" | "overview.view_recent_activity" | "payment_methods.activate" | "payment_methods.archive" | "payment_methods.collection_requests_create" | "payment_methods.collection_requests_list" | "payment_methods.collection_requests_view" | "payment_methods.deactivate" | "payment_methods.list" | "payment_methods.tokenize" | "payment_methods.unarchive" | "payment_methods.update" | "payment_methods.verify" | "payment_methods.view" | "payouts.automatic_disable" | "payouts.automatic_enable" | "payouts.cancel" | "payouts.destinations_update" | "payouts.fx_disable" | "payouts.fx_enable" | "payouts.list" | "payouts.schedule" | "payouts.settings_view" | "payouts.view" | "prices.activate" | "prices.archive" | "prices.deactivate" | "prices.list" | "prices.make_default" | "prices.update" | "prices.view" | "products.add_price" | "products.archive" | "products.archive_bundle" | "products.archive_category" | "products.archive_collection" | "products.archive_variant_set" | "products.clear_category_treatment" | "products.clear_collection_treatment" | "products.clear_treatment" | "products.create" | "products.create_bundle" | "products.create_category" | "products.create_collection" | "products.create_variant_set" | "products.list" | "products.list_bundles" | "products.list_categories" | "products.list_collections" | "products.list_treatments" | "products.list_variant_sets" | "products.manage_media" | "products.publish" | "products.publish_bundle" | "products.unpublish" | "products.unpublish_bundle" | "products.update" | "products.update_bundle" | "products.update_category" | "products.update_category_treatment" | "products.update_collection" | "products.update_collection_treatment" | "products.update_treatment" | "products.update_variant_set" | "products.view" | "products.view_bundle" | "products.view_category" | "products.view_collection" | "products.view_variant_set" | "refunds.cancel" | "refunds.create" | "refunds.list" | "refunds.process" | "refunds.settle" | "refunds.view" | "requirements.view" | "transactions.list" | "transactions.view");
+  export type DashboardAccessActionState = ("enabled" | "read_only" | "disabled" | "hidden");
+  export type DashboardAccessAllowedActionIDs = readonly (Input.DashboardAccessActionID)[];
   export type DashboardAccessAuthenticationErrorEnvelope = Input.ErrorEnvelope & (({
     readonly "error"?: ({
       readonly "cause": "authentication_failed";
@@ -1391,7 +1409,792 @@ export namespace Input {
       readonly "url": "https://studio.inttegro.com/errors";
     });
   }));
+  export type DashboardAccessBuyLinksRequestSurface = (Closed<{
+    readonly "features": ((unknown | (({
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "buy_links.cancel": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "buy_links.create": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "buy_links.sync_product_links": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "buy_links.update": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "catalog": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list buy links for the child account without granting authority to change it. */
+          readonly "buy_links.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a buy link for the child account without granting authority to change it. */
+          readonly "buy_links.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view buy link activity for the child account without granting authority to change it. */
+          readonly "buy_links.view_activity"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "buy_links.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "buy_links.view": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "buy_links.view_activity": "enabled";
+        };
+      })));
+    })))) & (Closed<{
+      readonly "catalog"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list buy links for the child account without granting authority to change it. */
+          readonly "buy_links.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a buy link for the child account without granting authority to change it. */
+          readonly "buy_links.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view buy link activity for the child account without granting authority to change it. */
+          readonly "buy_links.view_activity"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to cancel a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.cancel"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.create"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to refresh product buy links for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.sync_product_links"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "catalog": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list buy links for the child account without granting authority to change it. */
+          readonly "buy_links.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a buy link for the child account without granting authority to change it. */
+          readonly "buy_links.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view buy link activity for the child account without granting authority to change it. */
+          readonly "buy_links.view_activity"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "buy_links.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "buy_links.view": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "buy_links.view_activity": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "management": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to cancel a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.cancel"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.create"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to refresh product buy links for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.sync_product_links"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "buy_links.cancel": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "buy_links.create": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "buy_links.sync_product_links": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "buy_links.update": ("enabled" | "read_only");
+        });
+      })))));
+    })));
+  }>);
+  export type DashboardAccessBuyLinksResolvedSurface = (Closed<{
+    readonly "features": ((unknown | {
+      readonly "management": false;
+    } | (({
+      readonly "catalog": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list buy links for the child account without granting authority to change it. */
+          readonly "buy_links.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a buy link for the child account without granting authority to change it. */
+          readonly "buy_links.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view buy link activity for the child account without granting authority to change it. */
+          readonly "buy_links.view_activity": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "buy_links.list"?: "enabled";
+        } | {
+          readonly "buy_links.view"?: "enabled";
+        } | {
+          readonly "buy_links.view_activity"?: "enabled";
+        });
+      }>);
+    })))) & (Closed<{
+      readonly "catalog": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list buy links for the child account without granting authority to change it. */
+          readonly "buy_links.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a buy link for the child account without granting authority to change it. */
+          readonly "buy_links.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view buy link activity for the child account without granting authority to change it. */
+          readonly "buy_links.view_activity": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to cancel a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.cancel": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.create": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to refresh product buy links for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.sync_product_links": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "catalog": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list buy links for the child account without granting authority to change it. */
+          readonly "buy_links.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a buy link for the child account without granting authority to change it. */
+          readonly "buy_links.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view buy link activity for the child account without granting authority to change it. */
+          readonly "buy_links.view_activity": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "buy_links.list"?: "enabled";
+        } | {
+          readonly "buy_links.view"?: "enabled";
+        } | {
+          readonly "buy_links.view_activity"?: "enabled";
+        });
+      }>);
+    })) | (({
+      readonly "management": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to cancel a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.cancel": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.create": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to refresh product buy links for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.sync_product_links": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "buy_links.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "buy_links.cancel"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "buy_links.create"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "buy_links.sync_product_links"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "buy_links.update"?: ("enabled" | "read_only");
+        })));
+      }>);
+    })));
+  }>);
   export type DashboardAccessCapability = ("balances:read" | "orders:read" | "payouts:read" | "platform:view_requirements" | "transactions:read");
+  export type DashboardAccessCommunicationsRequestSurface = (Closed<{
+    readonly "features": ((unknown | (({
+      readonly "broadcasts": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "communications.cancel_broadcast": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "communications.send_broadcast": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "communications.view_broadcast": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "messages": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to archive a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.archive_sender_id"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.create_sender_id"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sent messages for the child account without granting authority to change it. */
+          readonly "communications.list_messages"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sender IDs for the child account without granting authority to change it. */
+          readonly "communications.list_sender_ids"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.send_message"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sent message for the child account without granting authority to change it. */
+          readonly "communications.view_message"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sender ID for the child account without granting authority to change it. */
+          readonly "communications.view_sender_id"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view communication settings for the child account without granting authority to change it. */
+          readonly "communications.view_settings"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "communications.archive_sender_id": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "communications.create_sender_id": ("enabled" | "read_only");
+        });
+      })) | {
+        readonly "actions"?: {
+          readonly "communications.list_messages": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "communications.list_sender_ids": "enabled";
+        };
+      } | (({
+        readonly "actions"?: ({
+          readonly "communications.send_message": ("enabled" | "read_only");
+        });
+      })) | {
+        readonly "actions"?: {
+          readonly "communications.view_message": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "communications.view_sender_id": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "communications.view_settings": "enabled";
+        };
+      })));
+    })))) & ((unknown | (({
+      readonly "schedules": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "communications.cancel_schedule": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "communications.schedule_message": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "communications.view_schedule": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "messages": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to archive a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.archive_sender_id"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.create_sender_id"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sent messages for the child account without granting authority to change it. */
+          readonly "communications.list_messages"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sender IDs for the child account without granting authority to change it. */
+          readonly "communications.list_sender_ids"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.send_message"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sent message for the child account without granting authority to change it. */
+          readonly "communications.view_message"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sender ID for the child account without granting authority to change it. */
+          readonly "communications.view_sender_id"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view communication settings for the child account without granting authority to change it. */
+          readonly "communications.view_settings"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "communications.archive_sender_id": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "communications.create_sender_id": ("enabled" | "read_only");
+        });
+      })) | {
+        readonly "actions"?: {
+          readonly "communications.list_messages": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "communications.list_sender_ids": "enabled";
+        };
+      } | (({
+        readonly "actions"?: ({
+          readonly "communications.send_message": ("enabled" | "read_only");
+        });
+      })) | {
+        readonly "actions"?: {
+          readonly "communications.view_message": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "communications.view_sender_id": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "communications.view_settings": "enabled";
+        };
+      })));
+    })))) & (Closed<{
+      readonly "messages"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to archive a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.archive_sender_id"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.create_sender_id"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sent messages for the child account without granting authority to change it. */
+          readonly "communications.list_messages"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sender IDs for the child account without granting authority to change it. */
+          readonly "communications.list_sender_ids"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.send_message"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sent message for the child account without granting authority to change it. */
+          readonly "communications.view_message"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sender ID for the child account without granting authority to change it. */
+          readonly "communications.view_sender_id"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view communication settings for the child account without granting authority to change it. */
+          readonly "communications.view_settings"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "broadcasts"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to cancel a message broadcast for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.cancel_broadcast"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a message broadcast for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.send_broadcast"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a message broadcast for the child account without granting authority to change it. */
+          readonly "communications.view_broadcast"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "schedules"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to cancel a scheduled message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.cancel_schedule"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to schedule a message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.schedule_message"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a scheduled message for the child account without granting authority to change it. */
+          readonly "communications.view_schedule"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "templates"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to archive a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.archive_template"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.create_template"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list message templates for the child account without granting authority to change it. */
+          readonly "communications.list_templates"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to preview a message template for the child account without granting authority to change it. */
+          readonly "communications.preview_template"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to publish a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.publish_template"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.update_template"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a message template for the child account without granting authority to change it. */
+          readonly "communications.view_template"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "messages": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to archive a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.archive_sender_id"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.create_sender_id"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sent messages for the child account without granting authority to change it. */
+          readonly "communications.list_messages"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sender IDs for the child account without granting authority to change it. */
+          readonly "communications.list_sender_ids"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.send_message"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sent message for the child account without granting authority to change it. */
+          readonly "communications.view_message"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sender ID for the child account without granting authority to change it. */
+          readonly "communications.view_sender_id"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view communication settings for the child account without granting authority to change it. */
+          readonly "communications.view_settings"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "communications.archive_sender_id": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "communications.create_sender_id": ("enabled" | "read_only");
+        });
+      })) | {
+        readonly "actions"?: {
+          readonly "communications.list_messages": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "communications.list_sender_ids": "enabled";
+        };
+      } | (({
+        readonly "actions"?: ({
+          readonly "communications.send_message": ("enabled" | "read_only");
+        });
+      })) | {
+        readonly "actions"?: {
+          readonly "communications.view_message": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "communications.view_sender_id": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "communications.view_settings": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "broadcasts": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to cancel a message broadcast for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.cancel_broadcast"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a message broadcast for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.send_broadcast"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a message broadcast for the child account without granting authority to change it. */
+          readonly "communications.view_broadcast"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "communications.cancel_broadcast": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "communications.send_broadcast": ("enabled" | "read_only");
+        });
+      })) | {
+        readonly "actions"?: {
+          readonly "communications.view_broadcast": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "schedules": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to cancel a scheduled message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.cancel_schedule"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to schedule a message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.schedule_message"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a scheduled message for the child account without granting authority to change it. */
+          readonly "communications.view_schedule"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "communications.cancel_schedule": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "communications.schedule_message": ("enabled" | "read_only");
+        });
+      })) | {
+        readonly "actions"?: {
+          readonly "communications.view_schedule": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "templates": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to archive a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.archive_template"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.create_template"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list message templates for the child account without granting authority to change it. */
+          readonly "communications.list_templates"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to preview a message template for the child account without granting authority to change it. */
+          readonly "communications.preview_template"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to publish a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.publish_template"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.update_template"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a message template for the child account without granting authority to change it. */
+          readonly "communications.view_template"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "communications.archive_template": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "communications.create_template": ("enabled" | "read_only");
+        });
+      })) | {
+        readonly "actions"?: {
+          readonly "communications.list_templates": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "communications.preview_template": "enabled";
+        };
+      } | (({
+        readonly "actions"?: ({
+          readonly "communications.publish_template": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "communications.update_template": ("enabled" | "read_only");
+        });
+      })) | {
+        readonly "actions"?: {
+          readonly "communications.view_template": "enabled";
+        };
+      })));
+    })));
+  }>);
+  export type DashboardAccessCommunicationsResolvedSurface = (Closed<{
+    readonly "features": ((unknown | {
+      readonly "broadcasts": false;
+    } | (({
+      readonly "messages": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to archive a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.archive_sender_id": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.create_sender_id": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sent messages for the child account without granting authority to change it. */
+          readonly "communications.list_messages": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sender IDs for the child account without granting authority to change it. */
+          readonly "communications.list_sender_ids": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.send_message": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sent message for the child account without granting authority to change it. */
+          readonly "communications.view_message": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sender ID for the child account without granting authority to change it. */
+          readonly "communications.view_sender_id": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view communication settings for the child account without granting authority to change it. */
+          readonly "communications.view_settings": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "communications.archive_sender_id"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "communications.create_sender_id"?: ("enabled" | "read_only");
+        })) | {
+          readonly "communications.list_messages"?: "enabled";
+        } | {
+          readonly "communications.list_sender_ids"?: "enabled";
+        } | (({
+          readonly "communications.send_message"?: ("enabled" | "read_only");
+        })) | {
+          readonly "communications.view_message"?: "enabled";
+        } | {
+          readonly "communications.view_sender_id"?: "enabled";
+        } | {
+          readonly "communications.view_settings"?: "enabled";
+        });
+      }>);
+    })))) & ((unknown | {
+      readonly "schedules": false;
+    } | (({
+      readonly "messages": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to archive a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.archive_sender_id": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.create_sender_id": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sent messages for the child account without granting authority to change it. */
+          readonly "communications.list_messages": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sender IDs for the child account without granting authority to change it. */
+          readonly "communications.list_sender_ids": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.send_message": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sent message for the child account without granting authority to change it. */
+          readonly "communications.view_message": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sender ID for the child account without granting authority to change it. */
+          readonly "communications.view_sender_id": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view communication settings for the child account without granting authority to change it. */
+          readonly "communications.view_settings": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "communications.archive_sender_id"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "communications.create_sender_id"?: ("enabled" | "read_only");
+        })) | {
+          readonly "communications.list_messages"?: "enabled";
+        } | {
+          readonly "communications.list_sender_ids"?: "enabled";
+        } | (({
+          readonly "communications.send_message"?: ("enabled" | "read_only");
+        })) | {
+          readonly "communications.view_message"?: "enabled";
+        } | {
+          readonly "communications.view_sender_id"?: "enabled";
+        } | {
+          readonly "communications.view_settings"?: "enabled";
+        });
+      }>);
+    })))) & (Closed<{
+      readonly "messages": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to archive a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.archive_sender_id": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.create_sender_id": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sent messages for the child account without granting authority to change it. */
+          readonly "communications.list_messages": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sender IDs for the child account without granting authority to change it. */
+          readonly "communications.list_sender_ids": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.send_message": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sent message for the child account without granting authority to change it. */
+          readonly "communications.view_message": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sender ID for the child account without granting authority to change it. */
+          readonly "communications.view_sender_id": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view communication settings for the child account without granting authority to change it. */
+          readonly "communications.view_settings": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "broadcasts": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to cancel a message broadcast for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.cancel_broadcast": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a message broadcast for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.send_broadcast": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a message broadcast for the child account without granting authority to change it. */
+          readonly "communications.view_broadcast": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "schedules": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to cancel a scheduled message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.cancel_schedule": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to schedule a message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.schedule_message": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a scheduled message for the child account without granting authority to change it. */
+          readonly "communications.view_schedule": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "templates": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to archive a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.archive_template": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.create_template": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list message templates for the child account without granting authority to change it. */
+          readonly "communications.list_templates": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to preview a message template for the child account without granting authority to change it. */
+          readonly "communications.preview_template": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to publish a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.publish_template": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.update_template": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a message template for the child account without granting authority to change it. */
+          readonly "communications.view_template": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "messages": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to archive a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.archive_sender_id": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.create_sender_id": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sent messages for the child account without granting authority to change it. */
+          readonly "communications.list_messages": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list sender IDs for the child account without granting authority to change it. */
+          readonly "communications.list_sender_ids": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.send_message": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sent message for the child account without granting authority to change it. */
+          readonly "communications.view_message": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a sender ID for the child account without granting authority to change it. */
+          readonly "communications.view_sender_id": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view communication settings for the child account without granting authority to change it. */
+          readonly "communications.view_settings": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "communications.archive_sender_id"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "communications.create_sender_id"?: ("enabled" | "read_only");
+        })) | {
+          readonly "communications.list_messages"?: "enabled";
+        } | {
+          readonly "communications.list_sender_ids"?: "enabled";
+        } | (({
+          readonly "communications.send_message"?: ("enabled" | "read_only");
+        })) | {
+          readonly "communications.view_message"?: "enabled";
+        } | {
+          readonly "communications.view_sender_id"?: "enabled";
+        } | {
+          readonly "communications.view_settings"?: "enabled";
+        });
+      }>);
+    })) | (({
+      readonly "broadcasts": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to cancel a message broadcast for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.cancel_broadcast": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a message broadcast for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.send_broadcast": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a message broadcast for the child account without granting authority to change it. */
+          readonly "communications.view_broadcast": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "communications.cancel_broadcast"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "communications.send_broadcast"?: ("enabled" | "read_only");
+        })) | {
+          readonly "communications.view_broadcast"?: "enabled";
+        });
+      }>);
+    })) | (({
+      readonly "schedules": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to cancel a scheduled message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.cancel_schedule": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to schedule a message for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.schedule_message": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a scheduled message for the child account without granting authority to change it. */
+          readonly "communications.view_schedule": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "communications.cancel_schedule"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "communications.schedule_message"?: ("enabled" | "read_only");
+        })) | {
+          readonly "communications.view_schedule"?: "enabled";
+        });
+      }>);
+    })) | (({
+      readonly "templates": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to archive a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.archive_template": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.create_template": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list message templates for the child account without granting authority to change it. */
+          readonly "communications.list_templates": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to preview a message template for the child account without granting authority to change it. */
+          readonly "communications.preview_template": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to publish a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.publish_template": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "communications.update_template": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a message template for the child account without granting authority to change it. */
+          readonly "communications.view_template": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "communications.archive_template"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "communications.create_template"?: ("enabled" | "read_only");
+        })) | {
+          readonly "communications.list_templates"?: "enabled";
+        } | {
+          readonly "communications.preview_template"?: "enabled";
+        } | (({
+          readonly "communications.publish_template"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "communications.update_template"?: ("enabled" | "read_only");
+        })) | {
+          readonly "communications.view_template"?: "enabled";
+        });
+      }>);
+    })));
+  }>);
   export type DashboardAccessCreateRequestErrorEnvelope = Input.ErrorEnvelope & (({
     readonly "error"?: ({
       readonly "cause": "invalid_request_body";
@@ -1443,8 +2246,497 @@ export namespace Input {
       readonly "url": "https://studio.inttegro.com/errors";
     });
   }));
+  export type DashboardAccessCustomersRequestSurface = (Closed<{
+    readonly "features": ((unknown | (({
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "customers.create": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "customers.start_merge": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "customers.update": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "customers.update_preferences": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "directory": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list customers for the child account without granting authority to change it. */
+          readonly "customers.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a customer for the child account without granting authority to change it. */
+          readonly "customers.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view merge candidates for the child account without granting authority to change it. */
+          readonly "customers.view_merge_candidates"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view customer preferences for the child account without granting authority to change it. */
+          readonly "customers.view_preferences"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "customers.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "customers.view": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "customers.view_merge_candidates": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "customers.view_preferences": "enabled";
+        };
+      })));
+    })))) & (Closed<{
+      readonly "directory"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list customers for the child account without granting authority to change it. */
+          readonly "customers.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a customer for the child account without granting authority to change it. */
+          readonly "customers.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view merge candidates for the child account without granting authority to change it. */
+          readonly "customers.view_merge_candidates"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view customer preferences for the child account without granting authority to change it. */
+          readonly "customers.view_preferences"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to create a customer for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.create"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to merge duplicate customers for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.start_merge"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a customer for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update customer preferences for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.update_preferences"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "directory": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list customers for the child account without granting authority to change it. */
+          readonly "customers.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a customer for the child account without granting authority to change it. */
+          readonly "customers.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view merge candidates for the child account without granting authority to change it. */
+          readonly "customers.view_merge_candidates"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view customer preferences for the child account without granting authority to change it. */
+          readonly "customers.view_preferences"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "customers.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "customers.view": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "customers.view_merge_candidates": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "customers.view_preferences": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "management": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to create a customer for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.create"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to merge duplicate customers for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.start_merge"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a customer for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update customer preferences for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.update_preferences"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "customers.create": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "customers.start_merge": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "customers.update": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "customers.update_preferences": ("enabled" | "read_only");
+        });
+      })))));
+    })));
+  }>);
+  export type DashboardAccessCustomersResolvedSurface = (Closed<{
+    readonly "features": ((unknown | {
+      readonly "management": false;
+    } | (({
+      readonly "directory": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list customers for the child account without granting authority to change it. */
+          readonly "customers.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a customer for the child account without granting authority to change it. */
+          readonly "customers.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view merge candidates for the child account without granting authority to change it. */
+          readonly "customers.view_merge_candidates": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view customer preferences for the child account without granting authority to change it. */
+          readonly "customers.view_preferences": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "customers.list"?: "enabled";
+        } | {
+          readonly "customers.view"?: "enabled";
+        } | {
+          readonly "customers.view_merge_candidates"?: "enabled";
+        } | {
+          readonly "customers.view_preferences"?: "enabled";
+        });
+      }>);
+    })))) & (Closed<{
+      readonly "directory": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list customers for the child account without granting authority to change it. */
+          readonly "customers.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a customer for the child account without granting authority to change it. */
+          readonly "customers.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view merge candidates for the child account without granting authority to change it. */
+          readonly "customers.view_merge_candidates": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view customer preferences for the child account without granting authority to change it. */
+          readonly "customers.view_preferences": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to create a customer for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.create": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to merge duplicate customers for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.start_merge": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a customer for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update customer preferences for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.update_preferences": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "directory": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list customers for the child account without granting authority to change it. */
+          readonly "customers.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a customer for the child account without granting authority to change it. */
+          readonly "customers.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view merge candidates for the child account without granting authority to change it. */
+          readonly "customers.view_merge_candidates": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view customer preferences for the child account without granting authority to change it. */
+          readonly "customers.view_preferences": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "customers.list"?: "enabled";
+        } | {
+          readonly "customers.view"?: "enabled";
+        } | {
+          readonly "customers.view_merge_candidates"?: "enabled";
+        } | {
+          readonly "customers.view_preferences"?: "enabled";
+        });
+      }>);
+    })) | (({
+      readonly "management": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to create a customer for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.create": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to merge duplicate customers for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.start_merge": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a customer for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update customer preferences for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "customers.update_preferences": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "customers.create"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "customers.start_merge"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "customers.update"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "customers.update_preferences"?: ("enabled" | "read_only");
+        })));
+      }>);
+    })));
+  }>);
+  export type DashboardAccessEffectiveActionIDs = readonly (Input.DashboardAccessActionID)[];
   export type DashboardAccessEffectiveCapabilities = readonly (Input.DashboardAccessEffectiveCapability)[];
   export type DashboardAccessEffectiveCapability = ("balances:read" | "orders:read" | "payouts:read" | "platform:view_requirements" | "transactions:read");
+  export type DashboardAccessFinancialAccountsRequestSurface = (Closed<{
+    readonly "features": ((unknown | (({
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "financial_accounts.connect": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "financial_accounts.create_connection_link": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "financial_accounts.disable_direct_charges": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "financial_accounts.disable_payouts": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "financial_accounts.disconnect": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "financial_accounts.enable_direct_charges": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "financial_accounts.enable_payouts": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "financial_accounts.reconnect": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "financial_accounts.send_connection_request": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "financial_accounts.update": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "directory": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list financial accounts for the child account without granting authority to change it. */
+          readonly "financial_accounts.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a financial account for the child account without granting authority to change it. */
+          readonly "financial_accounts.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "financial_accounts.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "financial_accounts.view": "enabled";
+        };
+      })));
+    })))) & (Closed<{
+      readonly "directory"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list financial accounts for the child account without granting authority to change it. */
+          readonly "financial_accounts.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a financial account for the child account without granting authority to change it. */
+          readonly "financial_accounts.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to connect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.connect"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create an account connection link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.create_connection_link"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disable direct charges for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.disable_direct_charges"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disable payouts to an account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.disable_payouts"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disconnect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.disconnect"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable direct charges for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.enable_direct_charges"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable payouts to an account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.enable_payouts"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to reconnect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.reconnect"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send an account connection request for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.send_connection_request"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "directory": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list financial accounts for the child account without granting authority to change it. */
+          readonly "financial_accounts.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a financial account for the child account without granting authority to change it. */
+          readonly "financial_accounts.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "financial_accounts.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "financial_accounts.view": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "management": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to connect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.connect"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create an account connection link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.create_connection_link"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disable direct charges for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.disable_direct_charges"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disable payouts to an account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.disable_payouts"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disconnect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.disconnect"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable direct charges for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.enable_direct_charges"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable payouts to an account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.enable_payouts"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to reconnect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.reconnect"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send an account connection request for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.send_connection_request"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "financial_accounts.connect": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "financial_accounts.create_connection_link": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "financial_accounts.disable_direct_charges": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "financial_accounts.disable_payouts": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "financial_accounts.disconnect": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "financial_accounts.enable_direct_charges": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "financial_accounts.enable_payouts": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "financial_accounts.reconnect": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "financial_accounts.send_connection_request": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "financial_accounts.update": ("enabled" | "read_only");
+        });
+      })))));
+    })));
+  }>);
+  export type DashboardAccessFinancialAccountsResolvedSurface = (Closed<{
+    readonly "features": ((unknown | {
+      readonly "management": false;
+    } | (({
+      readonly "directory": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list financial accounts for the child account without granting authority to change it. */
+          readonly "financial_accounts.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a financial account for the child account without granting authority to change it. */
+          readonly "financial_accounts.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "financial_accounts.list"?: "enabled";
+        } | {
+          readonly "financial_accounts.view"?: "enabled";
+        });
+      }>);
+    })))) & (Closed<{
+      readonly "directory": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list financial accounts for the child account without granting authority to change it. */
+          readonly "financial_accounts.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a financial account for the child account without granting authority to change it. */
+          readonly "financial_accounts.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to connect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.connect": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create an account connection link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.create_connection_link": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disable direct charges for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.disable_direct_charges": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disable payouts to an account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.disable_payouts": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disconnect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.disconnect": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable direct charges for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.enable_direct_charges": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable payouts to an account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.enable_payouts": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to reconnect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.reconnect": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send an account connection request for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.send_connection_request": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "directory": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list financial accounts for the child account without granting authority to change it. */
+          readonly "financial_accounts.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a financial account for the child account without granting authority to change it. */
+          readonly "financial_accounts.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "financial_accounts.list"?: "enabled";
+        } | {
+          readonly "financial_accounts.view"?: "enabled";
+        });
+      }>);
+    })) | (({
+      readonly "management": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to connect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.connect": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create an account connection link for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.create_connection_link": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disable direct charges for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.disable_direct_charges": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disable payouts to an account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.disable_payouts": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disconnect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.disconnect": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable direct charges for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.enable_direct_charges": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable payouts to an account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.enable_payouts": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to reconnect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.reconnect": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send an account connection request for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.send_connection_request": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "financial_accounts.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "financial_accounts.connect"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "financial_accounts.create_connection_link"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "financial_accounts.disable_direct_charges"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "financial_accounts.disable_payouts"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "financial_accounts.disconnect"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "financial_accounts.enable_direct_charges"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "financial_accounts.enable_payouts"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "financial_accounts.reconnect"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "financial_accounts.send_connection_request"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "financial_accounts.update"?: ("enabled" | "read_only");
+        })));
+      }>);
+    })));
+  }>);
   export type DashboardAccessIdempotencyConflictErrorEnvelope = Input.ErrorEnvelope & {
     readonly "error"?: {
       readonly "cause": "idempotency_conflict";
@@ -1551,6 +2843,1195 @@ export namespace Input {
     })));
   }));
   export type DashboardAccessOperatorProfile = "full_child_app_operator";
+  export type DashboardAccessOrdersRequestSurface = (Closed<{
+    readonly "features": ((unknown | (({
+      readonly "details": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "orders.download_invoice": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "orders.download_receipt": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "orders.view": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "history": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list orders for the child account without granting authority to change it. */
+          readonly "orders.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "orders.list": "enabled";
+        };
+      })));
+    })))) & ((unknown | (({
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "orders.cancel": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "orders.complete": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "orders.confirm_payment": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "orders.create": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "orders.finalize": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "orders.mark_paid": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "orders.pay": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "orders.preview": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "orders.request_confirmation": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "orders.send_invoice": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "orders.send_receipt": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "orders.update": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "history": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list orders for the child account without granting authority to change it. */
+          readonly "orders.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "orders.list": "enabled";
+        };
+      })));
+    })))) & (Closed<{
+      readonly "history"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list orders for the child account without granting authority to change it. */
+          readonly "orders.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "details"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to download an invoice for the child account without granting authority to change it. */
+          readonly "orders.download_invoice"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to download a receipt for the child account without granting authority to change it. */
+          readonly "orders.download_receipt"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view an order for the child account without granting authority to change it. */
+          readonly "orders.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to cancel an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.cancel"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to complete an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.complete"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to confirm payment for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.confirm_payment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.create"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to finalize an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.finalize"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to mark an order paid for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.mark_paid"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to collect payment for an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.pay"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to preview an order for the child account without granting authority to change it. */
+          readonly "orders.preview"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to request order confirmation for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.request_confirmation"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send an invoice for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.send_invoice"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a receipt for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.send_receipt"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "history": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list orders for the child account without granting authority to change it. */
+          readonly "orders.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "orders.list": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "details": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to download an invoice for the child account without granting authority to change it. */
+          readonly "orders.download_invoice"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to download a receipt for the child account without granting authority to change it. */
+          readonly "orders.download_receipt"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view an order for the child account without granting authority to change it. */
+          readonly "orders.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "orders.download_invoice": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "orders.download_receipt": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "orders.view": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "management": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to cancel an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.cancel"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to complete an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.complete"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to confirm payment for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.confirm_payment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.create"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to finalize an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.finalize"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to mark an order paid for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.mark_paid"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to collect payment for an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.pay"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to preview an order for the child account without granting authority to change it. */
+          readonly "orders.preview"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to request order confirmation for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.request_confirmation"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send an invoice for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.send_invoice"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a receipt for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.send_receipt"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "orders.cancel": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "orders.complete": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "orders.confirm_payment": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "orders.create": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "orders.finalize": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "orders.mark_paid": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "orders.pay": ("enabled" | "read_only");
+        });
+      })) | {
+        readonly "actions"?: {
+          readonly "orders.preview": "enabled";
+        };
+      } | (({
+        readonly "actions"?: ({
+          readonly "orders.request_confirmation": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "orders.send_invoice": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "orders.send_receipt": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "orders.update": ("enabled" | "read_only");
+        });
+      })))));
+    })));
+  }>);
+  export type DashboardAccessOrdersResolvedSurface = (Closed<{
+    readonly "features": ((unknown | {
+      readonly "details": false;
+    } | (({
+      readonly "history": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list orders for the child account without granting authority to change it. */
+          readonly "orders.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden")) & "enabled";
+        }>);
+      }>);
+    })))) & ((unknown | {
+      readonly "management": false;
+    } | (({
+      readonly "history": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list orders for the child account without granting authority to change it. */
+          readonly "orders.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden")) & "enabled";
+        }>);
+      }>);
+    })))) & (Closed<{
+      readonly "history": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list orders for the child account without granting authority to change it. */
+          readonly "orders.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "details": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to download an invoice for the child account without granting authority to change it. */
+          readonly "orders.download_invoice": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to download a receipt for the child account without granting authority to change it. */
+          readonly "orders.download_receipt": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view an order for the child account without granting authority to change it. */
+          readonly "orders.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to cancel an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.cancel": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to complete an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.complete": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to confirm payment for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.confirm_payment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.create": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to finalize an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.finalize": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to mark an order paid for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.mark_paid": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to collect payment for an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.pay": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to preview an order for the child account without granting authority to change it. */
+          readonly "orders.preview": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to request order confirmation for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.request_confirmation": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send an invoice for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.send_invoice": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a receipt for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.send_receipt": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "history": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list orders for the child account without granting authority to change it. */
+          readonly "orders.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden")) & "enabled";
+        }>);
+      }>);
+    })) | (({
+      readonly "details": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to download an invoice for the child account without granting authority to change it. */
+          readonly "orders.download_invoice": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to download a receipt for the child account without granting authority to change it. */
+          readonly "orders.download_receipt": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view an order for the child account without granting authority to change it. */
+          readonly "orders.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "orders.download_invoice"?: "enabled";
+        } | {
+          readonly "orders.download_receipt"?: "enabled";
+        } | {
+          readonly "orders.view"?: "enabled";
+        });
+      }>);
+    })) | (({
+      readonly "management": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to cancel an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.cancel": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to complete an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.complete": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to confirm payment for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.confirm_payment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.create": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to finalize an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.finalize": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to mark an order paid for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.mark_paid": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to collect payment for an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.pay": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to preview an order for the child account without granting authority to change it. */
+          readonly "orders.preview": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to request order confirmation for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.request_confirmation": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send an invoice for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.send_invoice": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to send a receipt for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.send_receipt": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "orders.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "orders.cancel"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "orders.complete"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "orders.confirm_payment"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "orders.create"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "orders.finalize"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "orders.mark_paid"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "orders.pay"?: ("enabled" | "read_only");
+        })) | {
+          readonly "orders.preview"?: "enabled";
+        } | (({
+          readonly "orders.request_confirmation"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "orders.send_invoice"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "orders.send_receipt"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "orders.update"?: ("enabled" | "read_only");
+        })));
+      }>);
+    })));
+  }>);
+  export type DashboardAccessOverviewRequestSurface = (Closed<{
+    readonly "features": (Closed<{
+      readonly "balances"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to view balances for the child account without granting authority to change it. */
+          readonly "overview.view_balances"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "recent_activity"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to view recent activity for the child account without granting authority to change it. */
+          readonly "overview.view_recent_activity"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "balances": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to view balances for the child account without granting authority to change it. */
+          readonly "overview.view_balances"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "overview.view_balances": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "recent_activity": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to view recent activity for the child account without granting authority to change it. */
+          readonly "overview.view_recent_activity"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "overview.view_recent_activity": "enabled";
+        };
+      })));
+    })));
+  }>);
+  export type DashboardAccessOverviewResolvedSurface = (Closed<{
+    readonly "features": (Closed<{
+      readonly "balances": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to view balances for the child account without granting authority to change it. */
+          readonly "overview.view_balances": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "recent_activity": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to view recent activity for the child account without granting authority to change it. */
+          readonly "overview.view_recent_activity": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "balances": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to view balances for the child account without granting authority to change it. */
+          readonly "overview.view_balances": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden")) & "enabled";
+        }>);
+      }>);
+    })) | (({
+      readonly "recent_activity": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to view recent activity for the child account without granting authority to change it. */
+          readonly "overview.view_recent_activity": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden")) & "enabled";
+        }>);
+      }>);
+    })));
+  }>);
+  export type DashboardAccessPaymentMethodsRequestSurface = (Closed<{
+    readonly "features": ((unknown | (({
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "payment_methods.activate": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "payment_methods.archive": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "payment_methods.collection_requests_create": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "payment_methods.deactivate": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "payment_methods.tokenize": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "payment_methods.unarchive": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "payment_methods.update": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "payment_methods.verify": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "directory": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list collection requests for the child account without granting authority to change it. */
+          readonly "payment_methods.collection_requests_list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a collection request for the child account without granting authority to change it. */
+          readonly "payment_methods.collection_requests_view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list payment methods for the child account without granting authority to change it. */
+          readonly "payment_methods.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a payment method for the child account without granting authority to change it. */
+          readonly "payment_methods.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "payment_methods.collection_requests_list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "payment_methods.collection_requests_view": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "payment_methods.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "payment_methods.view": "enabled";
+        };
+      })));
+    })))) & (Closed<{
+      readonly "directory"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list collection requests for the child account without granting authority to change it. */
+          readonly "payment_methods.collection_requests_list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a collection request for the child account without granting authority to change it. */
+          readonly "payment_methods.collection_requests_view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list payment methods for the child account without granting authority to change it. */
+          readonly "payment_methods.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a payment method for the child account without granting authority to change it. */
+          readonly "payment_methods.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to activate a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.activate"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.archive"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to request a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.collection_requests_create"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to deactivate a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.deactivate"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to tokenize a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.tokenize"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to restore a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.unarchive"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to verify a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.verify"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "directory": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list collection requests for the child account without granting authority to change it. */
+          readonly "payment_methods.collection_requests_list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a collection request for the child account without granting authority to change it. */
+          readonly "payment_methods.collection_requests_view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list payment methods for the child account without granting authority to change it. */
+          readonly "payment_methods.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a payment method for the child account without granting authority to change it. */
+          readonly "payment_methods.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "payment_methods.collection_requests_list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "payment_methods.collection_requests_view": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "payment_methods.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "payment_methods.view": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "management": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to activate a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.activate"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.archive"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to request a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.collection_requests_create"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to deactivate a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.deactivate"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to tokenize a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.tokenize"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to restore a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.unarchive"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to verify a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.verify"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "payment_methods.activate": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "payment_methods.archive": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "payment_methods.collection_requests_create": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "payment_methods.deactivate": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "payment_methods.tokenize": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "payment_methods.unarchive": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "payment_methods.update": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "payment_methods.verify": ("enabled" | "read_only");
+        });
+      })))));
+    })));
+  }>);
+  export type DashboardAccessPaymentMethodsResolvedSurface = (Closed<{
+    readonly "features": ((unknown | {
+      readonly "management": false;
+    } | (({
+      readonly "directory": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list collection requests for the child account without granting authority to change it. */
+          readonly "payment_methods.collection_requests_list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a collection request for the child account without granting authority to change it. */
+          readonly "payment_methods.collection_requests_view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list payment methods for the child account without granting authority to change it. */
+          readonly "payment_methods.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a payment method for the child account without granting authority to change it. */
+          readonly "payment_methods.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "payment_methods.collection_requests_list"?: "enabled";
+        } | {
+          readonly "payment_methods.collection_requests_view"?: "enabled";
+        } | {
+          readonly "payment_methods.list"?: "enabled";
+        } | {
+          readonly "payment_methods.view"?: "enabled";
+        });
+      }>);
+    })))) & (Closed<{
+      readonly "directory": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list collection requests for the child account without granting authority to change it. */
+          readonly "payment_methods.collection_requests_list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a collection request for the child account without granting authority to change it. */
+          readonly "payment_methods.collection_requests_view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list payment methods for the child account without granting authority to change it. */
+          readonly "payment_methods.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a payment method for the child account without granting authority to change it. */
+          readonly "payment_methods.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to activate a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.activate": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.archive": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to request a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.collection_requests_create": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to deactivate a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.deactivate": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to tokenize a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.tokenize": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to restore a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.unarchive": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to verify a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.verify": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "directory": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list collection requests for the child account without granting authority to change it. */
+          readonly "payment_methods.collection_requests_list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a collection request for the child account without granting authority to change it. */
+          readonly "payment_methods.collection_requests_view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list payment methods for the child account without granting authority to change it. */
+          readonly "payment_methods.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a payment method for the child account without granting authority to change it. */
+          readonly "payment_methods.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "payment_methods.collection_requests_list"?: "enabled";
+        } | {
+          readonly "payment_methods.collection_requests_view"?: "enabled";
+        } | {
+          readonly "payment_methods.list"?: "enabled";
+        } | {
+          readonly "payment_methods.view"?: "enabled";
+        });
+      }>);
+    })) | (({
+      readonly "management": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to activate a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.activate": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.archive": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to request a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.collection_requests_create": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to deactivate a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.deactivate": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to tokenize a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.tokenize": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to restore a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.unarchive": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to verify a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payment_methods.verify": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "payment_methods.activate"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "payment_methods.archive"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "payment_methods.collection_requests_create"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "payment_methods.deactivate"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "payment_methods.tokenize"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "payment_methods.unarchive"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "payment_methods.update"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "payment_methods.verify"?: ("enabled" | "read_only");
+        })));
+      }>);
+    })));
+  }>);
+  export type DashboardAccessPayoutsRequestSurface = (Closed<{
+    readonly "features": ((unknown | (({
+      readonly "details": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "payouts.view": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "history": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list payouts for the child account without granting authority to change it. */
+          readonly "payouts.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "payouts.list": "enabled";
+        };
+      })));
+    })))) & ((unknown | (({
+      readonly "settings": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "payouts.automatic_disable": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "payouts.automatic_enable": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "payouts.destinations_update": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "payouts.fx_disable": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "payouts.fx_enable": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "payouts.settings_view": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "history": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list payouts for the child account without granting authority to change it. */
+          readonly "payouts.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "payouts.list": "enabled";
+        };
+      })));
+    })))) & (Closed<{
+      readonly "history"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list payouts for the child account without granting authority to change it. */
+          readonly "payouts.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "details"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to view a payout for the child account without granting authority to change it. */
+          readonly "payouts.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "manual_payouts"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to cancel a payout for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.cancel"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to schedule a payout for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.schedule"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "settings"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to disable automatic payouts for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.automatic_disable"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable automatic payouts for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.automatic_enable"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to set payout destinations for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.destinations_update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disable payout FX for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.fx_disable"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable payout FX for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.fx_enable"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view payout settings for the child account without granting authority to change it. */
+          readonly "payouts.settings_view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "history": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list payouts for the child account without granting authority to change it. */
+          readonly "payouts.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "payouts.list": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "details": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to view a payout for the child account without granting authority to change it. */
+          readonly "payouts.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "payouts.view": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "manual_payouts": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to cancel a payout for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.cancel"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to schedule a payout for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.schedule"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "payouts.cancel": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "payouts.schedule": ("enabled" | "read_only");
+        });
+      })))));
+    })) | (({
+      readonly "settings": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to disable automatic payouts for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.automatic_disable"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable automatic payouts for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.automatic_enable"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to set payout destinations for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.destinations_update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disable payout FX for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.fx_disable"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable payout FX for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.fx_enable"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view payout settings for the child account without granting authority to change it. */
+          readonly "payouts.settings_view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "payouts.automatic_disable": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "payouts.automatic_enable": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "payouts.destinations_update": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "payouts.fx_disable": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "payouts.fx_enable": ("enabled" | "read_only");
+        });
+      })) | {
+        readonly "actions"?: {
+          readonly "payouts.settings_view": "enabled";
+        };
+      })));
+    })));
+  }>);
+  export type DashboardAccessPayoutsResolvedSurface = (Closed<{
+    readonly "features": ((unknown | {
+      readonly "details": false;
+    } | (({
+      readonly "history": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list payouts for the child account without granting authority to change it. */
+          readonly "payouts.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden")) & "enabled";
+        }>);
+      }>);
+    })))) & ((unknown | {
+      readonly "settings": false;
+    } | (({
+      readonly "history": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list payouts for the child account without granting authority to change it. */
+          readonly "payouts.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden")) & "enabled";
+        }>);
+      }>);
+    })))) & (Closed<{
+      readonly "history": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list payouts for the child account without granting authority to change it. */
+          readonly "payouts.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "details": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to view a payout for the child account without granting authority to change it. */
+          readonly "payouts.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "manual_payouts": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to cancel a payout for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.cancel": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to schedule a payout for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.schedule": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "settings": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to disable automatic payouts for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.automatic_disable": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable automatic payouts for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.automatic_enable": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to set payout destinations for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.destinations_update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disable payout FX for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.fx_disable": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable payout FX for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.fx_enable": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view payout settings for the child account without granting authority to change it. */
+          readonly "payouts.settings_view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "history": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list payouts for the child account without granting authority to change it. */
+          readonly "payouts.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden")) & "enabled";
+        }>);
+      }>);
+    })) | (({
+      readonly "details": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to view a payout for the child account without granting authority to change it. */
+          readonly "payouts.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden")) & "enabled";
+        }>);
+      }>);
+    })) | (({
+      readonly "manual_payouts": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to cancel a payout for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.cancel": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to schedule a payout for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.schedule": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "payouts.cancel"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "payouts.schedule"?: ("enabled" | "read_only");
+        })));
+      }>);
+    })) | (({
+      readonly "settings": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to disable automatic payouts for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.automatic_disable": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable automatic payouts for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.automatic_enable": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to set payout destinations for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.destinations_update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to disable payout FX for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.fx_disable": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to enable payout FX for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "payouts.fx_enable": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view payout settings for the child account without granting authority to change it. */
+          readonly "payouts.settings_view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "payouts.automatic_disable"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "payouts.automatic_enable"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "payouts.destinations_update"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "payouts.fx_disable"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "payouts.fx_enable"?: ("enabled" | "read_only");
+        })) | {
+          readonly "payouts.settings_view"?: "enabled";
+        });
+      }>);
+    })));
+  }>);
+  export type DashboardAccessPricesRequestSurface = (Closed<{
+    readonly "features": ((unknown | (({
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "prices.activate": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "prices.archive": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "prices.deactivate": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "prices.make_default": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "prices.update": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "catalog": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list prices for the child account without granting authority to change it. */
+          readonly "prices.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a price for the child account without granting authority to change it. */
+          readonly "prices.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "prices.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "prices.view": "enabled";
+        };
+      })));
+    })))) & (Closed<{
+      readonly "catalog"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list prices for the child account without granting authority to change it. */
+          readonly "prices.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a price for the child account without granting authority to change it. */
+          readonly "prices.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to activate a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.activate"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.archive"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to deactivate a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.deactivate"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to make a price the default for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.make_default"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "catalog": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list prices for the child account without granting authority to change it. */
+          readonly "prices.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a price for the child account without granting authority to change it. */
+          readonly "prices.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "prices.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "prices.view": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "management": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to activate a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.activate"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.archive"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to deactivate a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.deactivate"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to make a price the default for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.make_default"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "prices.activate": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "prices.archive": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "prices.deactivate": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "prices.make_default": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "prices.update": ("enabled" | "read_only");
+        });
+      })))));
+    })));
+  }>);
+  export type DashboardAccessPricesResolvedSurface = (Closed<{
+    readonly "features": ((unknown | {
+      readonly "management": false;
+    } | (({
+      readonly "catalog": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list prices for the child account without granting authority to change it. */
+          readonly "prices.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a price for the child account without granting authority to change it. */
+          readonly "prices.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "prices.list"?: "enabled";
+        } | {
+          readonly "prices.view"?: "enabled";
+        });
+      }>);
+    })))) & (Closed<{
+      readonly "catalog": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list prices for the child account without granting authority to change it. */
+          readonly "prices.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a price for the child account without granting authority to change it. */
+          readonly "prices.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to activate a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.activate": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.archive": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to deactivate a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.deactivate": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to make a price the default for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.make_default": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "catalog": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list prices for the child account without granting authority to change it. */
+          readonly "prices.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a price for the child account without granting authority to change it. */
+          readonly "prices.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "prices.list"?: "enabled";
+        } | {
+          readonly "prices.view"?: "enabled";
+        });
+      }>);
+    })) | (({
+      readonly "management": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to activate a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.activate": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.archive": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to deactivate a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.deactivate": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to make a price the default for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.make_default": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "prices.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "prices.activate"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "prices.archive"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "prices.deactivate"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "prices.make_default"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "prices.update"?: ("enabled" | "read_only");
+        })));
+      }>);
+    })));
+  }>);
   export type DashboardAccessPrincipal = Closed<{
     readonly "id": Input.DashboardAccessPrincipalID;
     readonly "external_id": string;
@@ -1564,6 +4045,742 @@ export namespace Input {
     readonly "display_name"?: string;
     readonly "email_address"?: EmailAddress;
   }>;
+  export type DashboardAccessProductsRequestSurface = (Closed<{
+    readonly "features": ((unknown | (({
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "products.add_price": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.archive": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.archive_bundle": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.archive_category": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.archive_collection": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.archive_variant_set": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.clear_category_treatment": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.clear_collection_treatment": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.clear_treatment": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.create": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.create_bundle": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.create_category": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.create_collection": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.create_variant_set": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.manage_media": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.publish": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.publish_bundle": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.unpublish": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.unpublish_bundle": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.update": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.update_bundle": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.update_category": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.update_category_treatment": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.update_collection": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.update_collection_treatment": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.update_treatment": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "products.update_variant_set": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "catalog": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list products for the child account without granting authority to change it. */
+          readonly "products.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product bundles for the child account without granting authority to change it. */
+          readonly "products.list_bundles"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product categories scoped to the child application. */
+          readonly "products.list_categories"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product collections scoped to the child application. */
+          readonly "products.list_collections"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product presentation treatments scoped to the child application. */
+          readonly "products.list_treatments"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product variant sets scoped to the child application. */
+          readonly "products.list_variant_sets"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product for the child account without granting authority to change it. */
+          readonly "products.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product bundle for the child account without granting authority to change it. */
+          readonly "products.view_bundle"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product category and its presentation treatment scoped to the child application. */
+          readonly "products.view_category"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product collection and its presentation treatment scoped to the child application. */
+          readonly "products.view_collection"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product variant set scoped to the child application. */
+          readonly "products.view_variant_set"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "products.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.list_bundles": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.list_categories": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.list_collections": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.list_treatments": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.list_variant_sets": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.view": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.view_bundle": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.view_category": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.view_collection": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.view_variant_set": "enabled";
+        };
+      })));
+    })))) & (Closed<{
+      readonly "catalog"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list products for the child account without granting authority to change it. */
+          readonly "products.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product bundles for the child account without granting authority to change it. */
+          readonly "products.list_bundles"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product categories scoped to the child application. */
+          readonly "products.list_categories"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product collections scoped to the child application. */
+          readonly "products.list_collections"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product presentation treatments scoped to the child application. */
+          readonly "products.list_treatments"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product variant sets scoped to the child application. */
+          readonly "products.list_variant_sets"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product for the child account without granting authority to change it. */
+          readonly "products.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product bundle for the child account without granting authority to change it. */
+          readonly "products.view_bundle"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product category and its presentation treatment scoped to the child application. */
+          readonly "products.view_category"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product collection and its presentation treatment scoped to the child application. */
+          readonly "products.view_collection"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product variant set scoped to the child application. */
+          readonly "products.view_variant_set"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to add a product price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.add_price"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.archive"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.archive_bundle"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product category scoped to the child application. */
+          readonly "products.archive_category"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product collection scoped to the child application. */
+          readonly "products.archive_collection"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product variant set scoped to the child application. */
+          readonly "products.archive_variant_set"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to clear presentation treatment for a child-application product category. */
+          readonly "products.clear_category_treatment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to clear presentation treatment for a child-application product collection. */
+          readonly "products.clear_collection_treatment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to clear presentation treatment for a child-application product. */
+          readonly "products.clear_treatment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.create"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.create_bundle"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product category scoped to the child application. */
+          readonly "products.create_category"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product collection scoped to the child application. */
+          readonly "products.create_collection"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product variant set scoped to the child application. */
+          readonly "products.create_variant_set"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to manage product media for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.manage_media"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to publish a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.publish"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to publish a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.publish_bundle"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to unpublish a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.unpublish"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to unpublish a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.unpublish_bundle"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.update_bundle"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product category scoped to the child application. */
+          readonly "products.update_category"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update presentation treatment for a child-application product category. */
+          readonly "products.update_category_treatment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product collection scoped to the child application. */
+          readonly "products.update_collection"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update presentation treatment for a child-application product collection. */
+          readonly "products.update_collection_treatment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update presentation treatment for a child-application product. */
+          readonly "products.update_treatment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product variant set scoped to the child application. */
+          readonly "products.update_variant_set"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "catalog": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list products for the child account without granting authority to change it. */
+          readonly "products.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product bundles for the child account without granting authority to change it. */
+          readonly "products.list_bundles"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product categories scoped to the child application. */
+          readonly "products.list_categories"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product collections scoped to the child application. */
+          readonly "products.list_collections"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product presentation treatments scoped to the child application. */
+          readonly "products.list_treatments"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product variant sets scoped to the child application. */
+          readonly "products.list_variant_sets"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product for the child account without granting authority to change it. */
+          readonly "products.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product bundle for the child account without granting authority to change it. */
+          readonly "products.view_bundle"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product category and its presentation treatment scoped to the child application. */
+          readonly "products.view_category"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product collection and its presentation treatment scoped to the child application. */
+          readonly "products.view_collection"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product variant set scoped to the child application. */
+          readonly "products.view_variant_set"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "products.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.list_bundles": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.list_categories": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.list_collections": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.list_treatments": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.list_variant_sets": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.view": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.view_bundle": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.view_category": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.view_collection": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "products.view_variant_set": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "management": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to add a product price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.add_price"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.archive"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.archive_bundle"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product category scoped to the child application. */
+          readonly "products.archive_category"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product collection scoped to the child application. */
+          readonly "products.archive_collection"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product variant set scoped to the child application. */
+          readonly "products.archive_variant_set"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to clear presentation treatment for a child-application product category. */
+          readonly "products.clear_category_treatment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to clear presentation treatment for a child-application product collection. */
+          readonly "products.clear_collection_treatment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to clear presentation treatment for a child-application product. */
+          readonly "products.clear_treatment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.create"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.create_bundle"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product category scoped to the child application. */
+          readonly "products.create_category"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product collection scoped to the child application. */
+          readonly "products.create_collection"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product variant set scoped to the child application. */
+          readonly "products.create_variant_set"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to manage product media for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.manage_media"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to publish a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.publish"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to publish a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.publish_bundle"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to unpublish a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.unpublish"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to unpublish a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.unpublish_bundle"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.update"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.update_bundle"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product category scoped to the child application. */
+          readonly "products.update_category"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update presentation treatment for a child-application product category. */
+          readonly "products.update_category_treatment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product collection scoped to the child application. */
+          readonly "products.update_collection"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update presentation treatment for a child-application product collection. */
+          readonly "products.update_collection_treatment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update presentation treatment for a child-application product. */
+          readonly "products.update_treatment"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product variant set scoped to the child application. */
+          readonly "products.update_variant_set"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "products.add_price": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.archive": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.archive_bundle": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.archive_category": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.archive_collection": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.archive_variant_set": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.clear_category_treatment": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.clear_collection_treatment": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.clear_treatment": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.create": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.create_bundle": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.create_category": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.create_collection": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.create_variant_set": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.manage_media": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.publish": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.publish_bundle": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.unpublish": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.unpublish_bundle": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.update": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.update_bundle": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.update_category": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.update_category_treatment": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.update_collection": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.update_collection_treatment": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.update_treatment": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "products.update_variant_set": ("enabled" | "read_only");
+        });
+      })))));
+    })));
+  }>);
+  export type DashboardAccessProductsResolvedSurface = (Closed<{
+    readonly "features": ((unknown | {
+      readonly "management": false;
+    } | (({
+      readonly "catalog": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list products for the child account without granting authority to change it. */
+          readonly "products.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product bundles for the child account without granting authority to change it. */
+          readonly "products.list_bundles": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product categories scoped to the child application. */
+          readonly "products.list_categories": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product collections scoped to the child application. */
+          readonly "products.list_collections": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product presentation treatments scoped to the child application. */
+          readonly "products.list_treatments": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product variant sets scoped to the child application. */
+          readonly "products.list_variant_sets": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product for the child account without granting authority to change it. */
+          readonly "products.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product bundle for the child account without granting authority to change it. */
+          readonly "products.view_bundle": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product category and its presentation treatment scoped to the child application. */
+          readonly "products.view_category": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product collection and its presentation treatment scoped to the child application. */
+          readonly "products.view_collection": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product variant set scoped to the child application. */
+          readonly "products.view_variant_set": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "products.list"?: "enabled";
+        } | {
+          readonly "products.list_bundles"?: "enabled";
+        } | {
+          readonly "products.list_categories"?: "enabled";
+        } | {
+          readonly "products.list_collections"?: "enabled";
+        } | {
+          readonly "products.list_treatments"?: "enabled";
+        } | {
+          readonly "products.list_variant_sets"?: "enabled";
+        } | {
+          readonly "products.view"?: "enabled";
+        } | {
+          readonly "products.view_bundle"?: "enabled";
+        } | {
+          readonly "products.view_category"?: "enabled";
+        } | {
+          readonly "products.view_collection"?: "enabled";
+        } | {
+          readonly "products.view_variant_set"?: "enabled";
+        });
+      }>);
+    })))) & (Closed<{
+      readonly "catalog": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list products for the child account without granting authority to change it. */
+          readonly "products.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product bundles for the child account without granting authority to change it. */
+          readonly "products.list_bundles": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product categories scoped to the child application. */
+          readonly "products.list_categories": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product collections scoped to the child application. */
+          readonly "products.list_collections": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product presentation treatments scoped to the child application. */
+          readonly "products.list_treatments": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product variant sets scoped to the child application. */
+          readonly "products.list_variant_sets": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product for the child account without granting authority to change it. */
+          readonly "products.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product bundle for the child account without granting authority to change it. */
+          readonly "products.view_bundle": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product category and its presentation treatment scoped to the child application. */
+          readonly "products.view_category": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product collection and its presentation treatment scoped to the child application. */
+          readonly "products.view_collection": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product variant set scoped to the child application. */
+          readonly "products.view_variant_set": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to add a product price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.add_price": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.archive": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.archive_bundle": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product category scoped to the child application. */
+          readonly "products.archive_category": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product collection scoped to the child application. */
+          readonly "products.archive_collection": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product variant set scoped to the child application. */
+          readonly "products.archive_variant_set": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to clear presentation treatment for a child-application product category. */
+          readonly "products.clear_category_treatment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to clear presentation treatment for a child-application product collection. */
+          readonly "products.clear_collection_treatment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to clear presentation treatment for a child-application product. */
+          readonly "products.clear_treatment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.create": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.create_bundle": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product category scoped to the child application. */
+          readonly "products.create_category": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product collection scoped to the child application. */
+          readonly "products.create_collection": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product variant set scoped to the child application. */
+          readonly "products.create_variant_set": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to manage product media for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.manage_media": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to publish a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.publish": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to publish a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.publish_bundle": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to unpublish a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.unpublish": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to unpublish a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.unpublish_bundle": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.update_bundle": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product category scoped to the child application. */
+          readonly "products.update_category": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update presentation treatment for a child-application product category. */
+          readonly "products.update_category_treatment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product collection scoped to the child application. */
+          readonly "products.update_collection": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update presentation treatment for a child-application product collection. */
+          readonly "products.update_collection_treatment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update presentation treatment for a child-application product. */
+          readonly "products.update_treatment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product variant set scoped to the child application. */
+          readonly "products.update_variant_set": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "catalog": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list products for the child account without granting authority to change it. */
+          readonly "products.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product bundles for the child account without granting authority to change it. */
+          readonly "products.list_bundles": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product categories scoped to the child application. */
+          readonly "products.list_categories": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product collections scoped to the child application. */
+          readonly "products.list_collections": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product presentation treatments scoped to the child application. */
+          readonly "products.list_treatments": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to list product variant sets scoped to the child application. */
+          readonly "products.list_variant_sets": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product for the child account without granting authority to change it. */
+          readonly "products.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product bundle for the child account without granting authority to change it. */
+          readonly "products.view_bundle": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product category and its presentation treatment scoped to the child application. */
+          readonly "products.view_category": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product collection and its presentation treatment scoped to the child application. */
+          readonly "products.view_collection": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a product variant set scoped to the child application. */
+          readonly "products.view_variant_set": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "products.list"?: "enabled";
+        } | {
+          readonly "products.list_bundles"?: "enabled";
+        } | {
+          readonly "products.list_categories"?: "enabled";
+        } | {
+          readonly "products.list_collections"?: "enabled";
+        } | {
+          readonly "products.list_treatments"?: "enabled";
+        } | {
+          readonly "products.list_variant_sets"?: "enabled";
+        } | {
+          readonly "products.view"?: "enabled";
+        } | {
+          readonly "products.view_bundle"?: "enabled";
+        } | {
+          readonly "products.view_category"?: "enabled";
+        } | {
+          readonly "products.view_collection"?: "enabled";
+        } | {
+          readonly "products.view_variant_set"?: "enabled";
+        });
+      }>);
+    })) | (({
+      readonly "management": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to add a product price for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.add_price": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.archive": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.archive_bundle": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product category scoped to the child application. */
+          readonly "products.archive_category": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product collection scoped to the child application. */
+          readonly "products.archive_collection": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to archive a product variant set scoped to the child application. */
+          readonly "products.archive_variant_set": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to clear presentation treatment for a child-application product category. */
+          readonly "products.clear_category_treatment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to clear presentation treatment for a child-application product collection. */
+          readonly "products.clear_collection_treatment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to clear presentation treatment for a child-application product. */
+          readonly "products.clear_treatment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.create": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.create_bundle": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product category scoped to the child application. */
+          readonly "products.create_category": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product collection scoped to the child application. */
+          readonly "products.create_collection": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a product variant set scoped to the child application. */
+          readonly "products.create_variant_set": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to manage product media for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.manage_media": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to publish a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.publish": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to publish a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.publish_bundle": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to unpublish a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.unpublish": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to unpublish a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.unpublish_bundle": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.update": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "products.update_bundle": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product category scoped to the child application. */
+          readonly "products.update_category": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update presentation treatment for a child-application product category. */
+          readonly "products.update_category_treatment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product collection scoped to the child application. */
+          readonly "products.update_collection": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update presentation treatment for a child-application product collection. */
+          readonly "products.update_collection_treatment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update presentation treatment for a child-application product. */
+          readonly "products.update_treatment": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to update a product variant set scoped to the child application. */
+          readonly "products.update_variant_set": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "products.add_price"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.archive"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.archive_bundle"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.archive_category"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.archive_collection"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.archive_variant_set"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.clear_category_treatment"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.clear_collection_treatment"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.clear_treatment"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.create"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.create_bundle"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.create_category"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.create_collection"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.create_variant_set"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.manage_media"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.publish"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.publish_bundle"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.unpublish"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.unpublish_bundle"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.update"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.update_bundle"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.update_category"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.update_category_treatment"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.update_collection"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.update_collection_treatment"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.update_treatment"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "products.update_variant_set"?: ("enabled" | "read_only");
+        })));
+      }>);
+    })));
+  }>);
   export type DashboardAccessReadCapability = ("balances:read" | "platform:view_requirements");
   export type DashboardAccessReadUnavailableErrorEnvelope = Input.ErrorEnvelope & (({
     readonly "error"?: ({
@@ -1580,6 +4797,182 @@ export namespace Input {
       readonly "url": "https://studio.inttegro.com/e/t-transient_error";
     });
   }));
+  export type DashboardAccessRefundsRequestSurface = (Closed<{
+    readonly "features": ((unknown | (({
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "refunds.cancel": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "refunds.create": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "refunds.process": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+          readonly "refunds.settle": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "history": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list refunds for the child account without granting authority to change it. */
+          readonly "refunds.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a refund for the child account without granting authority to change it. */
+          readonly "refunds.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "refunds.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "refunds.view": "enabled";
+        };
+      })));
+    })))) & (Closed<{
+      readonly "history"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list refunds for the child account without granting authority to change it. */
+          readonly "refunds.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a refund for the child account without granting authority to change it. */
+          readonly "refunds.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to cancel a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.cancel"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.create"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to process a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.process"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to settle a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.settle"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "history": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list refunds for the child account without granting authority to change it. */
+          readonly "refunds.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a refund for the child account without granting authority to change it. */
+          readonly "refunds.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "refunds.list": "enabled";
+        };
+      } | {
+        readonly "actions"?: {
+          readonly "refunds.view": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "management": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to cancel a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.cancel"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.create"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to process a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.process"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to settle a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.settle"?: Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | (({
+        readonly "actions"?: ({
+          readonly "refunds.cancel": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "refunds.create": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "refunds.process": ("enabled" | "read_only");
+        });
+      })) | (({
+        readonly "actions"?: ({
+          readonly "refunds.settle": ("enabled" | "read_only");
+        });
+      })))));
+    })));
+  }>);
+  export type DashboardAccessRefundsResolvedSurface = (Closed<{
+    readonly "features": ((unknown | {
+      readonly "management": false;
+    } | (({
+      readonly "history": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list refunds for the child account without granting authority to change it. */
+          readonly "refunds.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a refund for the child account without granting authority to change it. */
+          readonly "refunds.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "refunds.list"?: "enabled";
+        } | {
+          readonly "refunds.view"?: "enabled";
+        });
+      }>);
+    })))) & (Closed<{
+      readonly "history": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list refunds for the child account without granting authority to change it. */
+          readonly "refunds.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a refund for the child account without granting authority to change it. */
+          readonly "refunds.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "management": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to cancel a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.cancel": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.create": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to process a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.process": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to settle a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.settle": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "history": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list refunds for the child account without granting authority to change it. */
+          readonly "refunds.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to view a refund for the child account without granting authority to change it. */
+          readonly "refunds.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>) & ({
+          readonly "refunds.list"?: "enabled";
+        } | {
+          readonly "refunds.view"?: "enabled";
+        });
+      }>);
+    })) | (({
+      readonly "management": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to cancel a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.cancel": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to create a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.create": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to process a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.process": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+          /** Permits the delegated dashboard user to settle a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
+          readonly "refunds.settle": Input.DashboardAccessActionState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        }>) & ((({
+          readonly "refunds.cancel"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "refunds.create"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "refunds.process"?: ("enabled" | "read_only");
+        })) | (({
+          readonly "refunds.settle"?: ("enabled" | "read_only");
+        })));
+      }>);
+    })));
+  }>);
+  export type DashboardAccessRequestedActionIDs = readonly (Input.DashboardAccessActionID)[];
   export type DashboardAccessRequestErrorEnvelope = Input.ErrorEnvelope & (({
     readonly "error"?: ({
       readonly "cause": "invalid_request_body";
@@ -1619,6 +5012,32 @@ export namespace Input {
       readonly "url": "https://studio.inttegro.com/errors";
     });
   }));
+  export type DashboardAccessRequirementsRequestSurface = (Closed<{
+    readonly "features": (Closed<{
+      readonly "status": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to view account requirements for the child account without granting authority to change it. */
+          readonly "requirements.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "requirements.view": "enabled";
+        };
+      })));
+    }>);
+  }>);
+  export type DashboardAccessRequirementsResolvedSurface = (Closed<{
+    readonly "features": (Closed<{
+      readonly "status": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to view account requirements for the child account without granting authority to change it. */
+          readonly "requirements.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden")) & "enabled";
+        }>);
+      }>);
+    }>);
+  }>);
   export type DashboardAccessSessionNotFoundErrorEnvelope = Input.ErrorEnvelope & {
     readonly "error"?: {
       readonly "cause": "resource_not_found";
@@ -1655,6 +5074,238 @@ export namespace Input {
       readonly "url": "https://studio.inttegro.com/e/t-transient_error";
     });
   }));
+  export type DashboardAccessTransactionsRequestSurface = (Closed<{
+    readonly "features": ((unknown | (({
+      readonly "details": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          readonly "transactions.view": Input.DashboardAccessActionState & (("disabled" | "hidden"));
+        }>);
+      }>)));
+    })) | (({
+      readonly "history": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list balance transactions for the child account without granting authority to change it. */
+          readonly "transactions.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "transactions.list": "enabled";
+        };
+      })));
+    })))) & (Closed<{
+      readonly "history"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list balance transactions for the child account without granting authority to change it. */
+          readonly "transactions.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "details"?: (boolean | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to view a balance transaction for the child account without granting authority to change it. */
+          readonly "transactions.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "history": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to list balance transactions for the child account without granting authority to change it. */
+          readonly "transactions.list"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "transactions.list": "enabled";
+        };
+      })));
+    })) | (({
+      readonly "details": (true | ((Closed<{
+        readonly "actions"?: (Closed<{
+          /** Permits the delegated dashboard user to view a balance transaction for the child account without granting authority to change it. */
+          readonly "transactions.view"?: Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>) & (unknown | {
+        readonly "actions"?: unknown;
+      } | {
+        readonly "actions"?: {
+          readonly "transactions.view": "enabled";
+        };
+      })));
+    })));
+  }>);
+  export type DashboardAccessTransactionsResolvedSurface = (Closed<{
+    readonly "features": ((unknown | {
+      readonly "details": false;
+    } | (({
+      readonly "history": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list balance transactions for the child account without granting authority to change it. */
+          readonly "transactions.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden")) & "enabled";
+        }>);
+      }>);
+    })))) & (Closed<{
+      readonly "history": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list balance transactions for the child account without granting authority to change it. */
+          readonly "transactions.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+      readonly "details": (false | ((Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to view a balance transaction for the child account without granting authority to change it. */
+          readonly "transactions.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden"));
+        }>);
+      }>)));
+    }>) & ((({
+      readonly "history": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to list balance transactions for the child account without granting authority to change it. */
+          readonly "transactions.list": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden")) & "enabled";
+        }>);
+      }>);
+    })) | (({
+      readonly "details": (Closed<{
+        readonly "actions": (Closed<{
+          /** Permits the delegated dashboard user to view a balance transaction for the child account without granting authority to change it. */
+          readonly "transactions.view": Input.DashboardAccessActionState & (("enabled" | "disabled" | "hidden")) & "enabled";
+        }>);
+      }>);
+    })));
+  }>);
+  export type DashboardActionAwareEmptySessionAccess = Closed<{
+    readonly "profile": "full_child_app_operator";
+    readonly "requested_capabilities": Input.DashboardFullOperatorReadCapabilities;
+    readonly "effective_capabilities": Input.DashboardFullOperatorReadCapabilities;
+    readonly "action_catalog_version": Input.DashboardAccessActionCatalogVersion;
+    readonly "requested_action_ids": Input.DashboardAccessRequestedActionIDs;
+    readonly "effective_action_ids": Input.DashboardAccessEffectiveActionIDs & unknown & unknown;
+  }>;
+  export type DashboardActionAwareExperience = (Closed<{
+    readonly "catalog_version": "v2";
+    readonly "action_catalog_version": Input.DashboardAccessActionCatalogVersion;
+    readonly "surfaces": (Closed<{
+      readonly "reports"?: false;
+      readonly "overview"?: (boolean | Input.DashboardAccessOverviewRequestSurface);
+      readonly "transactions"?: (boolean | Input.DashboardAccessTransactionsRequestSurface);
+      readonly "orders"?: (boolean | Input.DashboardAccessOrdersRequestSurface);
+      readonly "payouts"?: (boolean | Input.DashboardAccessPayoutsRequestSurface);
+      readonly "financial_accounts"?: (boolean | Input.DashboardAccessFinancialAccountsRequestSurface);
+      readonly "refunds"?: (boolean | Input.DashboardAccessRefundsRequestSurface);
+      readonly "customers"?: (boolean | Input.DashboardAccessCustomersRequestSurface);
+      readonly "buy_links"?: (boolean | Input.DashboardAccessBuyLinksRequestSurface);
+      readonly "products"?: (boolean | Input.DashboardAccessProductsRequestSurface);
+      readonly "prices"?: (boolean | Input.DashboardAccessPricesRequestSurface);
+      readonly "communications"?: (boolean | Input.DashboardAccessCommunicationsRequestSurface);
+      readonly "payment_methods"?: (boolean | Input.DashboardAccessPaymentMethodsRequestSurface);
+      readonly "requirements": (true | Input.DashboardAccessRequirementsRequestSurface);
+    }>);
+    readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "financial_accounts" | "refunds" | "customers" | "buy_links" | "products" | "prices" | "communications" | "payment_methods" | "requirements");
+  }>) & ((({
+    readonly "entry_point": "overview";
+    readonly "surfaces": ({
+      readonly "overview": (true | Input.DashboardAccessOverviewRequestSurface);
+    });
+  })) | (({
+    readonly "entry_point": "transactions";
+    readonly "surfaces": ({
+      readonly "transactions": (true | Input.DashboardAccessTransactionsRequestSurface);
+    });
+  })) | (({
+    readonly "entry_point": "orders";
+    readonly "surfaces": ({
+      readonly "orders": (true | Input.DashboardAccessOrdersRequestSurface);
+    });
+  })) | (({
+    readonly "entry_point": "payouts";
+    readonly "surfaces": ({
+      readonly "payouts": (true | Input.DashboardAccessPayoutsRequestSurface);
+    });
+  })) | (({
+    readonly "entry_point": "financial_accounts";
+    readonly "surfaces": ({
+      readonly "financial_accounts": (true | Input.DashboardAccessFinancialAccountsRequestSurface);
+    });
+  })) | (({
+    readonly "entry_point": "refunds";
+    readonly "surfaces": ({
+      readonly "refunds": (true | Input.DashboardAccessRefundsRequestSurface);
+    });
+  })) | (({
+    readonly "entry_point": "customers";
+    readonly "surfaces": ({
+      readonly "customers": (true | Input.DashboardAccessCustomersRequestSurface);
+    });
+  })) | (({
+    readonly "entry_point": "buy_links";
+    readonly "surfaces": ({
+      readonly "buy_links": (true | Input.DashboardAccessBuyLinksRequestSurface);
+    });
+  })) | (({
+    readonly "entry_point": "products";
+    readonly "surfaces": ({
+      readonly "products": (true | Input.DashboardAccessProductsRequestSurface);
+    });
+  })) | (({
+    readonly "entry_point": "prices";
+    readonly "surfaces": ({
+      readonly "prices": (true | Input.DashboardAccessPricesRequestSurface);
+    });
+  })) | (({
+    readonly "entry_point": "communications";
+    readonly "surfaces": ({
+      readonly "communications": (true | Input.DashboardAccessCommunicationsRequestSurface);
+    });
+  })) | (({
+    readonly "entry_point": "payment_methods";
+    readonly "surfaces": ({
+      readonly "payment_methods": (true | Input.DashboardAccessPaymentMethodsRequestSurface);
+    });
+  })) | (({
+    readonly "entry_point": "requirements";
+    readonly "surfaces": ({
+      readonly "requirements": (true | Input.DashboardAccessRequirementsRequestSurface);
+    });
+  })));
+  export type DashboardActionAwareNonemptySessionAccess = Closed<{
+    readonly "profile": "full_child_app_operator";
+    readonly "requested_capabilities": Input.DashboardFullOperatorReadCapabilities;
+    readonly "effective_capabilities": Input.DashboardFullOperatorReadCapabilities;
+    readonly "action_catalog_version": Input.DashboardAccessActionCatalogVersion;
+    readonly "requested_action_ids": Input.DashboardAccessRequestedActionIDs;
+    readonly "effective_action_ids": Input.DashboardAccessEffectiveActionIDs & unknown;
+  }>;
+  export type DashboardActionAwareSession = (((({
+    readonly "status": ("created" | "ready" | "active");
+    readonly "access": Input.DashboardActionAwareNonemptySessionAccess;
+    readonly "resolved_experience": Input.ResolvedDashboardActiveActionAwareExperience;
+  })) | (({
+    readonly "status": ("ended" | "expired" | "revoked");
+    readonly "resolved_experience": Input.ResolvedDashboardTerminalActionAwareExperience;
+  })))) & ((Closed<{
+    readonly "id": Input.DashboardSessionID;
+    /** Parent application whose credential issued the session. */
+    readonly "issuer_app_id": string;
+    /** Child application selected by Inttegro-App-ID and bound to the session. */
+    readonly "subject_app_id": string;
+    readonly "principal": Input.DashboardAccessPrincipal;
+    readonly "status": Input.DashboardSessionStatus;
+    readonly "experience_catalog_version": "v2";
+    readonly "access": Input.DashboardActionAwareSessionAccess;
+    readonly "resolved_experience": Input.ResolvedDashboardActionAwareExperience;
+    readonly "created_at": DateTime;
+    readonly "ready_at"?: DateTime;
+    readonly "activated_at"?: DateTime;
+    /** Last visible activity time. Present once the session has activated and retained after a terminal transition. */
+    readonly "last_active_at"?: DateTime;
+    readonly "ended_at"?: DateTime;
+    readonly "revoked_at"?: DateTime;
+    readonly "expired_at"?: DateTime;
+    readonly "expires_at": DateTime;
+    readonly "inactivity_timeout": number;
+  }>) & ((({ readonly "status": "active" }) & ({ readonly "last_active_at": NonNullable<DateTime> })) | ({ readonly "status"?: Exclude<Input.DashboardSessionStatus, "active"> })) & ((({ readonly "activated_at": NonNullable<DateTime> }) & ({ readonly "last_active_at": NonNullable<DateTime> })) | ({ readonly "activated_at"?: null })));
+  export type DashboardActionAwareSessionAccess = (Input.DashboardActionAwareNonemptySessionAccess | Input.DashboardActionAwareEmptySessionAccess);
   export type DashboardCapabilityAccessSelection = Closed<{
     readonly "capabilities": readonly (Input.DashboardAccessCapability)[];
   }>;
@@ -1742,6 +5393,28 @@ export namespace Input {
   export type DashboardHistoryManagementSurface = Closed<{
     readonly "features": Input.DashboardHistoryManagementFeatures;
   }>;
+  export type DashboardLegacySession = ((Closed<{
+    readonly "id": Input.DashboardSessionID;
+    /** Parent application whose credential issued the session. */
+    readonly "issuer_app_id": string;
+    /** Child application selected by Inttegro-App-ID and bound to the session. */
+    readonly "subject_app_id": string;
+    readonly "principal": Input.DashboardAccessPrincipal;
+    readonly "status": Input.DashboardSessionStatus;
+    readonly "access": (Input.DashboardReadSessionAccess | Input.DashboardFullOperatorSessionAccess);
+    readonly "experience_catalog_version": "v1";
+    readonly "resolved_experience": Input.ResolvedDashboardExperience;
+    readonly "created_at": DateTime;
+    readonly "ready_at"?: DateTime;
+    readonly "activated_at"?: DateTime;
+    /** Last visible activity time. Present once the session has activated and retained after a terminal transition. */
+    readonly "last_active_at"?: DateTime;
+    readonly "ended_at"?: DateTime;
+    readonly "revoked_at"?: DateTime;
+    readonly "expired_at"?: DateTime;
+    readonly "expires_at": DateTime;
+    readonly "inactivity_timeout": number;
+  }>) & ((({ readonly "status": "active" }) & ({ readonly "last_active_at": NonNullable<DateTime> })) | ({ readonly "status"?: Exclude<Input.DashboardSessionStatus, "active"> })) & ((({ readonly "activated_at": NonNullable<DateTime> }) & ({ readonly "last_active_at": NonNullable<DateTime> })) | ({ readonly "activated_at"?: null })));
   export type DashboardOperatorOrdersFeatures = ((Closed<{
     readonly "details"?: boolean;
     readonly "history"?: boolean;
@@ -1860,33 +5533,11 @@ export namespace Input {
   export type DashboardRequirementsSurface = Closed<{
     readonly "features": Input.DashboardRequirementsFeatures;
   }>;
-  export type DashboardSession = ((Closed<{
-    readonly "id": Input.DashboardSessionID;
-    /** Parent application whose credential issued the session. */
-    readonly "issuer_app_id": string;
-    /** Child application selected by Inttegro-App-ID and bound to the session. */
-    readonly "subject_app_id": string;
-    readonly "principal": Input.DashboardAccessPrincipal;
-    readonly "status": Input.DashboardSessionStatus;
-    readonly "access": Input.DashboardSessionAccess;
-    readonly "experience_catalog_version": "v1";
-    readonly "resolved_experience": Input.ResolvedDashboardExperience;
-    readonly "created_at": DateTime;
-    readonly "ready_at"?: DateTime;
-    readonly "activated_at"?: DateTime;
-    /** Last visible activity time. Present once the session has activated and retained after a terminal transition. */
-    readonly "last_active_at"?: DateTime;
-    readonly "ended_at"?: DateTime;
-    readonly "revoked_at"?: DateTime;
-    readonly "expired_at"?: DateTime;
-    readonly "expires_at": DateTime;
-    readonly "inactivity_timeout": number;
-  }>) & ((({ readonly "status": "active" }) & ({ readonly "last_active_at": NonNullable<DateTime> })) | ({ readonly "status"?: Exclude<Input.DashboardSessionStatus, "active"> })) & ((({ readonly "activated_at": NonNullable<DateTime> }) & ({ readonly "last_active_at": NonNullable<DateTime> })) | ({ readonly "activated_at"?: null })));
+  export type DashboardSession = (Input.DashboardLegacySession | Input.DashboardActionAwareSession);
   export type DashboardSessionAbsoluteLifetime = Closed<{
     /** Absolute session lifetime in seconds. The 900-second lower bound preserves the default inactivity timeout. */
     readonly "expires_in": number;
   }>;
-  export type DashboardSessionAccess = (Input.DashboardReadSessionAccess | Input.DashboardFullOperatorSessionAccess);
   export type DashboardSessionDefaultLifetime = Record<string, never>;
   export type DashboardSessionExplicitLifetime = Closed<{
     /** Absolute session lifetime in seconds. Activity never extends this limit. */
@@ -3275,7 +6926,21 @@ export namespace Input {
     readonly "payment_methods"?: Input.OperatingPolicyPaymentMethodsCapabilities;
     readonly "dashboard_access"?: Input.OperatingPolicyDashboardAccessCapabilities;
   }>;
-  export type OperatingPolicyDashboardAccessCapabilities = Closed<{
+  export type OperatingPolicyDashboardAccessActionCapabilities = (Input.OperatingPolicyDashboardAccessActionCapabilitiesDenyAll | Input.OperatingPolicyDashboardAccessActionCapabilitiesAllow);
+  export type OperatingPolicyDashboardAccessActionCapabilitiesAllow = Closed<{
+    readonly "operator_profiles": readonly (Input.DashboardAccessOperatorProfile)[];
+    readonly "read_capabilities": readonly (Input.DashboardAccessReadCapability)[];
+    readonly "action_catalog_version": Input.DashboardAccessActionCatalogVersion;
+    readonly "allowed_action_ids": Input.DashboardAccessAllowedActionIDs & unknown;
+  }>;
+  export type OperatingPolicyDashboardAccessActionCapabilitiesDenyAll = Closed<{
+    readonly "operator_profiles": readonly (Input.DashboardAccessOperatorProfile)[];
+    readonly "read_capabilities": readonly (Input.DashboardAccessReadCapability)[];
+    readonly "action_catalog_version": Input.DashboardAccessActionCatalogVersion;
+    readonly "allowed_action_ids": Input.DashboardAccessAllowedActionIDs & unknown;
+  }>;
+  export type OperatingPolicyDashboardAccessCapabilities = (Input.OperatingPolicyDashboardAccessLegacyCapabilities | Input.OperatingPolicyDashboardAccessActionCapabilities);
+  export type OperatingPolicyDashboardAccessLegacyCapabilities = Closed<{
     /** Exact Dashboard Access operator profile selected for this child. It must be a subset of the active children-policy allowance; absence or an empty array selects no operator authority. */
     readonly "operator_profiles"?: readonly (Input.DashboardAccessOperatorProfile)[];
     /** Exact Dashboard Access read capabilities this operating policy allows. An empty array explicitly denies all delegation. */
@@ -5299,6 +8964,93 @@ export namespace Input {
     /** Public property selections keyed by the endpoint's response resource names. */
     readonly "projection": Readonly<Record<string, Input.RequestPropertySelection>>;
   }>;
+  export type ResolvedDashboardActionAwareExperience = (Input.ResolvedDashboardActiveActionAwareExperience | Input.ResolvedDashboardTerminalActionAwareExperience);
+  export type ResolvedDashboardActiveActionAwareExperience = (Closed<{
+    readonly "catalog_version": "v2";
+    readonly "action_catalog_version": Input.DashboardAccessActionCatalogVersion;
+    readonly "surfaces": (Closed<{
+      readonly "reports": false;
+      readonly "overview": (false | Input.DashboardAccessOverviewResolvedSurface);
+      readonly "transactions": (false | Input.DashboardAccessTransactionsResolvedSurface);
+      readonly "orders": (false | Input.DashboardAccessOrdersResolvedSurface);
+      readonly "payouts": (false | Input.DashboardAccessPayoutsResolvedSurface);
+      readonly "financial_accounts": (false | Input.DashboardAccessFinancialAccountsResolvedSurface);
+      readonly "refunds": (false | Input.DashboardAccessRefundsResolvedSurface);
+      readonly "customers": (false | Input.DashboardAccessCustomersResolvedSurface);
+      readonly "buy_links": (false | Input.DashboardAccessBuyLinksResolvedSurface);
+      readonly "products": (false | Input.DashboardAccessProductsResolvedSurface);
+      readonly "prices": (false | Input.DashboardAccessPricesResolvedSurface);
+      readonly "communications": (false | Input.DashboardAccessCommunicationsResolvedSurface);
+      readonly "payment_methods": (false | Input.DashboardAccessPaymentMethodsResolvedSurface);
+      readonly "requirements": Input.DashboardAccessRequirementsResolvedSurface;
+    }>);
+    readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "financial_accounts" | "refunds" | "customers" | "buy_links" | "products" | "prices" | "communications" | "payment_methods" | "requirements");
+  }>) & ({
+    readonly "entry_point": "overview";
+    readonly "surfaces": {
+      readonly "overview": Input.DashboardAccessOverviewResolvedSurface;
+    };
+  } | {
+    readonly "entry_point": "transactions";
+    readonly "surfaces": {
+      readonly "transactions": Input.DashboardAccessTransactionsResolvedSurface;
+    };
+  } | {
+    readonly "entry_point": "orders";
+    readonly "surfaces": {
+      readonly "orders": Input.DashboardAccessOrdersResolvedSurface;
+    };
+  } | {
+    readonly "entry_point": "payouts";
+    readonly "surfaces": {
+      readonly "payouts": Input.DashboardAccessPayoutsResolvedSurface;
+    };
+  } | {
+    readonly "entry_point": "financial_accounts";
+    readonly "surfaces": {
+      readonly "financial_accounts": Input.DashboardAccessFinancialAccountsResolvedSurface;
+    };
+  } | {
+    readonly "entry_point": "refunds";
+    readonly "surfaces": {
+      readonly "refunds": Input.DashboardAccessRefundsResolvedSurface;
+    };
+  } | {
+    readonly "entry_point": "customers";
+    readonly "surfaces": {
+      readonly "customers": Input.DashboardAccessCustomersResolvedSurface;
+    };
+  } | {
+    readonly "entry_point": "buy_links";
+    readonly "surfaces": {
+      readonly "buy_links": Input.DashboardAccessBuyLinksResolvedSurface;
+    };
+  } | {
+    readonly "entry_point": "products";
+    readonly "surfaces": {
+      readonly "products": Input.DashboardAccessProductsResolvedSurface;
+    };
+  } | {
+    readonly "entry_point": "prices";
+    readonly "surfaces": {
+      readonly "prices": Input.DashboardAccessPricesResolvedSurface;
+    };
+  } | {
+    readonly "entry_point": "communications";
+    readonly "surfaces": {
+      readonly "communications": Input.DashboardAccessCommunicationsResolvedSurface;
+    };
+  } | {
+    readonly "entry_point": "payment_methods";
+    readonly "surfaces": {
+      readonly "payment_methods": Input.DashboardAccessPaymentMethodsResolvedSurface;
+    };
+  } | {
+    readonly "entry_point": "requirements";
+    readonly "surfaces": {
+      readonly "requirements": Input.DashboardAccessRequirementsResolvedSurface;
+    };
+  });
   export type ResolvedDashboardCatalogManagementFeatures = ((Closed<{
     readonly "catalog": boolean;
     readonly "management": boolean;
@@ -5430,6 +9182,27 @@ export namespace Input {
   export type ResolvedDashboardRequirementsSurface = Closed<{
     readonly "features": Input.ResolvedDashboardRequirementsFeatures;
   }>;
+  export type ResolvedDashboardTerminalActionAwareExperience = (Closed<{
+    readonly "catalog_version": "v2";
+    readonly "action_catalog_version": Input.DashboardAccessActionCatalogVersion;
+    readonly "surfaces": (Closed<{
+      readonly "reports": false;
+      readonly "overview": (false | Input.DashboardAccessOverviewResolvedSurface);
+      readonly "transactions": (false | Input.DashboardAccessTransactionsResolvedSurface);
+      readonly "orders": (false | Input.DashboardAccessOrdersResolvedSurface);
+      readonly "payouts": (false | Input.DashboardAccessPayoutsResolvedSurface);
+      readonly "financial_accounts": (false | Input.DashboardAccessFinancialAccountsResolvedSurface);
+      readonly "refunds": (false | Input.DashboardAccessRefundsResolvedSurface);
+      readonly "customers": (false | Input.DashboardAccessCustomersResolvedSurface);
+      readonly "buy_links": (false | Input.DashboardAccessBuyLinksResolvedSurface);
+      readonly "products": (false | Input.DashboardAccessProductsResolvedSurface);
+      readonly "prices": (false | Input.DashboardAccessPricesResolvedSurface);
+      readonly "communications": (false | Input.DashboardAccessCommunicationsResolvedSurface);
+      readonly "payment_methods": (false | Input.DashboardAccessPaymentMethodsResolvedSurface);
+      readonly "requirements": (false | Input.DashboardAccessRequirementsResolvedSurface);
+    }>);
+    readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "financial_accounts" | "refunds" | "customers" | "buy_links" | "products" | "prices" | "communications" | "payment_methods" | "requirements");
+  }>);
   export type ResolvedDashboardTransactionsFeatures = ((Closed<{
     readonly "details": boolean;
     readonly "history": boolean;

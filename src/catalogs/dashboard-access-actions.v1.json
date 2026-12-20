@@ -1,0 +1,2301 @@
+{
+	"version": "v1",
+	"surfaces": [
+		{
+			"id": "overview",
+			"features": [
+				{
+					"id": "balances",
+					"dependencies": []
+				},
+				{
+					"id": "recent_activity",
+					"dependencies": []
+				}
+			]
+		},
+		{
+			"id": "transactions",
+			"features": [
+				{
+					"id": "history",
+					"dependencies": []
+				},
+				{
+					"id": "details",
+					"dependencies": [
+						"history"
+					]
+				}
+			]
+		},
+		{
+			"id": "orders",
+			"features": [
+				{
+					"id": "history",
+					"dependencies": []
+				},
+				{
+					"id": "details",
+					"dependencies": [
+						"history"
+					]
+				},
+				{
+					"id": "management",
+					"dependencies": [
+						"history"
+					]
+				}
+			]
+		},
+		{
+			"id": "payouts",
+			"features": [
+				{
+					"id": "history",
+					"dependencies": []
+				},
+				{
+					"id": "details",
+					"dependencies": [
+						"history"
+					]
+				},
+				{
+					"id": "manual_payouts",
+					"dependencies": []
+				},
+				{
+					"id": "settings",
+					"dependencies": [
+						"history"
+					]
+				}
+			]
+		},
+		{
+			"id": "financial_accounts",
+			"features": [
+				{
+					"id": "directory",
+					"dependencies": []
+				},
+				{
+					"id": "management",
+					"dependencies": [
+						"directory"
+					]
+				}
+			]
+		},
+		{
+			"id": "refunds",
+			"features": [
+				{
+					"id": "history",
+					"dependencies": []
+				},
+				{
+					"id": "management",
+					"dependencies": [
+						"history"
+					]
+				}
+			]
+		},
+		{
+			"id": "customers",
+			"features": [
+				{
+					"id": "directory",
+					"dependencies": []
+				},
+				{
+					"id": "management",
+					"dependencies": [
+						"directory"
+					]
+				}
+			]
+		},
+		{
+			"id": "buy_links",
+			"features": [
+				{
+					"id": "catalog",
+					"dependencies": []
+				},
+				{
+					"id": "management",
+					"dependencies": [
+						"catalog"
+					]
+				}
+			]
+		},
+		{
+			"id": "products",
+			"features": [
+				{
+					"id": "catalog",
+					"dependencies": []
+				},
+				{
+					"id": "management",
+					"dependencies": [
+						"catalog"
+					]
+				}
+			]
+		},
+		{
+			"id": "prices",
+			"features": [
+				{
+					"id": "catalog",
+					"dependencies": []
+				},
+				{
+					"id": "management",
+					"dependencies": [
+						"catalog"
+					]
+				}
+			]
+		},
+		{
+			"id": "communications",
+			"features": [
+				{
+					"id": "messages",
+					"dependencies": []
+				},
+				{
+					"id": "broadcasts",
+					"dependencies": [
+						"messages"
+					]
+				},
+				{
+					"id": "schedules",
+					"dependencies": [
+						"messages"
+					]
+				},
+				{
+					"id": "templates",
+					"dependencies": []
+				}
+			]
+		},
+		{
+			"id": "payment_methods",
+			"features": [
+				{
+					"id": "directory",
+					"dependencies": []
+				},
+				{
+					"id": "management",
+					"dependencies": [
+						"directory"
+					]
+				}
+			]
+		},
+		{
+			"id": "requirements",
+			"mandatory": true,
+			"features": [
+				{
+					"id": "status",
+					"mandatory": true,
+					"dependencies": []
+				}
+			]
+		}
+	],
+	"actions": [
+		{
+			"id": "buy_links.cancel",
+			"surface": "buy_links",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Cancel a buy link",
+			"description": "Permits the delegated dashboard user to cancel a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "buy_links.create",
+			"surface": "buy_links",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a buy link",
+			"description": "Permits the delegated dashboard user to create a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "buy_links.list",
+			"surface": "buy_links",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List buy links",
+			"description": "Permits the delegated dashboard user to list buy links for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "buy_links.sync_product_links",
+			"surface": "buy_links",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Refresh product buy links",
+			"description": "Permits the delegated dashboard user to refresh product buy links for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "buy_links.update",
+			"surface": "buy_links",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a buy link",
+			"description": "Permits the delegated dashboard user to update a buy link for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "buy_links.view",
+			"surface": "buy_links",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a buy link",
+			"description": "Permits the delegated dashboard user to view a buy link for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "buy_links.view_activity",
+			"surface": "buy_links",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View buy link activity",
+			"description": "Permits the delegated dashboard user to view buy link activity for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "communications.archive_sender_id",
+			"surface": "communications",
+			"feature": "messages",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive a sender ID",
+			"description": "Permits the delegated dashboard user to archive a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "communications.archive_template",
+			"surface": "communications",
+			"feature": "templates",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive a message template",
+			"description": "Permits the delegated dashboard user to archive a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "communications.cancel_broadcast",
+			"surface": "communications",
+			"feature": "broadcasts",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Cancel a message broadcast",
+			"description": "Permits the delegated dashboard user to cancel a message broadcast for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "communications.cancel_schedule",
+			"surface": "communications",
+			"feature": "schedules",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Cancel a scheduled message",
+			"description": "Permits the delegated dashboard user to cancel a scheduled message for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "communications.create_sender_id",
+			"surface": "communications",
+			"feature": "messages",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a sender ID",
+			"description": "Permits the delegated dashboard user to create a sender ID for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "communications.create_template",
+			"surface": "communications",
+			"feature": "templates",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a message template",
+			"description": "Permits the delegated dashboard user to create a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "communications.list_messages",
+			"surface": "communications",
+			"feature": "messages",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List sent messages",
+			"description": "Permits the delegated dashboard user to list sent messages for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "communications.list_sender_ids",
+			"surface": "communications",
+			"feature": "messages",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List sender IDs",
+			"description": "Permits the delegated dashboard user to list sender IDs for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "communications.list_templates",
+			"surface": "communications",
+			"feature": "templates",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List message templates",
+			"description": "Permits the delegated dashboard user to list message templates for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "communications.preview_template",
+			"surface": "communications",
+			"feature": "templates",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Preview a message template",
+			"description": "Permits the delegated dashboard user to preview a message template for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "communications.publish_template",
+			"surface": "communications",
+			"feature": "templates",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Publish a message template",
+			"description": "Permits the delegated dashboard user to publish a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "communications.schedule_message",
+			"surface": "communications",
+			"feature": "schedules",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Schedule a message",
+			"description": "Permits the delegated dashboard user to schedule a message for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "communications.send_broadcast",
+			"surface": "communications",
+			"feature": "broadcasts",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Send a message broadcast",
+			"description": "Permits the delegated dashboard user to send a message broadcast for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "communications.send_message",
+			"surface": "communications",
+			"feature": "messages",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Send a message",
+			"description": "Permits the delegated dashboard user to send a message for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "communications.update_template",
+			"surface": "communications",
+			"feature": "templates",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a message template",
+			"description": "Permits the delegated dashboard user to update a message template for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "communications.view_broadcast",
+			"surface": "communications",
+			"feature": "broadcasts",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a message broadcast",
+			"description": "Permits the delegated dashboard user to view a message broadcast for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "communications.view_message",
+			"surface": "communications",
+			"feature": "messages",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a sent message",
+			"description": "Permits the delegated dashboard user to view a sent message for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "communications.view_schedule",
+			"surface": "communications",
+			"feature": "schedules",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a scheduled message",
+			"description": "Permits the delegated dashboard user to view a scheduled message for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "communications.view_sender_id",
+			"surface": "communications",
+			"feature": "messages",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a sender ID",
+			"description": "Permits the delegated dashboard user to view a sender ID for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "communications.view_settings",
+			"surface": "communications",
+			"feature": "messages",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View communication settings",
+			"description": "Permits the delegated dashboard user to view communication settings for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "communications.view_template",
+			"surface": "communications",
+			"feature": "templates",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a message template",
+			"description": "Permits the delegated dashboard user to view a message template for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "customers.create",
+			"surface": "customers",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a customer",
+			"description": "Permits the delegated dashboard user to create a customer for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "customers.list",
+			"surface": "customers",
+			"feature": "directory",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List customers",
+			"description": "Permits the delegated dashboard user to list customers for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "customers.start_merge",
+			"surface": "customers",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Merge duplicate customers",
+			"description": "Permits the delegated dashboard user to merge duplicate customers for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "customers.update",
+			"surface": "customers",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a customer",
+			"description": "Permits the delegated dashboard user to update a customer for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "customers.update_preferences",
+			"surface": "customers",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update customer preferences",
+			"description": "Permits the delegated dashboard user to update customer preferences for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "customers.view",
+			"surface": "customers",
+			"feature": "directory",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a customer",
+			"description": "Permits the delegated dashboard user to view a customer for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "customers.view_merge_candidates",
+			"surface": "customers",
+			"feature": "directory",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View merge candidates",
+			"description": "Permits the delegated dashboard user to view merge candidates for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "customers.view_preferences",
+			"surface": "customers",
+			"feature": "directory",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View customer preferences",
+			"description": "Permits the delegated dashboard user to view customer preferences for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "financial_accounts.connect",
+			"surface": "financial_accounts",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Connect a financial account",
+			"description": "Permits the delegated dashboard user to connect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "financial_accounts.create_connection_link",
+			"surface": "financial_accounts",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create an account connection link",
+			"description": "Permits the delegated dashboard user to create an account connection link for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "financial_accounts.disable_direct_charges",
+			"surface": "financial_accounts",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Disable direct charges",
+			"description": "Permits the delegated dashboard user to disable direct charges for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "financial_accounts.disable_payouts",
+			"surface": "financial_accounts",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Disable payouts to an account",
+			"description": "Permits the delegated dashboard user to disable payouts to an account for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "financial_accounts.disconnect",
+			"surface": "financial_accounts",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Disconnect a financial account",
+			"description": "Permits the delegated dashboard user to disconnect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "financial_accounts.enable_direct_charges",
+			"surface": "financial_accounts",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Enable direct charges",
+			"description": "Permits the delegated dashboard user to enable direct charges for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "financial_accounts.enable_payouts",
+			"surface": "financial_accounts",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Enable payouts to an account",
+			"description": "Permits the delegated dashboard user to enable payouts to an account for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "financial_accounts.list",
+			"surface": "financial_accounts",
+			"feature": "directory",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List financial accounts",
+			"description": "Permits the delegated dashboard user to list financial accounts for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "financial_accounts.reconnect",
+			"surface": "financial_accounts",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Reconnect a financial account",
+			"description": "Permits the delegated dashboard user to reconnect a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "financial_accounts.send_connection_request",
+			"surface": "financial_accounts",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Send an account connection request",
+			"description": "Permits the delegated dashboard user to send an account connection request for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "financial_accounts.update",
+			"surface": "financial_accounts",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a financial account",
+			"description": "Permits the delegated dashboard user to update a financial account for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "financial_accounts.view",
+			"surface": "financial_accounts",
+			"feature": "directory",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a financial account",
+			"description": "Permits the delegated dashboard user to view a financial account for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "orders.cancel",
+			"surface": "orders",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Cancel an order",
+			"description": "Permits the delegated dashboard user to cancel an order for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "orders.complete",
+			"surface": "orders",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Complete an order",
+			"description": "Permits the delegated dashboard user to complete an order for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "orders.confirm_payment",
+			"surface": "orders",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Confirm payment",
+			"description": "Permits the delegated dashboard user to confirm payment for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "orders.create",
+			"surface": "orders",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create an order",
+			"description": "Permits the delegated dashboard user to create an order for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "orders.download_invoice",
+			"surface": "orders",
+			"feature": "details",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Download an invoice",
+			"description": "Permits the delegated dashboard user to download an invoice for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "orders.download_receipt",
+			"surface": "orders",
+			"feature": "details",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Download a receipt",
+			"description": "Permits the delegated dashboard user to download a receipt for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "orders.finalize",
+			"surface": "orders",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Finalize an order",
+			"description": "Permits the delegated dashboard user to finalize an order for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "orders.list",
+			"surface": "orders",
+			"feature": "history",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List orders",
+			"description": "Permits the delegated dashboard user to list orders for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "orders.mark_paid",
+			"surface": "orders",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Mark an order paid",
+			"description": "Permits the delegated dashboard user to mark an order paid for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "orders.pay",
+			"surface": "orders",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Collect payment for an order",
+			"description": "Permits the delegated dashboard user to collect payment for an order for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "orders.preview",
+			"surface": "orders",
+			"feature": "management",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Preview an order",
+			"description": "Permits the delegated dashboard user to preview an order for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "orders.request_confirmation",
+			"surface": "orders",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Request order confirmation",
+			"description": "Permits the delegated dashboard user to request order confirmation for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "orders.send_invoice",
+			"surface": "orders",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Send an invoice",
+			"description": "Permits the delegated dashboard user to send an invoice for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "orders.send_receipt",
+			"surface": "orders",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Send a receipt",
+			"description": "Permits the delegated dashboard user to send a receipt for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "orders.update",
+			"surface": "orders",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update an order",
+			"description": "Permits the delegated dashboard user to update an order for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "orders.view",
+			"surface": "orders",
+			"feature": "details",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View an order",
+			"description": "Permits the delegated dashboard user to view an order for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "overview.view_balances",
+			"surface": "overview",
+			"feature": "balances",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View balances",
+			"description": "Permits the delegated dashboard user to view balances for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "overview.view_recent_activity",
+			"surface": "overview",
+			"feature": "recent_activity",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View recent activity",
+			"description": "Permits the delegated dashboard user to view recent activity for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "payment_methods.activate",
+			"surface": "payment_methods",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Activate a payment method",
+			"description": "Permits the delegated dashboard user to activate a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payment_methods.archive",
+			"surface": "payment_methods",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive a payment method",
+			"description": "Permits the delegated dashboard user to archive a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payment_methods.collection_requests_create",
+			"surface": "payment_methods",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Request a payment method",
+			"description": "Permits the delegated dashboard user to request a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payment_methods.collection_requests_list",
+			"surface": "payment_methods",
+			"feature": "directory",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List collection requests",
+			"description": "Permits the delegated dashboard user to list collection requests for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "payment_methods.collection_requests_view",
+			"surface": "payment_methods",
+			"feature": "directory",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a collection request",
+			"description": "Permits the delegated dashboard user to view a collection request for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "payment_methods.deactivate",
+			"surface": "payment_methods",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Deactivate a payment method",
+			"description": "Permits the delegated dashboard user to deactivate a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payment_methods.list",
+			"surface": "payment_methods",
+			"feature": "directory",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List payment methods",
+			"description": "Permits the delegated dashboard user to list payment methods for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "payment_methods.tokenize",
+			"surface": "payment_methods",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Tokenize a payment method",
+			"description": "Permits the delegated dashboard user to tokenize a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payment_methods.unarchive",
+			"surface": "payment_methods",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Restore a payment method",
+			"description": "Permits the delegated dashboard user to restore a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payment_methods.update",
+			"surface": "payment_methods",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a payment method",
+			"description": "Permits the delegated dashboard user to update a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payment_methods.verify",
+			"surface": "payment_methods",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Verify a payment method",
+			"description": "Permits the delegated dashboard user to verify a payment method for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payment_methods.view",
+			"surface": "payment_methods",
+			"feature": "directory",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a payment method",
+			"description": "Permits the delegated dashboard user to view a payment method for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "payouts.automatic_disable",
+			"surface": "payouts",
+			"feature": "settings",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Disable automatic payouts",
+			"description": "Permits the delegated dashboard user to disable automatic payouts for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payouts.automatic_enable",
+			"surface": "payouts",
+			"feature": "settings",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Enable automatic payouts",
+			"description": "Permits the delegated dashboard user to enable automatic payouts for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payouts.cancel",
+			"surface": "payouts",
+			"feature": "manual_payouts",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Cancel a payout",
+			"description": "Permits the delegated dashboard user to cancel a payout for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payouts.destinations_update",
+			"surface": "payouts",
+			"feature": "settings",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Set payout destinations",
+			"description": "Permits the delegated dashboard user to set payout destinations for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payouts.fx_disable",
+			"surface": "payouts",
+			"feature": "settings",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Disable payout FX",
+			"description": "Permits the delegated dashboard user to disable payout FX for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payouts.fx_enable",
+			"surface": "payouts",
+			"feature": "settings",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Enable payout FX",
+			"description": "Permits the delegated dashboard user to enable payout FX for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payouts.list",
+			"surface": "payouts",
+			"feature": "history",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List payouts",
+			"description": "Permits the delegated dashboard user to list payouts for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "payouts.schedule",
+			"surface": "payouts",
+			"feature": "manual_payouts",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Schedule a payout",
+			"description": "Permits the delegated dashboard user to schedule a payout for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payouts.settings_view",
+			"surface": "payouts",
+			"feature": "settings",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View payout settings",
+			"description": "Permits the delegated dashboard user to view payout settings for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "payouts.view",
+			"surface": "payouts",
+			"feature": "details",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a payout",
+			"description": "Permits the delegated dashboard user to view a payout for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "prices.activate",
+			"surface": "prices",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Activate a price",
+			"description": "Permits the delegated dashboard user to activate a price for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "prices.archive",
+			"surface": "prices",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive a price",
+			"description": "Permits the delegated dashboard user to archive a price for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "prices.deactivate",
+			"surface": "prices",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Deactivate a price",
+			"description": "Permits the delegated dashboard user to deactivate a price for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "prices.list",
+			"surface": "prices",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List prices",
+			"description": "Permits the delegated dashboard user to list prices for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "prices.make_default",
+			"surface": "prices",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Make a price the default",
+			"description": "Permits the delegated dashboard user to make a price the default for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "prices.update",
+			"surface": "prices",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a price",
+			"description": "Permits the delegated dashboard user to update a price for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "prices.view",
+			"surface": "prices",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a price",
+			"description": "Permits the delegated dashboard user to view a price for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.add_price",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Add a product price",
+			"description": "Permits the delegated dashboard user to add a product price for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.archive",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive a product",
+			"description": "Permits the delegated dashboard user to archive a product for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.archive_bundle",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive a product bundle",
+			"description": "Permits the delegated dashboard user to archive a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.archive_category",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive a product category",
+			"description": "Permits the delegated dashboard user to archive a product category scoped to the child application.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.archive_collection",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive a product collection",
+			"description": "Permits the delegated dashboard user to archive a product collection scoped to the child application.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.archive_variant_set",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive a product variant set",
+			"description": "Permits the delegated dashboard user to archive a product variant set scoped to the child application.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.clear_category_treatment",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Clear product category presentation",
+			"description": "Permits the delegated dashboard user to clear presentation treatment for a child-application product category.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.clear_collection_treatment",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Clear product collection presentation",
+			"description": "Permits the delegated dashboard user to clear presentation treatment for a child-application product collection.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.clear_treatment",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Clear product presentation",
+			"description": "Permits the delegated dashboard user to clear presentation treatment for a child-application product.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.create",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a product",
+			"description": "Permits the delegated dashboard user to create a product for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.create_bundle",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a product bundle",
+			"description": "Permits the delegated dashboard user to create a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.create_category",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a product category",
+			"description": "Permits the delegated dashboard user to create a product category scoped to the child application.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.create_collection",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a product collection",
+			"description": "Permits the delegated dashboard user to create a product collection scoped to the child application.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.create_variant_set",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a product variant set",
+			"description": "Permits the delegated dashboard user to create a product variant set scoped to the child application.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.list",
+			"surface": "products",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List products",
+			"description": "Permits the delegated dashboard user to list products for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.list_bundles",
+			"surface": "products",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List product bundles",
+			"description": "Permits the delegated dashboard user to list product bundles for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.list_categories",
+			"surface": "products",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List product categories",
+			"description": "Permits the delegated dashboard user to list product categories scoped to the child application.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.list_collections",
+			"surface": "products",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List product collections",
+			"description": "Permits the delegated dashboard user to list product collections scoped to the child application.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.list_treatments",
+			"surface": "products",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List product presentation treatments",
+			"description": "Permits the delegated dashboard user to list product presentation treatments scoped to the child application.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.list_variant_sets",
+			"surface": "products",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List product variant sets",
+			"description": "Permits the delegated dashboard user to list product variant sets scoped to the child application.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.manage_media",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Manage product media",
+			"description": "Permits the delegated dashboard user to manage product media for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.publish",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Publish a product",
+			"description": "Permits the delegated dashboard user to publish a product for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.publish_bundle",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Publish a product bundle",
+			"description": "Permits the delegated dashboard user to publish a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.unpublish",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Unpublish a product",
+			"description": "Permits the delegated dashboard user to unpublish a product for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.unpublish_bundle",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Unpublish a product bundle",
+			"description": "Permits the delegated dashboard user to unpublish a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.update",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a product",
+			"description": "Permits the delegated dashboard user to update a product for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.update_bundle",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a product bundle",
+			"description": "Permits the delegated dashboard user to update a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.update_category",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a product category",
+			"description": "Permits the delegated dashboard user to update a product category scoped to the child application.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.update_category_treatment",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update product category presentation",
+			"description": "Permits the delegated dashboard user to update presentation treatment for a child-application product category.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.update_collection",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a product collection",
+			"description": "Permits the delegated dashboard user to update a product collection scoped to the child application.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.update_collection_treatment",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update product collection presentation",
+			"description": "Permits the delegated dashboard user to update presentation treatment for a child-application product collection.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.update_treatment",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update product presentation",
+			"description": "Permits the delegated dashboard user to update presentation treatment for a child-application product.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.update_variant_set",
+			"surface": "products",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a product variant set",
+			"description": "Permits the delegated dashboard user to update a product variant set scoped to the child application.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.view",
+			"surface": "products",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a product",
+			"description": "Permits the delegated dashboard user to view a product for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.view_bundle",
+			"surface": "products",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a product bundle",
+			"description": "Permits the delegated dashboard user to view a product bundle for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.view_category",
+			"surface": "products",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a product category",
+			"description": "Permits the delegated dashboard user to view a product category and its presentation treatment scoped to the child application.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.view_collection",
+			"surface": "products",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a product collection",
+			"description": "Permits the delegated dashboard user to view a product collection and its presentation treatment scoped to the child application.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.view_variant_set",
+			"surface": "products",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a product variant set",
+			"description": "Permits the delegated dashboard user to view a product variant set scoped to the child application.",
+			"confirmation": "none"
+		},
+		{
+			"id": "refunds.cancel",
+			"surface": "refunds",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Cancel a refund",
+			"description": "Permits the delegated dashboard user to cancel a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "refunds.create",
+			"surface": "refunds",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a refund",
+			"description": "Permits the delegated dashboard user to create a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "refunds.list",
+			"surface": "refunds",
+			"feature": "history",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List refunds",
+			"description": "Permits the delegated dashboard user to list refunds for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "refunds.process",
+			"surface": "refunds",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Process a refund",
+			"description": "Permits the delegated dashboard user to process a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "refunds.settle",
+			"surface": "refunds",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Settle a refund",
+			"description": "Permits the delegated dashboard user to settle a refund for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "refunds.view",
+			"surface": "refunds",
+			"feature": "history",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a refund",
+			"description": "Permits the delegated dashboard user to view a refund for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "requirements.view",
+			"surface": "requirements",
+			"feature": "status",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View account requirements",
+			"description": "Permits the delegated dashboard user to view account requirements for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "transactions.list",
+			"surface": "transactions",
+			"feature": "history",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List balance transactions",
+			"description": "Permits the delegated dashboard user to list balance transactions for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "transactions.view",
+			"surface": "transactions",
+			"feature": "details",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a balance transaction",
+			"description": "Permits the delegated dashboard user to view a balance transaction for the child account without granting authority to change it.",
+			"confirmation": "none"
+		}
+	]
+}

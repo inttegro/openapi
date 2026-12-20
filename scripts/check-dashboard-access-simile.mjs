@@ -87,6 +87,54 @@ assert.equal(operator.dashboard_session.principal.external_id, operatorRequest.p
 assert.equal(operator.dashboard_session.access.profile, "full_child_app_operator");
 assert.equal(operator.dashboard_session.resolved_experience.surfaces.reports, false);
 
+const actionAwareRequest = {
+  principal: { external_id: "operator-user-20", display_name: "Esi Mensah" },
+  access: { profile: "full_child_app_operator" },
+  experience: {
+    catalog_version: "v2",
+    action_catalog_version: "v1",
+    surfaces: { requirements: true },
+    entry_point: "requirements",
+  },
+};
+const actionAware = assertDashboardAccessSynthesis(
+  "createDashboardSession",
+  // Why: the current constraint vocabulary cannot express the reverse
+  // membership disjunction for a write action resolved as enabled or
+  // read_only. Exercise the exact provider witness and reject any divergence
+  // between its resolved states and effective authority below.
+  run("createDashboardSession", actionAwareRequest, {
+    "Inttegro-App-ID": "app_2LBJqPrTzbXW9E7lFZgMhFtfoytCxewNwXqoUAXe",
+    "Idempotency-Key": "dashboard-action-aware-contract-1",
+  }, "action_aware_ready"),
+);
+assert.equal(actionAware.dashboard_session.experience_catalog_version, "v2");
+assert.equal(actionAware.dashboard_session.access.action_catalog_version, "v1");
+assert.ok(actionAware.dashboard_session.access.requested_action_ids.includes("requirements.view"));
+assert.ok(actionAware.dashboard_session.access.effective_action_ids.includes("requirements.view"));
+assert.equal(
+  actionAware.dashboard_session.resolved_experience.surfaces.requirements.features.status.actions["requirements.view"],
+  "enabled",
+);
+
+for (const [name, invalid] of [
+  ["missing action catalog version", structuredClone(actionAwareRequest)],
+  ["disabled mandatory surface", structuredClone(actionAwareRequest)],
+  ["read action marked read_only", structuredClone(actionAwareRequest)],
+]) {
+  if (name === "missing action catalog version") delete invalid.experience.action_catalog_version;
+  if (name === "disabled mandatory surface") invalid.experience.surfaces.requirements = false;
+  if (name === "read action marked read_only") {
+    invalid.experience.surfaces.requirements = {
+      features: { status: { actions: { "requirements.view": "read_only" } } },
+    };
+  }
+  assertRunRejected("createDashboardSession", invalid, {
+    "Inttegro-App-ID": "app_2LBJqPrTzbXW9E7lFZgMhFtfoytCxewNwXqoUAXe",
+    "Idempotency-Key": `dashboard-action-aware-invalid-${name.replaceAll(" ", "-")}`,
+  });
+}
+
 const inlineRequest = {
   principal: { external_id: "support-user-11" },
   access: { capabilities: ["balances:read", "platform:view_requirements"] },
@@ -137,7 +185,7 @@ for (const session of page.page.dashboard_sessions) {
   );
 }
 
-console.log("Dashboard Access Simile synthesis verified: 5 operations, 5 supplied-request relations, 1 fixed-subject page outcome");
+console.log("Dashboard Access Simile synthesis verified: 5 operations, 6 supplied-request relations, 3 rejected action-aware requests, 1 fixed-subject page outcome");
 
 function run(operationId, body, headers, outcome) {
   const args = [
@@ -161,4 +209,24 @@ function run(operationId, body, headers, outcome) {
     );
   }
   return result.stdout;
+}
+
+function assertRunRejected(operationId, body, headers) {
+  const args = [
+    "run",
+    specificationPath,
+    "--operation-id",
+    operationId,
+    ...moduleArguments,
+    "--request",
+    JSON.stringify({ body, headers }),
+    "--output",
+    "json",
+  ];
+  const result = spawnSync(simile, args, {
+    cwd: openapiDir,
+    encoding: "utf8",
+    env: { ...process.env, SIMILE_COLOR: "never" },
+  });
+  assert.notEqual(result.status, 0, `Expected invalid Dashboard Access request to be rejected: ${JSON.stringify(body)}`);
 }

@@ -583,6 +583,51 @@ export interface OperationExamples {
           readonly "inactivity_timeout": 900;
         };
       };
+      readonly "action_aware_operator": {
+        readonly "principal": {
+          readonly "external_id": "user_48291";
+          readonly "display_name": "Ama Mensah";
+          readonly "email_address": "ama@example.test";
+        };
+        readonly "access": {
+          readonly "profile": "full_child_app_operator";
+        };
+        readonly "experience": {
+          readonly "catalog_version": "v2";
+          readonly "action_catalog_version": "v1";
+          readonly "surfaces": {
+            readonly "requirements": true;
+          };
+          readonly "entry_point": "requirements";
+        };
+        readonly "lifetime": {
+          readonly "expires_in": 14400;
+          readonly "inactivity_timeout": 900;
+        };
+      };
+      readonly "action_aware_orders": {
+        readonly "principal": {
+          readonly "external_id": "user_48291";
+          readonly "display_name": "Ama Mensah";
+          readonly "email_address": "ama@example.test";
+        };
+        readonly "access": {
+          readonly "profile": "full_child_app_operator";
+        };
+        readonly "experience": {
+          readonly "catalog_version": "v2";
+          readonly "action_catalog_version": "v1";
+          readonly "surfaces": {
+            readonly "orders": true;
+            readonly "requirements": true;
+          };
+          readonly "entry_point": "orders";
+        };
+        readonly "lifetime": {
+          readonly "expires_in": 14400;
+          readonly "inactivity_timeout": 900;
+        };
+      };
       readonly "finance_viewer": {
         readonly "principal": {
           readonly "external_id": "user_48291";
@@ -768,6 +813,83 @@ export interface OperationExamples {
           };
           readonly "launch": {
             readonly "url": "https://inttegro.com/access?launch=uC8Jw4w9sD0G5mQ2Yf6aN7xR3kP1eV9t";
+            readonly "expires_at": "2026-12-12T10:05:00Z";
+            readonly "single_use": true;
+          };
+        };
+        readonly "action_aware_ready": {
+          readonly "dashboard_session": {
+            readonly "id": "das_01jz8w9h6mbx7vf4d3t2q1p0ns";
+            readonly "issuer_app_id": "app_parentexample1";
+            readonly "subject_app_id": "app_childexample1";
+            readonly "principal": {
+              readonly "id": "dap_01jz8w9h6mbx7vf4d3t2q1p0ns";
+              readonly "external_id": "user_48291";
+              readonly "display_name": "Ama Mensah";
+              readonly "email_address": "ama@example.test";
+            };
+            readonly "status": "ready";
+            readonly "access": {
+              readonly "profile": "full_child_app_operator";
+              readonly "requested_capabilities": readonly [
+                "balances:read",
+                "orders:read",
+                "payouts:read",
+                "platform:view_requirements",
+                "transactions:read",
+              ];
+              readonly "effective_capabilities": readonly [
+                "balances:read",
+                "orders:read",
+                "payouts:read",
+                "platform:view_requirements",
+                "transactions:read",
+              ];
+              readonly "action_catalog_version": "v1";
+              readonly "requested_action_ids": readonly [
+                "requirements.view",
+              ];
+              readonly "effective_action_ids": readonly [
+                "requirements.view",
+              ];
+            };
+            readonly "experience_catalog_version": "v2";
+            readonly "resolved_experience": {
+              readonly "catalog_version": "v2";
+              readonly "action_catalog_version": "v1";
+              readonly "surfaces": {
+                readonly "overview": false;
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "reports": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": {
+                      readonly "actions": {
+                        readonly "requirements.view": "enabled";
+                      };
+                    };
+                  };
+                };
+              };
+              readonly "entry_point": "requirements";
+            };
+            readonly "created_at": "2026-12-12T10:00:00Z";
+            readonly "ready_at": "2026-12-12T10:00:00Z";
+            readonly "expires_at": "2026-12-12T14:00:00Z";
+            readonly "inactivity_timeout": 900;
+          };
+          readonly "launch": {
+            readonly "url": "https://inttegro.com/access?launch=tM7Qp2xV9cN4kL6sR1wB8hF3dJ5aE0uZ";
             readonly "expires_at": "2026-12-12T10:05:00Z";
             readonly "single_use": true;
           };
@@ -2083,6 +2205,66 @@ export interface OperationExamples {
             readonly "inactivity_timeout": 900;
           };
         };
+        readonly "action_aware_access_lost": {
+          readonly "dashboard_session": {
+            readonly "id": "das_01jz8w9h6mbx7vf4d3t2q1p0nt";
+            readonly "issuer_app_id": "app_parentexample1";
+            readonly "subject_app_id": "app_childexample1";
+            readonly "principal": {
+              readonly "id": "dap_01jz8w9h6mbx7vf4d3t2q1p0nt";
+              readonly "external_id": "user_48291";
+            };
+            readonly "status": "revoked";
+            readonly "access": {
+              readonly "profile": "full_child_app_operator";
+              readonly "requested_capabilities": readonly [
+                "balances:read",
+                "orders:read",
+                "payouts:read",
+                "platform:view_requirements",
+                "transactions:read",
+              ];
+              readonly "effective_capabilities": readonly [
+                "balances:read",
+                "orders:read",
+                "payouts:read",
+                "platform:view_requirements",
+                "transactions:read",
+              ];
+              readonly "action_catalog_version": "v1";
+              readonly "requested_action_ids": readonly [
+                "requirements.view",
+              ];
+              readonly "effective_action_ids": readonly [];
+            };
+            readonly "experience_catalog_version": "v2";
+            readonly "resolved_experience": {
+              readonly "catalog_version": "v2";
+              readonly "action_catalog_version": "v1";
+              readonly "surfaces": {
+                readonly "overview": false;
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "reports": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
+                readonly "requirements": false;
+              };
+              readonly "entry_point": "requirements";
+            };
+            readonly "created_at": "2026-12-12T10:00:00Z";
+            readonly "revoked_at": "2026-12-12T10:20:00Z";
+            readonly "expires_at": "2026-12-12T14:00:00Z";
+            readonly "inactivity_timeout": 900;
+          };
+        };
       };
       readonly "403": {
         readonly "application_context_forbidden": {
@@ -2665,6 +2847,73 @@ export interface OperationExamples {
                 };
                 readonly "created_at": "2026-12-12T10:00:00Z";
                 readonly "ready_at": "2026-12-12T10:00:00Z";
+                readonly "expires_at": "2026-12-12T14:00:00Z";
+                readonly "inactivity_timeout": 900;
+              },
+            ];
+          };
+        };
+        readonly "action_aware_access_lost": {
+          readonly "page": {
+            readonly "size": 20;
+            readonly "count": 1;
+            readonly "has_more": false;
+            readonly "dashboard_sessions": readonly [
+              {
+                readonly "id": "das_01jz8w9h6mbx7vf4d3t2q1p0nt";
+                readonly "issuer_app_id": "app_parentexample1";
+                readonly "subject_app_id": "app_childexample1";
+                readonly "principal": {
+                  readonly "id": "dap_01jz8w9h6mbx7vf4d3t2q1p0nt";
+                  readonly "external_id": "user_48291";
+                };
+                readonly "status": "revoked";
+                readonly "access": {
+                  readonly "profile": "full_child_app_operator";
+                  readonly "requested_capabilities": readonly [
+                    "balances:read",
+                    "orders:read",
+                    "payouts:read",
+                    "platform:view_requirements",
+                    "transactions:read",
+                  ];
+                  readonly "effective_capabilities": readonly [
+                    "balances:read",
+                    "orders:read",
+                    "payouts:read",
+                    "platform:view_requirements",
+                    "transactions:read",
+                  ];
+                  readonly "action_catalog_version": "v1";
+                  readonly "requested_action_ids": readonly [
+                    "requirements.view",
+                  ];
+                  readonly "effective_action_ids": readonly [];
+                };
+                readonly "experience_catalog_version": "v2";
+                readonly "resolved_experience": {
+                  readonly "catalog_version": "v2";
+                  readonly "action_catalog_version": "v1";
+                  readonly "surfaces": {
+                    readonly "overview": false;
+                    readonly "transactions": false;
+                    readonly "orders": false;
+                    readonly "payouts": false;
+                    readonly "reports": false;
+                    readonly "financial_accounts": false;
+                    readonly "refunds": false;
+                    readonly "customers": false;
+                    readonly "buy_links": false;
+                    readonly "products": false;
+                    readonly "prices": false;
+                    readonly "communications": false;
+                    readonly "payment_methods": false;
+                    readonly "requirements": false;
+                  };
+                  readonly "entry_point": "requirements";
+                };
+                readonly "created_at": "2026-12-12T10:00:00Z";
+                readonly "revoked_at": "2026-12-12T10:20:00Z";
                 readonly "expires_at": "2026-12-12T14:00:00Z";
                 readonly "inactivity_timeout": 900;
               },
@@ -3300,6 +3549,66 @@ export interface OperationExamples {
             };
             readonly "created_at": "2026-12-12T10:00:00Z";
             readonly "ready_at": "2026-12-12T10:00:00Z";
+            readonly "revoked_at": "2026-12-12T10:20:00Z";
+            readonly "expires_at": "2026-12-12T14:00:00Z";
+            readonly "inactivity_timeout": 900;
+          };
+        };
+        readonly "action_aware_access_lost": {
+          readonly "dashboard_session": {
+            readonly "id": "das_01jz8w9h6mbx7vf4d3t2q1p0nt";
+            readonly "issuer_app_id": "app_parentexample1";
+            readonly "subject_app_id": "app_childexample1";
+            readonly "principal": {
+              readonly "id": "dap_01jz8w9h6mbx7vf4d3t2q1p0nt";
+              readonly "external_id": "user_48291";
+            };
+            readonly "status": "revoked";
+            readonly "access": {
+              readonly "profile": "full_child_app_operator";
+              readonly "requested_capabilities": readonly [
+                "balances:read",
+                "orders:read",
+                "payouts:read",
+                "platform:view_requirements",
+                "transactions:read",
+              ];
+              readonly "effective_capabilities": readonly [
+                "balances:read",
+                "orders:read",
+                "payouts:read",
+                "platform:view_requirements",
+                "transactions:read",
+              ];
+              readonly "action_catalog_version": "v1";
+              readonly "requested_action_ids": readonly [
+                "requirements.view",
+              ];
+              readonly "effective_action_ids": readonly [];
+            };
+            readonly "experience_catalog_version": "v2";
+            readonly "resolved_experience": {
+              readonly "catalog_version": "v2";
+              readonly "action_catalog_version": "v1";
+              readonly "surfaces": {
+                readonly "overview": false;
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "reports": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
+                readonly "requirements": false;
+              };
+              readonly "entry_point": "requirements";
+            };
+            readonly "created_at": "2026-12-12T10:00:00Z";
             readonly "revoked_at": "2026-12-12T10:20:00Z";
             readonly "expires_at": "2026-12-12T14:00:00Z";
             readonly "inactivity_timeout": 900;
