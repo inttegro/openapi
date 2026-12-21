@@ -5,8 +5,8 @@ info:
     description: Machine-readable reference for the public Inttegro API
     # Why: contract and client artifacts are reviewed as one immutable bundle;
     # changing soundness rules or executable examples requires a new bundle identity.
-    version: 0.1.0-beta119
-    x-inttegro-collection-version: 0.1.0-beta119
+    version: 0.1.0-beta120
+    x-inttegro-collection-version: 0.1.0-beta120
     contact:
         name: Inttegro Engineering
         url: "https://inttegro.com"
@@ -366,14 +366,6 @@ components:
             $ref: './resources/platform.yml#/components/schemas/DashboardAccessOperatorProfile'
         ChildrenPolicyDashboardAccessCapabilities:
             $ref: './resources/platform.yml#/components/schemas/ChildrenPolicyDashboardAccessCapabilities'
-        ChildrenPolicyDashboardAccessLegacyCapabilities:
-            $ref: './resources/platform.yml#/components/schemas/ChildrenPolicyDashboardAccessLegacyCapabilities'
-        ChildrenPolicyDashboardAccessActionCapabilities:
-            $ref: './resources/platform.yml#/components/schemas/ChildrenPolicyDashboardAccessActionCapabilities'
-        ChildrenPolicyDashboardAccessActionCapabilitiesDenyAll:
-            $ref: './resources/platform.yml#/components/schemas/ChildrenPolicyDashboardAccessActionCapabilitiesDenyAll'
-        ChildrenPolicyDashboardAccessActionCapabilitiesAllow:
-            $ref: './resources/platform.yml#/components/schemas/ChildrenPolicyDashboardAccessActionCapabilitiesAllow'
         ChildrenPolicyPaymentsCapabilities:
             $ref: './resources/platform.yml#/components/schemas/ChildrenPolicyPaymentsCapabilities'
         ChildrenPolicyPayoutsCapabilities:
@@ -406,14 +398,6 @@ components:
             $ref: './resources/platform.yml#/components/schemas/OperatingPolicyPaymentMethodsCapabilities'
         OperatingPolicyDashboardAccessCapabilities:
             $ref: './resources/platform.yml#/components/schemas/OperatingPolicyDashboardAccessCapabilities'
-        OperatingPolicyDashboardAccessLegacyCapabilities:
-            $ref: './resources/platform.yml#/components/schemas/OperatingPolicyDashboardAccessLegacyCapabilities'
-        OperatingPolicyDashboardAccessActionCapabilities:
-            $ref: './resources/platform.yml#/components/schemas/OperatingPolicyDashboardAccessActionCapabilities'
-        OperatingPolicyDashboardAccessActionCapabilitiesDenyAll:
-            $ref: './resources/platform.yml#/components/schemas/OperatingPolicyDashboardAccessActionCapabilitiesDenyAll'
-        OperatingPolicyDashboardAccessActionCapabilitiesAllow:
-            $ref: './resources/platform.yml#/components/schemas/OperatingPolicyDashboardAccessActionCapabilitiesAllow'
         OperatingPolicyCapabilitiesInput:
             $ref: './resources/platform.yml#/components/schemas/OperatingPolicyCapabilitiesInput'
         OperatingPolicyPaymentsCapabilities:
@@ -1624,86 +1608,74 @@ components:
             $ref: './resources/catalog.yml#/components/schemas/ListCountrySpecsResponse'
         DashboardSessionID:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionID'
-        DashboardAccessActionCatalogVersion:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessActionCatalogVersion'
-        DashboardAccessActionState:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessActionState'
-        DashboardAccessActionID:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessActionID'
-        DashboardAccessAllowedActionIDs:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessAllowedActionIDs'
-        DashboardAccessRequestedActionIDs:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessRequestedActionIDs'
-        DashboardAccessEffectiveActionIDs:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessEffectiveActionIDs'
+        DashboardAccessControlState:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessControlState'
+        DashboardAccessControlID:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessControlID'
+        DashboardAccessControlIDs:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessControlIDs'
+        DashboardAccessReadControlID:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessReadControlID'
         DashboardAccessOverviewRequestSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessOverviewRequestSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessOverviewRequestSurface'
         DashboardAccessOverviewResolvedSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessOverviewResolvedSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessOverviewResolvedSurface'
         DashboardAccessTransactionsRequestSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessTransactionsRequestSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessTransactionsRequestSurface'
         DashboardAccessTransactionsResolvedSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessTransactionsResolvedSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessTransactionsResolvedSurface'
         DashboardAccessOrdersRequestSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessOrdersRequestSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessOrdersRequestSurface'
         DashboardAccessOrdersResolvedSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessOrdersResolvedSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessOrdersResolvedSurface'
         DashboardAccessPayoutsRequestSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessPayoutsRequestSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessPayoutsRequestSurface'
         DashboardAccessPayoutsResolvedSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessPayoutsResolvedSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessPayoutsResolvedSurface'
         DashboardAccessFinancialAccountsRequestSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessFinancialAccountsRequestSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessFinancialAccountsRequestSurface'
         DashboardAccessFinancialAccountsResolvedSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessFinancialAccountsResolvedSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessFinancialAccountsResolvedSurface'
         DashboardAccessRefundsRequestSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessRefundsRequestSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessRefundsRequestSurface'
         DashboardAccessRefundsResolvedSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessRefundsResolvedSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessRefundsResolvedSurface'
         DashboardAccessCustomersRequestSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessCustomersRequestSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessCustomersRequestSurface'
         DashboardAccessCustomersResolvedSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessCustomersResolvedSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessCustomersResolvedSurface'
         DashboardAccessBuyLinksRequestSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessBuyLinksRequestSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessBuyLinksRequestSurface'
         DashboardAccessBuyLinksResolvedSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessBuyLinksResolvedSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessBuyLinksResolvedSurface'
         DashboardAccessProductsRequestSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessProductsRequestSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessProductsRequestSurface'
         DashboardAccessProductsResolvedSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessProductsResolvedSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessProductsResolvedSurface'
         DashboardAccessPricesRequestSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessPricesRequestSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessPricesRequestSurface'
         DashboardAccessPricesResolvedSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessPricesResolvedSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessPricesResolvedSurface'
         DashboardAccessCommunicationsRequestSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessCommunicationsRequestSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessCommunicationsRequestSurface'
         DashboardAccessCommunicationsResolvedSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessCommunicationsResolvedSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessCommunicationsResolvedSurface'
         DashboardAccessPaymentMethodsRequestSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessPaymentMethodsRequestSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessPaymentMethodsRequestSurface'
         DashboardAccessPaymentMethodsResolvedSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessPaymentMethodsResolvedSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessPaymentMethodsResolvedSurface'
         DashboardAccessRequirementsRequestSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessRequirementsRequestSurface'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessRequirementsRequestSurface'
         DashboardAccessRequirementsResolvedSurface:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardAccessRequirementsResolvedSurface'
-        DashboardActionAwareExperience:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardActionAwareExperience'
-        ResolvedDashboardActiveActionAwareExperience:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/ResolvedDashboardActiveActionAwareExperience'
-        ResolvedDashboardTerminalActionAwareExperience:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/ResolvedDashboardTerminalActionAwareExperience'
-        ResolvedDashboardActionAwareExperience:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/ResolvedDashboardActionAwareExperience'
-        DashboardActionAwareNonemptySessionAccess:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardActionAwareNonemptySessionAccess'
-        DashboardActionAwareEmptySessionAccess:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardActionAwareEmptySessionAccess'
-        DashboardActionAwareSessionAccess:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardActionAwareSessionAccess'
-        DashboardActionAwareSession:
-            $ref: './resources/dashboard-access-actions.generated.yml#/components/schemas/DashboardActionAwareSession'
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessRequirementsResolvedSurface'
+        DashboardAccessExperience:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessExperience'
+        ResolvedDashboardActiveExperience:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/ResolvedDashboardActiveExperience'
+        ResolvedDashboardTerminalExperience:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/ResolvedDashboardTerminalExperience'
+        ResolvedDashboardExperience:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/ResolvedDashboardExperience'
         DashboardAccessPrincipalID:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessPrincipalID'
         DashboardAccessCapability:
@@ -1736,120 +1708,6 @@ components:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionInactivityLifetime'
         DashboardSessionExplicitLifetime:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionExplicitLifetime'
-        DashboardPayoutReconciliationConfiguration:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutReconciliationConfiguration'
-        DashboardOverviewFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOverviewFeatures'
-        DashboardTransactionsFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardTransactionsFeatures'
-        DashboardOrdersFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOrdersFeatures'
-        DashboardOperatorOrdersFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorOrdersFeatures'
-        DashboardPayoutsFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsFeatures'
-        DashboardPayoutsFeaturesWithoutReconciliation:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsFeaturesWithoutReconciliation'
-        DashboardPayoutsFeaturesWithDefaultReconciliation:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsFeaturesWithDefaultReconciliation'
-        DashboardPayoutsFeaturesWithConfiguredReconciliation:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsFeaturesWithConfiguredReconciliation'
-        DashboardOperatorPayoutsFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorPayoutsFeatures'
-        DashboardOperatorPayoutsFeaturesWithoutReconciliation:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorPayoutsFeaturesWithoutReconciliation'
-        DashboardOperatorPayoutsFeaturesWithDefaultReconciliation:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorPayoutsFeaturesWithDefaultReconciliation'
-        DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation'
-        DashboardHistoryManagementFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardHistoryManagementFeatures'
-        DashboardDirectoryManagementFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardDirectoryManagementFeatures'
-        DashboardCatalogManagementFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardCatalogManagementFeatures'
-        DashboardCommunicationsFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardCommunicationsFeatures'
-        DashboardPaymentMethodsFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPaymentMethodsFeatures'
-        DashboardRequirementsFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardRequirementsFeatures'
-        DashboardOverviewSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOverviewSurface'
-        DashboardTransactionsSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardTransactionsSurface'
-        DashboardOrdersSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOrdersSurface'
-        DashboardOperatorOrdersSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorOrdersSurface'
-        DashboardPayoutsSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPayoutsSurface'
-        DashboardOperatorPayoutsSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardOperatorPayoutsSurface'
-        DashboardHistoryManagementSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardHistoryManagementSurface'
-        DashboardDirectoryManagementSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardDirectoryManagementSurface'
-        DashboardCatalogManagementSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardCatalogManagementSurface'
-        DashboardCommunicationsSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardCommunicationsSurface'
-        DashboardPaymentMethodsSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardPaymentMethodsSurface'
-        DashboardRequirementsSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardRequirementsSurface'
-        DashboardExperienceSurfaces:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardExperienceSurfaces'
-        DashboardExperience:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardExperience'
-        InlineDashboardExperienceSurfaces:
-            $ref: './resources/dashboard-access.yml#/components/schemas/InlineDashboardExperienceSurfaces'
-        InlineDashboardExperience:
-            $ref: './resources/dashboard-access.yml#/components/schemas/InlineDashboardExperience'
-        ResolvedDashboardOverviewFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOverviewFeatures'
-        ResolvedDashboardTransactionsFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardTransactionsFeatures'
-        ResolvedDashboardOperatorOrdersFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOperatorOrdersFeatures'
-        ResolvedDashboardOperatorPayoutsFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOperatorPayoutsFeatures'
-        ResolvedDashboardHistoryManagementFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardHistoryManagementFeatures'
-        ResolvedDashboardDirectoryManagementFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardDirectoryManagementFeatures'
-        ResolvedDashboardCatalogManagementFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardCatalogManagementFeatures'
-        ResolvedDashboardCommunicationsFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardCommunicationsFeatures'
-        ResolvedDashboardPaymentMethodsFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardPaymentMethodsFeatures'
-        ResolvedDashboardRequirementsFeatures:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardRequirementsFeatures'
-        ResolvedDashboardOverviewSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOverviewSurface'
-        ResolvedDashboardTransactionsSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardTransactionsSurface'
-        ResolvedDashboardOperatorOrdersSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOperatorOrdersSurface'
-        ResolvedDashboardOperatorPayoutsSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardOperatorPayoutsSurface'
-        ResolvedDashboardHistoryManagementSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardHistoryManagementSurface'
-        ResolvedDashboardDirectoryManagementSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardDirectoryManagementSurface'
-        ResolvedDashboardCatalogManagementSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardCatalogManagementSurface'
-        ResolvedDashboardCommunicationsSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardCommunicationsSurface'
-        ResolvedDashboardPaymentMethodsSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardPaymentMethodsSurface'
-        ResolvedDashboardRequirementsSurface:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardRequirementsSurface'
-        ResolvedDashboardExperienceSurfaces:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardExperienceSurfaces'
-        ResolvedDashboardExperience:
-            $ref: './resources/dashboard-access.yml#/components/schemas/ResolvedDashboardExperience'
         CreateDashboardSessionRequest:
             $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionRequest'
         CreateDashboardSessionWithProfileRequest:
@@ -1872,8 +1730,8 @@ components:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardReadSessionAccess'
         DashboardFullOperatorSessionAccess:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardFullOperatorSessionAccess'
-        DashboardLegacySession:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardLegacySession'
+        DashboardSessionAccess:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionAccess'
         DashboardSession:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSession'
         DashboardSessionLaunch:
@@ -1946,9 +1804,5 @@ components:
             $ref: './resources/dashboard-access.yml#/components/examples/ActiveDashboardSession'
         RevokedDashboardSession:
             $ref: './resources/dashboard-access.yml#/components/examples/RevokedDashboardSession'
-        ActionAwareAccessLossDashboardSession:
-            $ref: './resources/dashboard-access.yml#/components/examples/ActionAwareAccessLossDashboardSession'
-        ActionAwareAccessLossDashboardSessionPage:
-            $ref: './resources/dashboard-access.yml#/components/examples/ActionAwareAccessLossDashboardSessionPage'
         DashboardSessionLaunchExample:
             $ref: './resources/dashboard-access.yml#/components/examples/DashboardSessionLaunchExample'

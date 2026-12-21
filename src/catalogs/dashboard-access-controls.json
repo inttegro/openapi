@@ -1,5 +1,4 @@
 {
-	"version": "v1",
 	"surfaces": [
 		{
 			"id": "overview",
@@ -198,7 +197,7 @@
 					"dependencies": []
 				},
 				{
-					"id": "management",
+					"id": "settings",
 					"dependencies": [
 						"directory"
 					]
@@ -211,13 +210,13 @@
 			"features": [
 				{
 					"id": "status",
-					"mandatory": true,
-					"dependencies": []
+					"dependencies": [],
+					"mandatory": true
 				}
 			]
 		}
 	],
-	"actions": [
+	"controls": [
 		{
 			"id": "buy_links.cancel",
 			"surface": "buy_links",
@@ -1185,7 +1184,7 @@
 		{
 			"id": "payment_methods.activate",
 			"surface": "payment_methods",
-			"feature": "management",
+			"feature": "settings",
 			"risk": "write",
 			"supported_states": [
 				"enabled",
@@ -1200,7 +1199,7 @@
 		{
 			"id": "payment_methods.archive",
 			"surface": "payment_methods",
-			"feature": "management",
+			"feature": "settings",
 			"risk": "write",
 			"supported_states": [
 				"enabled",
@@ -1215,7 +1214,7 @@
 		{
 			"id": "payment_methods.collection_requests_create",
 			"surface": "payment_methods",
-			"feature": "management",
+			"feature": "settings",
 			"risk": "write",
 			"supported_states": [
 				"enabled",
@@ -1258,7 +1257,7 @@
 		{
 			"id": "payment_methods.deactivate",
 			"surface": "payment_methods",
-			"feature": "management",
+			"feature": "settings",
 			"risk": "write",
 			"supported_states": [
 				"enabled",
@@ -1285,9 +1284,38 @@
 			"confirmation": "none"
 		},
 		{
+			"id": "payment_methods.settings_update",
+			"surface": "payment_methods",
+			"feature": "settings",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update payment method settings",
+			"description": "Permits the delegated dashboard user to update payment method settings for the child account. Merx still applies the action's existing validation and confirmation safeguards.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "payment_methods.settings_view",
+			"surface": "payment_methods",
+			"feature": "settings",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View payment method settings",
+			"description": "Permits the delegated dashboard user to view payment method settings for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
 			"id": "payment_methods.tokenize",
 			"surface": "payment_methods",
-			"feature": "management",
+			"feature": "settings",
 			"risk": "write",
 			"supported_states": [
 				"enabled",
@@ -1302,7 +1330,7 @@
 		{
 			"id": "payment_methods.unarchive",
 			"surface": "payment_methods",
-			"feature": "management",
+			"feature": "settings",
 			"risk": "write",
 			"supported_states": [
 				"enabled",
@@ -1317,7 +1345,7 @@
 		{
 			"id": "payment_methods.update",
 			"surface": "payment_methods",
-			"feature": "management",
+			"feature": "settings",
 			"risk": "write",
 			"supported_states": [
 				"enabled",
@@ -1332,7 +1360,7 @@
 		{
 			"id": "payment_methods.verify",
 			"surface": "payment_methods",
-			"feature": "management",
+			"feature": "settings",
 			"risk": "write",
 			"supported_states": [
 				"enabled",
@@ -1654,96 +1682,6 @@
 			"confirmation": "existing_ui"
 		},
 		{
-			"id": "products.archive_category",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Archive a product category",
-			"description": "Permits the delegated dashboard user to archive a product category scoped to the child application.",
-			"confirmation": "existing_ui"
-		},
-		{
-			"id": "products.archive_collection",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Archive a product collection",
-			"description": "Permits the delegated dashboard user to archive a product collection scoped to the child application.",
-			"confirmation": "existing_ui"
-		},
-		{
-			"id": "products.archive_variant_set",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Archive a product variant set",
-			"description": "Permits the delegated dashboard user to archive a product variant set scoped to the child application.",
-			"confirmation": "existing_ui"
-		},
-		{
-			"id": "products.clear_category_treatment",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Clear product category presentation",
-			"description": "Permits the delegated dashboard user to clear presentation treatment for a child-application product category.",
-			"confirmation": "existing_ui"
-		},
-		{
-			"id": "products.clear_collection_treatment",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Clear product collection presentation",
-			"description": "Permits the delegated dashboard user to clear presentation treatment for a child-application product collection.",
-			"confirmation": "existing_ui"
-		},
-		{
-			"id": "products.clear_treatment",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Clear product presentation",
-			"description": "Permits the delegated dashboard user to clear presentation treatment for a child-application product.",
-			"confirmation": "existing_ui"
-		},
-		{
 			"id": "products.create",
 			"surface": "products",
 			"feature": "management",
@@ -1774,51 +1712,6 @@
 			"confirmation": "existing_ui"
 		},
 		{
-			"id": "products.create_category",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Create a product category",
-			"description": "Permits the delegated dashboard user to create a product category scoped to the child application.",
-			"confirmation": "existing_ui"
-		},
-		{
-			"id": "products.create_collection",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Create a product collection",
-			"description": "Permits the delegated dashboard user to create a product collection scoped to the child application.",
-			"confirmation": "existing_ui"
-		},
-		{
-			"id": "products.create_variant_set",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Create a product variant set",
-			"description": "Permits the delegated dashboard user to create a product variant set scoped to the child application.",
-			"confirmation": "existing_ui"
-		},
-		{
 			"id": "products.list",
 			"surface": "products",
 			"feature": "catalog",
@@ -1844,62 +1737,6 @@
 			],
 			"summary": "List product bundles",
 			"description": "Permits the delegated dashboard user to list product bundles for the child account without granting authority to change it.",
-			"confirmation": "none"
-		},
-		{
-			"id": "products.list_categories",
-			"surface": "products",
-			"feature": "catalog",
-			"risk": "read",
-			"supported_states": [
-				"enabled",
-				"disabled",
-				"hidden"
-			],
-			"summary": "List product categories",
-			"description": "Permits the delegated dashboard user to list product categories scoped to the child application.",
-			"confirmation": "none"
-		},
-		{
-			"id": "products.list_collections",
-			"surface": "products",
-			"feature": "catalog",
-			"risk": "read",
-			"supported_states": [
-				"enabled",
-				"disabled",
-				"hidden"
-			],
-			"summary": "List product collections",
-			"description": "Permits the delegated dashboard user to list product collections scoped to the child application.",
-			"confirmation": "none"
-		},
-		{
-			"id": "products.list_treatments",
-			"surface": "products",
-			"feature": "catalog",
-			"risk": "read",
-			"supported_states": [
-				"enabled",
-				"disabled",
-				"hidden"
-			],
-			"summary": "List product presentation treatments",
-			"description": "Permits the delegated dashboard user to list product presentation treatments scoped to the child application.",
-			"confirmation": "none"
-		},
-		{
-			"id": "products.list_variant_sets",
-			"surface": "products",
-			"feature": "catalog",
-			"risk": "read",
-			"supported_states": [
-				"enabled",
-				"disabled",
-				"hidden"
-			],
-			"summary": "List product variant sets",
-			"description": "Permits the delegated dashboard user to list product variant sets scoped to the child application.",
 			"confirmation": "none"
 		},
 		{
@@ -2008,96 +1845,6 @@
 			"confirmation": "existing_ui"
 		},
 		{
-			"id": "products.update_category",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Update a product category",
-			"description": "Permits the delegated dashboard user to update a product category scoped to the child application.",
-			"confirmation": "existing_ui"
-		},
-		{
-			"id": "products.update_category_treatment",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Update product category presentation",
-			"description": "Permits the delegated dashboard user to update presentation treatment for a child-application product category.",
-			"confirmation": "existing_ui"
-		},
-		{
-			"id": "products.update_collection",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Update a product collection",
-			"description": "Permits the delegated dashboard user to update a product collection scoped to the child application.",
-			"confirmation": "existing_ui"
-		},
-		{
-			"id": "products.update_collection_treatment",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Update product collection presentation",
-			"description": "Permits the delegated dashboard user to update presentation treatment for a child-application product collection.",
-			"confirmation": "existing_ui"
-		},
-		{
-			"id": "products.update_treatment",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Update product presentation",
-			"description": "Permits the delegated dashboard user to update presentation treatment for a child-application product.",
-			"confirmation": "existing_ui"
-		},
-		{
-			"id": "products.update_variant_set",
-			"surface": "products",
-			"feature": "management",
-			"risk": "write",
-			"supported_states": [
-				"enabled",
-				"read_only",
-				"disabled",
-				"hidden"
-			],
-			"summary": "Update a product variant set",
-			"description": "Permits the delegated dashboard user to update a product variant set scoped to the child application.",
-			"confirmation": "existing_ui"
-		},
-		{
 			"id": "products.view",
 			"surface": "products",
 			"feature": "catalog",
@@ -2123,48 +1870,6 @@
 			],
 			"summary": "View a product bundle",
 			"description": "Permits the delegated dashboard user to view a product bundle for the child account without granting authority to change it.",
-			"confirmation": "none"
-		},
-		{
-			"id": "products.view_category",
-			"surface": "products",
-			"feature": "catalog",
-			"risk": "read",
-			"supported_states": [
-				"enabled",
-				"disabled",
-				"hidden"
-			],
-			"summary": "View a product category",
-			"description": "Permits the delegated dashboard user to view a product category and its presentation treatment scoped to the child application.",
-			"confirmation": "none"
-		},
-		{
-			"id": "products.view_collection",
-			"surface": "products",
-			"feature": "catalog",
-			"risk": "read",
-			"supported_states": [
-				"enabled",
-				"disabled",
-				"hidden"
-			],
-			"summary": "View a product collection",
-			"description": "Permits the delegated dashboard user to view a product collection and its presentation treatment scoped to the child application.",
-			"confirmation": "none"
-		},
-		{
-			"id": "products.view_variant_set",
-			"surface": "products",
-			"feature": "catalog",
-			"risk": "read",
-			"supported_states": [
-				"enabled",
-				"disabled",
-				"hidden"
-			],
-			"summary": "View a product variant set",
-			"description": "Permits the delegated dashboard user to view a product variant set scoped to the child application.",
 			"confirmation": "none"
 		},
 		{

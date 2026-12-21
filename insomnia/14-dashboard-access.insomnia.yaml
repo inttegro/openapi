@@ -19,7 +19,7 @@ collection:
     method: POST
     meta:
       id: req_37f9352ad536468db314746859cb152a
-      description: Creates a full child-app operator session for the child selected by the required Inttegro-App-ID header and returns an initial one-time launch URL. The profile admits only the cataloged safe child-app operations and excludes reports, staff, internal, organization-global, cross-application, team, key, relationship, operating-policy, and Dashboard Access administration operations. Treat launch.url as a secret and do not log or persist it.
+      description: Creates a full child-app operator session for the child selected by the required Inttegro-App-ID header and returns an initial one-time launch URL. The profile admits only the configured public controls and excludes staff, internal, organization-global, cross-application, team, key, relationship, operating-policy, and Dashboard Access administration operations. Treat launch.url as a secret and do not log or persist it.
     headers:
     - name: Inttegro-App-ID
       value: '{{ dashboard_subject_app_id }}'
@@ -38,7 +38,6 @@ collection:
             "profile": "full_child_app_operator"
           },
           "experience": {
-            "catalog_version": "v1",
             "surfaces": {
               "overview": true,
               "transactions": true,
@@ -82,7 +81,6 @@ collection:
             insomnia.expect(surfaces?.overview?.features?.recent_activity).to.equal(true);
             insomnia.expect(surfaces?.orders?.features?.management).to.equal(true);
             insomnia.expect(surfaces?.payouts?.features?.manual_payouts).to.equal(true);
-            insomnia.expect(surfaces?.reports).to.equal(false);
             insomnia.expect(surfaces?.requirements?.features?.status).to.equal(true);
           });
           if (sessionId) insomnia.globals.set('dashboard_session_id', sessionId);

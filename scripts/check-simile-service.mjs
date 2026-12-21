@@ -42,7 +42,6 @@ const synthesisRegressions = [
     principal: { external_id: "contract-user-17", display_name: "Ama Mensah" },
     access: { profile: "finance_viewer" },
     experience: {
-      catalog_version: "v1",
       surfaces: { overview: true, requirements: true },
       entry_point: "overview",
     },
@@ -52,7 +51,6 @@ const synthesisRegressions = [
     principal: { external_id: "operator-user-19", display_name: "Kwame Mensah" },
     access: { profile: "full_child_app_operator" },
     experience: {
-      catalog_version: "v1",
       surfaces: {
         overview: true,
         transactions: true,

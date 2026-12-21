@@ -405,24 +405,8 @@ export interface DashboardAccessResponseRelations {
             readonly "to": "/dashboard_session/subject_app_id";
           },
           {
-            readonly "from": "/experience/catalog_version";
-            readonly "to": "/dashboard_session/experience_catalog_version";
-          },
-          {
-            readonly "from": "/experience/catalog_version";
-            readonly "to": "/dashboard_session/resolved_experience/catalog_version";
-          },
-          {
             readonly "from": "/experience/entry_point";
             readonly "to": "/dashboard_session/resolved_experience/entry_point";
-          },
-          {
-            readonly "from": "/experience/action_catalog_version";
-            readonly "to": "/dashboard_session/access/action_catalog_version";
-          },
-          {
-            readonly "from": "/experience/action_catalog_version";
-            readonly "to": "/dashboard_session/resolved_experience/action_catalog_version";
           },
           {
             readonly "from": "/access/profile";

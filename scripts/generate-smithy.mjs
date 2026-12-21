@@ -185,11 +185,13 @@ function prepareProjectionInput(document, source) {
     );
   }
 
-  const disjointAnyOfSchemas = new Set([
+  const referenceAnyOfSchemas = new Set([
     "CreateDashboardSessionRequest",
     "CreateDashboardSessionWithProfileRequest",
+    "DashboardSessionAccess",
+    "ResolvedDashboardExperience",
   ]);
-  let disjointAnyOfProjectionCount = 0;
+  let referenceAnyOfProjectionCount = 0;
   for (const [name, schema] of Object.entries(
     document.components?.schemas ?? {},
   )) {
@@ -199,7 +201,7 @@ function prepareProjectionInput(document, source) {
       // through translation so they can become a local Smithy trait in the standalone model.
       schema["x-inttegro-smithy-schema"] = standaloneSchema(sourceSchema);
     }
-    if (disjointAnyOfSchemas.has(name)) {
+    if (referenceAnyOfSchemas.has(name)) {
       if (
         !Array.isArray(schema.anyOf) ||
         schema.anyOf.length !== 2 ||
@@ -213,19 +215,19 @@ function prepareProjectionInput(document, source) {
           `${name} must remain a two-reference anyOf`,
         );
       }
-      // Why: these closed request branches are structurally disjoint, but the
-      // public OpenAPI uses anyOf to avoid an OpenAPI 3.0 tooling false-positive.
-      // Smithy needs a native union, so present the same alternatives as oneOf
-      // only to the translator while preserving the original anyOf in the
-      // standalone schema trait above.
+      // Why: Smithy has no anyOf shape. The request branches are structurally
+      // disjoint; the resolved-experience branch is selected by the owning
+      // session state. Present both forms as native unions to the translator,
+      // while the standalone schema trait above preserves the exact public
+      // anyOf semantics for validation and synthesis.
       schema.oneOf = schema.anyOf;
       delete schema.anyOf;
-      disjointAnyOfProjectionCount += 1;
+      referenceAnyOfProjectionCount += 1;
     }
   }
-  if (disjointAnyOfProjectionCount !== disjointAnyOfSchemas.size) {
+  if (referenceAnyOfProjectionCount !== referenceAnyOfSchemas.size) {
     throw new Error(
-      `Expected ${disjointAnyOfSchemas.size} disjoint anyOf projections, found ${disjointAnyOfProjectionCount}`,
+      `Expected ${referenceAnyOfSchemas.size} reference anyOf projections, found ${referenceAnyOfProjectionCount}`,
     );
   }
 }
@@ -281,6 +283,10 @@ function projectSmithy(input, openApi) {
   idl = idl.replace("use alloy#dataExamples\n", "");
   idl = idl.replace("use alloy#untagged\n", "");
   idl = idl.replace("use alloy.openapi#openapiExtensions\n", "");
+  // smithy.api shapes are part of the prelude. The translator imports jsonName
+  // when public control IDs contain dots, but the standalone model can use the
+  // trait without carrying an external `use` declaration.
+  idl = idl.replace("use smithy.api#jsonName\n", "");
   idl = idl.replace("use smithytranslate#contentType\n", "");
   idl = renameComponentShapes(idl, Object.keys(openApi.components.schemas));
   idl = renameConverterPrefixedShapes(idl);
@@ -930,8 +936,13 @@ function validateProjectedIdl(idl, openApi) {
   if (/openapi/i.test(idl)) {
     throw new Error("Standalone Smithy IDL contains foreign contract vocabulary");
   }
-  if (/^use\s/m.test(idl)) {
-    throw new Error("Standalone Smithy IDL contains an external shape import");
+  const externalImports = idl
+    .split("\n")
+    .filter((line) => /^use\s/.test(line));
+  if (externalImports.length > 0) {
+    throw new Error(
+      `Standalone Smithy IDL contains external shape imports: ${externalImports.join(", ")}`,
+    );
   }
   if (idl.includes("componentsschemas")) {
     throw new Error("Generated IDL still contains converter component prefixes");

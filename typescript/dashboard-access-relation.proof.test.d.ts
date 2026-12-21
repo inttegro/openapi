@@ -18,7 +18,10 @@ type CreateRequest = {
     readonly display_name: "Current presentation name";
   };
   readonly access: { readonly profile: "finance_viewer" };
-  readonly experience: { readonly catalog_version: "v1" };
+  readonly experience: {
+    readonly surfaces: { readonly overview: true };
+    readonly entry_point: "overview";
+  };
   readonly lifetime: { readonly inactivity_timeout: 900 };
 };
 
@@ -41,9 +44,8 @@ type CreateResponse = {
       readonly display_name: "Earlier presentation name";
     };
     readonly subject_app_id: "app_child17";
-    readonly experience_catalog_version: "v1";
     readonly resolved_experience: {
-      readonly catalog_version: "v1";
+      readonly surfaces: { readonly overview: true };
       readonly entry_point: "overview";
     };
     readonly access: { readonly profile: "finance_viewer" };

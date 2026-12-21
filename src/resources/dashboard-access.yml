@@ -6,7 +6,7 @@ paths:
     /dashboard_sessions/create:
         post:
             summary: Create a dashboard session
-            description: Creates a child-bound Merx Access session and returns its initial short-lived, single-use launch URL. The published experience catalogs support only this immediate launch handoff; email, SMS, and other verification modes are not published. The authenticated parent remains the issuer and the required Inttegro-App-ID header selects the child application.
+            description: Creates a child-bound Merx Access session and returns its initial short-lived, single-use launch URL. The unversioned experience uses stable public surface, feature, and control identifiers; email, SMS, and other verification modes are not published. The authenticated parent remains the issuer and the required Inttegro-App-ID header selects the child application.
             operationId: createDashboardSession
             tags: [Dashboard access]
             parameters:
@@ -21,14 +21,9 @@ paths:
                             full_child_app_operator:
                                 summary: Full child-app Merx operator profile
                                 value:
-                                    principal:
-                                        external_id: user_48291
-                                        display_name: Ama Mensah
-                                        email_address: ama@example.test
-                                    access:
-                                        profile: full_child_app_operator
+                                    principal: { external_id: user_48291, display_name: Ama Mensah, email_address: ama@example.test }
+                                    access: { profile: full_child_app_operator }
                                     experience:
-                                        catalog_version: v1
                                         surfaces:
                                             overview: true
                                             transactions: true
@@ -44,84 +39,48 @@ paths:
                                             payment_methods: true
                                             requirements: true
                                         entry_point: overview
-                                    lifetime:
-                                        expires_in: 14400
-                                        inactivity_timeout: 900
-                            action_aware_operator:
-                                summary: Operator narrowed to account requirements
+                                    lifetime: { expires_in: 14400, inactivity_timeout: 900 }
+                            restricted_payout_operator:
+                                summary: Operator with payout settings visible but read-only
                                 value:
-                                    principal:
-                                        external_id: user_48291
-                                        display_name: Ama Mensah
-                                        email_address: ama@example.test
-                                    access:
-                                        profile: full_child_app_operator
+                                    principal: { external_id: user_48291, display_name: Ama Mensah, email_address: ama@example.test }
+                                    access: { profile: full_child_app_operator }
                                     experience:
-                                        catalog_version: v2
-                                        action_catalog_version: v1
                                         surfaces:
+                                            payouts:
+                                                features:
+                                                    history: true
+                                                    settings:
+                                                        controls:
+                                                            payouts.settings_view: enabled
+                                                            payouts.automatic_enable: read_only
+                                                            payouts.automatic_disable: read_only
+                                                            payouts.destinations_update: hidden
+                                                            payouts.fx_enable: hidden
+                                                            payouts.fx_disable: hidden
                                             requirements: true
-                                        entry_point: requirements
-                                    lifetime:
-                                        expires_in: 14400
-                                        inactivity_timeout: 900
-                            action_aware_orders:
-                                summary: Action-aware operator entering the orders surface
-                                value:
-                                    principal:
-                                        external_id: user_48291
-                                        display_name: Ama Mensah
-                                        email_address: ama@example.test
-                                    access:
-                                        profile: full_child_app_operator
-                                    experience:
-                                        catalog_version: v2
-                                        action_catalog_version: v1
-                                        surfaces:
-                                            orders: true
-                                            requirements: true
-                                        entry_point: orders
-                                    lifetime:
-                                        expires_in: 14400
-                                        inactivity_timeout: 900
+                                        entry_point: payouts
+                                    lifetime: { expires_in: 14400, inactivity_timeout: 900 }
                             finance_viewer:
                                 summary: Provider-authored finance viewer profile
                                 value:
-                                    principal:
-                                        external_id: user_48291
-                                        display_name: Ama Mensah
-                                        email_address: ama@example.test
-                                    access:
-                                        profile: finance_viewer
+                                    principal: { external_id: user_48291, display_name: Ama Mensah, email_address: ama@example.test }
+                                    access: { profile: finance_viewer }
                                     experience:
-                                        catalog_version: v1
                                         surfaces:
-                                            overview:
-                                                features:
-                                                    balances: true
-                                                    recent_activity: false
-                                                    requirements: true
+                                            overview: { features: { balances: true } }
                                             requirements: true
                                         entry_point: overview
-                                    lifetime:
-                                        expires_in: 14400
-                                        inactivity_timeout: 900
+                                    lifetime: { expires_in: 14400, inactivity_timeout: 900 }
                             inline_read_only:
                                 summary: Explicit read capabilities with matching surfaces
                                 value:
-                                    principal:
-                                        external_id: support_user_17
-                                    access:
-                                        capabilities: [balances:read, platform:view_requirements]
+                                    principal: { external_id: support_user_17 }
+                                    access: { capabilities: [balances:read, platform:view_requirements] }
                                     experience:
-                                        catalog_version: v1
                                         surfaces:
-                                            overview:
-                                                features:
-                                                    balances: true
-                                            requirements:
-                                                features:
-                                                    status: true
+                                            overview: { features: { balances: true } }
+                                            requirements: true
                                         entry_point: overview
             responses:
                 '200':
@@ -146,73 +105,12 @@ paths:
                                 bindings:
                                     - { from: /principal/external_id, to: /dashboard_session/principal/external_id }
                                     - { from: { header: Inttegro-App-ID }, to: /dashboard_session/subject_app_id }
-                                    - { from: /experience/catalog_version, to: /dashboard_session/experience_catalog_version }
-                                    - { from: /experience/catalog_version, to: /dashboard_session/resolved_experience/catalog_version }
                                     - { from: /experience/entry_point, to: /dashboard_session/resolved_experience/entry_point }
-                                    - { from: /experience/action_catalog_version, to: /dashboard_session/access/action_catalog_version }
-                                    - { from: /experience/action_catalog_version, to: /dashboard_session/resolved_experience/action_catalog_version }
                                     - { from: /access/profile, to: /dashboard_session/access/profile }
                                     - { from: /lifetime/inactivity_timeout, to: /dashboard_session/inactivity_timeout, default: 900 }
                             examples:
                                 ready:
                                     $ref: '#/components/examples/CreatedDashboardSession'
-                                action_aware_ready:
-                                    # Why: write-action effective membership cannot yet be
-                                    # expressed in reverse through the current Simile constraint
-                                    # language (`enabled OR read_only`). Keep this exact witness
-                                    # inline so Simile treats the v2 success as a provider-authored
-                                    # outcome instead of a merely schema-shaped approximation.
-                                    summary: Ready action-aware session with its initial launch
-                                    value:
-                                        dashboard_session:
-                                            id: das_01jz8w9h6mbx7vf4d3t2q1p0ns
-                                            issuer_app_id: app_parentexample1
-                                            subject_app_id: app_childexample1
-                                            principal:
-                                                id: dap_01jz8w9h6mbx7vf4d3t2q1p0ns
-                                                external_id: user_48291
-                                                display_name: Ama Mensah
-                                                email_address: ama@example.test
-                                            status: ready
-                                            access:
-                                                profile: full_child_app_operator
-                                                requested_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
-                                                effective_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
-                                                action_catalog_version: v1
-                                                requested_action_ids: [requirements.view]
-                                                effective_action_ids: [requirements.view]
-                                            experience_catalog_version: v2
-                                            resolved_experience:
-                                                catalog_version: v2
-                                                action_catalog_version: v1
-                                                surfaces:
-                                                    overview: false
-                                                    transactions: false
-                                                    orders: false
-                                                    payouts: false
-                                                    reports: false
-                                                    financial_accounts: false
-                                                    refunds: false
-                                                    customers: false
-                                                    buy_links: false
-                                                    products: false
-                                                    prices: false
-                                                    communications: false
-                                                    payment_methods: false
-                                                    requirements:
-                                                        features:
-                                                            status:
-                                                                actions:
-                                                                    requirements.view: enabled
-                                                entry_point: requirements
-                                            created_at: '2026-12-12T10:00:00Z'
-                                            ready_at: '2026-12-12T10:00:00Z'
-                                            expires_at: '2026-12-12T14:00:00Z'
-                                            inactivity_timeout: 900
-                                        launch:
-                                            url: 'https://inttegro.com/access?launch=tM7Qp2xV9cN4kL6sR1wB8hF3dJ5aE0uZ'
-                                            expires_at: '2026-12-12T10:05:00Z'
-                                            single_use: true
                 '400':
                     $ref: '#/components/responses/DashboardAccessCreateRequestInvalid'
                 '401':
@@ -254,8 +152,6 @@ paths:
                             examples:
                                 active:
                                     $ref: '#/components/examples/ActiveDashboardSession'
-                                action_aware_access_lost:
-                                    $ref: '#/components/examples/ActionAwareAccessLossDashboardSession'
                 '400':
                     $ref: '#/components/responses/DashboardAccessRequestInvalid'
                 '401':
@@ -312,15 +208,15 @@ paths:
                                                   access:
                                                       requested_capabilities: [balances:read, platform:view_requirements]
                                                       effective_capabilities: [balances:read, platform:view_requirements]
-                                                  experience_catalog_version: v1
                                                   resolved_experience:
-                                                      catalog_version: v1
                                                       surfaces:
-                                                          overview: { features: { balances: true, recent_activity: false, requirements: true } }
+                                                          overview:
+                                                              features:
+                                                                  balances: { controls: { overview.view_balances: enabled } }
+                                                                  recent_activity: false
                                                           transactions: false
                                                           orders: false
                                                           payouts: false
-                                                          reports: false
                                                           financial_accounts: false
                                                           refunds: false
                                                           customers: false
@@ -329,14 +225,14 @@ paths:
                                                           prices: false
                                                           communications: false
                                                           payment_methods: false
-                                                          requirements: { features: { status: true } }
+                                                          requirements:
+                                                              features:
+                                                                  status: { controls: { requirements.view: enabled } }
                                                       entry_point: overview
                                                   created_at: '2026-12-12T10:00:00Z'
                                                   ready_at: '2026-12-12T10:00:00Z'
                                                   expires_at: '2026-12-12T14:00:00Z'
                                                   inactivity_timeout: 900
-                                action_aware_access_lost:
-                                    $ref: '#/components/examples/ActionAwareAccessLossDashboardSessionPage'
                 '400':
                     $ref: '#/components/responses/DashboardAccessRequestInvalid'
                 '401':
@@ -376,8 +272,6 @@ paths:
                             examples:
                                 revoked:
                                     $ref: '#/components/examples/RevokedDashboardSession'
-                                action_aware_access_lost:
-                                    $ref: '#/components/examples/ActionAwareAccessLossDashboardSession'
                 '400':
                     $ref: '#/components/responses/DashboardAccessMutationRequestInvalid'
                 '401':
@@ -483,7 +377,7 @@ components:
             description: Explicit read capability effective for this session. The full operator profile additionally grants the cataloged safe child-app operations identified by its profile value.
             enum: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
         DashboardAccessEffectiveCapabilities:
-            description: Effective catalog-v1 read grant. Requirements access is mandatory. The full operator authority is represented by the profile, not by an internal operation list in this array.
+            description: Effective read grant. Requirements access is mandatory. The full operator authority is represented by the profile, not by a private operation list in this array.
             type: array
             minItems: 1
             maxItems: 5
@@ -613,718 +507,8 @@ components:
                     minimum: 60
                     maximum: 3600
                     description: Visible-activity timeout in seconds.
-        DashboardPayoutReconciliationConfiguration:
-            type: object
-            additionalProperties: false
-            required: [export_formats]
-            properties:
-                export_formats:
-                    type: array
-                    minItems: 1
-                    maxItems: 1
-                    uniqueItems: true
-                    items:
-                        type: string
-                        enum: [csv]
-        DashboardOverviewFeatures:
-            type: object
-            additionalProperties: false
-            minProperties: 1
-            anyOf:
-                - required: [balances]
-                  properties: { balances: { enum: [true] } }
-                - required: [recent_activity]
-                  properties: { recent_activity: { enum: [true] } }
-                - required: [requirements]
-                  properties: { requirements: { enum: [true] } }
-            properties:
-                balances: { type: boolean }
-                recent_activity: { type: boolean }
-                requirements: { type: boolean }
-        DashboardTransactionsFeatures:
-            type: object
-            additionalProperties: false
-            minProperties: 1
-            anyOf:
-                - required: [history]
-                  properties: { history: { enum: [true] } }
-                - required: [details]
-                  properties: { details: { enum: [true] } }
-            x-simile-constraints:
-                - implies:
-                      when: { path: /details, equals: true }
-                      then:
-                          all:
-                              - { path: /history, equals: true }
-            properties:
-                history: { type: boolean }
-                details: { type: boolean }
-        DashboardOrdersFeatures:
-            type: object
-            additionalProperties: false
-            minProperties: 1
-            anyOf:
-                - required: [history]
-                  properties: { history: { enum: [true] } }
-                - required: [details]
-                  properties: { details: { enum: [true] } }
-            x-simile-constraints:
-                - implies:
-                      when: { path: /details, equals: true }
-                      then:
-                          all:
-                              - { path: /history, equals: true }
-            properties:
-                history: { type: boolean }
-                details: { type: boolean }
-        DashboardOperatorOrdersFeatures:
-            type: object
-            additionalProperties: false
-            minProperties: 1
-            anyOf:
-                - required: [history]
-                  properties: { history: { enum: [true] } }
-                - required: [details]
-                  properties: { details: { enum: [true] } }
-                - required: [management]
-                  properties: { management: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /details, equals: true }, then: { all: [{ path: /history, equals: true }] } }
-                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /history, equals: true }] } }
-            properties:
-                details: { type: boolean }
-                history: { type: boolean }
-                management: { type: boolean }
-        DashboardPayoutsFeatures:
-            oneOf:
-                - $ref: '#/components/schemas/DashboardPayoutsFeaturesWithoutReconciliation'
-                - $ref: '#/components/schemas/DashboardPayoutsFeaturesWithDefaultReconciliation'
-                - $ref: '#/components/schemas/DashboardPayoutsFeaturesWithConfiguredReconciliation'
-        DashboardPayoutsFeaturesWithoutReconciliation:
-            type: object
-            additionalProperties: false
-            minProperties: 1
-            anyOf:
-                - required: [history]
-                  properties: { history: { enum: [true] } }
-                - required: [details]
-                  properties: { details: { enum: [true] } }
-            x-simile-constraints:
-                - implies:
-                      when: { path: /details, equals: true }
-                      then: { all: [{ path: /history, equals: true }] }
-            properties:
-                history: { type: boolean }
-                details: { type: boolean }
-                manual_payouts: { type: boolean, enum: [false] }
-                reconciliation: { type: boolean, enum: [false] }
-        DashboardPayoutsFeaturesWithDefaultReconciliation:
-            type: object
-            additionalProperties: false
-            required: [history, reconciliation]
-            properties:
-                history: { type: boolean, enum: [true] }
-                details: { type: boolean }
-                manual_payouts: { type: boolean, enum: [false] }
-                reconciliation: { type: boolean, enum: [true] }
-        DashboardPayoutsFeaturesWithConfiguredReconciliation:
-            type: object
-            additionalProperties: false
-            required: [history, reconciliation]
-            properties:
-                history: { type: boolean, enum: [true] }
-                details: { type: boolean }
-                manual_payouts: { type: boolean, enum: [false] }
-                reconciliation:
-                    $ref: '#/components/schemas/DashboardPayoutReconciliationConfiguration'
-        DashboardOperatorPayoutsFeatures:
-            oneOf:
-                - $ref: '#/components/schemas/DashboardOperatorPayoutsFeaturesWithoutReconciliation'
-                - $ref: '#/components/schemas/DashboardOperatorPayoutsFeaturesWithDefaultReconciliation'
-                - $ref: '#/components/schemas/DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation'
-        DashboardOperatorPayoutsFeaturesWithoutReconciliation:
-            type: object
-            additionalProperties: false
-            minProperties: 1
-            anyOf:
-                - required: [history]
-                  properties: { history: { enum: [true] } }
-                - required: [details]
-                  properties: { details: { enum: [true] } }
-                - required: [manual_payouts]
-                  properties: { manual_payouts: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /details, equals: true }, then: { all: [{ path: /history, equals: true }] } }
-            properties:
-                details: { type: boolean }
-                history: { type: boolean }
-                manual_payouts: { type: boolean }
-                reconciliation: { type: boolean, enum: [false] }
-        DashboardOperatorPayoutsFeaturesWithDefaultReconciliation:
-            type: object
-            additionalProperties: false
-            required: [history, reconciliation]
-            properties:
-                details: { type: boolean }
-                history: { type: boolean, enum: [true] }
-                manual_payouts: { type: boolean }
-                reconciliation: { type: boolean, enum: [true] }
-        DashboardOperatorPayoutsFeaturesWithConfiguredReconciliation:
-            type: object
-            additionalProperties: false
-            required: [history, reconciliation]
-            properties:
-                details: { type: boolean }
-                history: { type: boolean, enum: [true] }
-                manual_payouts: { type: boolean }
-                reconciliation:
-                    $ref: '#/components/schemas/DashboardPayoutReconciliationConfiguration'
-        DashboardHistoryManagementFeatures:
-            type: object
-            additionalProperties: false
-            minProperties: 1
-            anyOf:
-                - required: [history]
-                  properties: { history: { enum: [true] } }
-                - required: [management]
-                  properties: { management: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /history, equals: true }] } }
-            properties:
-                history: { type: boolean }
-                management: { type: boolean }
-        DashboardDirectoryManagementFeatures:
-            type: object
-            additionalProperties: false
-            minProperties: 1
-            anyOf:
-                - required: [directory]
-                  properties: { directory: { enum: [true] } }
-                - required: [management]
-                  properties: { management: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /directory, equals: true }] } }
-            properties:
-                directory: { type: boolean }
-                management: { type: boolean }
-        DashboardCatalogManagementFeatures:
-            type: object
-            additionalProperties: false
-            minProperties: 1
-            anyOf:
-                - required: [catalog]
-                  properties: { catalog: { enum: [true] } }
-                - required: [management]
-                  properties: { management: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /catalog, equals: true }] } }
-            properties:
-                catalog: { type: boolean }
-                management: { type: boolean }
-        DashboardCommunicationsFeatures:
-            type: object
-            additionalProperties: false
-            minProperties: 1
-            anyOf:
-                - required: [broadcasts]
-                  properties: { broadcasts: { enum: [true] } }
-                - required: [messages]
-                  properties: { messages: { enum: [true] } }
-                - required: [schedules]
-                  properties: { schedules: { enum: [true] } }
-                - required: [templates]
-                  properties: { templates: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /broadcasts, equals: true }, then: { all: [{ path: /messages, equals: true }] } }
-                - implies: { when: { path: /schedules, equals: true }, then: { all: [{ path: /messages, equals: true }] } }
-            properties:
-                broadcasts: { type: boolean }
-                messages: { type: boolean }
-                schedules: { type: boolean }
-                templates: { type: boolean }
-        DashboardPaymentMethodsFeatures:
-            type: object
-            additionalProperties: false
-            minProperties: 1
-            anyOf:
-                - required: [directory]
-                  properties: { directory: { enum: [true] } }
-                - required: [settings]
-                  properties: { settings: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /settings, equals: true }, then: { all: [{ path: /directory, equals: true }] } }
-            properties:
-                directory: { type: boolean }
-                settings: { type: boolean }
-        DashboardRequirementsFeatures:
-            type: object
-            additionalProperties: false
-            required: [status]
-            properties:
-                status: { type: boolean, enum: [true] }
-        DashboardOverviewSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features:
-                    $ref: '#/components/schemas/DashboardOverviewFeatures'
-        DashboardTransactionsSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features:
-                    $ref: '#/components/schemas/DashboardTransactionsFeatures'
-        DashboardOrdersSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features:
-                    $ref: '#/components/schemas/DashboardOrdersFeatures'
-        DashboardOperatorOrdersSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features:
-                    $ref: '#/components/schemas/DashboardOperatorOrdersFeatures'
-        DashboardPayoutsSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features:
-                    $ref: '#/components/schemas/DashboardPayoutsFeatures'
-        DashboardOperatorPayoutsSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features:
-                    $ref: '#/components/schemas/DashboardOperatorPayoutsFeatures'
-        DashboardHistoryManagementSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features:
-                    $ref: '#/components/schemas/DashboardHistoryManagementFeatures'
-        DashboardDirectoryManagementSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features:
-                    $ref: '#/components/schemas/DashboardDirectoryManagementFeatures'
-        DashboardCatalogManagementSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features:
-                    $ref: '#/components/schemas/DashboardCatalogManagementFeatures'
-        DashboardCommunicationsSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features:
-                    $ref: '#/components/schemas/DashboardCommunicationsFeatures'
-        DashboardPaymentMethodsSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features:
-                    $ref: '#/components/schemas/DashboardPaymentMethodsFeatures'
-        DashboardRequirementsSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features:
-                    $ref: '#/components/schemas/DashboardRequirementsFeatures'
-        DashboardExperienceSurfaces:
-            type: object
-            additionalProperties: false
-            minProperties: 1
-            required: [requirements]
-            properties:
-                overview:
-                    oneOf:
-                        - type: boolean
-                        - $ref: '#/components/schemas/DashboardOverviewSurface'
-                transactions:
-                    oneOf:
-                        - type: boolean
-                        - $ref: '#/components/schemas/DashboardTransactionsSurface'
-                orders:
-                    oneOf:
-                        - type: boolean
-                        - $ref: '#/components/schemas/DashboardOperatorOrdersSurface'
-                payouts:
-                    oneOf:
-                        - type: boolean
-                        - $ref: '#/components/schemas/DashboardOperatorPayoutsSurface'
-                reports:
-                    type: boolean
-                    enum: [false]
-                financial_accounts:
-                    oneOf:
-                        - type: boolean
-                        - $ref: '#/components/schemas/DashboardHistoryManagementSurface'
-                refunds:
-                    oneOf:
-                        - type: boolean
-                        - $ref: '#/components/schemas/DashboardHistoryManagementSurface'
-                customers:
-                    oneOf:
-                        - type: boolean
-                        - $ref: '#/components/schemas/DashboardDirectoryManagementSurface'
-                buy_links:
-                    oneOf:
-                        - type: boolean
-                        - $ref: '#/components/schemas/DashboardCatalogManagementSurface'
-                products:
-                    oneOf:
-                        - type: boolean
-                        - $ref: '#/components/schemas/DashboardCatalogManagementSurface'
-                prices:
-                    oneOf:
-                        - type: boolean
-                        - $ref: '#/components/schemas/DashboardCatalogManagementSurface'
-                communications:
-                    oneOf:
-                        - type: boolean
-                        - $ref: '#/components/schemas/DashboardCommunicationsSurface'
-                payment_methods:
-                    oneOf:
-                        - type: boolean
-                        - $ref: '#/components/schemas/DashboardPaymentMethodsSurface'
-                requirements:
-                    oneOf:
-                        - type: boolean
-                          enum: [true]
-                        - $ref: '#/components/schemas/DashboardRequirementsSurface'
-        DashboardExperience:
-            type: object
-            additionalProperties: false
-            required: [catalog_version, surfaces, entry_point]
-            description: Presentation configuration within the effective capability ceiling. A boolean surface or feature uses defaults; an object provides its closed configuration; omission disables it.
-            properties:
-                catalog_version:
-                    type: string
-                    enum: [v1]
-                surfaces:
-                    $ref: '#/components/schemas/DashboardExperienceSurfaces'
-                entry_point:
-                    # Why: entry_point must resolve to an enabled boolean-or-object
-                    # surface. The current constraint language cannot predicate on
-                    # that union without also matching explicit false, so request
-                    # validation and dashboard-access contract tests enforce it.
-                    type: string
-                    enum: [overview, transactions, orders, payouts, financial_accounts, refunds, customers, buy_links, products, prices, communications, payment_methods, requirements]
-        InlineDashboardExperienceSurfaces:
-            type: object
-            additionalProperties: false
-            minProperties: 1
-            required: [requirements]
-            description: Inline-capability grants may use true to enable the catalog-default features that fit within the effective capability set, false to disable a surface, or a closed feature object for precise selection. True does not request, infer, or require every capability associated with the surface; the resolved response records the authorized intersection explicitly.
-            properties:
-                overview:
-                    oneOf:
-                        - { type: boolean }
-                        - $ref: '#/components/schemas/DashboardOverviewSurface'
-                transactions:
-                    oneOf:
-                        - { type: boolean }
-                        - $ref: '#/components/schemas/DashboardTransactionsSurface'
-                orders:
-                    oneOf:
-                        - { type: boolean }
-                        - $ref: '#/components/schemas/DashboardOrdersSurface'
-                payouts:
-                    oneOf:
-                        - { type: boolean }
-                        - $ref: '#/components/schemas/DashboardPayoutsSurface'
-                reports:
-                    type: boolean
-                    enum: [false]
-                requirements:
-                    oneOf:
-                        - { type: boolean, enum: [true] }
-                        - $ref: '#/components/schemas/DashboardRequirementsSurface'
-        InlineDashboardExperience:
-            type: object
-            additionalProperties: false
-            required: [catalog_version, surfaces, entry_point]
-            properties:
-                catalog_version: { type: string, enum: [v1] }
-                surfaces: { $ref: '#/components/schemas/InlineDashboardExperienceSurfaces' }
-                # Why: the enabled-surface relation crosses a false-or-object
-                # union and remains enforced by request validation and focused
-                # fidelity tests rather than an unconstructible approximation.
-                entry_point: { type: string, enum: [overview, transactions, orders, payouts, requirements] }
-        ResolvedDashboardOverviewFeatures:
-            type: object
-            additionalProperties: false
-            required: [balances, recent_activity, requirements]
-            anyOf:
-                - properties: { balances: { enum: [true] } }
-                - properties: { recent_activity: { enum: [true] } }
-                - properties: { requirements: { enum: [true] } }
-            properties:
-                balances: { type: boolean }
-                recent_activity: { type: boolean }
-                requirements: { type: boolean }
-        ResolvedDashboardTransactionsFeatures:
-            type: object
-            additionalProperties: false
-            required: [details, history]
-            anyOf:
-                - properties: { details: { enum: [true] } }
-                - properties: { history: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /details, equals: true }, then: { all: [{ path: /history, equals: true }] } }
-            properties:
-                details: { type: boolean }
-                history: { type: boolean }
-        ResolvedDashboardOperatorOrdersFeatures:
-            type: object
-            additionalProperties: false
-            required: [details, history, management]
-            anyOf:
-                - properties: { details: { enum: [true] } }
-                - properties: { history: { enum: [true] } }
-                - properties: { management: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /details, equals: true }, then: { all: [{ path: /history, equals: true }] } }
-                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /history, equals: true }] } }
-            properties:
-                details: { type: boolean }
-                history: { type: boolean }
-                management: { type: boolean }
-        ResolvedDashboardOperatorPayoutsFeatures:
-            type: object
-            additionalProperties: false
-            required: [details, history, manual_payouts, reconciliation]
-            anyOf:
-                - properties: { details: { enum: [true] } }
-                - properties: { history: { enum: [true] } }
-                - properties: { manual_payouts: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /details, equals: true }, then: { all: [{ path: /history, equals: true }] } }
-                - implies: { when: { path: /reconciliation, equals: true }, then: { all: [{ path: /history, equals: true }] } }
-            properties:
-                details: { type: boolean }
-                history: { type: boolean }
-                manual_payouts: { type: boolean }
-                reconciliation:
-                    oneOf:
-                        - { type: boolean }
-                        - $ref: '#/components/schemas/DashboardPayoutReconciliationConfiguration'
-        ResolvedDashboardHistoryManagementFeatures:
-            type: object
-            additionalProperties: false
-            required: [history, management]
-            anyOf:
-                - properties: { history: { enum: [true] } }
-                - properties: { management: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /history, equals: true }] } }
-            properties:
-                history: { type: boolean }
-                management: { type: boolean }
-        ResolvedDashboardDirectoryManagementFeatures:
-            type: object
-            additionalProperties: false
-            required: [directory, management]
-            anyOf:
-                - properties: { directory: { enum: [true] } }
-                - properties: { management: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /directory, equals: true }] } }
-            properties:
-                directory: { type: boolean }
-                management: { type: boolean }
-        ResolvedDashboardCatalogManagementFeatures:
-            type: object
-            additionalProperties: false
-            required: [catalog, management]
-            anyOf:
-                - properties: { catalog: { enum: [true] } }
-                - properties: { management: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /management, equals: true }, then: { all: [{ path: /catalog, equals: true }] } }
-            properties:
-                catalog: { type: boolean }
-                management: { type: boolean }
-        ResolvedDashboardCommunicationsFeatures:
-            type: object
-            additionalProperties: false
-            required: [broadcasts, messages, schedules, templates]
-            anyOf:
-                - properties: { broadcasts: { enum: [true] } }
-                - properties: { messages: { enum: [true] } }
-                - properties: { schedules: { enum: [true] } }
-                - properties: { templates: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /broadcasts, equals: true }, then: { all: [{ path: /messages, equals: true }] } }
-                - implies: { when: { path: /schedules, equals: true }, then: { all: [{ path: /messages, equals: true }] } }
-            properties:
-                broadcasts: { type: boolean }
-                messages: { type: boolean }
-                schedules: { type: boolean }
-                templates: { type: boolean }
-        ResolvedDashboardPaymentMethodsFeatures:
-            type: object
-            additionalProperties: false
-            required: [directory, settings]
-            anyOf:
-                - properties: { directory: { enum: [true] } }
-                - properties: { settings: { enum: [true] } }
-            x-simile-constraints:
-                - implies: { when: { path: /settings, equals: true }, then: { all: [{ path: /directory, equals: true }] } }
-            properties:
-                directory: { type: boolean }
-                settings: { type: boolean }
-        ResolvedDashboardRequirementsFeatures:
-            type: object
-            additionalProperties: false
-            required: [status]
-            properties:
-                status: { type: boolean, enum: [true] }
-        ResolvedDashboardOverviewSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features: { $ref: '#/components/schemas/ResolvedDashboardOverviewFeatures' }
-        ResolvedDashboardTransactionsSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features: { $ref: '#/components/schemas/ResolvedDashboardTransactionsFeatures' }
-        ResolvedDashboardOperatorOrdersSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features: { $ref: '#/components/schemas/ResolvedDashboardOperatorOrdersFeatures' }
-        ResolvedDashboardOperatorPayoutsSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features: { $ref: '#/components/schemas/ResolvedDashboardOperatorPayoutsFeatures' }
-        ResolvedDashboardHistoryManagementSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features: { $ref: '#/components/schemas/ResolvedDashboardHistoryManagementFeatures' }
-        ResolvedDashboardDirectoryManagementSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features: { $ref: '#/components/schemas/ResolvedDashboardDirectoryManagementFeatures' }
-        ResolvedDashboardCatalogManagementSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features: { $ref: '#/components/schemas/ResolvedDashboardCatalogManagementFeatures' }
-        ResolvedDashboardCommunicationsSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features: { $ref: '#/components/schemas/ResolvedDashboardCommunicationsFeatures' }
-        ResolvedDashboardPaymentMethodsSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features: { $ref: '#/components/schemas/ResolvedDashboardPaymentMethodsFeatures' }
-        ResolvedDashboardRequirementsSurface:
-            type: object
-            additionalProperties: false
-            required: [features]
-            properties:
-                features: { $ref: '#/components/schemas/ResolvedDashboardRequirementsFeatures' }
-        ResolvedDashboardExperienceSurfaces:
-            type: object
-            additionalProperties: false
-            required: [overview, transactions, orders, payouts, reports, financial_accounts, refunds, customers, buy_links, products, prices, communications, payment_methods, requirements]
-            properties:
-                overview:
-                    oneOf:
-                        - { type: boolean, enum: [false] }
-                        - $ref: '#/components/schemas/ResolvedDashboardOverviewSurface'
-                transactions:
-                    oneOf:
-                        - { type: boolean, enum: [false] }
-                        - $ref: '#/components/schemas/ResolvedDashboardTransactionsSurface'
-                orders:
-                    oneOf:
-                        - { type: boolean, enum: [false] }
-                        - $ref: '#/components/schemas/ResolvedDashboardOperatorOrdersSurface'
-                payouts:
-                    oneOf:
-                        - { type: boolean, enum: [false] }
-                        - $ref: '#/components/schemas/ResolvedDashboardOperatorPayoutsSurface'
-                reports:
-                    type: boolean
-                    enum: [false]
-                financial_accounts:
-                    oneOf:
-                        - { type: boolean, enum: [false] }
-                        - $ref: '#/components/schemas/ResolvedDashboardHistoryManagementSurface'
-                refunds:
-                    oneOf:
-                        - { type: boolean, enum: [false] }
-                        - $ref: '#/components/schemas/ResolvedDashboardHistoryManagementSurface'
-                customers:
-                    oneOf:
-                        - { type: boolean, enum: [false] }
-                        - $ref: '#/components/schemas/ResolvedDashboardDirectoryManagementSurface'
-                buy_links:
-                    oneOf:
-                        - { type: boolean, enum: [false] }
-                        - $ref: '#/components/schemas/ResolvedDashboardCatalogManagementSurface'
-                products:
-                    oneOf:
-                        - { type: boolean, enum: [false] }
-                        - $ref: '#/components/schemas/ResolvedDashboardCatalogManagementSurface'
-                prices:
-                    oneOf:
-                        - { type: boolean, enum: [false] }
-                        - $ref: '#/components/schemas/ResolvedDashboardCatalogManagementSurface'
-                communications:
-                    oneOf:
-                        - { type: boolean, enum: [false] }
-                        - $ref: '#/components/schemas/ResolvedDashboardCommunicationsSurface'
-                payment_methods:
-                    oneOf:
-                        - { type: boolean, enum: [false] }
-                        - $ref: '#/components/schemas/ResolvedDashboardPaymentMethodsSurface'
-                requirements:
-                    $ref: '#/components/schemas/ResolvedDashboardRequirementsSurface'
-        ResolvedDashboardExperience:
-            type: object
-            additionalProperties: false
-            required: [catalog_version, surfaces, entry_point]
-            description: Fully expanded catalog-v1 manifest. Every surface and every enabled surface's feature is explicit; request shorthand is never returned here.
-            properties:
-                catalog_version: { type: string, enum: [v1] }
-                surfaces: { $ref: '#/components/schemas/ResolvedDashboardExperienceSurfaces' }
-                entry_point: { type: string, enum: [overview, transactions, orders, payouts, financial_accounts, refunds, customers, buy_links, products, prices, communications, payment_methods, requirements] }
         CreateDashboardSessionRequest:
-            description: Creates an immediate-launch dashboard session. Experience catalog v1 grants a selected profile at feature granularity; catalog v2 additionally narrows the full operator profile through the public action catalog. Email, SMS, and other verification modes are not part of this contract.
+            description: Creates an immediate-launch dashboard session. The experience is configured with stable public surface, feature, and control identifiers. Email, SMS, and other verification modes are not part of this contract.
             # The two branches are disjoint because each closed access object
             # accepts only `profile` or only `capabilities`; `anyOf` avoids an
             # OpenAPI 3.0 tooling false-positive while preserving XOR behavior.
@@ -1345,7 +529,7 @@ components:
                 access:
                     $ref: '#/components/schemas/DashboardFinanceViewerProfileAccessSelection'
                 experience:
-                    $ref: '#/components/schemas/InlineDashboardExperience'
+                    $ref: './dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessExperience'
                 lifetime:
                     $ref: '#/components/schemas/DashboardSessionLifetime'
         CreateDashboardSessionWithFullOperatorRequest:
@@ -1358,9 +542,7 @@ components:
                 access:
                     $ref: '#/components/schemas/DashboardFullOperatorProfileAccessSelection'
                 experience:
-                    oneOf:
-                        - $ref: '#/components/schemas/DashboardExperience'
-                        - $ref: './dashboard-access-actions.generated.yml#/components/schemas/DashboardActionAwareExperience'
+                    $ref: './dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessExperience'
                 lifetime:
                     $ref: '#/components/schemas/DashboardSessionLifetime'
         CreateDashboardSessionWithCapabilitiesRequest:
@@ -1378,7 +560,6 @@ components:
                 - implies: { when: { path: /experience/surfaces/requirements, equals: true }, then: { all: [{ path: /access/capabilities, contains: platform:view_requirements }] } }
                 - implies: { when: { path: /experience/surfaces/overview/features/balances, equals: true }, then: { all: [{ path: /access/capabilities, contains: balances:read }] } }
                 - implies: { when: { path: /experience/surfaces/overview/features/recent_activity, equals: true }, then: { all: [{ path: /access/capabilities, contains: transactions:read }] } }
-                - implies: { when: { path: /experience/surfaces/overview/features/requirements, equals: true }, then: { all: [{ path: /access/capabilities, contains: platform:view_requirements }] } }
                 - implies: { when: { path: /experience/surfaces/transactions/features/history, equals: true }, then: { all: [{ path: /access/capabilities, contains: transactions:read }] } }
                 - implies: { when: { path: /experience/surfaces/transactions/features/details, equals: true }, then: { all: [{ path: /access/capabilities, contains: transactions:read }] } }
                 - implies: { when: { path: /experience/surfaces/orders/features/history, equals: true }, then: { all: [{ path: /access/capabilities, contains: orders:read }] } }
@@ -1392,7 +573,7 @@ components:
                 access:
                     $ref: '#/components/schemas/DashboardCapabilityAccessSelection'
                 experience:
-                    $ref: '#/components/schemas/InlineDashboardExperience'
+                    $ref: './dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessExperience'
                 lifetime:
                     $ref: '#/components/schemas/DashboardSessionLifetime'
         LookupDashboardSessionRequest:
@@ -1443,7 +624,7 @@ components:
                       left: /effective_capabilities
                       relation: subset-of
                       right: /requested_capabilities
-                # Why: the requirements surface is mandatory in catalog v1, so
+                # Why: the requirements surface is mandatory, so
                 # every successful grant must carry its deployed read capability.
                 # OpenAPI 3.0 cannot require one value inside a scalar array.
                 - implies:
@@ -1485,10 +666,25 @@ components:
                               - { path: /requested_capabilities, contains: payouts:read }
                               - { path: /requested_capabilities, contains: platform:view_requirements }
                               - { path: /requested_capabilities, contains: transactions:read }
-        DashboardLegacySession:
+        DashboardSessionAccess:
+            anyOf:
+                - $ref: '#/components/schemas/DashboardReadSessionAccess'
+                - $ref: '#/components/schemas/DashboardFullOperatorSessionAccess'
+        DashboardSession:
             type: object
             additionalProperties: false
-            required: [id, issuer_app_id, subject_app_id, principal, status, access, experience_catalog_version, resolved_experience, created_at, expires_at, inactivity_timeout]
+            required: [id, issuer_app_id, subject_app_id, principal, status, access, resolved_experience, created_at, expires_at, inactivity_timeout]
+            oneOf:
+                - required: [status, resolved_experience]
+                  properties:
+                      status: { type: string, enum: [active, created, ready] }
+                      resolved_experience:
+                          $ref: './dashboard-access-controls.generated.yml#/components/schemas/ResolvedDashboardActiveExperience'
+                - required: [status, resolved_experience]
+                  properties:
+                      status: { type: string, enum: [ended, expired, revoked] }
+                      resolved_experience:
+                          $ref: './dashboard-access-controls.generated.yml#/components/schemas/ResolvedDashboardTerminalExperience'
             x-simile-constraints:
                 - ordered:
                       paths: [/created_at, /ready_at, /activated_at, /last_active_at, /expires_at]
@@ -1511,21 +707,6 @@ components:
                       then:
                           all:
                               - { path: /last_active_at, state: non-null }
-                - implies:
-                      when: { path: /resolved_experience/surfaces/overview/features/balances, equals: true }
-                      then:
-                          all:
-                              - { path: /access/effective_capabilities, contains: balances:read }
-                - implies:
-                      when: { path: /resolved_experience/surfaces/overview/features/requirements, equals: true }
-                      then:
-                          all:
-                              - { path: /access/effective_capabilities, contains: platform:view_requirements }
-                - implies:
-                      when: { path: /resolved_experience/surfaces/requirements/features/status, equals: true }
-                      then:
-                          all:
-                              - { path: /access/effective_capabilities, contains: platform:view_requirements }
             properties:
                 id:
                     $ref: '#/components/schemas/DashboardSessionID'
@@ -1542,14 +723,9 @@ components:
                 status:
                     $ref: '#/components/schemas/DashboardSessionStatus'
                 access:
-                    anyOf:
-                        - $ref: '#/components/schemas/DashboardReadSessionAccess'
-                        - $ref: '#/components/schemas/DashboardFullOperatorSessionAccess'
-                experience_catalog_version:
-                    type: string
-                    enum: [v1]
+                    $ref: '#/components/schemas/DashboardSessionAccess'
                 resolved_experience:
-                    $ref: '#/components/schemas/ResolvedDashboardExperience'
+                    $ref: './dashboard-access-controls.generated.yml#/components/schemas/ResolvedDashboardExperience'
                 created_at:
                     type: string
                     format: date-time
@@ -1579,20 +755,11 @@ components:
                     type: integer
                     minimum: 60
                     maximum: 3600
-        DashboardSession:
-            oneOf:
-                - $ref: '#/components/schemas/DashboardLegacySession'
-                - $ref: './dashboard-access-actions.generated.yml#/components/schemas/DashboardActionAwareSession'
-            discriminator:
-                propertyName: experience_catalog_version
-                mapping:
-                    v1: '#/components/schemas/DashboardLegacySession'
-                    v2: './dashboard-access-actions.generated.yml#/components/schemas/DashboardActionAwareSession'
         DashboardSessionLaunch:
             type: object
             additionalProperties: false
             required: [url, expires_at, single_use]
-            description: Immediate, short-lived, single-use launch handoff. Catalog v1 publishes no email, SMS, or reusable invitation mode.
+            description: Immediate, short-lived, single-use launch handoff. This contract publishes no email, SMS, or reusable invitation mode.
             properties:
                 url:
                     type: string
@@ -1958,24 +1125,26 @@ components:
                         profile: full_child_app_operator
                         requested_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
                         effective_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
-                    experience_catalog_version: v1
                     resolved_experience:
-                        catalog_version: v1
                         surfaces:
-                            overview: { features: { balances: true, recent_activity: true, requirements: true } }
-                            transactions: { features: { details: true, history: true } }
-                            orders: { features: { details: true, history: true, management: true } }
-                            payouts: { features: { details: true, history: true, manual_payouts: true, reconciliation: true } }
-                            reports: false
-                            financial_accounts: { features: { history: true, management: true } }
-                            refunds: { features: { history: true, management: true } }
-                            customers: { features: { directory: true, management: true } }
-                            buy_links: { features: { catalog: true, management: true } }
-                            products: { features: { catalog: true, management: true } }
-                            prices: { features: { catalog: true, management: true } }
-                            communications: { features: { broadcasts: true, messages: true, schedules: true, templates: true } }
-                            payment_methods: { features: { directory: true, settings: true } }
-                            requirements: { features: { status: true } }
+                            overview:
+                                features:
+                                    balances: { controls: { overview.view_balances: enabled } }
+                                    recent_activity: false
+                            transactions: false
+                            orders: false
+                            payouts: false
+                            financial_accounts: false
+                            refunds: false
+                            customers: false
+                            buy_links: false
+                            products: false
+                            prices: false
+                            communications: false
+                            payment_methods: false
+                            requirements:
+                                features:
+                                    status: { controls: { requirements.view: enabled } }
                         entry_point: overview
                     created_at: '2026-12-12T10:00:00Z'
                     ready_at: '2026-12-12T10:00:00Z'
@@ -1997,15 +1166,15 @@ components:
                     access:
                         requested_capabilities: [balances:read, platform:view_requirements]
                         effective_capabilities: [balances:read, platform:view_requirements]
-                    experience_catalog_version: v1
                     resolved_experience:
-                        catalog_version: v1
                         surfaces:
-                            overview: { features: { balances: true, recent_activity: false, requirements: true } }
+                            overview:
+                                features:
+                                    balances: { controls: { overview.view_balances: enabled } }
+                                    recent_activity: false
                             transactions: false
                             orders: false
                             payouts: false
-                            reports: false
                             financial_accounts: false
                             refunds: false
                             customers: false
@@ -2014,7 +1183,9 @@ components:
                             prices: false
                             communications: false
                             payment_methods: false
-                            requirements: { features: { status: true } }
+                            requirements:
+                                features:
+                                    status: { controls: { requirements.view: enabled } }
                         entry_point: overview
                     created_at: '2026-12-12T10:00:00Z'
                     ready_at: '2026-12-12T10:00:00Z'
@@ -2034,56 +1205,12 @@ components:
                     access:
                         requested_capabilities: [balances:read, platform:view_requirements]
                         effective_capabilities: [balances:read, platform:view_requirements]
-                    experience_catalog_version: v1
                     resolved_experience:
-                        catalog_version: v1
-                        surfaces:
-                            overview: { features: { balances: true, recent_activity: false, requirements: true } }
-                            transactions: false
-                            orders: false
-                            payouts: false
-                            reports: false
-                            financial_accounts: false
-                            refunds: false
-                            customers: false
-                            buy_links: false
-                            products: false
-                            prices: false
-                            communications: false
-                            payment_methods: false
-                            requirements: { features: { status: true } }
-                        entry_point: overview
-                    created_at: '2026-12-12T10:00:00Z'
-                    ready_at: '2026-12-12T10:00:00Z'
-                    revoked_at: '2026-12-12T10:20:00Z'
-                    expires_at: '2026-12-12T14:00:00Z'
-                    inactivity_timeout: 900
-        ActionAwareAccessLossDashboardSession:
-            summary: Revoked action-aware session after complete access loss
-            value:
-                dashboard_session:
-                    id: das_01jz8w9h6mbx7vf4d3t2q1p0nt
-                    issuer_app_id: app_parentexample1
-                    subject_app_id: app_childexample1
-                    principal: { id: dap_01jz8w9h6mbx7vf4d3t2q1p0nt, external_id: user_48291 }
-                    status: revoked
-                    access:
-                        profile: full_child_app_operator
-                        requested_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
-                        effective_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
-                        action_catalog_version: v1
-                        requested_action_ids: [requirements.view]
-                        effective_action_ids: []
-                    experience_catalog_version: v2
-                    resolved_experience:
-                        catalog_version: v2
-                        action_catalog_version: v1
                         surfaces:
                             overview: false
                             transactions: false
                             orders: false
                             payouts: false
-                            reports: false
                             financial_accounts: false
                             refunds: false
                             customers: false
@@ -2095,53 +1222,10 @@ components:
                             requirements: false
                         entry_point: requirements
                     created_at: '2026-12-12T10:00:00Z'
+                    ready_at: '2026-12-12T10:00:00Z'
                     revoked_at: '2026-12-12T10:20:00Z'
                     expires_at: '2026-12-12T14:00:00Z'
                     inactivity_timeout: 900
-        ActionAwareAccessLossDashboardSessionPage:
-            summary: Page containing an action-aware session after complete access loss
-            value:
-                page:
-                    size: 20
-                    count: 1
-                    has_more: false
-                    dashboard_sessions:
-                        - id: das_01jz8w9h6mbx7vf4d3t2q1p0nt
-                          issuer_app_id: app_parentexample1
-                          subject_app_id: app_childexample1
-                          principal: { id: dap_01jz8w9h6mbx7vf4d3t2q1p0nt, external_id: user_48291 }
-                          status: revoked
-                          access:
-                              profile: full_child_app_operator
-                              requested_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
-                              effective_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
-                              action_catalog_version: v1
-                              requested_action_ids: [requirements.view]
-                              effective_action_ids: []
-                          experience_catalog_version: v2
-                          resolved_experience:
-                              catalog_version: v2
-                              action_catalog_version: v1
-                              surfaces:
-                                  overview: false
-                                  transactions: false
-                                  orders: false
-                                  payouts: false
-                                  reports: false
-                                  financial_accounts: false
-                                  refunds: false
-                                  customers: false
-                                  buy_links: false
-                                  products: false
-                                  prices: false
-                                  communications: false
-                                  payment_methods: false
-                                  requirements: false
-                              entry_point: requirements
-                          created_at: '2026-12-12T10:00:00Z'
-                          revoked_at: '2026-12-12T10:20:00Z'
-                          expires_at: '2026-12-12T14:00:00Z'
-                          inactivity_timeout: 900
         DashboardSessionLaunchExample:
             summary: Replacement one-time launch
             value:
