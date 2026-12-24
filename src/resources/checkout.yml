@@ -1231,9 +1231,7 @@ components:
                         statement_descriptor:
                             type: string
                         payment_method_types:
-                            type: array
-                            items:
-                                type: string
+                            $ref: './orders.yml#/components/schemas/OrderPaymentMethodOptions'
                         payment_method:
                             $ref: './orders.yml#/components/schemas/OrderPaymentMethod'
                         billing_details:

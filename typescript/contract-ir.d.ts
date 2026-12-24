@@ -1,5 +1,5 @@
 // Internal compiler IR generated from commerce.yml; DO NOT EDIT OR PUBLISH AS THE TYPESCRIPT CONTRACT.
-// OpenAPI SHA-256: cc9331769f9c20ee2a3a3e732c64df79107860418e495a6a12a043a913f32c97
+// OpenAPI SHA-256: f4f3c260f36260fa740c71f495d774755734a3bc5d0136b6d507079f20de56d5
 // This file contains declarations only and emits no JavaScript.
 
 import type {
@@ -11,10 +11,10 @@ import type {
   RelationWellFormed,
 } from "./proof-kernel";
 
-export type CollectionVersion = "0.1.0-beta120";
-export type SourceOpenApiSha256 = "cc9331769f9c20ee2a3a3e732c64df79107860418e495a6a12a043a913f32c97";
+export type CollectionVersion = "0.1.0-beta121";
+export type SourceOpenApiSha256 = "f4f3c260f36260fa740c71f495d774755734a3bc5d0136b6d507079f20de56d5";
 export type OperationCount = 146;
-export type SchemaCount = 720;
+export type SchemaCount = 721;
 export type ConstraintCount = 275;
 export type ResponseRelationCount = 133;
 
@@ -2659,10 +2659,7 @@ export interface SchemaDefinitions {
             readonly "type": "string";
           };
           readonly "payment_method_types": {
-            readonly "type": "array";
-            readonly "items": {
-              readonly "type": "string";
-            };
+            readonly "$ref": "#/components/schemas/OrderPaymentMethodOptions";
           };
           readonly "payment_method": {
             readonly "$ref": "#/components/schemas/OrderPaymentMethod";
@@ -4955,6 +4952,7 @@ export interface SchemaDefinitions {
       };
       readonly "payment_method_types": {
         readonly "type": "array";
+        readonly "minItems": 1;
         readonly "items": {
           readonly "$ref": "#/components/schemas/PaymentMethodType";
         };
@@ -5083,6 +5081,7 @@ export interface SchemaDefinitions {
       };
       readonly "payment_method_types": {
         readonly "type": "array";
+        readonly "minItems": 1;
         readonly "items": {
           readonly "$ref": "#/components/schemas/PaymentMethodType";
         };
@@ -29690,6 +29689,7 @@ export interface SchemaDefinitions {
               "otp_transaction_canceled",
               "otp_transaction_expired",
               "payment_acceptance_restricted",
+              "payment_amount_changed",
               "payment_cant_pay_offline",
               "payment_method_already_active",
               "payment_method_already_archived",
@@ -32084,6 +32084,7 @@ export interface SchemaDefinitions {
       "otp_transaction_not_found",
       "otp_verification_failed",
       "payment_acceptance_restricted",
+      "payment_amount_changed",
       "payment_cant_pay_offline",
       "payment_failed",
       "payment_method_already_active",
@@ -37476,10 +37477,7 @@ export interface SchemaDefinitions {
             readonly "type": "boolean";
           };
           readonly "payment_method_types": {
-            readonly "type": "array";
-            readonly "items": {
-              readonly "type": "string";
-            };
+            readonly "$ref": "#/components/schemas/OrderPaymentMethodOptions";
           };
           readonly "payout_configuration": {
             readonly "type": "object";
@@ -38397,6 +38395,29 @@ export interface SchemaDefinitions {
       readonly "verified_at": {
         readonly "type": "string";
         readonly "format": "date-time";
+      };
+    };
+  };
+  readonly "OrderPaymentMethodOptions": {
+    readonly "type": "object";
+    readonly "additionalProperties": {
+      readonly "type": "object";
+      readonly "additionalProperties": false;
+      readonly "required": readonly [
+        "enabled",
+        "rank",
+      ];
+      readonly "properties": {
+        readonly "enabled": {
+          readonly "type": "boolean";
+        };
+        readonly "preferred": {
+          readonly "type": "boolean";
+        };
+        readonly "rank": {
+          readonly "type": "integer";
+          readonly "minimum": 1;
+        };
       };
     };
   };
@@ -39810,6 +39831,19 @@ export interface SchemaDefinitions {
   readonly "PaymentMethodCard": {
     readonly "type": "object";
     readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "brand",
+      "last4",
+    ];
+    readonly "properties": {
+      readonly "brand": {
+        readonly "type": "string";
+      };
+      readonly "last4": {
+        readonly "type": "string";
+        readonly "pattern": "^[0-9]{4}$";
+      };
+    };
   };
   readonly "PaymentMethodData": {
     readonly "type": "object";
@@ -41121,12 +41155,7 @@ export interface SchemaDefinitions {
   };
   readonly "PaymentMethodType": {
     readonly "type": "string";
-    readonly "enum": readonly [
-      "bank_account",
-      "card",
-      "mobile_money",
-      "motito",
-    ];
+    readonly "pattern": "^[a-z][a-z0-9_]{0,63}$";
   };
   readonly "PaymentMethodTypeSetting": {
     readonly "type": "object";
@@ -41175,7 +41204,21 @@ export interface SchemaDefinitions {
           "redirect",
           "authorize_payment",
           "request_confirmation",
+          "authenticate_payment",
         ];
+      };
+      readonly "authenticate_payment": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "required": readonly [
+          "action_id",
+        ];
+        readonly "properties": {
+          readonly "action_id": {
+            readonly "type": "string";
+            readonly "pattern": "^ppo_[a-f0-9]{40}$";
+          };
+        };
       };
       readonly "confirm_payment": {
         readonly "type": "object";
@@ -41376,29 +41419,67 @@ export interface SchemaDefinitions {
     };
   };
   readonly "PayOrderPaymentMethodData": {
-    readonly "type": "object";
-    readonly "additionalProperties": false;
-    readonly "required": readonly [
-      "type",
-      "mobile_money",
-    ];
-    readonly "properties": {
-      readonly "type": {
-        readonly "type": "string";
-        readonly "enum": readonly [
+    readonly "oneOf": readonly [
+      {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "required": readonly [
+          "type",
           "mobile_money",
         ];
-      };
-      readonly "mobile_money": {
-        readonly "$ref": "#/components/schemas/PaymentMethodMobileMoneyInput";
-      };
-      readonly "billing_details": {
-        readonly "$ref": "#/components/schemas/PaymentMethodBillingDetailsInput";
-      };
-      readonly "shipping": {
-        readonly "$ref": "#/components/schemas/PaymentMethodShippingInput";
-      };
-    };
+        readonly "properties": {
+          readonly "type": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "mobile_money",
+            ];
+          };
+          readonly "mobile_money": {
+            readonly "$ref": "#/components/schemas/PaymentMethodMobileMoneyInput";
+          };
+          readonly "billing_details": {
+            readonly "$ref": "#/components/schemas/PaymentMethodBillingDetailsInput";
+          };
+          readonly "shipping": {
+            readonly "$ref": "#/components/schemas/PaymentMethodShippingInput";
+          };
+        };
+      },
+      {
+        readonly "type": "object";
+        readonly "required": readonly [
+          "type",
+        ];
+        readonly "minProperties": 2;
+        readonly "maxProperties": 2;
+        readonly "properties": {
+          readonly "type": {
+            readonly "type": "string";
+            readonly "pattern": "^[a-z][a-z0-9_]{0,63}$";
+            readonly "not": {
+              readonly "enum": readonly [
+                "mobile_money",
+                "motito",
+                "bank_account",
+              ];
+            };
+          };
+        };
+        readonly "additionalProperties": {
+          readonly "type": "object";
+          readonly "additionalProperties": false;
+          readonly "required": readonly [
+            "token",
+          ];
+          readonly "properties": {
+            readonly "token": {
+              readonly "type": "string";
+              readonly "pattern": "^ppm_[a-f0-9]{40}$";
+            };
+          };
+        };
+      },
+    ];
   };
   readonly "PayOrderRequest": {
     readonly "type": "object";
@@ -41491,8 +41572,27 @@ export interface SchemaDefinitions {
         readonly "type": "string";
         readonly "pattern": "^or_";
       };
+      readonly "expected_amount": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "required": readonly [
+          "currency",
+          "value",
+        ];
+        readonly "properties": {
+          readonly "currency": {
+            readonly "type": "string";
+            readonly "pattern": "^[A-Z]{3}$";
+          };
+          readonly "value": {
+            readonly "type": "integer";
+            readonly "minimum": 1;
+          };
+        };
+      };
       readonly "payment_method_types": {
         readonly "type": "array";
+        readonly "minItems": 1;
         readonly "items": {
           readonly "$ref": "#/components/schemas/PaymentMethodType";
         };
@@ -119966,6 +120066,7 @@ export interface OperationDefinitions {
                             "order_payment_missing",
                             "order_terminated",
                             "payment_acceptance_restricted",
+                            "payment_amount_changed",
                             "payment_cant_pay_offline",
                           ];
                         };

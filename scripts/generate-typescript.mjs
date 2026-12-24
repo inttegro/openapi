@@ -831,6 +831,15 @@ function renderSemanticObject(schema, direction, indentLevel) {
     const optional = required.has(name) ? "" : "?";
     fields.push(`${indentation}readonly ${quote(name)}${optional}: ${renderSemanticSchema(property, direction, indentLevel + 1)};`);
   }
+  // An object can have both named properties and typed dynamic keys. The
+  // index signature must also accept the declared fields, including any
+  // optional ones. The schema still enforces the type of each dynamic key.
+  if (isObject(schema.additionalProperties)) {
+    const types = new Set(properties.map(([, field]) => renderSemanticSchema(field, direction, indentLevel + 1)));
+    if (properties.some(([name]) => !required.has(name))) types.add("undefined");
+    types.add(renderSemanticSchema(schema.additionalProperties, direction, indentLevel + 1));
+    fields.push(`${indentation}readonly [name: string]: ${[...types].join(" | ")};`);
+  }
   const object = `{\n${fields.join("\n")}\n${closing}}`;
   return schema.additionalProperties === false ? `Closed<${object}>` : object;
 }

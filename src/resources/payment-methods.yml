@@ -1567,7 +1567,14 @@ components:
         PaymentMethodCard:
             type: object
             additionalProperties: false
-            description: Card marker. Nested card credentials are not returned.
+            description: Display details of a verified saved card. Credentials remain private.
+            required: [brand, last4]
+            properties:
+                brand:
+                    type: string
+                last4:
+                    type: string
+                    pattern: '^[0-9]{4}$'
 
         PaymentMethodData:
             type: object
@@ -1584,7 +1591,9 @@ components:
                     $ref: '#/components/schemas/PaymentMethodMobileMoneyInput'
         PaymentMethodType:
             type: string
-            enum: [bank_account, card, mobile_money, motito]
+            description: Concrete method name in the payment catalogue. Availability depends on the app and order.
+            pattern: '^[a-z][a-z0-9_]{0,63}$'
+            example: card
         PaymentMethodMobileMoneyInput:
             type: object
             additionalProperties: false

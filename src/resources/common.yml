@@ -967,6 +967,7 @@ components:
                 - otp_transaction_not_found
                 - otp_verification_failed
                 - payment_acceptance_restricted
+                - payment_amount_changed
                 - payment_cant_pay_offline
                 - payment_failed
                 - payment_method_already_active
@@ -1202,6 +1203,7 @@ components:
                               - otp_transaction_canceled
                               - otp_transaction_expired
                               - payment_acceptance_restricted
+                              - payment_amount_changed
                               - payment_cant_pay_offline
                               - payment_method_already_active
                               - payment_method_already_archived

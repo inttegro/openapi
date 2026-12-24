@@ -1707,7 +1707,7 @@ export interface OrdersOperations {
         readonly content: {
           readonly "application/json": Output.Error & (((({
             readonly "cause": "precondition_unmet";
-            readonly "code": ("confirmation_pending" | "order_not_payable" | "order_paid" | "order_payment_missing" | "order_terminated" | "payment_acceptance_restricted" | "payment_cant_pay_offline");
+            readonly "code": ("confirmation_pending" | "order_not_payable" | "order_paid" | "order_payment_missing" | "order_terminated" | "payment_acceptance_restricted" | "payment_amount_changed" | "payment_cant_pay_offline");
             readonly "fix_code": "satisfy_precondition";
             readonly "type": "bad_request";
             readonly "url": "https://studio.inttegro.com/errors";
@@ -1854,7 +1854,7 @@ export interface OrdersOperations {
     };
     readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.OrderResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.Error & (((({
   readonly "cause": "precondition_unmet";
-  readonly "code": ("confirmation_pending" | "order_not_payable" | "order_paid" | "order_payment_missing" | "order_terminated" | "payment_acceptance_restricted" | "payment_cant_pay_offline");
+  readonly "code": ("confirmation_pending" | "order_not_payable" | "order_paid" | "order_payment_missing" | "order_terminated" | "payment_acceptance_restricted" | "payment_amount_changed" | "payment_cant_pay_offline");
   readonly "fix_code": "satisfy_precondition";
   readonly "type": "bad_request";
   readonly "url": "https://studio.inttegro.com/errors";

@@ -191,7 +191,7 @@ export const operationErrorCodes = {
     "401": ["authentication_failed","endpoint_authentication_required"],
   },
   "payOrder": {
-    "400": ["confirmation_pending","idempotency_key_invalid","idempotency_key_mismatch","idempotency_key_unsupported","invalid_request_body","invalid_request_parameter","missing_request_parameter","order_customer_invalid","order_not_found","order_not_payable","order_paid","order_payment_missing","order_terminated","payment_acceptance_restricted","payment_cant_pay_offline","payment_method_invalid","request_parameter_choice_required","request_parameter_null_rejected","request_parameter_parse_failed","request_parameter_too_large","request_parameter_too_small","request_parameter_type_mismatch","request_parameter_value_not_allowed","request_parameters_mutually_exclusive","unexpected_request_parameter"],
+    "400": ["confirmation_pending","idempotency_key_invalid","idempotency_key_mismatch","idempotency_key_unsupported","invalid_request_body","invalid_request_parameter","missing_request_parameter","order_customer_invalid","order_not_found","order_not_payable","order_paid","order_payment_missing","order_terminated","payment_acceptance_restricted","payment_amount_changed","payment_cant_pay_offline","payment_method_invalid","request_parameter_choice_required","request_parameter_null_rejected","request_parameter_parse_failed","request_parameter_too_large","request_parameter_too_small","request_parameter_type_mismatch","request_parameter_value_not_allowed","request_parameters_mutually_exclusive","unexpected_request_parameter"],
     "401": ["authentication_failed","endpoint_authentication_required"],
     "409": ["idempotency_key_in_progress","payment_transition_conflict"],
     "500": ["request_failed"],

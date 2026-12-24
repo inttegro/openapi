@@ -33,14 +33,14 @@ structure untagged {}
 
 
 @collectionVersion(
-"0.1.0-beta120"
+"0.1.0-beta121"
 )
 @auth([
     httpBearerAuth
 ])
 @httpBearerAuth
 service Inttegro {
-    version: "0.1.0-beta120"
+    version: "0.1.0-beta121"
     operations: [
         activatePaymentMethod
         activatePrice
@@ -14432,7 +14432,7 @@ structure CheckoutOrderpayment {
     @pattern("^py_")
     id: String
     statement_descriptor: String
-    payment_method_types: CheckoutOrderpaymentpaymentMethodTypes
+    payment_method_types: OrderPaymentMethodOptions
     payment_method: OrderPaymentMethod
     billing_details: OrderPaymentBillingDetails
     receipt: CheckoutInvoiceView
@@ -16253,10 +16253,11 @@ structure CreateOperatingPolicyRequest {
                 "type": "string"
             },
             "payment_method_types": {
-                "description": "Payment method types the order may accept. Omit or send an empty array to use all supported types.",
+                "description": "Payment method types the order may accept. Omit this field to allow all eligible methods.",
                 "items": {
                     "shape": "PaymentMethodType"
                 },
+                "minItems": 1,
                 "type": "array"
             },
             "payout_settings": {
@@ -16509,10 +16510,11 @@ structure CreateOrderExistingCustomerrequestMetaidempotencyKey {}
                 "description": "New payment instrument details to use when executing payment for the order."
             },
             "payment_method_types": {
-                "description": "Payment method types the order may accept. Omit or send an empty array to use all supported types.",
+                "description": "Payment method types the order may accept. Omit this field to allow all eligible methods.",
                 "items": {
                     "shape": "PaymentMethodType"
                 },
+                "minItems": 1,
                 "type": "array"
             },
             "payout_settings": {
@@ -44661,10 +44663,7 @@ structure OperatingPolicyVersionsPageResponse {
                         "shape": "OrderPaymentMethod"
                     },
                     "payment_method_types": {
-                        "items": {
-                            "type": "string"
-                        },
-                        "type": "array"
+                        "shape": "OrderPaymentMethodOptions"
                     },
                     "payout_configuration": {
                         "additionalProperties": false,
@@ -46321,10 +46320,7 @@ structure OrderlineItemGroup {
                         "shape": "OrderPaymentMethod"
                     },
                     "payment_method_types": {
-                        "items": {
-                            "type": "string"
-                        },
-                        "type": "array"
+                        "shape": "OrderPaymentMethodOptions"
                     },
                     "payout_configuration": {
                         "additionalProperties": false,
@@ -47721,7 +47717,7 @@ structure Orderpayment {
     failed_at: Timestamp
     /// Whether payment was recorded as received outside Inttegro
     paid_offline: Boolean
-    payment_method_types: OrderpaymentpaymentMethodTypes
+    payment_method_types: OrderPaymentMethodOptions
     payout_configuration: OrderpaymentpayoutConfiguration
 }
 
@@ -48123,6 +48119,17 @@ structure OrderPaymentMethodmobileMoney {
     )
     @required
     last4: String
+}
+
+structure OrderPaymentMethodOptionsItem {
+    @required
+    enabled: Boolean
+    preferred: Boolean
+    @range(
+        min: 1
+    )
+    @required
+    rank: Integer
 }
 
 structure OrderPaymentMethodowner {
@@ -49202,8 +49209,14 @@ structure PaymentMethodBillingDetailsInput {
     address: PaymentMethodAddressInput
 }
 
-/// Card marker. Nested card credentials are not returned.
-structure PaymentMethodCard {}
+/// Display details of a verified saved card. Credentials remain private.
+structure PaymentMethodCard {
+    @required
+    brand: String
+    @pattern("^[0-9]{4}$")
+    @required
+    last4: String
+}
 
 /// Payment instrument details supplied while creating an order.
 @mixin
@@ -50353,6 +50366,20 @@ structure PaymentMethodTypeSetting {
         "additionalProperties": false,
         "description": "Next action required to complete a payment",
         "properties": {
+            "authenticate_payment": {
+                "additionalProperties": false,
+                "description": "An opaque reference for customer authentication in hosted checkout.",
+                "properties": {
+                    "action_id": {
+                        "pattern": "^ppo_[a-f0-9]{40}$",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "action_id"
+                ],
+                "type": "object"
+            },
             "authorize": {
                 "additionalProperties": false,
                 "description": "Details for authorization action",
@@ -50596,7 +50623,8 @@ structure PaymentMethodTypeSetting {
                     "execute",
                     "redirect",
                     "authorize_payment",
-                    "request_confirmation"
+                    "request_confirmation",
+                    "authenticate_payment"
                 ],
                 "example": "confirm_payment",
                 "type": "string"
@@ -50614,10 +50642,18 @@ structure PaymentMethodTypeSetting {
 structure PaymentNextAction {
     @required
     type: PaymentNextActiontype
+    authenticate_payment: PaymentNextActionauthenticatePayment
     confirm_payment: PaymentNextActionconfirmPayment
     redirect: PaymentNextActionredirect
     authorize: PaymentNextActionauthorize
     request_confirmation: PaymentNextActionrequestConfirmation
+}
+
+/// An opaque reference for customer authentication in hosted checkout.
+structure PaymentNextActionauthenticatePayment {
+    @pattern("^ppo_[a-f0-9]{40}$")
+    @required
+    action_id: String
 }
 
 /// Details for authorization action
@@ -50798,13 +50834,19 @@ structure PaymentNextActionrequestConfirmationlastRequest {
 }
 
 /// New mobile-money payment method details supplied while paying an order.
-structure PayOrderPaymentMethodData {
+structure PayOrderPaymentMethodDataoneOfalt0 {
     @required
-    type: PayOrderPaymentMethodDatatype
+    type: PayOrderPaymentMethodDataoneOfalt0type
     @required
     mobile_money: PaymentMethodMobileMoneyInput
     billing_details: PaymentMethodBillingDetailsInput
     shipping: PaymentMethodShippingInput
+}
+
+structure PayOrderPaymentMethodDataoneOfalt1Item {
+    @pattern("^ppm_[a-f0-9]{40}$")
+    @required
+    token: String
 }
 
 @simileSchema(
@@ -50891,6 +50933,25 @@ structure PayOrderPaymentMethodData {
             }
         ],
         "properties": {
+            "expected_amount": {
+                "additionalProperties": false,
+                "description": "For saved methods, verify the displayed order total before charging. A mismatch returns payment_amount_changed.",
+                "properties": {
+                    "currency": {
+                        "pattern": "^[A-Z]{3}$",
+                        "type": "string"
+                    },
+                    "value": {
+                        "minimum": 1,
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "currency",
+                    "value"
+                ],
+                "type": "object"
+            },
             "order_id": {
                 "description": "Unique identifier of the order to pay",
                 "example": "or_GKj7A8lM5wEGRUvbqpI4bkDFsQvpqVyh5fqePNnb",
@@ -50913,10 +50974,11 @@ structure PayOrderPaymentMethodData {
                 "type": "string"
             },
             "payment_method_types": {
-                "description": "Payment method types to expose for this payment attempt.",
+                "description": "Optional restriction on the methods allowed for this attempt. Omit it when supplying a method.",
                 "items": {
                     "shape": "PaymentMethodType"
                 },
+                "minItems": 1,
                 "type": "array"
             },
             "require_confirmation": {
@@ -50946,6 +51008,7 @@ structure PayOrderRequest {
     @pattern("^or_")
     @required
     order_id: String
+    expected_amount: PayOrderRequestexpectedAmount
     payment_method_types: PayOrderRequestpaymentMethodTypes
     payment_method_data: PayOrderPaymentMethodData
     /// ID of a saved payment method to use for this payment
@@ -50975,6 +51038,18 @@ structure PayOrderRequest {
     }
 ])
     paid_out_of_band: Boolean
+}
+
+/// For saved methods, verify the displayed order total before charging. A mismatch returns payment_amount_changed.
+structure PayOrderRequestexpectedAmount {
+    @pattern("^[A-Z]{3}$")
+    @required
+    currency: String
+    @range(
+        min: 1
+    )
+    @required
+    value: Integer
 }
 
 /// A payout scheduled from your Inttegro balance to a destination financial account
@@ -95318,6 +95393,86 @@ union PaymentMethodSettingsBadRequestErrorEnvelopeallOf1error {
     alt7: PaymentMethodSettingsBadRequestErrorEnvelopeallOf1erroroneOfalt7
 }
 
+/// Supply a new Mobile Money method or a single-use checkout token under the key matching its type. Omit payment_method_types when supplying a method.
+@untagged
+@simileSchema(
+{
+        "description": "Supply a new Mobile Money method or a single-use checkout token under the key matching its type. Omit payment_method_types when supplying a method.",
+        "oneOf": [
+            {
+                "additionalProperties": false,
+                "description": "New mobile-money payment method details supplied while paying an order.",
+                "properties": {
+                    "billing_details": {
+                        "shape": "PaymentMethodBillingDetailsInput"
+                    },
+                    "mobile_money": {
+                        "shape": "PaymentMethodMobileMoneyInput"
+                    },
+                    "shipping": {
+                        "shape": "PaymentMethodShippingInput"
+                    },
+                    "type": {
+                        "enum": [
+                            "mobile_money"
+                        ],
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "type",
+                    "mobile_money"
+                ],
+                "type": "object"
+            },
+            {
+                "additionalProperties": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "token": {
+                            "pattern": "^ppm_[a-f0-9]{40}$",
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "token"
+                    ],
+                    "type": "object"
+                },
+                "example": {
+                    "card": {
+                        "token": "ppm_0123456789abcdef0123456789abcdef01234567"
+                    },
+                    "type": "card"
+                },
+                "maxProperties": 2,
+                "minProperties": 2,
+                "properties": {
+                    "type": {
+                        "not": {
+                            "enum": [
+                                "mobile_money",
+                                "motito",
+                                "bank_account"
+                            ]
+                        },
+                        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "type"
+                ],
+                "type": "object"
+            }
+        ]
+    }
+)
+union PayOrderPaymentMethodData {
+    alt0: PayOrderPaymentMethodDataoneOfalt0
+    alt1: PayOrderPaymentMethodDataoneOfalt1
+}
+
 @untagged
 union PayoutSettingsAuthenticationErrorEnvelopeallOf1error {
     alt0: PayoutSettingsAuthenticationErrorEnvelopeallOf1erroroneOfalt0
@@ -98720,10 +98875,6 @@ list CheckoutOrderlineItemGrouplineItems {
     member: LineItem
 }
 
-list CheckoutOrderpaymentpaymentMethodTypes {
-    member: String
-}
-
 /// Customer-selected amounts keyed by the Order line-item IDs returned by checkout lookup.
 @length(
     min: 1
@@ -98899,7 +99050,10 @@ list CreateOrderExistingCustomerlineItems {
     member: LineItem
 }
 
-/// Payment method types the order may accept. Omit or send an empty array to use all supported types.
+/// Payment method types the order may accept. Omit this field to allow all eligible methods.
+@length(
+    min: 1
+)
 list CreateOrderExistingCustomerpaymentMethodTypes {
     member: PaymentMethodType
 }
@@ -98912,7 +99066,10 @@ list CreateOrderNewCustomerlineItems {
     member: LineItem
 }
 
-/// Payment method types the order may accept. Omit or send an empty array to use all supported types.
+/// Payment method types the order may accept. Omit this field to allow all eligible methods.
+@length(
+    min: 1
+)
 list CreateOrderNewCustomerpaymentMethodTypes {
     member: PaymentMethodType
 }
@@ -99247,10 +99404,6 @@ list OrderlineItemGrouplineItems {
     member: OrderLineItem
 }
 
-list OrderpaymentpaymentMethodTypes {
-    member: String
-}
-
 /// All refunds issued for this order, newest first. Omitted when no refunds exist.
 list Orderrefunds {
     member: Refund
@@ -99304,7 +99457,10 @@ list PaymentMethodPageResponsepagepaymentMethods {
     member: PaymentMethodObject
 }
 
-/// Payment method types to expose for this payment attempt.
+/// Optional restriction on the methods allowed for this attempt. Omit it when supplying a method.
+@length(
+    min: 1
+)
 list PayOrderRequestpaymentMethodTypes {
     member: PaymentMethodType
 }
@@ -99666,6 +99822,42 @@ map MessageHeaders {
 map NonEmptyCustomData {
     key: String
     value: String
+}
+
+/// Payment methods keyed by type. Use the enabled methods in ascending rank order. An empty object offers no methods.
+@dataExamples([
+    {
+        "json": {
+            "card": {
+                "enabled": true,
+                "rank": 2
+            },
+            "mobile_money": {
+                "enabled": true,
+                "preferred": true,
+                "rank": 1
+            }
+        }
+    }
+])
+map OrderPaymentMethodOptions {
+    key: String
+    value: OrderPaymentMethodOptionsItem
+}
+
+@dataExamples([
+    {
+        "json": {
+            "card": {
+                "token": "ppm_0123456789abcdef0123456789abcdef01234567"
+            },
+            "type": "card"
+        }
+    }
+])
+map PayOrderPaymentMethodDataoneOfalt1 {
+    key: String
+    value: PayOrderPaymentMethodDataoneOfalt1Item
 }
 
 /// Named string measurements or descriptors for a product dimension.
@@ -107552,6 +107744,7 @@ enum ErrorCode {
     otp_transaction_not_found
     otp_verification_failed
     payment_acceptance_restricted
+    payment_amount_changed
     payment_cant_pay_offline
     payment_failed
     payment_method_already_active
@@ -108558,12 +108751,14 @@ enum PaymentMethodSettingsUnexpectedErrorEnvelopeallOf1errorurl {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum PaymentMethodType {
-    bank_account
-    card
-    mobile_money
-    motito
-}
+/// Concrete method name in the payment catalogue. Availability depends on the app and order.
+@dataExamples([
+    {
+        "json": "card"
+    }
+])
+@pattern("^[a-z][a-z0-9_]{0,63}$")
+string PaymentMethodType
 
 /// Payment method type
 enum PaymentMethodTypeSettingtype {
@@ -108593,9 +108788,10 @@ enum PaymentNextActiontype {
     redirect
     authorize_payment
     request_confirmation
+    authenticate_payment
 }
 
-enum PayOrderPaymentMethodDatatype {
+enum PayOrderPaymentMethodDataoneOfalt0type {
     mobile_money
 }
 
@@ -130445,6 +130641,7 @@ enum payOrder400bodyallOf1oneOfalt0code {
     order_payment_missing
     order_terminated
     payment_acceptance_restricted
+    payment_amount_changed
     payment_cant_pay_offline
 }
 

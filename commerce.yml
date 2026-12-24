@@ -6,8 +6,8 @@ info:
     description: Machine-readable reference for the public Inttegro API
     # Why: contract and client artifacts are reviewed as one immutable bundle;
     # changing soundness rules or executable examples requires a new bundle identity.
-    version: 0.1.0-beta120
-    x-inttegro-collection-version: 0.1.0-beta120
+    version: 0.1.0-beta121
+    x-inttegro-collection-version: 0.1.0-beta121
     contact:
         name: Inttegro Engineering
         url: "https://inttegro.com"
@@ -4681,7 +4681,7 @@ paths:
                                 allOf:
                                     - $ref: '#/components/schemas/Error'
                                     - oneOf:
-                                          - {type: object, required: [cause, code, fix_code, type, url], properties: {cause: {enum: [precondition_unmet]}, code: {enum: [confirmation_pending, order_not_payable, order_paid, order_payment_missing, order_terminated, payment_acceptance_restricted, payment_cant_pay_offline]}, fix_code: {enum: [satisfy_precondition]}, type: {enum: [bad_request]}, url: {enum: ["https://studio.inttegro.com/errors"]}}}
+                                          - {type: object, required: [cause, code, fix_code, type, url], properties: {cause: {enum: [precondition_unmet]}, code: {enum: [confirmation_pending, order_not_payable, order_paid, order_payment_missing, order_terminated, payment_acceptance_restricted, payment_amount_changed, payment_cant_pay_offline]}, fix_code: {enum: [satisfy_precondition]}, type: {enum: [bad_request]}, url: {enum: ["https://studio.inttegro.com/errors"]}}}
                                           - {type: object, required: [cause, code, fix_code, type, url], properties: {cause: {enum: [invalid_request_parameter]}, code: {enum: [idempotency_key_invalid, idempotency_key_mismatch, idempotency_key_unsupported]}, fix_code: {enum: [change_request_parameters]}, type: {enum: [idempotency_error]}, url: {enum: ["https://studio.inttegro.com/errors"]}}}
                                           - {type: object, required: [cause, code, fix_code, type, url], properties: {cause: {enum: [invalid_request_body]}, code: {enum: [invalid_request_body]}, fix_code: {enum: [change_request_parameters]}, type: {enum: [invalid_request]}, url: {enum: ["https://studio.inttegro.com/errors"]}}}
                                           - {type: object, required: [cause, code, fix_code, type, url], properties: {cause: {enum: [invalid_request_parameter]}, code: {enum: [invalid_request_parameter, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter]}, fix_code: {enum: [change_request_parameters]}, type: {enum: [invalid_request_parameter]}, url: {enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"]}}}
@@ -22487,9 +22487,18 @@ components:
             properties:
                 type:
                     type: string
-                    enum: [confirm_payment, execute, redirect, authorize_payment, request_confirmation]
+                    enum: [confirm_payment, execute, redirect, authorize_payment, request_confirmation, authenticate_payment]
                     description: Type of action required
                     example: "confirm_payment"
+                authenticate_payment:
+                    type: object
+                    additionalProperties: false
+                    description: An opaque reference for customer authentication in hosted checkout.
+                    required: [action_id]
+                    properties:
+                        action_id:
+                            type: string
+                            pattern: '^ppo_[a-f0-9]{40}$'
                 confirm_payment:
                     type: object
                     additionalProperties: false
@@ -22656,7 +22665,8 @@ components:
                     $ref: '#/components/schemas/CustomerData'
                 payment_method_types:
                     type: array
-                    description: Payment method types the order may accept. Omit or send an empty array to use all supported types.
+                    minItems: 1
+                    description: Payment method types the order may accept. Omit this field to allow all eligible methods.
                     items:
                         $ref: '#/components/schemas/PaymentMethodType'
                 payment_method_data:
@@ -22775,7 +22785,8 @@ components:
                     example: "cu_dZjC0hAsYi2dObveagp6pJLoXvgmicoBQj8KuNOZ"
                 payment_method_types:
                     type: array
-                    description: Payment method types the order may accept. Omit or send an empty array to use all supported types.
+                    minItems: 1
+                    description: Payment method types the order may accept. Omit this field to allow all eligible methods.
                     items:
                         $ref: '#/components/schemas/PaymentMethodType'
                 payment_method_id:
@@ -27273,9 +27284,7 @@ components:
                         statement_descriptor:
                             type: string
                         payment_method_types:
-                            type: array
-                            items:
-                                type: string
+                            $ref: '#/components/schemas/OrderPaymentMethodOptions'
                         payment_method:
                             $ref: '#/components/schemas/OrderPaymentMethod'
                         billing_details:
@@ -28107,9 +28116,7 @@ components:
                             type: boolean
                             description: Whether payment was recorded as received outside Inttegro
                         payment_method_types:
-                            type: array
-                            items:
-                                type: string
+                            $ref: '#/components/schemas/OrderPaymentMethodOptions'
                         payout_configuration:
                             type: object
                             additionalProperties: false
@@ -28479,6 +28486,7 @@ components:
                 - otp_transaction_not_found
                 - otp_verification_failed
                 - payment_acceptance_restricted
+                - payment_amount_changed
                 - payment_cant_pay_offline
                 - payment_failed
                 - payment_method_already_active
@@ -28714,6 +28722,7 @@ components:
                               - otp_transaction_canceled
                               - otp_transaction_expired
                               - payment_acceptance_restricted
+                              - payment_amount_changed
                               - payment_cant_pay_offline
                               - payment_method_already_active
                               - payment_method_already_archived
@@ -32586,7 +32595,14 @@ components:
         PaymentMethodCard:
             type: object
             additionalProperties: false
-            description: Card marker. Nested card credentials are not returned.
+            description: Display details of a verified saved card. Credentials remain private.
+            required: [brand, last4]
+            properties:
+                brand:
+                    type: string
+                last4:
+                    type: string
+                    pattern: '^[0-9]{4}$'
 
         PaymentMethodData:
             type: object
@@ -32614,24 +32630,67 @@ components:
                     $ref: '#/components/schemas/UpdateOrderMobileMoneyInput'
                 billing_details:
                     $ref: '#/components/schemas/UpdateOrderPaymentMethodOwnerInput'
-        PayOrderPaymentMethodData:
+        OrderPaymentMethodOptions:
             type: object
-            additionalProperties: false
-            description: New mobile-money payment method details supplied while paying an order.
-            required: [type, mobile_money]
-            properties:
-                type:
-                    type: string
-                    enum: [mobile_money]
-                mobile_money:
-                    $ref: '#/components/schemas/PaymentMethodMobileMoneyInput'
-                billing_details:
-                    $ref: '#/components/schemas/PaymentMethodBillingDetailsInput'
-                shipping:
-                    $ref: '#/components/schemas/PaymentMethodShippingInput'
+            description: Payment methods keyed by type. Use the enabled methods in ascending rank order. An empty object offers no methods.
+            additionalProperties:
+                type: object
+                additionalProperties: false
+                required: [enabled, rank]
+                properties:
+                    enabled:
+                        type: boolean
+                    preferred:
+                        type: boolean
+                    rank:
+                        type: integer
+                        minimum: 1
+            example:
+                mobile_money: {enabled: true, preferred: true, rank: 1}
+                card: {enabled: true, rank: 2}
+        PayOrderPaymentMethodData:
+            description: Supply a new Mobile Money method or a single-use checkout token under the key matching its type. Omit payment_method_types when supplying a method.
+            oneOf:
+                - type: object
+                  additionalProperties: false
+                  description: New mobile-money payment method details supplied while paying an order.
+                  required: [type, mobile_money]
+                  properties:
+                      type:
+                          type: string
+                          enum: [mobile_money]
+                      mobile_money:
+                          $ref: '#/components/schemas/PaymentMethodMobileMoneyInput'
+                      billing_details:
+                          $ref: '#/components/schemas/PaymentMethodBillingDetailsInput'
+                      shipping:
+                          $ref: '#/components/schemas/PaymentMethodShippingInput'
+                - type: object
+                  required: [type]
+                  minProperties: 2
+                  maxProperties: 2
+                  properties:
+                      type:
+                          type: string
+                          pattern: '^[a-z][a-z0-9_]{0,63}$'
+                          not:
+                              enum: [mobile_money, motito, bank_account]
+                  additionalProperties:
+                      type: object
+                      additionalProperties: false
+                      required: [token]
+                      properties:
+                          token:
+                              type: string
+                              pattern: '^ppm_[a-f0-9]{40}$'
+                  example:
+                      type: card
+                      card: {token: ppm_0123456789abcdef0123456789abcdef01234567}
         PaymentMethodType:
             type: string
-            enum: [bank_account, card, mobile_money, motito]
+            description: Concrete method name in the payment catalogue. Availability depends on the app and order.
+            pattern: '^[a-z][a-z0-9_]{0,63}$'
+            example: card
         PaymentMethodMobileMoneyInput:
             type: object
             additionalProperties: false
@@ -34202,9 +34261,22 @@ components:
                     pattern: '^or_'
                     description: Unique identifier of the order to pay
                     example: "or_GKj7A8lM5wEGRUvbqpI4bkDFsQvpqVyh5fqePNnb"
+                expected_amount:
+                    type: object
+                    additionalProperties: false
+                    description: For saved methods, verify the displayed order total before charging. A mismatch returns payment_amount_changed.
+                    required: [currency, value]
+                    properties:
+                        currency:
+                            type: string
+                            pattern: '^[A-Z]{3}$'
+                        value:
+                            type: integer
+                            minimum: 1
                 payment_method_types:
                     type: array
-                    description: Payment method types to expose for this payment attempt.
+                    minItems: 1
+                    description: Optional restriction on the methods allowed for this attempt. Omit it when supplying a method.
                     items:
                         $ref: '#/components/schemas/PaymentMethodType'
                 payment_method_data:

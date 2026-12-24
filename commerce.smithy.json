@@ -3614,7 +3614,7 @@
                     "target": "smithy.api#String"
                 },
                 "payment_method_types": {
-                    "target": "com.inttegro.api#CheckoutOrderpaymentpaymentMethodTypes"
+                    "target": "com.inttegro.api#OrderPaymentMethodOptions"
                 },
                 "payment_method": {
                     "target": "com.inttegro.api#OrderPaymentMethod"
@@ -4027,12 +4027,6 @@
                         }
                     }
                 ]
-            }
-        },
-        "com.inttegro.api#CheckoutOrderpaymentpaymentMethodTypes": {
-            "type": "list",
-            "member": {
-                "target": "smithy.api#String"
             }
         },
         "com.inttegro.api#CheckoutOrderpaymentstatus": {
@@ -7716,10 +7710,11 @@
                             "type": "string"
                         },
                         "payment_method_types": {
-                            "description": "Payment method types the order may accept. Omit or send an empty array to use all supported types.",
+                            "description": "Payment method types the order may accept. Omit this field to allow all eligible methods.",
                             "items": {
                                 "shape": "PaymentMethodType"
                             },
+                            "minItems": 1,
                             "type": "array"
                         },
                         "payout_settings": {
@@ -7838,7 +7833,10 @@
                 "target": "com.inttegro.api#PaymentMethodType"
             },
             "traits": {
-                "smithy.api#documentation": "Payment method types the order may accept. Omit or send an empty array to use all supported types."
+                "smithy.api#documentation": "Payment method types the order may accept. Omit this field to allow all eligible methods.",
+                "smithy.api#length": {
+                    "min": 1
+                }
             }
         },
         "com.inttegro.api#CreateOrderExistingCustomerrequestMeta": {
@@ -8069,10 +8067,11 @@
                             "description": "New payment instrument details to use when executing payment for the order."
                         },
                         "payment_method_types": {
-                            "description": "Payment method types the order may accept. Omit or send an empty array to use all supported types.",
+                            "description": "Payment method types the order may accept. Omit this field to allow all eligible methods.",
                             "items": {
                                 "shape": "PaymentMethodType"
                             },
+                            "minItems": 1,
                             "type": "array"
                         },
                         "payout_settings": {
@@ -8193,7 +8192,10 @@
                 "target": "com.inttegro.api#PaymentMethodType"
             },
             "traits": {
-                "smithy.api#documentation": "Payment method types the order may accept. Omit or send an empty array to use all supported types."
+                "smithy.api#documentation": "Payment method types the order may accept. Omit this field to allow all eligible methods.",
+                "smithy.api#length": {
+                    "min": 1
+                }
             }
         },
         "com.inttegro.api#CreateOrderNewCustomerrequestMeta": {
@@ -50041,6 +50043,12 @@
                         "smithy.api#enumValue": "payment_acceptance_restricted"
                     }
                 },
+                "payment_amount_changed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_amount_changed"
+                    }
+                },
                 "payment_cant_pay_offline": {
                     "target": "smithy.api#Unit",
                     "traits": {
@@ -55567,7 +55575,7 @@
         },
         "com.inttegro.api#Inttegro": {
             "type": "service",
-            "version": "0.1.0-beta120",
+            "version": "0.1.0-beta121",
             "operations": [
                 {
                     "target": "com.inttegro.api#activatePaymentMethod"
@@ -56009,7 +56017,7 @@
                 }
             ],
             "traits": {
-                "com.inttegro.api#collectionVersion": "0.1.0-beta120",
+                "com.inttegro.api#collectionVersion": "0.1.0-beta121",
                 "smithy.api#auth": [
                     "smithy.api#httpBearerAuth"
                 ],
@@ -59626,10 +59634,7 @@
                                     "shape": "OrderPaymentMethod"
                                 },
                                 "payment_method_types": {
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "type": "array"
+                                    "shape": "OrderPaymentMethodOptions"
                                 },
                                 "payout_configuration": {
                                     "additionalProperties": false,
@@ -61940,10 +61945,7 @@
                                     "shape": "OrderPaymentMethod"
                                 },
                                 "payment_method_types": {
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "type": "array"
+                                    "shape": "OrderPaymentMethodOptions"
                                 },
                                 "payout_configuration": {
                                     "additionalProperties": false,
@@ -63038,6 +63040,56 @@
                 ]
             }
         },
+        "com.inttegro.api#OrderPaymentMethodOptions": {
+            "type": "map",
+            "key": {
+                "target": "smithy.api#String"
+            },
+            "value": {
+                "target": "com.inttegro.api#OrderPaymentMethodOptionsItem"
+            },
+            "traits": {
+                "com.inttegro.api#dataExamples": [
+                    {
+                        "json": {
+                            "card": {
+                                "enabled": true,
+                                "rank": 2
+                            },
+                            "mobile_money": {
+                                "enabled": true,
+                                "preferred": true,
+                                "rank": 1
+                            }
+                        }
+                    }
+                ],
+                "smithy.api#documentation": "Payment methods keyed by type. Use the enabled methods in ascending rank order. An empty object offers no methods."
+            }
+        },
+        "com.inttegro.api#OrderPaymentMethodOptionsItem": {
+            "type": "structure",
+            "members": {
+                "enabled": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "preferred": {
+                    "target": "smithy.api#Boolean"
+                },
+                "rank": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#range": {
+                            "min": 1
+                        },
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
         "com.inttegro.api#OrderPaymentMethodbankAccount": {
             "type": "structure",
             "members": {
@@ -63773,7 +63825,7 @@
                     }
                 },
                 "payment_method_types": {
-                    "target": "com.inttegro.api#OrderpaymentpaymentMethodTypes"
+                    "target": "com.inttegro.api#OrderPaymentMethodOptions"
                 },
                 "payout_configuration": {
                     "target": "com.inttegro.api#OrderpaymentpayoutConfiguration"
@@ -64376,12 +64428,6 @@
                         "smithy.api#required": {}
                     }
                 }
-            }
-        },
-        "com.inttegro.api#OrderpaymentpaymentMethodTypes": {
-            "type": "list",
-            "member": {
-                "target": "smithy.api#String"
             }
         },
         "com.inttegro.api#OrderpaymentpayoutConfiguration": {
@@ -65553,10 +65599,96 @@
             }
         },
         "com.inttegro.api#PayOrderPaymentMethodData": {
+            "type": "union",
+            "members": {
+                "alt0": {
+                    "target": "com.inttegro.api#PayOrderPaymentMethodDataoneOfalt0"
+                },
+                "alt1": {
+                    "target": "com.inttegro.api#PayOrderPaymentMethodDataoneOfalt1"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileSchema": {
+                    "description": "Supply a new Mobile Money method or a single-use checkout token under the key matching its type. Omit payment_method_types when supplying a method.",
+                    "oneOf": [
+                        {
+                            "additionalProperties": false,
+                            "description": "New mobile-money payment method details supplied while paying an order.",
+                            "properties": {
+                                "billing_details": {
+                                    "shape": "PaymentMethodBillingDetailsInput"
+                                },
+                                "mobile_money": {
+                                    "shape": "PaymentMethodMobileMoneyInput"
+                                },
+                                "shipping": {
+                                    "shape": "PaymentMethodShippingInput"
+                                },
+                                "type": {
+                                    "enum": [
+                                        "mobile_money"
+                                    ],
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "type",
+                                "mobile_money"
+                            ],
+                            "type": "object"
+                        },
+                        {
+                            "additionalProperties": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "token": {
+                                        "pattern": "^ppm_[a-f0-9]{40}$",
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "token"
+                                ],
+                                "type": "object"
+                            },
+                            "example": {
+                                "card": {
+                                    "token": "ppm_0123456789abcdef0123456789abcdef01234567"
+                                },
+                                "type": "card"
+                            },
+                            "maxProperties": 2,
+                            "minProperties": 2,
+                            "properties": {
+                                "type": {
+                                    "not": {
+                                        "enum": [
+                                            "mobile_money",
+                                            "motito",
+                                            "bank_account"
+                                        ]
+                                    },
+                                    "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "type"
+                            ],
+                            "type": "object"
+                        }
+                    ]
+                },
+                "com.inttegro.api#untagged": {},
+                "smithy.api#documentation": "Supply a new Mobile Money method or a single-use checkout token under the key matching its type. Omit payment_method_types when supplying a method."
+            }
+        },
+        "com.inttegro.api#PayOrderPaymentMethodDataoneOfalt0": {
             "type": "structure",
             "members": {
                 "type": {
-                    "target": "com.inttegro.api#PayOrderPaymentMethodDatatype",
+                    "target": "com.inttegro.api#PayOrderPaymentMethodDataoneOfalt0type",
                     "traits": {
                         "smithy.api#required": {}
                     }
@@ -65578,13 +65710,46 @@
                 "smithy.api#documentation": "New mobile-money payment method details supplied while paying an order."
             }
         },
-        "com.inttegro.api#PayOrderPaymentMethodDatatype": {
+        "com.inttegro.api#PayOrderPaymentMethodDataoneOfalt0type": {
             "type": "enum",
             "members": {
                 "mobile_money": {
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "mobile_money"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#PayOrderPaymentMethodDataoneOfalt1": {
+            "type": "map",
+            "key": {
+                "target": "smithy.api#String"
+            },
+            "value": {
+                "target": "com.inttegro.api#PayOrderPaymentMethodDataoneOfalt1Item"
+            },
+            "traits": {
+                "com.inttegro.api#dataExamples": [
+                    {
+                        "json": {
+                            "card": {
+                                "token": "ppm_0123456789abcdef0123456789abcdef01234567"
+                            },
+                            "type": "card"
+                        }
+                    }
+                ]
+            }
+        },
+        "com.inttegro.api#PayOrderPaymentMethodDataoneOfalt1Item": {
+            "type": "structure",
+            "members": {
+                "token": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#pattern": "^ppm_[a-f0-9]{40}$",
+                        "smithy.api#required": {}
                     }
                 }
             }
@@ -65604,6 +65769,9 @@
                         "smithy.api#pattern": "^or_",
                         "smithy.api#required": {}
                     }
+                },
+                "expected_amount": {
+                    "target": "com.inttegro.api#PayOrderRequestexpectedAmount"
                 },
                 "payment_method_types": {
                     "target": "com.inttegro.api#PayOrderRequestpaymentMethodTypes"
@@ -65731,6 +65899,25 @@
                         }
                     ],
                     "properties": {
+                        "expected_amount": {
+                            "additionalProperties": false,
+                            "description": "For saved methods, verify the displayed order total before charging. A mismatch returns payment_amount_changed.",
+                            "properties": {
+                                "currency": {
+                                    "pattern": "^[A-Z]{3}$",
+                                    "type": "string"
+                                },
+                                "value": {
+                                    "minimum": 1,
+                                    "type": "integer"
+                                }
+                            },
+                            "required": [
+                                "currency",
+                                "value"
+                            ],
+                            "type": "object"
+                        },
                         "order_id": {
                             "description": "Unique identifier of the order to pay",
                             "example": "or_GKj7A8lM5wEGRUvbqpI4bkDFsQvpqVyh5fqePNnb",
@@ -65753,10 +65940,11 @@
                             "type": "string"
                         },
                         "payment_method_types": {
-                            "description": "Payment method types to expose for this payment attempt.",
+                            "description": "Optional restriction on the methods allowed for this attempt. Omit it when supplying a method.",
                             "items": {
                                 "shape": "PaymentMethodType"
                             },
+                            "minItems": 1,
                             "type": "array"
                         },
                         "require_confirmation": {
@@ -65777,13 +65965,40 @@
                 }
             }
         },
+        "com.inttegro.api#PayOrderRequestexpectedAmount": {
+            "type": "structure",
+            "members": {
+                "currency": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#pattern": "^[A-Z]{3}$",
+                        "smithy.api#required": {}
+                    }
+                },
+                "value": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#range": {
+                            "min": 1
+                        },
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "For saved methods, verify the displayed order total before charging. A mismatch returns payment_amount_changed."
+            }
+        },
         "com.inttegro.api#PayOrderRequestpaymentMethodTypes": {
             "type": "list",
             "member": {
                 "target": "com.inttegro.api#PaymentMethodType"
             },
             "traits": {
-                "smithy.api#documentation": "Payment method types to expose for this payment attempt."
+                "smithy.api#documentation": "Optional restriction on the methods allowed for this attempt. Omit it when supplying a method.",
+                "smithy.api#length": {
+                    "min": 1
+                }
             }
         },
         "com.inttegro.api#PaymentBalanceTransaction": {
@@ -66124,9 +66339,23 @@
         },
         "com.inttegro.api#PaymentMethodCard": {
             "type": "structure",
-            "members": {},
+            "members": {
+                "brand": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "last4": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#pattern": "^[0-9]{4}$",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
             "traits": {
-                "smithy.api#documentation": "Card marker. Nested card credentials are not returned."
+                "smithy.api#documentation": "Display details of a verified saved card. Credentials remain private."
             }
         },
         "com.inttegro.api#PaymentMethodData": {
@@ -68966,32 +69195,15 @@
             }
         },
         "com.inttegro.api#PaymentMethodType": {
-            "type": "enum",
-            "members": {
-                "bank_account": {
-                    "target": "smithy.api#Unit",
-                    "traits": {
-                        "smithy.api#enumValue": "bank_account"
+            "type": "string",
+            "traits": {
+                "com.inttegro.api#dataExamples": [
+                    {
+                        "json": "card"
                     }
-                },
-                "card": {
-                    "target": "smithy.api#Unit",
-                    "traits": {
-                        "smithy.api#enumValue": "card"
-                    }
-                },
-                "mobile_money": {
-                    "target": "smithy.api#Unit",
-                    "traits": {
-                        "smithy.api#enumValue": "mobile_money"
-                    }
-                },
-                "motito": {
-                    "target": "smithy.api#Unit",
-                    "traits": {
-                        "smithy.api#enumValue": "motito"
-                    }
-                }
+                ],
+                "smithy.api#documentation": "Concrete method name in the payment catalogue. Availability depends on the app and order.",
+                "smithy.api#pattern": "^[a-z][a-z0-9_]{0,63}$"
             }
         },
         "com.inttegro.api#PaymentMethodTypeSetting": {
@@ -69092,6 +69304,9 @@
                         "smithy.api#required": {}
                     }
                 },
+                "authenticate_payment": {
+                    "target": "com.inttegro.api#PaymentNextActionauthenticatePayment"
+                },
                 "confirm_payment": {
                     "target": "com.inttegro.api#PaymentNextActionconfirmPayment"
                 },
@@ -69110,6 +69325,20 @@
                     "additionalProperties": false,
                     "description": "Next action required to complete a payment",
                     "properties": {
+                        "authenticate_payment": {
+                            "additionalProperties": false,
+                            "description": "An opaque reference for customer authentication in hosted checkout.",
+                            "properties": {
+                                "action_id": {
+                                    "pattern": "^ppo_[a-f0-9]{40}$",
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "action_id"
+                            ],
+                            "type": "object"
+                        },
                         "authorize": {
                             "additionalProperties": false,
                             "description": "Details for authorization action",
@@ -69353,7 +69582,8 @@
                                 "execute",
                                 "redirect",
                                 "authorize_payment",
-                                "request_confirmation"
+                                "request_confirmation",
+                                "authenticate_payment"
                             ],
                             "example": "confirm_payment",
                             "type": "string"
@@ -69368,6 +69598,21 @@
                     ]
                 },
                 "smithy.api#documentation": "Next action required to complete a payment"
+            }
+        },
+        "com.inttegro.api#PaymentNextActionauthenticatePayment": {
+            "type": "structure",
+            "members": {
+                "action_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#pattern": "^ppo_[a-f0-9]{40}$",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "An opaque reference for customer authentication in hosted checkout."
             }
         },
         "com.inttegro.api#PaymentNextActionauthorize": {
@@ -69783,6 +70028,12 @@
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "request_confirmation"
+                    }
+                },
+                "authenticate_payment": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "authenticate_payment"
                     }
                 }
             },
@@ -238606,6 +238857,12 @@
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "payment_acceptance_restricted"
+                    }
+                },
+                "payment_amount_changed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_amount_changed"
                     }
                 },
                 "payment_cant_pay_offline": {
