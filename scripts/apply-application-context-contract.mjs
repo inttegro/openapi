@@ -47,8 +47,8 @@ export function applyApplicationContextContract(source) {
 function assertPartition(publicPaths) {
   const reviewed = new Set([...applicationContextPaths, ...applicationContextExcludedPaths]);
   assert.equal(applicationContextPaths.size, 122, "delegated public operation inventory changed");
-  assert.equal(applicationContextExcludedPaths.size, 24, "excluded public operation inventory changed");
-  assert.equal(reviewed.size, 146, "application-context partition overlaps");
+  assert.equal(applicationContextExcludedPaths.size, 25, "excluded public operation inventory changed");
+  assert.equal(reviewed.size, 147, "application-context partition overlaps");
   assert.deepEqual([...publicPaths].sort(), [...reviewed].sort(), "public operation inventory is not exactly partitioned");
 }
 

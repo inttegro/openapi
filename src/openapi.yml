@@ -5,8 +5,8 @@ info:
     description: Machine-readable reference for the public Inttegro API
     # Why: contract and client artifacts are reviewed as one immutable bundle;
     # changing soundness rules or executable examples requires a new bundle identity.
-    version: 0.1.0-beta121
-    x-inttegro-collection-version: 0.1.0-beta121
+    version: 0.1.0-beta122
+    x-inttegro-collection-version: 0.1.0-beta122
     contact:
         name: Inttegro Engineering
         url: "https://inttegro.com"
@@ -75,6 +75,8 @@ paths:
         $ref: './resources/checkout.yml#/paths/~1checkout~1select_amount'
     /checkout/pay:
         $ref: './resources/checkout.yml#/paths/~1checkout~1pay'
+    /checkout/stripe_intent:
+        $ref: './resources/checkout.yml#/paths/~1checkout~1stripe_intent'
     /checkout/confirm_payment:
         $ref: './resources/checkout.yml#/paths/~1checkout~1confirm_payment'
     /checkout/request_confirmation:
@@ -1016,6 +1018,36 @@ components:
             $ref: './resources/checkout.yml#/components/schemas/CheckoutPaymentMethodData'
         CheckoutCustomerData:
             $ref: './resources/checkout.yml#/components/schemas/CheckoutCustomerData'
+        CheckoutOrderLookupRequest:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutOrderLookupRequest'
+        CheckoutPaymentMethodOptions:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutPaymentMethodOptions'
+        CheckoutMobileMoneyQuote:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutMobileMoneyQuote'
+        CheckoutStripePaymentMethodId:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutStripePaymentMethodId'
+        CheckoutStripeConfirmationTokenId:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutStripeConfirmationTokenId'
+        CheckoutAuthenticationToken:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutAuthenticationToken'
+        CheckoutStripeReturnUrl:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutStripeReturnUrl'
+        CheckoutExpectedAmount:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutExpectedAmount'
+        CheckoutNativePayRequest:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutNativePayRequest'
+        CheckoutNativeMethodData:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutNativeMethodData'
+        CheckoutNativeCardData:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutNativeCardData'
+        CheckoutNativeConfirmationData:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutNativeConfirmationData'
+        CheckoutAttachedCardPayRequest:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutAttachedCardPayRequest'
+        CheckoutStripeIntentRequest:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutStripeIntentRequest'
+        CheckoutStripeIntentResponse:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutStripeIntentResponse'
         CheckoutPayRequest:
             $ref: './resources/checkout.yml#/components/schemas/CheckoutPayRequest'
         CheckoutExistingOrderPayRequest:

@@ -499,9 +499,10 @@ paths:
         post:
             summary: Pay for an order
             description: |
-                Initiates payment for an existing order. Supports two payment flows:
-                1. Use saved payment method: Provide only `order_id` to charge a previously saved payment method
-                2. Provide new payment details: Include `payment_method_data` with payment information
+                Pay a finalized order with an attached or saved method, new Mobile Money details
+                or a single-use checkout token keyed by method type. For a foreign-currency
+                Mobile Money payment, include the reviewed quote ID. The native SDK submits
+                Stripe references to `/checkout/pay` using its public Checkout contract.
             operationId: payOrder
             tags:
                 - Orders
@@ -551,7 +552,7 @@ paths:
                                           - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [idempotency_key_invalid, idempotency_key_mismatch, idempotency_key_unsupported] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                                           - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_body] }, code: { enum: [invalid_request_body] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                                           - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [invalid_request_parameter, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
-                                          - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [order_customer_invalid, order_not_found, payment_method_invalid, request_parameter_choice_required, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                                          - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [mobile_money_quote_invalid, mobile_money_quote_required, order_customer_invalid, order_not_found, payment_method_invalid, request_parameter_choice_required, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                                           - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [missing_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/c-missing_request_parameter"] } } }
                                           - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
                                           - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
@@ -584,6 +585,7 @@ paths:
                                     - $ref: './common.yml#/components/schemas/Error'
                                     - oneOf:
                                           - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [idempotency_in_progress] }, code: { enum: [idempotency_key_in_progress] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                                          - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [resource_state_conflict] }, code: { enum: [mobile_money_quote_changed, mobile_money_quote_expired] }, fix_code: { enum: [refresh_resource_state] }, type: { enum: [state_conflict] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                                           - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [resource_state_conflict] }, code: { enum: [payment_transition_conflict] }, fix_code: { enum: [refresh_resource_state] }, type: { enum: [state_conflict] }, url: { enum: ["https://studio.inttegro.com/e/payment_transition_conflict"] } } }
                 '500':
                     description: Order payment failed unexpectedly
@@ -616,7 +618,7 @@ paths:
                                           - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [dependency_unavailable] }, code: { enum: [idempotency_storage_unavailable] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                                           - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [idempotency_key_generation_failed] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                                           - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [endpoint_unavailable] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/e/t-transient_error"] } } }
-                                          - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [confirmation_request_failed, payment_refresh_failed] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                                          - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [confirmation_request_failed, mobile_money_quote_unavailable, payment_refresh_failed] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
     /orders/confirm_payment:
         post:
             summary: Confirm payment with token
@@ -1806,6 +1808,9 @@ components:
                         type: boolean
                     preferred:
                         type: boolean
+                    local:
+                        type: boolean
+                        description: A primary method for the payer's country.
                     rank:
                         type: integer
                         minimum: 1
@@ -1828,7 +1833,7 @@ components:
                 authenticate_payment:
                     type: object
                     additionalProperties: false
-                    description: An opaque reference for customer authentication in hosted checkout.
+                    description: Hosted checkout uses the opaque action ID. Native clients use the current attempt proof with `/checkout/stripe_intent`.
                     required: [action_id]
                     properties:
                         action_id:
@@ -3577,6 +3582,11 @@ components:
                             description: Whether payment was recorded as received outside Inttegro
                         payment_method_types:
                             $ref: '#/components/schemas/OrderPaymentMethodOptions'
+                        mobile_money_quote:
+                            $ref: './checkout.yml#/components/schemas/CheckoutMobileMoneyQuote'
+                        method_lookup_failed:
+                            type: boolean
+                            description: Method availability could not be resolved. Refresh the Order before retrying.
                         payout_configuration:
                             type: object
                             additionalProperties: false
@@ -3874,6 +3884,10 @@ components:
                     pattern: '^or_'
                     description: Unique identifier of the order to pay
                     example: "or_GKj7A8lM5wEGRUvbqpI4bkDFsQvpqVyh5fqePNnb"
+                mobile_money_quote_id:
+                    type: string
+                    pattern: '^mq_[a-f0-9]{64}$'
+                    description: Reviewed quote for a Ghanaian wallet payment on a foreign-currency invoice.
                 expected_amount:
                     type: object
                     additionalProperties: false

@@ -44,6 +44,31 @@ Validate the specification with:
 npm run lint:openapi
 ```
 
+## Native mobile checkout
+
+The [Checkout contract](src/resources/checkout.yml) covers direct and
+Merchant of Record (MoR) payments. Native applications should use the
+[mobile SDKs](https://studio.inttegro.dev/mobile). The SDK handles proof
+creation, authentication and return routing.
+
+| POST route | Purpose |
+| --- | --- |
+| `/checkout/lookup` | Send `order_id` with `include_native_payment_methods: true`. Use the selected type's `stripe.publishable_key` and, for direct processing, `stripe.account_id`. |
+| `/checkout/pay` | Use a finalized Order, its reviewed `expected_amount` and a new Stripe reference or an attached direct card with an authentication token. Retry uncertain submissions with the same key and body. |
+| `/checkout/stripe_intent` | When Stripe requires it, read the current intent with the Order ID and exactly one matching proof. Verify the returned account before using the client secret. |
+| `/checkout/lookup` | Check Order state after authentication or a redirect. Verify the paid Order on the backend before fulfillment. |
+
+See the three named `/checkout/pay` request examples for card, confirmation
+token and attached card payloads. The payment method ID inside `stripe`
+comes from Stripe. A top-level payment method ID references an Inttegro
+method. The latter cannot be used as proof. Keep all proof values and client
+secrets out of logs, saved examples and shared collections.
+
+Mobile Money uses the same lookup and pay routes. For a foreign invoice,
+display the rate and GHS debit from `order.payment.mobile_money_quote` and
+submit the reviewed `mobile_money_quote_id`. The invoice retains its original
+currency. Refresh and review any changed or expired quote before retrying.
+
 ## Use the Smithy specification
 
 Consumers that work with Smithy can load `smithy/commerce.smithy` as Smithy 2.0 IDL. Consumers that require a single final artifact can load `commerce.smithy.json`; it is the compiled JSON AST and does not rely on local source discovery.

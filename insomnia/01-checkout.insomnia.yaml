@@ -397,7 +397,8 @@ collection:
       mimeType: application/json
       text: |-
         {
-          "order_id": "{{ order_id }}"
+          "order_id": "{{ order_id }}",
+          "include_native_payment_methods": true
         }
   - name: Select checkout amount
     url: '{{ base_url }}/checkout/select_amount'
@@ -425,6 +426,24 @@ collection:
             }
           }]
         }
+  - name: Retrieve a native Stripe intent
+    url: '{{ base_url }}/checkout/stripe_intent'
+    method: POST
+    meta:
+      id: req_51c293ac52af44d1a9473e38381747ca
+      description: |-
+        OpenAPI operation: POST /checkout/stripe_intent
+        Use only the proof from the current attempt. Never store real proofs or client secrets in a shared workspace.
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "order_id": "{{ order_id }}",
+          "payment_method_id": "pm_nativeExample"
+        }
   - name: Pay a Purchase Intent checkout
     url: '{{ base_url }}/checkout/pay'
     method: POST
@@ -432,7 +451,20 @@ collection:
       id: req_c282b42c7dbd4ba3a590509ba5e13d1d
       description: |-
         OpenAPI operation: POST /checkout/pay
-        Creates the Order and starts payment only when the payer submits this request. This example uses a fixed-price Purchase Intent and a new payment method.
+        This example creates and pays an Order from a fixed-price Purchase Intent. Native SDKs prepare a finalized Order first.
+        For the native card variant, use the reviewed total and a fresh Stripe PaymentMethod scoped to the selected account. Example body with placeholder values:
+        {
+          "order_id": "{{ order_id }}",
+          "expected_amount": { "currency": "eur", "value": 1250 },
+          "payment_method_data": {
+            "type": "card",
+            "stripe": {
+              "payment_method_id": "pm_nativeExample",
+              "return_url": "inttegro-org.example.store://stripe-return"
+            }
+          }
+        }
+        Use a new idempotency key for each new attempt. Retry an uncertain request with its original key and unchanged body.
     headers:
     - name: Content-Type
       value: application/json

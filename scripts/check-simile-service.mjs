@@ -260,7 +260,9 @@ try {
     "an unreviewed fidelity-audit warning category appeared",
   );
   assert.equal(auditWarnings["outcome.schema_only"].length, 21, "schema-only outcome inventory drifted");
-  assert.equal(auditWarnings["state.no_effect"].length, 65, "explicit no-effect operation inventory drifted");
+  // POST /checkout/stripe_intent verifies a proof without mutating the payment.
+  assert.ok(auditWarnings["state.no_effect"].some(({ subject }) => subject === "POST /checkout/stripe_intent"));
+  assert.equal(auditWarnings["state.no_effect"].length, 66, "explicit no-effect operation inventory drifted");
 
   // Why: compiling setup metadata does not prove that it can provision a durable profile or that
   // sensitive issued values stay out of machine-readable command output.

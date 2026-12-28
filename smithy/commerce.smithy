@@ -33,14 +33,14 @@ structure untagged {}
 
 
 @collectionVersion(
-"0.1.0-beta121"
+"0.1.0-beta122"
 )
 @auth([
     httpBearerAuth
 ])
 @httpBearerAuth
 service Inttegro {
-    version: "0.1.0-beta121"
+    version: "0.1.0-beta122"
     operations: [
         activatePaymentMethod
         activatePrice
@@ -57,6 +57,7 @@ service Inttegro {
         cancelRefund
         cancelSchedule
         cancelUploadRequest
+        checkoutStripeIntent
         completeOrder
         confirmCheckoutPayment
         confirmPayment
@@ -849,6 +850,31 @@ operation cancelUploadRequest {
         cancelUploadRequest404
         cancelUploadRequest409
         cancelUploadRequest503
+    ]
+}
+
+/// Retrieve the client secret for the current checkout attempt only when the native
+/// Stripe SDK needs it. Send the Order ID and exactly one proof from `/checkout/pay`.
+/// For an attached card, use the authentication token. The saved ID alone is insufficient.
+/// Check the publishable key and connected account against the selected method before
+/// passing the secret to Stripe. Never cache, persist or log the proof or client secret.
+/// This read does not create, confirm or retry a payment.
+///
+@http(
+    method: "POST"
+    uri: "/checkout/stripe_intent"
+    code: 200
+)
+@tags([
+    "Checkout"
+])
+@auth([])
+operation checkoutStripeIntent {
+    input: checkoutStripeIntentInput
+    output: checkoutStripeIntent200
+    errors: [
+        checkoutStripeIntent400
+        checkoutStripeIntent503
     ]
 }
 
@@ -3178,6 +3204,9 @@ operation lookupBroadcast {
 /// response includes its resolved product and price, including customer-selected amount
 /// policy when the price permits the customer to choose an amount. An Order response
 /// includes editable pricing policy on each eligible line while payment has not begun.
+/// Native clients can request public Stripe configuration for the eligible methods
+/// of a finalized Order with `include_native_payment_methods`. Use the configuration
+/// on the selected method. This lookup never returns a Stripe client secret.
 ///
 @http(
     method: "POST"
@@ -4759,6 +4788,13 @@ operation pageUploadRequests {
 /// include `customer_data` and new `payment_method_data`; saved payment methods can be
 /// used only with an existing Order.
 ///
+/// For native Stripe collection, use a finalized Order. Submit the reviewed invoice
+/// total as `expected_amount` and a Stripe reference with the app callback URL.
+/// For an attached direct card, send its Inttegro ID and a fresh authentication token.
+/// If Stripe requires further action, retrieve the current intent with `/checkout/stripe_intent`.
+/// For Mobile Money in another invoice currency, send the reviewed `mobile_money_quote_id`.
+/// On a changed amount or stale quote, reload the Order and ask the payer to review it again.
+///
 /// Retry an uncertain request with the same idempotency key and body.
 ///
 @http(
@@ -4816,9 +4852,10 @@ operation payCheckout {
     ]
 }
 
-/// Initiates payment for an existing order. Supports two payment flows:
-/// 1. Use saved payment method: Provide only `order_id` to charge a previously saved payment method
-/// 2. Provide new payment details: Include `payment_method_data` with payment information
+/// Pay a finalized order with an attached or saved method, new Mobile Money details
+/// or a single-use checkout token keyed by method type. For a foreign-currency
+/// Mobile Money payment, include the reviewed quote ID. The native SDK submits
+/// Stripe references to `/checkout/pay` using its public Checkout contract.
 ///
 @http(
     method: "POST"
@@ -11906,6 +11943,180 @@ structure cancelUploadRequestInput {
     body: CancelUploadRequestRequest
 }
 
+structure checkoutStripeIntent200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: CheckoutStripeIntentResponse
+    @httpHeader("Cache-Control")
+    Cache_Control: checkoutStripeIntent200CacheControl
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(400)
+structure checkoutStripeIntent400 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: checkoutStripeIntent400body
+    @httpHeader("Cache-Control")
+    Cache_Control: checkoutStripeIntent400CacheControl
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+structure checkoutStripeIntent400body with [ErrorEnvelope] {}
+
+structure checkoutStripeIntent400bodyallOf1erroroneOfalt0 {
+    @required
+    cause: checkoutStripeIntent400bodyallOf1erroroneOfalt0cause
+    @required
+    code: checkoutStripeIntent400bodyallOf1erroroneOfalt0code
+    @required
+    fix_code: checkoutStripeIntent400bodyallOf1erroroneOfalt0fixCode
+    @required
+    type: checkoutStripeIntent400bodyallOf1erroroneOfalt0type
+    @required
+    url: checkoutStripeIntent400bodyallOf1erroroneOfalt0url
+}
+
+structure checkoutStripeIntent400bodyallOf1erroroneOfalt1 {
+    @required
+    cause: checkoutStripeIntent400bodyallOf1erroroneOfalt1cause
+    @required
+    code: checkoutStripeIntent400bodyallOf1erroroneOfalt1code
+    @required
+    fix_code: checkoutStripeIntent400bodyallOf1erroroneOfalt1fixCode
+    @required
+    type: checkoutStripeIntent400bodyallOf1erroroneOfalt1type
+    @required
+    url: checkoutStripeIntent400bodyallOf1erroroneOfalt1url
+}
+
+structure checkoutStripeIntent400bodyallOf1erroroneOfalt2 {
+    @required
+    cause: checkoutStripeIntent400bodyallOf1erroroneOfalt2cause
+    @required
+    code: checkoutStripeIntent400bodyallOf1erroroneOfalt2code
+    @required
+    fix_code: checkoutStripeIntent400bodyallOf1erroroneOfalt2fixCode
+    @required
+    type: checkoutStripeIntent400bodyallOf1erroroneOfalt2type
+    @required
+    url: checkoutStripeIntent400bodyallOf1erroroneOfalt2url
+}
+
+structure checkoutStripeIntent400bodyallOf1erroroneOfalt3 {
+    @required
+    cause: checkoutStripeIntent400bodyallOf1erroroneOfalt3cause
+    @required
+    code: checkoutStripeIntent400bodyallOf1erroroneOfalt3code
+    @required
+    fix_code: checkoutStripeIntent400bodyallOf1erroroneOfalt3fixCode
+    @required
+    type: checkoutStripeIntent400bodyallOf1erroroneOfalt3type
+    @required
+    url: checkoutStripeIntent400bodyallOf1erroroneOfalt3url
+}
+
+structure checkoutStripeIntent400bodyallOf1erroroneOfalt4 {
+    @required
+    cause: checkoutStripeIntent400bodyallOf1erroroneOfalt4cause
+    @required
+    code: checkoutStripeIntent400bodyallOf1erroroneOfalt4code
+    @required
+    fix_code: checkoutStripeIntent400bodyallOf1erroroneOfalt4fixCode
+    @required
+    type: checkoutStripeIntent400bodyallOf1erroroneOfalt4type
+    @required
+    url: checkoutStripeIntent400bodyallOf1erroroneOfalt4url
+}
+
+structure checkoutStripeIntent400bodyallOf1erroroneOfalt5 {
+    @required
+    cause: checkoutStripeIntent400bodyallOf1erroroneOfalt5cause
+    @required
+    code: checkoutStripeIntent400bodyallOf1erroroneOfalt5code
+    @required
+    fix_code: checkoutStripeIntent400bodyallOf1erroroneOfalt5fixCode
+    @required
+    type: checkoutStripeIntent400bodyallOf1erroroneOfalt5type
+    @required
+    url: checkoutStripeIntent400bodyallOf1erroroneOfalt5url
+}
+
+@error("server")
+@httpError(503)
+structure checkoutStripeIntent503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: checkoutStripeIntent503body
+    @httpHeader("Cache-Control")
+    Cache_Control: checkoutStripeIntent503CacheControl
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+    @dataExamples([
+    {
+        "json": "30"
+    }
+])
+    @httpHeader("Retry-After")
+    Retry_After: String
+}
+
+structure checkoutStripeIntent503body with [ErrorEnvelope] {}
+
+structure checkoutStripeIntent503bodyallOf1erroroneOfalt0 {
+    @required
+    cause: checkoutStripeIntent503bodyallOf1erroroneOfalt0cause
+    @required
+    code: checkoutStripeIntent503bodyallOf1erroroneOfalt0code
+    @required
+    fix_code: checkoutStripeIntent503bodyallOf1erroroneOfalt0fixCode
+    @required
+    type: checkoutStripeIntent503bodyallOf1erroroneOfalt0type
+    @required
+    url: checkoutStripeIntent503bodyallOf1erroroneOfalt0url
+}
+
+structure checkoutStripeIntent503bodyallOf1erroroneOfalt1 {
+    @required
+    cause: checkoutStripeIntent503bodyallOf1erroroneOfalt1cause
+    @required
+    code: checkoutStripeIntent503bodyallOf1erroroneOfalt1code
+    @required
+    fix_code: checkoutStripeIntent503bodyallOf1erroroneOfalt1fixCode
+    @required
+    type: checkoutStripeIntent503bodyallOf1erroroneOfalt1type
+    @required
+    url: checkoutStripeIntent503bodyallOf1erroroneOfalt1url
+}
+
+structure checkoutStripeIntentInput {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: CheckoutStripeIntentRequest
+}
+
 structure completeOrder200 {
     @httpPayload
     @required
@@ -13442,6 +13653,20 @@ structure CatalogProductWithPriceReference {
     quantity: Integer
 }
 
+structure CheckoutAttachedCardPayRequest {
+    @pattern("^or_")
+    @required
+    order_id: String
+    @required
+    expected_amount: CheckoutExpectedAmount
+    /// Inttegro ID of the direct card attached to the Order.
+    @pattern("^pm_")
+    @required
+    payment_method_id: String
+    @required
+    authentication_token: CheckoutAuthenticationToken
+}
+
 @mixin
 structure CheckoutBillingDetails {
     /// Name of the payer associated with the new payment method.
@@ -13590,6 +13815,11 @@ structure CheckoutCustomerData {
         ],
         "description": "Pays an existing finalized Order with either a saved or newly supplied payment method.",
         "properties": {
+            "mobile_money_quote_id": {
+                "description": "Reviewed quote for a new or saved Ghanaian wallet when the invoice currency differs from GHS.",
+                "pattern": "^mq_[a-f0-9]{64}$",
+                "type": "string"
+            },
             "order_id": {
                 "description": "The finalized Order to pay.",
                 "example": "or_a1b2c3d4e5f6",
@@ -13646,6 +13876,9 @@ structure CheckoutExistingOrderPayRequest {
     @pattern("^pm_")
     payment_method_id: String
     payment_method_data: CheckoutExistingOrderPayRequestpaymentMethodData
+    /// Reviewed quote for a new or saved Ghanaian wallet when the invoice currency differs from GHS.
+    @pattern("^mq_[a-f0-9]{64}$")
+    mobile_money_quote_id: String
     /// Save a newly supplied payment method to the Order's customer. When true,
     /// `payment_method_data.billing_details` is required.
     ///
@@ -13657,6 +13890,17 @@ structure CheckoutExistingOrderPayRequest {
 /// cannot change the Order's shipping address.
 ///
 structure CheckoutExistingOrderPayRequestpaymentMethodData with [CheckoutPaymentMethodData] {}
+
+/// Invoice total the payer reviewed, in the original currency and its smallest unit.
+structure CheckoutExpectedAmount {
+    @required
+    currency: Currency
+    @range(
+        min: 1
+    )
+    @required
+    value: Integer
+}
 
 @simileConstraints(
 [
@@ -13721,6 +13965,107 @@ structure CheckoutMobileMoneyData {
     network: CheckoutMobileMoneyDatanetwork
     @required
     account_number: String
+}
+
+/// Display the invoice total, rate and GHS debit before accepting a foreign-currency Mobile Money payment.
+structure CheckoutMobileMoneyQuote {
+    @pattern("^mq_[a-f0-9]{64}$")
+    @required
+    id: String
+    @required
+    invoice_amount: Amount
+    @required
+    amount: Amount
+    /// Quoted conversion rate into GHS.
+    @required
+    rate: String
+    @required
+    @timestampFormat("date-time")
+    expires_at: Timestamp
+}
+
+structure CheckoutNativeCardData {
+    @required
+    type: CheckoutNativeCardDatatype
+    @required
+    stripe: CheckoutNativeCardDatastripe
+}
+
+structure CheckoutNativeCardDatastripe {
+    @required
+    payment_method_id: CheckoutStripePaymentMethodId
+    @required
+    return_url: CheckoutStripeReturnUrl
+}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "properties": {
+            "stripe": {
+                "additionalProperties": false,
+                "properties": {
+                    "confirmation_token_id": {
+                        "shape": "CheckoutStripeConfirmationTokenId"
+                    },
+                    "return_url": {
+                        "shape": "CheckoutStripeReturnUrl"
+                    }
+                },
+                "required": [
+                    "confirmation_token_id",
+                    "return_url"
+                ],
+                "type": "object"
+            },
+            "type": {
+                "description": "Eligible Stripe type from the Order's payment_method_types map.",
+                "not": {
+                    "enum": [
+                        "mobile_money",
+                        "bank_account",
+                        "motito",
+                        "upper",
+                        "type",
+                        "card_present",
+                        "interac_present"
+                    ]
+                },
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+            }
+        },
+        "required": [
+            "type",
+            "stripe"
+        ],
+        "type": "object"
+    }
+)
+structure CheckoutNativeConfirmationData {
+    /// Eligible Stripe type from the Order's payment_method_types map.
+    @pattern("^[a-z][a-z0-9_]*$")
+    @required
+    type: String
+    @required
+    stripe: CheckoutNativeConfirmationDatastripe
+}
+
+structure CheckoutNativeConfirmationDatastripe {
+    @required
+    confirmation_token_id: CheckoutStripeConfirmationTokenId
+    @required
+    return_url: CheckoutStripeReturnUrl
+}
+
+structure CheckoutNativePayRequest {
+    @pattern("^or_")
+    @required
+    order_id: String
+    @required
+    expected_amount: CheckoutExpectedAmount
+    @required
+    payment_method_data: CheckoutNativeMethodData
 }
 
 /// Current checkout projection. Its existing fields are published unchanged for the
@@ -14081,6 +14426,23 @@ structure CheckoutOrderlineItemGroup {
     total: Amount
 }
 
+structure CheckoutOrderLookupRequest {
+    /// The finalized Order to inspect or pay.
+    @dataExamples([
+    {
+        "json": "or_a1b2c3d4e5f6"
+    }
+])
+    @length(
+        min: 1
+    )
+    @pattern("^or_")
+    @required
+    order_id: String
+    /// Request public Stripe configuration for eligible methods on this Order.
+    include_native_payment_methods: Boolean
+}
+
 structure CheckoutOrderLookupResponse {
     @required
     order: CheckoutOrder
@@ -14432,7 +14794,10 @@ structure CheckoutOrderpayment {
     @pattern("^py_")
     id: String
     statement_descriptor: String
-    payment_method_types: OrderPaymentMethodOptions
+    payment_method_types: CheckoutPaymentMethodOptions
+    /// If true and no methods are available, retry lookup before treating checkout as unavailable.
+    method_lookup_failed: Boolean
+    mobile_money_quote: CheckoutMobileMoneyQuote
     payment_method: OrderPaymentMethod
     billing_details: OrderPaymentBillingDetails
     receipt: CheckoutInvoiceView
@@ -14527,6 +14892,29 @@ structure CheckoutPaymentMethodData {
 /// Order customer's identity or the Order's shipping address.
 ///
 structure CheckoutPaymentMethodDatabillingDetails with [CheckoutBillingDetails] {}
+
+structure CheckoutPaymentMethodOptionsItem {
+    @required
+    enabled: Boolean
+    preferred: Boolean
+    /// A primary method for the payer's country.
+    local: Boolean
+    @range(
+        min: 1
+    )
+    @required
+    rank: Integer
+    stripe: CheckoutPaymentMethodOptionsItemstripe
+}
+
+structure CheckoutPaymentMethodOptionsItemstripe {
+    @pattern("^pk_(test|live)_[a-zA-Z0-9_]+$")
+    @required
+    publishable_key: String
+    /// Connected account for direct processing. Absent for Merchant of Record processing.
+    @pattern("^acct_[a-zA-Z0-9_]+$")
+    account_id: String
+}
 
 structure CheckoutPurchaseIntentLookupResponse {
     @required
@@ -14695,6 +15083,36 @@ structure CheckoutSelectedAmountMixin {
     )
     @required
     value: Integer
+}
+
+structure CheckoutStripeIntentRequest {
+    @length(
+        max: 128
+    )
+    @pattern("^or_")
+    @required
+    order_id: String
+    payment_method_id: CheckoutStripePaymentMethodId
+    confirmation_token_id: CheckoutStripeConfirmationTokenId
+    authentication_token: CheckoutAuthenticationToken
+}
+
+structure CheckoutStripeIntentResponse {
+    @required
+    stripe: CheckoutStripeIntentResponsestripe
+}
+
+structure CheckoutStripeIntentResponsestripe {
+    @pattern("^pk_(test|live)_[a-zA-Z0-9_]+$")
+    @required
+    publishable_key: String
+    /// Connected account for direct processing only.
+    @pattern("^acct_[a-zA-Z0-9_]+$")
+    account_id: String
+    /// Pass directly to the native Stripe SDK. Never log, cache or expose it to a framework bridge.
+    @pattern("^pi_[a-zA-Z0-9_]+_secret_[a-zA-Z0-9_]+$")
+    @required
+    client_secret: String
 }
 
 @simileConstraints(
@@ -43229,7 +43647,7 @@ structure InvoiceSettings {
     custom_data: CustomData
 }
 
-/// Legacy Purchase Intent amount selection. New integrations should use `/checkout/pay`.
+/// Read a Buy link before selecting a product, quantity or amount.
 structure LegacyCheckoutPurchaseIntentLookupRequest {
     /// Purchase Intent whose customer-selected amount policy should be loaded.
     @dataExamples([
@@ -43243,6 +43661,7 @@ structure LegacyCheckoutPurchaseIntentLookupRequest {
     @pattern("^sale_")
     @required
     purchase_intent_id: String
+    currency: Currency
 }
 
 /// No request body required
@@ -44646,6 +45065,13 @@ structure OperatingPolicyVersionsPageResponse {
                             "code"
                         ],
                         "type": "object"
+                    },
+                    "method_lookup_failed": {
+                        "description": "Method availability could not be resolved. Refresh the Order before retrying.",
+                        "type": "boolean"
+                    },
+                    "mobile_money_quote": {
+                        "shape": "CheckoutMobileMoneyQuote"
                     },
                     "next_action": {
                         "shape": "PaymentNextAction"
@@ -46304,6 +46730,13 @@ structure OrderlineItemGroup {
                         ],
                         "type": "object"
                     },
+                    "method_lookup_failed": {
+                        "description": "Method availability could not be resolved. Refresh the Order before retrying.",
+                        "type": "boolean"
+                    },
+                    "mobile_money_quote": {
+                        "shape": "CheckoutMobileMoneyQuote"
+                    },
                     "next_action": {
                         "shape": "PaymentNextAction"
                     },
@@ -47718,6 +48151,9 @@ structure Orderpayment {
     /// Whether payment was recorded as received outside Inttegro
     paid_offline: Boolean
     payment_method_types: OrderPaymentMethodOptions
+    mobile_money_quote: CheckoutMobileMoneyQuote
+    /// Method availability could not be resolved. Refresh the Order before retrying.
+    method_lookup_failed: Boolean
     payout_configuration: OrderpaymentpayoutConfiguration
 }
 
@@ -48125,6 +48561,8 @@ structure OrderPaymentMethodOptionsItem {
     @required
     enabled: Boolean
     preferred: Boolean
+    /// A primary method for the payer's country.
+    local: Boolean
     @range(
         min: 1
     )
@@ -50368,7 +50806,7 @@ structure PaymentMethodTypeSetting {
         "properties": {
             "authenticate_payment": {
                 "additionalProperties": false,
-                "description": "An opaque reference for customer authentication in hosted checkout.",
+                "description": "Hosted checkout uses the opaque action ID. Native clients use the current attempt proof with `/checkout/stripe_intent`.",
                 "properties": {
                     "action_id": {
                         "pattern": "^ppo_[a-f0-9]{40}$",
@@ -50649,7 +51087,7 @@ structure PaymentNextAction {
     request_confirmation: PaymentNextActionrequestConfirmation
 }
 
-/// An opaque reference for customer authentication in hosted checkout.
+/// Hosted checkout uses the opaque action ID. Native clients use the current attempt proof with `/checkout/stripe_intent`.
 structure PaymentNextActionauthenticatePayment {
     @pattern("^ppo_[a-f0-9]{40}$")
     @required
@@ -50952,6 +51390,11 @@ structure PayOrderPaymentMethodDataoneOfalt1Item {
                 ],
                 "type": "object"
             },
+            "mobile_money_quote_id": {
+                "description": "Reviewed quote for a Ghanaian wallet payment on a foreign-currency invoice.",
+                "pattern": "^mq_[a-f0-9]{64}$",
+                "type": "string"
+            },
             "order_id": {
                 "description": "Unique identifier of the order to pay",
                 "example": "or_GKj7A8lM5wEGRUvbqpI4bkDFsQvpqVyh5fqePNnb",
@@ -51008,6 +51451,9 @@ structure PayOrderRequest {
     @pattern("^or_")
     @required
     order_id: String
+    /// Reviewed quote for a Ghanaian wallet payment on a foreign-currency invoice.
+    @pattern("^mq_[a-f0-9]{64}$")
+    mobile_money_quote_id: String
     expected_amount: PayOrderRequestexpectedAmount
     payment_method_types: PayOrderRequestpaymentMethodTypes
     payment_method_data: PayOrderPaymentMethodData
@@ -81251,17 +81697,30 @@ structure payCheckout409 {
 
 structure payCheckout409body with [ErrorEnvelope] {}
 
-structure payCheckout409bodyallOf1error {
+structure payCheckout409bodyallOf1erroroneOfalt0 {
     @required
-    cause: payCheckout409bodyallOf1errorcause
+    cause: payCheckout409bodyallOf1erroroneOfalt0cause
     @required
-    code: payCheckout409bodyallOf1errorcode
+    code: payCheckout409bodyallOf1erroroneOfalt0code
     @required
-    fix_code: payCheckout409bodyallOf1errorfixCode
+    fix_code: payCheckout409bodyallOf1erroroneOfalt0fixCode
     @required
-    type: payCheckout409bodyallOf1errortype
+    type: payCheckout409bodyallOf1erroroneOfalt0type
     @required
-    url: payCheckout409bodyallOf1errorurl
+    url: payCheckout409bodyallOf1erroroneOfalt0url
+}
+
+structure payCheckout409bodyallOf1erroroneOfalt1 {
+    @required
+    cause: payCheckout409bodyallOf1erroroneOfalt1cause
+    @required
+    code: payCheckout409bodyallOf1erroroneOfalt1code
+    @required
+    fix_code: payCheckout409bodyallOf1erroroneOfalt1fixCode
+    @required
+    type: payCheckout409bodyallOf1erroroneOfalt1type
+    @required
+    url: payCheckout409bodyallOf1erroroneOfalt1url
 }
 
 @error("client")
@@ -81677,6 +82136,19 @@ structure payOrder409bodyallOf1oneOfalt1 {
     type: payOrder409bodyallOf1oneOfalt1type
     @required
     url: payOrder409bodyallOf1oneOfalt1url
+}
+
+structure payOrder409bodyallOf1oneOfalt2 {
+    @required
+    cause: payOrder409bodyallOf1oneOfalt2cause
+    @required
+    code: payOrder409bodyallOf1oneOfalt2code
+    @required
+    fix_code: payOrder409bodyallOf1oneOfalt2fixCode
+    @required
+    type: payOrder409bodyallOf1oneOfalt2type
+    @required
+    url: payOrder409bodyallOf1oneOfalt2url
 }
 
 @error("server")
@@ -94565,6 +95037,22 @@ union cancelUploadRequest503bodyoneOfalt0allOf1 {
 }
 
 @untagged
+union checkoutStripeIntent400bodyallOf1error {
+    alt0: checkoutStripeIntent400bodyallOf1erroroneOfalt0
+    alt1: checkoutStripeIntent400bodyallOf1erroroneOfalt1
+    alt2: checkoutStripeIntent400bodyallOf1erroroneOfalt2
+    alt3: checkoutStripeIntent400bodyallOf1erroroneOfalt3
+    alt4: checkoutStripeIntent400bodyallOf1erroroneOfalt4
+    alt5: checkoutStripeIntent400bodyallOf1erroroneOfalt5
+}
+
+@untagged
+union checkoutStripeIntent503bodyallOf1error {
+    alt0: checkoutStripeIntent503bodyallOf1erroroneOfalt0
+    alt1: checkoutStripeIntent503bodyallOf1erroroneOfalt1
+}
+
+@untagged
 union completeOrder400bodyallOf1 {
     alt0: completeOrder400bodyallOf1oneOfalt0
     alt1: completeOrder400bodyallOf1oneOfalt1
@@ -94763,9 +95251,10 @@ union CatalogPriceParams {
     CustomerSelectedCatalogPriceParams: CustomerSelectedCatalogPriceParams
 }
 
+@untagged
 union CheckoutLookupRequest {
-    order_id: String
-    purchase_intent_id: String
+    CheckoutOrderLookupRequest: CheckoutOrderLookupRequest
+    LegacyCheckoutPurchaseIntentLookupRequest: LegacyCheckoutPurchaseIntentLookupRequest
 }
 
 /// Returns exactly one resource matching the supplied checkout reference. Purchase
@@ -94777,7 +95266,27 @@ union CheckoutLookupResponse {
 }
 
 @untagged
+@simileSchema(
+{
+        "anyOf": [
+            {
+                "shape": "CheckoutNativeCardData"
+            },
+            {
+                "shape": "CheckoutNativeConfirmationData"
+            }
+        ]
+    }
+)
+union CheckoutNativeMethodData {
+    CheckoutNativeCardData: CheckoutNativeCardData
+    CheckoutNativeConfirmationData: CheckoutNativeConfirmationData
+}
+
+@untagged
 union CheckoutPayRequest {
+    CheckoutNativePayRequest: CheckoutNativePayRequest
+    CheckoutAttachedCardPayRequest: CheckoutAttachedCardPayRequest
     CheckoutExistingOrderPayRequest: CheckoutExistingOrderPayRequest
     CheckoutPurchaseIntentPayRequest: CheckoutPurchaseIntentPayRequest
 }
@@ -97694,6 +98203,12 @@ union payCheckout400bodyallOf1error {
 }
 
 @untagged
+union payCheckout409bodyallOf1error {
+    alt0: payCheckout409bodyallOf1erroroneOfalt0
+    alt1: payCheckout409bodyallOf1erroroneOfalt1
+}
+
+@untagged
 union payCheckout422bodyallOf1error {
     alt0: payCheckout422bodyallOf1erroroneOfalt0
     alt1: payCheckout422bodyallOf1erroroneOfalt1
@@ -97730,6 +98245,7 @@ union payOrder401bodyallOf1 {
 union payOrder409bodyallOf1 {
     alt0: payOrder409bodyallOf1oneOfalt0
     alt1: payOrder409bodyallOf1oneOfalt1
+    alt2: payOrder409bodyallOf1oneOfalt2
 }
 
 @untagged
@@ -99786,6 +100302,15 @@ list UploadRequestPageuploadRequests {
 
 list UploadRequestReviewreasons {
     member: UploadRequestReviewReason
+}
+
+/// Methods keyed by type for this Order. Consider only enabled methods, in ascending
+/// rank order. Country affects Stripe eligibility and Mobile Money ranking. A native
+/// Stripe method also needs the public configuration returned for that method.
+///
+map CheckoutPaymentMethodOptions {
+    key: String
+    value: CheckoutPaymentMethodOptionsItem
 }
 
 /// Country specifications keyed by country code.
@@ -104278,6 +104803,195 @@ enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
+enum checkoutStripeIntent200CacheControl {
+    privateno_store = "private, no-store"
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt0cause {
+    invalid_request_body
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt0code {
+    invalid_request_body
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt0fixCode {
+    change_request_parameters
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt0type {
+    invalid_request
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt1cause {
+    invalid_request_parameter
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt1code {
+    invalid_request_parameter
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt1fixCode {
+    change_request_parameters
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt1type {
+    invalid_request_parameter
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt2cause {
+    invalid_request_parameter
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt2code {
+    checkout_intent_invalid
+    request_parameter_choice_required
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt2fixCode {
+    change_request_parameters
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt2type {
+    invalid_request_parameter
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt2url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt3cause {
+    missing_request_parameter
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt3code {
+    missing_request_parameter
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt3fixCode {
+    change_request_parameters
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt3type {
+    invalid_request_parameter
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt3url {
+    httpsstudiointtegrocomec_missing_request_parameter = "https://studio.inttegro.com/e/c-missing_request_parameter"
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt4cause {
+    missing_request_parameter
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt4code {
+    request_parameter_choice_required
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt4fixCode {
+    change_request_parameters
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt4type {
+    invalid_request_parameter
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt4url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt5cause {
+    missing_request_parameter
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt5code {
+    request_parameter_choice_required
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt5fixCode {
+    change_request_parameters
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt5type {
+    invalid_request_parameter
+}
+
+enum checkoutStripeIntent400bodyallOf1erroroneOfalt5url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum checkoutStripeIntent400CacheControl {
+    privateno_store = "private, no-store"
+}
+
+enum checkoutStripeIntent503bodyallOf1erroroneOfalt0cause {
+    service_unavailable
+}
+
+enum checkoutStripeIntent503bodyallOf1erroroneOfalt0code {
+    endpoint_unavailable
+}
+
+enum checkoutStripeIntent503bodyallOf1erroroneOfalt0fixCode {
+    repeat_same_request
+}
+
+enum checkoutStripeIntent503bodyallOf1erroroneOfalt0type {
+    transient_error
+}
+
+enum checkoutStripeIntent503bodyallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
+}
+
+enum checkoutStripeIntent503bodyallOf1erroroneOfalt1cause {
+    service_unavailable
+}
+
+enum checkoutStripeIntent503bodyallOf1erroroneOfalt1code {
+    checkout_intent_unavailable
+}
+
+enum checkoutStripeIntent503bodyallOf1erroroneOfalt1fixCode {
+    repeat_same_request
+}
+
+enum checkoutStripeIntent503bodyallOf1erroroneOfalt1type {
+    transient_error
+}
+
+enum checkoutStripeIntent503bodyallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum checkoutStripeIntent503CacheControl {
+    privateno_store = "private, no-store"
+}
+
 enum completeOrder400bodyallOf1oneOfalt0cause {
     precondition_unmet
 }
@@ -104659,6 +105373,10 @@ enum BalanceTransactionRefundAllocationtype {
 ])
 string BroadcastRawSMSContent
 
+/// Fresh 32 random bytes encoded in lowercase hexadecimal for an attached direct card attempt. Retain only for this attempt.
+@pattern("^[a-f0-9]{64}$")
+string CheckoutAuthenticationToken
+
 enum CheckoutInvoiceViewstatus {
     draft
     requires_payment
@@ -104673,6 +105391,10 @@ enum CheckoutMobileMoneyDatanetwork {
     vodafone
     airtel
     telecel
+}
+
+enum CheckoutNativeCardDatatype {
+    card
 }
 
 enum CheckoutOrderpaymentstatus {
@@ -104701,6 +105423,32 @@ enum CheckoutOrderstatus {
 enum CheckoutPaymentMethodDatatype {
     mobile_money
 }
+
+/// Stripe ConfirmationToken for the selected method on this attempt.
+@length(
+    max: 256
+)
+@pattern("^ctoken_[a-zA-Z0-9][a-zA-Z0-9_]*$")
+string CheckoutStripeConfirmationTokenId
+
+/// Stripe PaymentMethod created for this card attempt by the native SDK.
+@length(
+    max: 256
+)
+@pattern("^pm_[a-zA-Z0-9][a-zA-Z0-9_]*$")
+string CheckoutStripePaymentMethodId
+
+/// Native Stripe callback derived from the iOS bundle ID or Android application ID. Separate from the merchant completion URL.
+@dataExamples([
+    {
+        "json": "inttegro-org.example.store://stripe-return"
+    }
+])
+@length(
+    max: 512
+)
+@pattern("^(inttegro-[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+://stripe-return|stripesdk://payment_return_url/[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)$")
+string CheckoutStripeReturnUrl
 
 @pattern("^[a-z]{3}$")
 string ChildrenPolicyPaymentsCapabilitiescurrenciesItem
@@ -107542,6 +108290,8 @@ enum ErrorCode {
     capabilities_unavailable
     checkout_amount_locked
     checkout_amount_selection_failed
+    checkout_intent_invalid
+    checkout_intent_unavailable
     checkout_line_item_duplicate
     checkout_line_item_invalid
     checkout_line_item_not_found
@@ -107693,6 +108443,11 @@ enum ErrorCode {
     missing_message_content
     missing_request_parameter
     mixed_message_content
+    mobile_money_quote_changed
+    mobile_money_quote_expired
+    mobile_money_quote_invalid
+    mobile_money_quote_required
+    mobile_money_quote_unavailable
     offer_rejected
     offer_unavailable
     operating_policy_children_policy_conflict
@@ -130356,6 +131111,8 @@ enum payCheckout400bodyallOf1erroroneOfalt4cause {
 }
 
 enum payCheckout400bodyallOf1erroroneOfalt4code {
+    mobile_money_quote_invalid
+    mobile_money_quote_required
     order_not_found
     payment_method_invalid
     request_parameter_choice_required
@@ -130441,23 +131198,45 @@ enum payCheckout400bodyallOf1erroroneOfalt7url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
-enum payCheckout409bodyallOf1errorcause {
+enum payCheckout409bodyallOf1erroroneOfalt0cause {
     idempotency_in_progress
 }
 
-enum payCheckout409bodyallOf1errorcode {
+enum payCheckout409bodyallOf1erroroneOfalt0code {
     idempotency_key_in_progress
 }
 
-enum payCheckout409bodyallOf1errorfixCode {
+enum payCheckout409bodyallOf1erroroneOfalt0fixCode {
     repeat_same_request
 }
 
-enum payCheckout409bodyallOf1errortype {
+enum payCheckout409bodyallOf1erroroneOfalt0type {
     idempotency_error
 }
 
-enum payCheckout409bodyallOf1errorurl {
+enum payCheckout409bodyallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum payCheckout409bodyallOf1erroroneOfalt1cause {
+    resource_state_conflict
+}
+
+enum payCheckout409bodyallOf1erroroneOfalt1code {
+    mobile_money_quote_changed
+    mobile_money_quote_expired
+    payment_amount_changed
+}
+
+enum payCheckout409bodyallOf1erroroneOfalt1fixCode {
+    refresh_resource_state
+}
+
+enum payCheckout409bodyallOf1erroroneOfalt1type {
+    state_conflict
+}
+
+enum payCheckout409bodyallOf1erroroneOfalt1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
@@ -130595,6 +131374,7 @@ enum payCheckout503bodyallOf1erroroneOfalt3cause {
 enum payCheckout503bodyallOf1erroroneOfalt3code {
     checkout_payment_failed
     confirmation_request_failed
+    mobile_money_quote_unavailable
     payment_failed
 }
 
@@ -130732,6 +131512,8 @@ enum payOrder400bodyallOf1oneOfalt4cause {
 }
 
 enum payOrder400bodyallOf1oneOfalt4code {
+    mobile_money_quote_invalid
+    mobile_money_quote_required
     order_customer_invalid
     order_not_found
     payment_method_invalid
@@ -130883,7 +131665,8 @@ enum payOrder409bodyallOf1oneOfalt1cause {
 }
 
 enum payOrder409bodyallOf1oneOfalt1code {
-    payment_transition_conflict
+    mobile_money_quote_changed
+    mobile_money_quote_expired
 }
 
 enum payOrder409bodyallOf1oneOfalt1fixCode {
@@ -130895,6 +131678,26 @@ enum payOrder409bodyallOf1oneOfalt1type {
 }
 
 enum payOrder409bodyallOf1oneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum payOrder409bodyallOf1oneOfalt2cause {
+    resource_state_conflict
+}
+
+enum payOrder409bodyallOf1oneOfalt2code {
+    payment_transition_conflict
+}
+
+enum payOrder409bodyallOf1oneOfalt2fixCode {
+    refresh_resource_state
+}
+
+enum payOrder409bodyallOf1oneOfalt2type {
+    state_conflict
+}
+
+enum payOrder409bodyallOf1oneOfalt2url {
     httpsstudiointtegrocomepayment_transition_conflict = "https://studio.inttegro.com/e/payment_transition_conflict"
 }
 
@@ -130984,6 +131787,7 @@ enum payOrder503bodyoneOfalt0allOf1oneOfalt3cause {
 
 enum payOrder503bodyoneOfalt0allOf1oneOfalt3code {
     confirmation_request_failed
+    mobile_money_quote_unavailable
     payment_refresh_failed
 }
 

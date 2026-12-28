@@ -21,7 +21,7 @@ const expectedEnums = new Map([
   ["ErrorCause", 28],
   ["ErrorType", 18],
   ["ErrorFixCode", 16],
-  ["ErrorCode", 331],
+  ["ErrorCode", 338],
   ["ErrorDocumentationURL", 17],
 ]);
 
@@ -109,7 +109,7 @@ for (const [index, variant] of error.oneOf.entries()) {
     tupleCount += 1;
   }
 }
-assert.equal(tupleCount, 344, "public error tuple inventory changed");
+assert.equal(tupleCount, 352, "public error tuple inventory changed");
 const operationScopedCodes = new Set([
   "application_context_forbidden",
   "application_context_unavailable",

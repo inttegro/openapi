@@ -12,6 +12,9 @@ paths:
                 response includes its resolved product and price, including customer-selected amount
                 policy when the price permits the customer to choose an amount. An Order response
                 includes editable pricing policy on each eligible line while payment has not begun.
+                Native clients can request public Stripe configuration for the eligible methods
+                of a finalized Order with `include_native_payment_methods`. Use the configuration
+                on the selected method. This lookup never returns a Stripe client secret.
             operationId: lookupCheckoutResource
             tags: [Checkout]
             security: []
@@ -204,6 +207,13 @@ paths:
                 include `customer_data` and new `payment_method_data`; saved payment methods can be
                 used only with an existing Order.
 
+                For native Stripe collection, use a finalized Order. Submit the reviewed invoice
+                total as `expected_amount` and a Stripe reference with the app callback URL.
+                For an attached direct card, send its Inttegro ID and a fresh authentication token.
+                If Stripe requires further action, retrieve the current intent with `/checkout/stripe_intent`.
+                For Mobile Money in another invoice currency, send the reviewed `mobile_money_quote_id`.
+                On a changed amount or stale quote, reload the Order and ask the payer to review it again.
+
                 Retry an uncertain request with the same idempotency key and body.
             operationId: payCheckout
             tags: [Checkout]
@@ -216,6 +226,34 @@ paths:
                     application/json:
                         schema:
                             $ref: '#/components/schemas/CheckoutPayRequest'
+                        examples:
+                            nativeCard:
+                                summary: New card collected on iOS
+                                value:
+                                    order_id: or_example
+                                    expected_amount: { currency: eur, value: 1250 }
+                                    payment_method_data:
+                                        type: card
+                                        stripe:
+                                            payment_method_id: pm_nativeExample
+                                            return_url: inttegro-org.example.store://stripe-return
+                            nativeMethod:
+                                summary: Eligible method collected on Android
+                                value:
+                                    order_id: or_example
+                                    expected_amount: { currency: eur, value: 1250 }
+                                    payment_method_data:
+                                        type: bancontact
+                                        stripe:
+                                            confirmation_token_id: ctoken_nativeExample
+                                            return_url: stripesdk://payment_return_url/org.example.store
+                            attachedDirectCard:
+                                summary: Attached direct card with an illustrative one-attempt token
+                                value:
+                                    order_id: or_example
+                                    expected_amount: { currency: eur, value: 1250 }
+                                    payment_method_id: pm_attachedExample
+                                    authentication_token: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
             responses:
                 '200':
                     description: Checkout payment result
@@ -255,12 +293,12 @@ paths:
                                                   - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [idempotency_key_invalid, idempotency_key_mismatch, idempotency_key_unsupported] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                                                   - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_body] }, code: { enum: [invalid_request_body] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                                                   - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [invalid_request_parameter, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
-                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [order_not_found, payment_method_invalid, request_parameter_choice_required, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [mobile_money_quote_invalid, mobile_money_quote_required, order_not_found, payment_method_invalid, request_parameter_choice_required, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                                                   - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [missing_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/c-missing_request_parameter"] } } }
                                                   - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
                                                   - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                 '409':
-                    description: Another request is currently using the same idempotency key
+                    description: The idempotency key is in use, or the reviewed invoice amount or Mobile Money quote is stale
                     headers:
                         X-Request-Id:
                             $ref: './common.yml#/components/headers/RequestId'
@@ -274,7 +312,9 @@ paths:
                                     - type: object
                                       properties:
                                           error:
-                                              { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [idempotency_in_progress] }, code: { enum: [idempotency_key_in_progress] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                                              oneOf:
+                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [idempotency_in_progress] }, code: { enum: [idempotency_key_in_progress] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [resource_state_conflict] }, code: { enum: [mobile_money_quote_changed, mobile_money_quote_expired, payment_amount_changed] }, fix_code: { enum: [refresh_resource_state] }, type: { enum: [state_conflict] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                 '422':
                     description: Purchase Intent selection is invalid or the idempotency key was reused with a different request
                     headers:
@@ -315,7 +355,7 @@ paths:
                                                   - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [dependency_unavailable] }, code: { enum: [idempotency_storage_unavailable] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                                                   - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [idempotency_key_generation_failed] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [idempotency_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                                                   - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [endpoint_unavailable] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/e/t-transient_error"] } } }
-                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [checkout_payment_failed, confirmation_request_failed, payment_failed] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [checkout_payment_failed, confirmation_request_failed, mobile_money_quote_unavailable, payment_failed] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
                 '504':
                     description: Checkout payment timed out
                     headers:
@@ -332,6 +372,112 @@ paths:
                                       properties:
                                           error:
                                               { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [request_timeout] }, code: { enum: [request_timeout] }, fix_code: { enum: [retry_with_backoff] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+    /checkout/stripe_intent:
+        post:
+            summary: Retrieve a native Stripe intent
+            description: |
+                Retrieve the client secret for the current checkout attempt only when the native
+                Stripe SDK needs it. Send the Order ID and exactly one proof from `/checkout/pay`.
+                For an attached card, use the authentication token. The saved ID alone is insufficient.
+                Check the publishable key and connected account against the selected method before
+                passing the secret to Stripe. Never cache, persist or log the proof or client secret.
+                This read does not create, confirm or retry a payment.
+            operationId: checkoutStripeIntent
+            tags: [Checkout]
+            security: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CheckoutStripeIntentRequest'
+                        examples:
+                            card:
+                                value: { order_id: or_example, payment_method_id: pm_nativeExample }
+                            confirmationToken:
+                                value: { order_id: or_example, confirmation_token_id: ctoken_nativeExample }
+                            attachedCard:
+                                value:
+                                    order_id: or_example
+                                    authentication_token: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+            responses:
+                '200':
+                    description: Stripe details for this payment attempt
+                    headers:
+                        Cache-Control:
+                            schema:
+                                type: string
+                                enum: ['private, no-store']
+                        X-Request-Id:
+                            $ref: './common.yml#/components/headers/RequestId'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CheckoutStripeIntentResponse'
+                            examples:
+                                direct:
+                                    summary: Direct test payment with illustrative credentials
+                                    value:
+                                        stripe:
+                                            publishable_key: pk_test_example
+                                            account_id: acct_example
+                                            client_secret: pi_example_secret_placeholder
+                                merchantOfRecord:
+                                    summary: Merchant of Record test payment with illustrative credentials
+                                    value:
+                                        stripe:
+                                            publishable_key: pk_test_example
+                                            client_secret: pi_example_secret_placeholder
+                '400':
+                    description: Invalid checkout request or proof for the current payment attempt
+                    headers:
+                        Cache-Control:
+                            schema:
+                                type: string
+                                enum: ['private, no-store']
+                        X-Request-Id:
+                            $ref: './common.yml#/components/headers/RequestId'
+                    content:
+                        application/json:
+                            schema:
+                                # Why: narrowing by operation and status prevents synthesized clients from receiving
+                                # a globally valid error code that this public handler cannot emit.
+                                allOf:
+                                    - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                                    - type: object
+                                      properties:
+                                          error:
+                                              oneOf:
+                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_body] }, code: { enum: [invalid_request_body] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [invalid_request_parameter, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
+                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [invalid_request_parameter] }, code: { enum: [checkout_intent_invalid, request_parameter_choice_required, request_parameter_null_rejected, request_parameter_parse_failed, request_parameter_too_large, request_parameter_too_small, request_parameter_type_mismatch, request_parameter_value_not_allowed, request_parameters_mutually_exclusive, unexpected_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [missing_request_parameter] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/c-missing_request_parameter"] } } }
+                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/e/t-invalid_request_parameter"] } } }
+                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [missing_request_parameter] }, code: { enum: [request_parameter_choice_required] }, fix_code: { enum: [change_request_parameters] }, type: { enum: [invalid_request_parameter] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
+                '503':
+                    description: Payment information temporarily unavailable. Retry with the same proof.
+                    headers:
+                        Cache-Control:
+                            schema:
+                                type: string
+                                enum: ['private, no-store']
+                        X-Request-Id:
+                            $ref: './common.yml#/components/headers/RequestId'
+                        Retry-After:
+                            $ref: './common.yml#/components/headers/RetryAfter'
+                    content:
+                        application/json:
+                            schema:
+                                # Why: narrowing by operation and status prevents synthesized clients from receiving
+                                # a globally valid error code that this public handler cannot emit.
+                                allOf:
+                                    - $ref: './common.yml#/components/schemas/ErrorEnvelope'
+                                    - type: object
+                                      properties:
+                                          error:
+                                              oneOf:
+                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [endpoint_unavailable] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/e/t-transient_error"] } } }
+                                                  - { type: object, required: [cause, code, fix_code, type, url], properties: { cause: { enum: [service_unavailable] }, code: { enum: [checkout_intent_unavailable] }, fix_code: { enum: [repeat_same_request] }, type: { enum: [transient_error] }, url: { enum: ["https://studio.inttegro.com/errors"] } } }
     /checkout/confirm_payment:
         post:
             summary: Confirm a checkout payment
@@ -602,14 +748,30 @@ components:
                     minLength: 1
                     description: The finalized Order to inspect or pay.
                     example: "or_a1b2c3d4e5f6"
+        CheckoutOrderLookupRequest:
+            type: object
+            additionalProperties: false
+            required:
+                - order_id
+            properties:
+                order_id:
+                    type: string
+                    # Why: a successful response preserves this selector as a typed or_ resource ID.
+                    pattern: '^or_'
+                    minLength: 1
+                    description: The finalized Order to inspect or pay.
+                    example: "or_a1b2c3d4e5f6"
+                include_native_payment_methods:
+                    type: boolean
+                    default: false
+                    description: Request public Stripe configuration for eligible methods on this Order.
         CheckoutLookupRequest:
             oneOf:
-                - $ref: '#/components/schemas/CheckoutOrderReferenceRequest'
+                - $ref: '#/components/schemas/CheckoutOrderLookupRequest'
                 - $ref: '#/components/schemas/LegacyCheckoutPurchaseIntentLookupRequest'
         LegacyCheckoutPurchaseIntentLookupRequest:
             type: object
-            deprecated: true
-            description: Legacy Purchase Intent amount selection. New integrations should use `/checkout/pay`.
+            description: Read a Buy link before selecting a product, quantity or amount.
             additionalProperties: false
             required: [purchase_intent_id]
             properties:
@@ -620,6 +782,8 @@ components:
                     minLength: 1
                     description: Purchase Intent whose customer-selected amount policy should be loaded.
                     example: "sale_a1b2c3d4e5f6"
+                currency:
+                    $ref: './common.yml#/components/schemas/Currency'
         CheckoutSelectAmountRequest:
             oneOf:
                 - $ref: '#/components/schemas/CheckoutPurchaseIntentSelectAmountRequest'
@@ -770,8 +934,205 @@ components:
                 phone_number:
                     type: string
                     minLength: 1
+        CheckoutPaymentMethodOptions:
+            type: object
+            description: |
+                Methods keyed by type for this Order. Consider only enabled methods, in ascending
+                rank order. Country affects Stripe eligibility and Mobile Money ranking. A native
+                Stripe method also needs the public configuration returned for that method.
+            additionalProperties:
+                type: object
+                additionalProperties: false
+                required: [enabled, rank]
+                properties:
+                    enabled:
+                        type: boolean
+                    preferred:
+                        type: boolean
+                    local:
+                        type: boolean
+                        description: A primary method for the payer's country.
+                    rank:
+                        type: integer
+                        minimum: 1
+                    stripe:
+                        type: object
+                        additionalProperties: false
+                        required: [publishable_key]
+                        properties:
+                            publishable_key:
+                                type: string
+                                pattern: '^pk_(test|live)_[a-zA-Z0-9_]+$'
+                            account_id:
+                                type: string
+                                pattern: '^acct_[a-zA-Z0-9_]+$'
+                                description: Connected account for direct processing. Absent for Merchant of Record processing.
+        CheckoutMobileMoneyQuote:
+            type: object
+            description: Display the invoice total, rate and GHS debit before accepting a foreign-currency Mobile Money payment.
+            additionalProperties: false
+            required: [id, invoice_amount, amount, rate, expires_at]
+            properties:
+                id:
+                    type: string
+                    pattern: '^mq_[a-f0-9]{64}$'
+                invoice_amount:
+                    $ref: './common.yml#/components/schemas/Amount'
+                amount:
+                    $ref: './common.yml#/components/schemas/Amount'
+                rate:
+                    type: string
+                    description: Quoted conversion rate into GHS.
+                expires_at:
+                    type: string
+                    format: date-time
+        CheckoutStripePaymentMethodId:
+            type: string
+            maxLength: 256
+            pattern: '^pm_[a-zA-Z0-9][a-zA-Z0-9_]*$'
+            description: Stripe PaymentMethod created for this card attempt by the native SDK.
+        CheckoutStripeConfirmationTokenId:
+            type: string
+            maxLength: 256
+            pattern: '^ctoken_[a-zA-Z0-9][a-zA-Z0-9_]*$'
+            description: Stripe ConfirmationToken for the selected method on this attempt.
+        CheckoutAuthenticationToken:
+            type: string
+            pattern: '^[a-f0-9]{64}$'
+            description: Fresh 32 random bytes encoded in lowercase hexadecimal for an attached direct card attempt. Retain only for this attempt.
+        CheckoutStripeReturnUrl:
+            type: string
+            maxLength: 512
+            pattern: '^(inttegro-[a-z0-9][a-z0-9-]*(\.[a-z0-9][a-z0-9-]*)+://stripe-return|stripesdk://payment_return_url/[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+)$'
+            description: Native Stripe callback derived from the iOS bundle ID or Android application ID. Separate from the merchant completion URL.
+            example: inttegro-org.example.store://stripe-return
+        CheckoutExpectedAmount:
+            type: object
+            additionalProperties: false
+            description: Invoice total the payer reviewed, in the original currency and its smallest unit.
+            required: [currency, value]
+            properties:
+                currency:
+                    $ref: './common.yml#/components/schemas/Currency'
+                value:
+                    type: integer
+                    minimum: 1
+        CheckoutNativePayRequest:
+            type: object
+            title: New native Stripe method
+            additionalProperties: false
+            required: [order_id, expected_amount, payment_method_data]
+            properties:
+                order_id:
+                    type: string
+                    pattern: '^or_'
+                expected_amount:
+                    $ref: '#/components/schemas/CheckoutExpectedAmount'
+                payment_method_data:
+                    $ref: '#/components/schemas/CheckoutNativeMethodData'
+        CheckoutNativeMethodData:
+            # Each closed Stripe object requires one proof and rejects the other.
+            anyOf:
+                - $ref: '#/components/schemas/CheckoutNativeCardData'
+                - $ref: '#/components/schemas/CheckoutNativeConfirmationData'
+        CheckoutNativeCardData:
+            type: object
+            additionalProperties: false
+            required: [type, stripe]
+            properties:
+                type:
+                    type: string
+                    enum: [card]
+                stripe:
+                    type: object
+                    additionalProperties: false
+                    required: [payment_method_id, return_url]
+                    properties:
+                        payment_method_id:
+                            $ref: '#/components/schemas/CheckoutStripePaymentMethodId'
+                        return_url:
+                            $ref: '#/components/schemas/CheckoutStripeReturnUrl'
+        CheckoutNativeConfirmationData:
+            type: object
+            additionalProperties: false
+            required: [type, stripe]
+            properties:
+                type:
+                    type: string
+                    description: Eligible Stripe type from the Order's payment_method_types map.
+                    pattern: '^[a-z][a-z0-9_]*$'
+                    not:
+                        enum: [mobile_money, bank_account, motito, upper, type, card_present, interac_present]
+                stripe:
+                    type: object
+                    additionalProperties: false
+                    required: [confirmation_token_id, return_url]
+                    properties:
+                        confirmation_token_id:
+                            $ref: '#/components/schemas/CheckoutStripeConfirmationTokenId'
+                        return_url:
+                            $ref: '#/components/schemas/CheckoutStripeReturnUrl'
+        CheckoutAttachedCardPayRequest:
+            type: object
+            title: Attached direct card with native authentication
+            additionalProperties: false
+            required: [order_id, expected_amount, payment_method_id, authentication_token]
+            properties:
+                order_id:
+                    type: string
+                    pattern: '^or_'
+                expected_amount:
+                    $ref: '#/components/schemas/CheckoutExpectedAmount'
+                payment_method_id:
+                    type: string
+                    pattern: '^pm_'
+                    description: Inttegro ID of the direct card attached to the Order.
+                authentication_token:
+                    $ref: '#/components/schemas/CheckoutAuthenticationToken'
+        CheckoutStripeIntentRequest:
+            type: object
+            additionalProperties: false
+            required: [order_id]
+            oneOf:
+                - required: [payment_method_id]
+                - required: [confirmation_token_id]
+                - required: [authentication_token]
+            properties:
+                order_id:
+                    type: string
+                    pattern: '^or_'
+                    maxLength: 128
+                payment_method_id:
+                    $ref: '#/components/schemas/CheckoutStripePaymentMethodId'
+                confirmation_token_id:
+                    $ref: '#/components/schemas/CheckoutStripeConfirmationTokenId'
+                authentication_token:
+                    $ref: '#/components/schemas/CheckoutAuthenticationToken'
+        CheckoutStripeIntentResponse:
+            type: object
+            additionalProperties: false
+            required: [stripe]
+            properties:
+                stripe:
+                    type: object
+                    additionalProperties: false
+                    required: [publishable_key, client_secret]
+                    properties:
+                        publishable_key:
+                            type: string
+                            pattern: '^pk_(test|live)_[a-zA-Z0-9_]+$'
+                        account_id:
+                            type: string
+                            pattern: '^acct_[a-zA-Z0-9_]+$'
+                            description: Connected account for direct processing only.
+                        client_secret:
+                            type: string
+                            pattern: '^pi_[a-zA-Z0-9_]+_secret_[a-zA-Z0-9_]+$'
+                            description: Pass directly to the native Stripe SDK. Never log, cache or expose it to a framework bridge.
         CheckoutPayRequest:
             oneOf:
+                - $ref: '#/components/schemas/CheckoutNativePayRequest'
+                - $ref: '#/components/schemas/CheckoutAttachedCardPayRequest'
                 - $ref: '#/components/schemas/CheckoutExistingOrderPayRequest'
                 - $ref: '#/components/schemas/CheckoutPurchaseIntentPayRequest'
         CheckoutExistingOrderPayRequest:
@@ -823,6 +1184,10 @@ components:
                         New payment method details supplied by the payer. Mutually exclusive with
                         `payment_method_id`. Shipping details are not accepted here because checkout
                         cannot change the Order's shipping address.
+                mobile_money_quote_id:
+                    type: string
+                    pattern: '^mq_[a-f0-9]{64}$'
+                    description: Reviewed quote for a new or saved Ghanaian wallet when the invoice currency differs from GHS.
                 save_payment_method:
                     type: boolean
                     default: false
@@ -1231,7 +1596,12 @@ components:
                         statement_descriptor:
                             type: string
                         payment_method_types:
-                            $ref: './orders.yml#/components/schemas/OrderPaymentMethodOptions'
+                            $ref: '#/components/schemas/CheckoutPaymentMethodOptions'
+                        method_lookup_failed:
+                            type: boolean
+                            description: If true and no methods are available, retry lookup before treating checkout as unavailable.
+                        mobile_money_quote:
+                            $ref: '#/components/schemas/CheckoutMobileMoneyQuote'
                         payment_method:
                             $ref: './orders.yml#/components/schemas/OrderPaymentMethod'
                         billing_details:

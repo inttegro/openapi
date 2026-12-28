@@ -440,6 +440,39 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "checkoutStripeIntent": {
+    readonly "request": {
+      readonly "card": {
+        readonly "order_id": "or_example";
+        readonly "payment_method_id": "pm_nativeExample";
+      };
+      readonly "confirmationToken": {
+        readonly "order_id": "or_example";
+        readonly "confirmation_token_id": "ctoken_nativeExample";
+      };
+      readonly "attachedCard": {
+        readonly "order_id": "or_example";
+        readonly "authentication_token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "direct": {
+          readonly "stripe": {
+            readonly "publishable_key": "pk_test_example";
+            readonly "account_id": "acct_example";
+            readonly "client_secret": "pi_example_secret_placeholder";
+          };
+        };
+        readonly "merchantOfRecord": {
+          readonly "stripe": {
+            readonly "publishable_key": "pk_test_example";
+            readonly "client_secret": "pi_example_secret_placeholder";
+          };
+        };
+      };
+    };
+  };
   readonly "completeOrder": {
     readonly "responses": {
       readonly "403": {
@@ -2995,6 +3028,47 @@ export interface OperationExamples {
           readonly "type": "transient_error";
           readonly "url": "https://studio.inttegro.com/e/t-transient_error";
         };
+      };
+    };
+  };
+  readonly "payCheckout": {
+    readonly "request": {
+      readonly "nativeCard": {
+        readonly "order_id": "or_example";
+        readonly "expected_amount": {
+          readonly "currency": "eur";
+          readonly "value": 1250;
+        };
+        readonly "payment_method_data": {
+          readonly "type": "card";
+          readonly "stripe": {
+            readonly "payment_method_id": "pm_nativeExample";
+            readonly "return_url": "inttegro-org.example.store://stripe-return";
+          };
+        };
+      };
+      readonly "nativeMethod": {
+        readonly "order_id": "or_example";
+        readonly "expected_amount": {
+          readonly "currency": "eur";
+          readonly "value": 1250;
+        };
+        readonly "payment_method_data": {
+          readonly "type": "bancontact";
+          readonly "stripe": {
+            readonly "confirmation_token_id": "ctoken_nativeExample";
+            readonly "return_url": "stripesdk://payment_return_url/org.example.store";
+          };
+        };
+      };
+      readonly "attachedDirectCard": {
+        readonly "order_id": "or_example";
+        readonly "expected_amount": {
+          readonly "currency": "eur";
+          readonly "value": 1250;
+        };
+        readonly "payment_method_id": "pm_attachedExample";
+        readonly "authentication_token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
       };
     };
   };

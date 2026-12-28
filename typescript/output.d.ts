@@ -352,6 +352,14 @@ export namespace Output {
     /** How many units of the catalog product the customer is purchasing */
     readonly "quantity": number;
   }>;
+  export type CheckoutAttachedCardPayRequest = Closed<{
+    readonly "order_id": `or_${string}`;
+    readonly "expected_amount": Output.CheckoutExpectedAmount;
+    /** Inttegro ID of the direct card attached to the Order. */
+    readonly "payment_method_id": `pm_${string}`;
+    readonly "authentication_token": Output.CheckoutAuthenticationToken;
+  }>;
+  export type CheckoutAuthenticationToken = string;
   export type CheckoutBillingDetails = Closed<{
     /** Name of the payer associated with the new payment method. */
     readonly "name": string;
@@ -389,8 +397,14 @@ export namespace Output {
     readonly "payment_method_id"?: `pm_${string}`;
     /** New payment method details supplied by the payer. Mutually exclusive with `payment_method_id`. Shipping details are not accepted here because checkout cannot change the Order's shipping address. */
     readonly "payment_method_data"?: Output.CheckoutPaymentMethodData;
+    /** Reviewed quote for a new or saved Ghanaian wallet when the invoice currency differs from GHS. */
+    readonly "mobile_money_quote_id"?: string;
     /** Save a newly supplied payment method to the Order's customer. When true, `payment_method_data.billing_details` is required. */
     readonly "save_payment_method"?: boolean;
+  }>;
+  export type CheckoutExpectedAmount = Closed<{
+    readonly "currency": Output.Currency;
+    readonly "value": number;
   }>;
   export type CheckoutInvoiceView = (Closed<{
     readonly "delivery_summary"?: Output.OrderDocumentDeliverySummary;
@@ -422,13 +436,42 @@ export namespace Output {
       readonly "invoice_footer"?: string;
     }>;
   }>);
-  export type CheckoutLookupRequest = (Output.CheckoutOrderReferenceRequest | Output.LegacyCheckoutPurchaseIntentLookupRequest);
+  export type CheckoutLookupRequest = (Output.CheckoutOrderLookupRequest | Output.LegacyCheckoutPurchaseIntentLookupRequest);
   export type CheckoutLookupResponse = (Output.CheckoutOrderLookupResponse | Output.CheckoutPurchaseIntentLookupResponse);
   export type CheckoutMobileMoneyData = (Closed<{
     readonly "reference"?: string;
     readonly "network": ("mtn" | "vodafone" | "airtel" | "telecel");
     readonly "account_number": string;
   }>);
+  export type CheckoutMobileMoneyQuote = Closed<{
+    readonly "id": string;
+    readonly "invoice_amount": Output.Amount;
+    readonly "amount": Output.Amount;
+    /** Quoted conversion rate into GHS. */
+    readonly "rate": string;
+    readonly "expires_at": DateTime;
+  }>;
+  export type CheckoutNativeCardData = Closed<{
+    readonly "type": "card";
+    readonly "stripe": Closed<{
+      readonly "payment_method_id": Output.CheckoutStripePaymentMethodId;
+      readonly "return_url": Output.CheckoutStripeReturnUrl;
+    }>;
+  }>;
+  export type CheckoutNativeConfirmationData = Closed<{
+    /** Eligible Stripe type from the Order's payment_method_types map. */
+    readonly "type": string;
+    readonly "stripe": Closed<{
+      readonly "confirmation_token_id": Output.CheckoutStripeConfirmationTokenId;
+      readonly "return_url": Output.CheckoutStripeReturnUrl;
+    }>;
+  }>;
+  export type CheckoutNativeMethodData = (Output.CheckoutNativeCardData | Output.CheckoutNativeConfirmationData);
+  export type CheckoutNativePayRequest = Closed<{
+    readonly "order_id": `or_${string}`;
+    readonly "expected_amount": Output.CheckoutExpectedAmount;
+    readonly "payment_method_data": Output.CheckoutNativeMethodData;
+  }>;
   export type CheckoutOrder = ((Closed<{
     readonly "id": `or_${string}`;
     readonly "number"?: string;
@@ -467,7 +510,10 @@ export namespace Output {
     readonly "payment"?: ((Closed<{
       readonly "id"?: `py_${string}`;
       readonly "statement_descriptor"?: string;
-      readonly "payment_method_types"?: Output.OrderPaymentMethodOptions;
+      readonly "payment_method_types"?: Output.CheckoutPaymentMethodOptions;
+      /** If true and no methods are available, retry lookup before treating checkout as unavailable. */
+      readonly "method_lookup_failed"?: boolean;
+      readonly "mobile_money_quote"?: Output.CheckoutMobileMoneyQuote;
       readonly "payment_method"?: Output.OrderPaymentMethod;
       readonly "billing_details"?: Output.OrderPaymentBillingDetails;
       readonly "receipt"?: Output.CheckoutInvoiceView;
@@ -495,6 +541,12 @@ export namespace Output {
     /** Product line-item ID whose amount should be changed. */
     readonly "id": string;
     readonly "selected_amount": Output.CheckoutSelectedAmount;
+  }>;
+  export type CheckoutOrderLookupRequest = Closed<{
+    /** The finalized Order to inspect or pay. */
+    readonly "order_id": `or_${string}`;
+    /** Request public Stripe configuration for eligible methods on this Order. */
+    readonly "include_native_payment_methods"?: boolean;
   }>;
   export type CheckoutOrderLookupResponse = Closed<{
     readonly "order": Output.CheckoutOrder;
@@ -529,7 +581,19 @@ export namespace Output {
     /** Billing details for this new payment method. They do not replace the Order customer's identity or the Order's shipping address. */
     readonly "billing_details"?: Output.CheckoutBillingDetails;
   }>;
-  export type CheckoutPayRequest = (Output.CheckoutExistingOrderPayRequest | Output.CheckoutPurchaseIntentPayRequest);
+  export type CheckoutPaymentMethodOptions = Readonly<Record<string, Closed<{
+    readonly "enabled": boolean;
+    readonly "preferred"?: boolean;
+    /** A primary method for the payer's country. */
+    readonly "local"?: boolean;
+    readonly "rank": number;
+    readonly "stripe"?: Closed<{
+      readonly "publishable_key": string;
+      /** Connected account for direct processing. Absent for Merchant of Record processing. */
+      readonly "account_id"?: string;
+    }>;
+  }>>>;
+  export type CheckoutPayRequest = (Output.CheckoutNativePayRequest | Output.CheckoutAttachedCardPayRequest | Output.CheckoutExistingOrderPayRequest | Output.CheckoutPurchaseIntentPayRequest);
   export type CheckoutPurchaseIntentLookupResponse = Closed<{
     readonly "purchase_intent": Output.PurchaseIntent;
   }>;
@@ -563,6 +627,30 @@ export namespace Output {
     /** Payer-selected amount in the currency's smallest unit. */
     readonly "value": number;
   }>;
+  export type CheckoutStripeConfirmationTokenId = string;
+  export type CheckoutStripeIntentRequest = Closed<{
+    readonly "order_id": `or_${string}`;
+    readonly "payment_method_id"?: Output.CheckoutStripePaymentMethodId;
+    readonly "confirmation_token_id"?: Output.CheckoutStripeConfirmationTokenId;
+    readonly "authentication_token"?: Output.CheckoutAuthenticationToken;
+  }> & ({
+    readonly "payment_method_id": unknown;
+  } | {
+    readonly "confirmation_token_id": unknown;
+  } | {
+    readonly "authentication_token": unknown;
+  });
+  export type CheckoutStripeIntentResponse = Closed<{
+    readonly "stripe": Closed<{
+      readonly "publishable_key": string;
+      /** Connected account for direct processing only. */
+      readonly "account_id"?: string;
+      /** Pass directly to the native Stripe SDK. Never log, cache or expose it to a framework bridge. */
+      readonly "client_secret": string;
+    }>;
+  }>;
+  export type CheckoutStripePaymentMethodId = string;
+  export type CheckoutStripeReturnUrl = string;
   export type ChildrenPolicy = Closed<{
     readonly "id": `cp_${string}`;
     readonly "version": number;
@@ -4839,7 +4927,7 @@ export namespace Output {
     readonly "url": "https://studio.inttegro.com/e/t-invalid_request_parameter";
   })) | (({
     readonly "cause": "invalid_request_parameter";
-    readonly "code": ("cannot_change_price_amount" | "cannot_change_product_id" | "cannot_clear_field_once_set" | "cannot_update_immutable_field" | "checkout_amount_locked" | "checkout_line_item_duplicate" | "checkout_line_item_invalid" | "checkout_line_item_not_found" | "checkout_order_not_found" | "checkout_reference_not_found" | "chime_broadcast_not_found" | "chime_not_found" | "chime_schedule_not_found" | "confirmation_bad_token" | "confirmation_failed" | "confirmation_not_found" | "coupon_duplicate" | "coupon_not_found" | "customer_not_found" | "customer_selected_amount_invalid" | "customer_selected_amount_required" | "customers_search_invalid" | "discount_duplicate" | "email_message_unsafe" | "email_recipient_domain_blocked" | "email_sender_unauthorized" | "financial_account_not_found" | "financial_accounts_search_invalid" | "fixed_price_unavailable" | "ghana_bank_identifiers_conflict" | "invalid_chime_broadcast_request" | "invalid_chime_request" | "invalid_chime_schedule_request" | "invalid_line_items" | "invalid_otp_initiation_request" | "invalid_product_type" | "invalid_purchase_intent_quantity_range" | "invalid_purchase_intent_target" | "invalid_recipient" | "invalid_refund" | "invalid_response_projection" | "message_template_channel_mismatch" | "message_template_email_subject_empty" | "message_template_email_text_empty" | "message_template_email_unsafe" | "message_template_id_required" | "message_template_invalid" | "message_template_not_found" | "message_template_render_invalid" | "message_template_render_too_long" | "message_template_render_unsafe" | "message_template_request_invalid" | "message_template_required" | "message_template_sms_empty" | "message_template_variables_invalid" | "missing_message_content" | "mixed_message_content" | "order_customer_invalid" | "order_line_item_limit_exceeded" | "order_not_found" | "order_receipt_number_invalid" | "order_total_limit_exceeded" | "order_update_empty" | "orders_search_invalid" | "otp_token_size_invalid" | "otp_transaction_not_found" | "payment_method_conflicting_state_updates" | "payment_method_invalid" | "payment_method_no_updates" | "payment_method_not_found" | "payment_method_owner_address_country_required" | "payout_not_found" | "payouts_search_invalid" | "price_not_found" | "product_media_downloads_too_large" | "product_media_gallery_too_large" | "product_modifier_groups_invalid" | "product_not_found" | "products_search_invalid" | "purchase_intent_already_used" | "purchase_intent_bundle_not_found" | "purchase_intent_not_found" | "purchase_intent_price_not_found" | "purchase_intent_price_product_mismatch" | "purchase_intent_product_not_found" | "purchase_intent_quantity_invalid" | "purchase_intent_selection_invalid" | "purchase_intent_variant_invalid" | "refund_amount_exceeds_line_item" | "refund_currency_mismatch" | "refund_duplicate_line_item" | "refund_line_item_not_found" | "refund_not_found" | "refund_order_not_found" | "request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
+    readonly "code": ("cannot_change_price_amount" | "cannot_change_product_id" | "cannot_clear_field_once_set" | "cannot_update_immutable_field" | "checkout_amount_locked" | "checkout_intent_invalid" | "checkout_line_item_duplicate" | "checkout_line_item_invalid" | "checkout_line_item_not_found" | "checkout_order_not_found" | "checkout_reference_not_found" | "chime_broadcast_not_found" | "chime_not_found" | "chime_schedule_not_found" | "confirmation_bad_token" | "confirmation_failed" | "confirmation_not_found" | "coupon_duplicate" | "coupon_not_found" | "customer_not_found" | "customer_selected_amount_invalid" | "customer_selected_amount_required" | "customers_search_invalid" | "discount_duplicate" | "email_message_unsafe" | "email_recipient_domain_blocked" | "email_sender_unauthorized" | "financial_account_not_found" | "financial_accounts_search_invalid" | "fixed_price_unavailable" | "ghana_bank_identifiers_conflict" | "invalid_chime_broadcast_request" | "invalid_chime_request" | "invalid_chime_schedule_request" | "invalid_line_items" | "invalid_otp_initiation_request" | "invalid_product_type" | "invalid_purchase_intent_quantity_range" | "invalid_purchase_intent_target" | "invalid_recipient" | "invalid_refund" | "invalid_response_projection" | "message_template_channel_mismatch" | "message_template_email_subject_empty" | "message_template_email_text_empty" | "message_template_email_unsafe" | "message_template_id_required" | "message_template_invalid" | "message_template_not_found" | "message_template_render_invalid" | "message_template_render_too_long" | "message_template_render_unsafe" | "message_template_request_invalid" | "message_template_required" | "message_template_sms_empty" | "message_template_variables_invalid" | "missing_message_content" | "mixed_message_content" | "mobile_money_quote_invalid" | "mobile_money_quote_required" | "order_customer_invalid" | "order_line_item_limit_exceeded" | "order_not_found" | "order_receipt_number_invalid" | "order_total_limit_exceeded" | "order_update_empty" | "orders_search_invalid" | "otp_token_size_invalid" | "otp_transaction_not_found" | "payment_method_conflicting_state_updates" | "payment_method_invalid" | "payment_method_no_updates" | "payment_method_not_found" | "payment_method_owner_address_country_required" | "payout_not_found" | "payouts_search_invalid" | "price_not_found" | "product_media_downloads_too_large" | "product_media_gallery_too_large" | "product_modifier_groups_invalid" | "product_not_found" | "products_search_invalid" | "purchase_intent_already_used" | "purchase_intent_bundle_not_found" | "purchase_intent_not_found" | "purchase_intent_price_not_found" | "purchase_intent_price_product_mismatch" | "purchase_intent_product_not_found" | "purchase_intent_quantity_invalid" | "purchase_intent_selection_invalid" | "purchase_intent_variant_invalid" | "refund_amount_exceeds_line_item" | "refund_currency_mismatch" | "refund_duplicate_line_item" | "refund_line_item_not_found" | "refund_not_found" | "refund_order_not_found" | "request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
     readonly "fix_code": "change_request_parameters";
     readonly "type": "invalid_request_parameter";
     readonly "url": "https://studio.inttegro.com/errors";
@@ -4929,7 +5017,7 @@ export namespace Output {
     readonly "url": "https://studio.inttegro.com/e/payment_transition_conflict";
   } | (({
     readonly "cause": "resource_state_conflict";
-    readonly "code": ("chime_broadcast_already_canceled" | "chime_schedule_already_canceled" | "file_link_already_exists" | "message_template_archived" | "otp_already_verified" | "otp_idempotency_key_already_used" | "purchase_intent_already_used" | "refund_cannot_cancel" | "refund_capacity_changed" | "upload_request_already_exists" | "upload_request_state_conflict");
+    readonly "code": ("chime_broadcast_already_canceled" | "chime_schedule_already_canceled" | "file_link_already_exists" | "message_template_archived" | "mobile_money_quote_changed" | "mobile_money_quote_expired" | "otp_already_verified" | "otp_idempotency_key_already_used" | "purchase_intent_already_used" | "payment_amount_changed" | "refund_cannot_cancel" | "refund_capacity_changed" | "upload_request_already_exists" | "upload_request_state_conflict");
     readonly "fix_code": "refresh_resource_state";
     readonly "type": "state_conflict";
     readonly "url": "https://studio.inttegro.com/errors";
@@ -5001,7 +5089,7 @@ export namespace Output {
     readonly "url": "https://studio.inttegro.com/e/t-transient_error";
   })) | (({
     readonly "cause": "service_unavailable";
-    readonly "code": ("checkout_amount_selection_failed" | "checkout_payment_failed" | "chime_broadcast_cancel_failed" | "chime_broadcast_failed" | "chime_broadcast_lookup_failed" | "chime_cooldown_unavailable" | "chime_lookup_failed" | "chime_page_failed" | "chime_schedule_cancel_failed" | "chime_schedule_failed" | "chime_schedule_lookup_failed" | "chime_send_failed" | "confirmation_request_failed" | "customer_resolution_unavailable" | "customers_search_response_unsafe" | "customers_search_unavailable" | "financial_accounts_search_response_unsafe" | "financial_accounts_search_unavailable" | "message_template_create_failed" | "message_template_update_failed" | "order_customer_resolution_unavailable" | "order_finalize_failed" | "order_payment_create_failed" | "order_payment_execution_failed" | "orders_page_unavailable" | "orders_search_response_unsafe" | "orders_search_unavailable" | "otp_initiation_failed" | "otp_lookup_failed" | "otp_verification_failed" | "payment_failed" | "payment_refresh_failed" | "payouts_search_response_unsafe" | "payouts_search_unavailable" | "price_create_failed" | "product_add_price_failed" | "products_search_response_unsafe" | "products_search_unavailable" | "refund_cancel_failed" | "refund_create_failed" | "refund_page_unavailable" | "sms_sender_id_authorization_unavailable");
+    readonly "code": ("checkout_amount_selection_failed" | "checkout_intent_unavailable" | "checkout_payment_failed" | "chime_broadcast_cancel_failed" | "chime_broadcast_failed" | "chime_broadcast_lookup_failed" | "chime_cooldown_unavailable" | "chime_lookup_failed" | "chime_page_failed" | "chime_schedule_cancel_failed" | "chime_schedule_failed" | "chime_schedule_lookup_failed" | "chime_send_failed" | "confirmation_request_failed" | "customer_resolution_unavailable" | "customers_search_response_unsafe" | "customers_search_unavailable" | "financial_accounts_search_response_unsafe" | "financial_accounts_search_unavailable" | "message_template_create_failed" | "message_template_update_failed" | "mobile_money_quote_unavailable" | "order_customer_resolution_unavailable" | "order_finalize_failed" | "order_payment_create_failed" | "order_payment_execution_failed" | "orders_page_unavailable" | "orders_search_response_unsafe" | "orders_search_unavailable" | "otp_initiation_failed" | "otp_lookup_failed" | "otp_verification_failed" | "payment_failed" | "payment_refresh_failed" | "payouts_search_response_unsafe" | "payouts_search_unavailable" | "price_create_failed" | "product_add_price_failed" | "products_search_response_unsafe" | "products_search_unavailable" | "refund_cancel_failed" | "refund_create_failed" | "refund_page_unavailable" | "sms_sender_id_authorization_unavailable");
     readonly "fix_code": "repeat_same_request";
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";
@@ -5061,7 +5149,7 @@ export namespace Output {
     readonly "url": "https://studio.inttegro.com/errors";
   })));
   export type ErrorCause = ("authentication_failed" | "authorization_failed" | "capability_unsupported" | "configuration_missing" | "dependency_failed" | "dependency_unavailable" | "idempotency_conflict" | "idempotency_in_progress" | "invalid_request_body" | "invalid_request_parameter" | "limit_exceeded" | "method_not_allowed" | "missing_request_parameter" | "operation_in_progress" | "payload_too_large" | "precondition_unmet" | "provider_declined" | "provider_unavailable" | "quota_exceeded" | "rate_limited" | "request_timeout" | "resource_locked" | "resource_not_found" | "resource_state_conflict" | "resource_state_invalid" | "service_unavailable" | "unknown" | "unsupported_content_type");
-  export type ErrorCode = ("application_context_forbidden" | "application_context_unavailable" | "application_create_failed" | "application_create_unavailable" | "application_lookup_failed" | "application_update_failed" | "authentication_failed" | "cannot_change_price_amount" | "cannot_change_product_id" | "cannot_clear_field_once_set" | "cannot_update_immutable_field" | "capabilities_authentication_required" | "capabilities_scope_required" | "capabilities_temporarily_unavailable" | "capabilities_unavailable" | "checkout_amount_locked" | "checkout_amount_selection_failed" | "checkout_line_item_duplicate" | "checkout_line_item_invalid" | "checkout_line_item_not_found" | "checkout_order_not_found" | "checkout_payment_failed" | "checkout_reference_not_found" | "children_policy_invalid" | "children_policy_not_found" | "children_policy_request_failed" | "children_policy_required" | "children_policy_validation_unavailable" | "children_policy_version_conflict" | "chime_broadcast_already_canceled" | "chime_broadcast_already_completed" | "chime_broadcast_cancel_failed" | "chime_broadcast_failed" | "chime_broadcast_lookup_failed" | "chime_broadcast_not_found" | "chime_cooldown_active" | "chime_cooldown_unavailable" | "chime_lookup_failed" | "chime_not_found" | "chime_page_failed" | "chime_schedule_already_canceled" | "chime_schedule_already_completed" | "chime_schedule_cancel_failed" | "chime_schedule_failed" | "chime_schedule_lookup_failed" | "chime_schedule_not_found" | "chime_send_failed" | "confirmation_already_satisfied" | "confirmation_bad_token" | "confirmation_expired" | "confirmation_failed" | "confirmation_max_reached" | "confirmation_not_found" | "confirmation_not_needed" | "confirmation_pending" | "confirmation_request_failed" | "coupon_duplicate" | "coupon_not_applicable" | "coupon_not_found" | "coupon_unavailable" | "customer_not_found" | "customer_resolution_unavailable" | "customer_selected_amount_invalid" | "customer_selected_amount_required" | "customers_search_invalid" | "customers_search_response_unsafe" | "customers_search_unavailable" | "dashboard_access_capability_not_delegable" | "dashboard_access_experience_invalid" | "dashboard_access_launch_unavailable" | "dashboard_access_not_authorized" | "dashboard_access_session_not_found" | "dashboard_access_session_not_launchable" | "dashboard_access_session_unavailable" | "discount_duplicate" | "draft_mode_order_has_no_invoice" | "email_message_unsafe" | "email_recipient_domain_blocked" | "email_recipient_suppressed" | "email_sender_unauthorized" | "empty_file" | "endpoint_authentication_required" | "endpoint_authorization_denied" | "endpoint_caller_denied" | "endpoint_caller_required" | "endpoint_control_authentication_required" | "endpoint_control_denied" | "endpoint_control_unavailable" | "endpoint_unavailable" | "fa_is_payout_dest" | "file_api_unavailable" | "file_content_type_not_allowed" | "file_contents_unavailable" | "file_extension_not_allowed" | "file_has_live_references" | "file_link_access_denied" | "file_link_access_limit_reached" | "file_link_already_exists" | "file_link_delivery_invalid" | "file_link_expired" | "file_link_inactive" | "file_link_not_found" | "file_link_operation_failed" | "file_link_purpose_not_allowed" | "file_metadata_unavailable" | "file_name_mismatch" | "file_not_found" | "file_operation_failed" | "file_purpose_not_allowed" | "file_reference_reconcile_failed" | "file_row_limit_exceeded" | "file_schema_mismatch" | "file_size_mismatch" | "file_storage_encoding_unsupported" | "file_too_large" | "file_too_small" | "financial_account_not_found" | "financial_accounts_search_invalid" | "financial_accounts_search_response_unsafe" | "financial_accounts_search_unavailable" | "fixed_price_unavailable" | "ghana_bank_identifiers_conflict" | "idempotency_key_conflict" | "idempotency_key_generation_failed" | "idempotency_key_in_progress" | "idempotency_key_invalid" | "idempotency_key_mismatch" | "idempotency_key_unsupported" | "idempotency_scope_unavailable" | "idempotency_storage_unavailable" | "image_metadata_unreadable" | "invalid_chime_broadcast_request" | "invalid_chime_request" | "invalid_chime_schedule_request" | "invalid_line_items" | "invalid_otp_initiation_request" | "invalid_product_type" | "invalid_purchase_intent_quantity_range" | "invalid_purchase_intent_target" | "invalid_recipient" | "invalid_refund" | "invalid_request_body" | "invalid_request_parameter" | "invalid_response_projection" | "invalid_secret_key_request" | "message_template_archived" | "message_template_attachments_unsupported" | "message_template_channel_mismatch" | "message_template_create_failed" | "message_template_email_subject_empty" | "message_template_email_text_empty" | "message_template_email_unsafe" | "message_template_id_required" | "message_template_invalid" | "message_template_not_found" | "message_template_not_published" | "message_template_render_invalid" | "message_template_render_too_long" | "message_template_render_unsafe" | "message_template_request_invalid" | "message_template_required" | "message_template_sms_empty" | "message_template_update_failed" | "message_template_variables_invalid" | "method_not_allowed" | "missing_message_content" | "missing_request_parameter" | "mixed_message_content" | "offer_rejected" | "offer_unavailable" | "operating_policy_children_policy_conflict" | "operating_policy_invalid" | "operating_policy_not_found" | "operating_policy_request_failed" | "operating_policy_required" | "operating_policy_resolution_conflict" | "operating_policy_validation_unavailable" | "operating_policy_version_conflict" | "order_application_not_found" | "order_canceled" | "order_completed" | "order_customer_invalid" | "order_customer_resolution_unavailable" | "order_delivery_auth_failed" | "order_delivery_contact_missing" | "order_delivery_failed" | "order_delivery_history_failed" | "order_expired" | "order_finalize_failed" | "order_finalize_required" | "order_line_item_limit_exceeded" | "order_not_found" | "order_not_payable" | "order_paid" | "order_payment_create_failed" | "order_payment_execution_failed" | "order_payment_missing" | "order_payment_not_paid" | "order_payment_touched" | "order_receipt_missing" | "order_receipt_number_invalid" | "order_terminated" | "order_total_limit_exceeded" | "order_update_empty" | "orders_page_unavailable" | "orders_search_invalid" | "orders_search_response_unsafe" | "orders_search_unavailable" | "otp_already_verified" | "otp_idempotency_key_already_used" | "otp_initiation_failed" | "otp_lookup_failed" | "otp_max_verification_attempts_exceeded" | "otp_token_size_invalid" | "otp_transaction_canceled" | "otp_transaction_expired" | "otp_transaction_not_found" | "otp_verification_failed" | "payment_acceptance_restricted" | "payment_amount_changed" | "payment_cant_pay_offline" | "payment_failed" | "payment_method_already_active" | "payment_method_already_archived" | "payment_method_already_inactive" | "payment_method_archived" | "payment_method_conflicting_state_updates" | "payment_method_inactive" | "payment_method_invalid" | "payment_method_no_updates" | "payment_method_not_archived" | "payment_method_not_found" | "payment_method_owner_address_country_required" | "payment_method_settings_invalid" | "payment_method_settings_not_authorized" | "payment_method_settings_policy_unavailable" | "payment_refresh_failed" | "payment_transition_conflict" | "payout_bt_aging_spec_invalid" | "payout_bt_aging_spec_not_authorized" | "payout_limits_invalid" | "payout_limits_not_authorized" | "payout_not_found" | "payout_policy_unavailable" | "payout_restricted" | "payout_settings_conflict" | "payouts_search_invalid" | "payouts_search_response_unsafe" | "payouts_search_unavailable" | "price_already_active" | "price_already_archived" | "price_already_inactive" | "price_archived" | "price_create_failed" | "price_inactive" | "price_not_found" | "product_add_price_failed" | "product_already_archived" | "product_already_published" | "product_already_unpublished" | "product_archived" | "product_media_downloads_too_large" | "product_media_gallery_too_large" | "product_modifier_groups_invalid" | "product_mutation_conflict" | "product_not_found" | "products_search_invalid" | "products_search_response_unsafe" | "products_search_unavailable" | "purchase_intent_already_used" | "purchase_intent_bundle_not_found" | "purchase_intent_bundle_price_unavailable" | "purchase_intent_bundle_unavailable" | "purchase_intent_invalid" | "purchase_intent_not_found" | "purchase_intent_price_not_found" | "purchase_intent_price_product_mismatch" | "purchase_intent_price_unavailable" | "purchase_intent_product_not_found" | "purchase_intent_product_unavailable" | "purchase_intent_quantity_invalid" | "purchase_intent_selection_invalid" | "purchase_intent_variant_invalid" | "refund_amount_exceeds_line_item" | "refund_cancel_failed" | "refund_cannot_cancel" | "refund_capacity_changed" | "refund_create_failed" | "refund_currency_mismatch" | "refund_customer_unavailable" | "refund_duplicate_line_item" | "refund_insufficient_merchant_balance" | "refund_line_item_not_found" | "refund_merchant_balance_unavailable" | "refund_not_found" | "refund_order_not_found" | "refund_order_not_paid" | "refund_original_payment_method_unavailable" | "refund_page_unavailable" | "refund_paid_allocation_unavailable" | "request_failed" | "request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "request_timeout" | "request_too_large" | "secret_key_generation_failed" | "secret_key_not_found" | "secret_key_read_failed" | "secret_key_request_failed" | "sms_sender_id_authorization_unavailable" | "sms_sender_id_not_approved" | "storage_quota_exceeded" | "unexpected_request_parameter" | "unprocessable_request" | "unsupported_content_type" | "upload_request_already_exists" | "upload_request_attempt_limit_reached" | "upload_request_expired" | "upload_request_expiry_invalid" | "upload_request_inactive" | "upload_request_not_found" | "upload_request_operation_failed" | "upload_request_policy_invalid" | "upload_request_state_conflict" | "upload_request_upload_failed");
+  export type ErrorCode = ("application_context_forbidden" | "application_context_unavailable" | "application_create_failed" | "application_create_unavailable" | "application_lookup_failed" | "application_update_failed" | "authentication_failed" | "cannot_change_price_amount" | "cannot_change_product_id" | "cannot_clear_field_once_set" | "cannot_update_immutable_field" | "capabilities_authentication_required" | "capabilities_scope_required" | "capabilities_temporarily_unavailable" | "capabilities_unavailable" | "checkout_amount_locked" | "checkout_amount_selection_failed" | "checkout_intent_invalid" | "checkout_intent_unavailable" | "checkout_line_item_duplicate" | "checkout_line_item_invalid" | "checkout_line_item_not_found" | "checkout_order_not_found" | "checkout_payment_failed" | "checkout_reference_not_found" | "children_policy_invalid" | "children_policy_not_found" | "children_policy_request_failed" | "children_policy_required" | "children_policy_validation_unavailable" | "children_policy_version_conflict" | "chime_broadcast_already_canceled" | "chime_broadcast_already_completed" | "chime_broadcast_cancel_failed" | "chime_broadcast_failed" | "chime_broadcast_lookup_failed" | "chime_broadcast_not_found" | "chime_cooldown_active" | "chime_cooldown_unavailable" | "chime_lookup_failed" | "chime_not_found" | "chime_page_failed" | "chime_schedule_already_canceled" | "chime_schedule_already_completed" | "chime_schedule_cancel_failed" | "chime_schedule_failed" | "chime_schedule_lookup_failed" | "chime_schedule_not_found" | "chime_send_failed" | "confirmation_already_satisfied" | "confirmation_bad_token" | "confirmation_expired" | "confirmation_failed" | "confirmation_max_reached" | "confirmation_not_found" | "confirmation_not_needed" | "confirmation_pending" | "confirmation_request_failed" | "coupon_duplicate" | "coupon_not_applicable" | "coupon_not_found" | "coupon_unavailable" | "customer_not_found" | "customer_resolution_unavailable" | "customer_selected_amount_invalid" | "customer_selected_amount_required" | "customers_search_invalid" | "customers_search_response_unsafe" | "customers_search_unavailable" | "dashboard_access_capability_not_delegable" | "dashboard_access_experience_invalid" | "dashboard_access_launch_unavailable" | "dashboard_access_not_authorized" | "dashboard_access_session_not_found" | "dashboard_access_session_not_launchable" | "dashboard_access_session_unavailable" | "discount_duplicate" | "draft_mode_order_has_no_invoice" | "email_message_unsafe" | "email_recipient_domain_blocked" | "email_recipient_suppressed" | "email_sender_unauthorized" | "empty_file" | "endpoint_authentication_required" | "endpoint_authorization_denied" | "endpoint_caller_denied" | "endpoint_caller_required" | "endpoint_control_authentication_required" | "endpoint_control_denied" | "endpoint_control_unavailable" | "endpoint_unavailable" | "fa_is_payout_dest" | "file_api_unavailable" | "file_content_type_not_allowed" | "file_contents_unavailable" | "file_extension_not_allowed" | "file_has_live_references" | "file_link_access_denied" | "file_link_access_limit_reached" | "file_link_already_exists" | "file_link_delivery_invalid" | "file_link_expired" | "file_link_inactive" | "file_link_not_found" | "file_link_operation_failed" | "file_link_purpose_not_allowed" | "file_metadata_unavailable" | "file_name_mismatch" | "file_not_found" | "file_operation_failed" | "file_purpose_not_allowed" | "file_reference_reconcile_failed" | "file_row_limit_exceeded" | "file_schema_mismatch" | "file_size_mismatch" | "file_storage_encoding_unsupported" | "file_too_large" | "file_too_small" | "financial_account_not_found" | "financial_accounts_search_invalid" | "financial_accounts_search_response_unsafe" | "financial_accounts_search_unavailable" | "fixed_price_unavailable" | "ghana_bank_identifiers_conflict" | "idempotency_key_conflict" | "idempotency_key_generation_failed" | "idempotency_key_in_progress" | "idempotency_key_invalid" | "idempotency_key_mismatch" | "idempotency_key_unsupported" | "idempotency_scope_unavailable" | "idempotency_storage_unavailable" | "image_metadata_unreadable" | "invalid_chime_broadcast_request" | "invalid_chime_request" | "invalid_chime_schedule_request" | "invalid_line_items" | "invalid_otp_initiation_request" | "invalid_product_type" | "invalid_purchase_intent_quantity_range" | "invalid_purchase_intent_target" | "invalid_recipient" | "invalid_refund" | "invalid_request_body" | "invalid_request_parameter" | "invalid_response_projection" | "invalid_secret_key_request" | "message_template_archived" | "message_template_attachments_unsupported" | "message_template_channel_mismatch" | "message_template_create_failed" | "message_template_email_subject_empty" | "message_template_email_text_empty" | "message_template_email_unsafe" | "message_template_id_required" | "message_template_invalid" | "message_template_not_found" | "message_template_not_published" | "message_template_render_invalid" | "message_template_render_too_long" | "message_template_render_unsafe" | "message_template_request_invalid" | "message_template_required" | "message_template_sms_empty" | "message_template_update_failed" | "message_template_variables_invalid" | "method_not_allowed" | "missing_message_content" | "missing_request_parameter" | "mixed_message_content" | "mobile_money_quote_changed" | "mobile_money_quote_expired" | "mobile_money_quote_invalid" | "mobile_money_quote_required" | "mobile_money_quote_unavailable" | "offer_rejected" | "offer_unavailable" | "operating_policy_children_policy_conflict" | "operating_policy_invalid" | "operating_policy_not_found" | "operating_policy_request_failed" | "operating_policy_required" | "operating_policy_resolution_conflict" | "operating_policy_validation_unavailable" | "operating_policy_version_conflict" | "order_application_not_found" | "order_canceled" | "order_completed" | "order_customer_invalid" | "order_customer_resolution_unavailable" | "order_delivery_auth_failed" | "order_delivery_contact_missing" | "order_delivery_failed" | "order_delivery_history_failed" | "order_expired" | "order_finalize_failed" | "order_finalize_required" | "order_line_item_limit_exceeded" | "order_not_found" | "order_not_payable" | "order_paid" | "order_payment_create_failed" | "order_payment_execution_failed" | "order_payment_missing" | "order_payment_not_paid" | "order_payment_touched" | "order_receipt_missing" | "order_receipt_number_invalid" | "order_terminated" | "order_total_limit_exceeded" | "order_update_empty" | "orders_page_unavailable" | "orders_search_invalid" | "orders_search_response_unsafe" | "orders_search_unavailable" | "otp_already_verified" | "otp_idempotency_key_already_used" | "otp_initiation_failed" | "otp_lookup_failed" | "otp_max_verification_attempts_exceeded" | "otp_token_size_invalid" | "otp_transaction_canceled" | "otp_transaction_expired" | "otp_transaction_not_found" | "otp_verification_failed" | "payment_acceptance_restricted" | "payment_amount_changed" | "payment_cant_pay_offline" | "payment_failed" | "payment_method_already_active" | "payment_method_already_archived" | "payment_method_already_inactive" | "payment_method_archived" | "payment_method_conflicting_state_updates" | "payment_method_inactive" | "payment_method_invalid" | "payment_method_no_updates" | "payment_method_not_archived" | "payment_method_not_found" | "payment_method_owner_address_country_required" | "payment_method_settings_invalid" | "payment_method_settings_not_authorized" | "payment_method_settings_policy_unavailable" | "payment_refresh_failed" | "payment_transition_conflict" | "payout_bt_aging_spec_invalid" | "payout_bt_aging_spec_not_authorized" | "payout_limits_invalid" | "payout_limits_not_authorized" | "payout_not_found" | "payout_policy_unavailable" | "payout_restricted" | "payout_settings_conflict" | "payouts_search_invalid" | "payouts_search_response_unsafe" | "payouts_search_unavailable" | "price_already_active" | "price_already_archived" | "price_already_inactive" | "price_archived" | "price_create_failed" | "price_inactive" | "price_not_found" | "product_add_price_failed" | "product_already_archived" | "product_already_published" | "product_already_unpublished" | "product_archived" | "product_media_downloads_too_large" | "product_media_gallery_too_large" | "product_modifier_groups_invalid" | "product_mutation_conflict" | "product_not_found" | "products_search_invalid" | "products_search_response_unsafe" | "products_search_unavailable" | "purchase_intent_already_used" | "purchase_intent_bundle_not_found" | "purchase_intent_bundle_price_unavailable" | "purchase_intent_bundle_unavailable" | "purchase_intent_invalid" | "purchase_intent_not_found" | "purchase_intent_price_not_found" | "purchase_intent_price_product_mismatch" | "purchase_intent_price_unavailable" | "purchase_intent_product_not_found" | "purchase_intent_product_unavailable" | "purchase_intent_quantity_invalid" | "purchase_intent_selection_invalid" | "purchase_intent_variant_invalid" | "refund_amount_exceeds_line_item" | "refund_cancel_failed" | "refund_cannot_cancel" | "refund_capacity_changed" | "refund_create_failed" | "refund_currency_mismatch" | "refund_customer_unavailable" | "refund_duplicate_line_item" | "refund_insufficient_merchant_balance" | "refund_line_item_not_found" | "refund_merchant_balance_unavailable" | "refund_not_found" | "refund_order_not_found" | "refund_order_not_paid" | "refund_original_payment_method_unavailable" | "refund_page_unavailable" | "refund_paid_allocation_unavailable" | "request_failed" | "request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "request_timeout" | "request_too_large" | "secret_key_generation_failed" | "secret_key_not_found" | "secret_key_read_failed" | "secret_key_request_failed" | "sms_sender_id_authorization_unavailable" | "sms_sender_id_not_approved" | "storage_quota_exceeded" | "unexpected_request_parameter" | "unprocessable_request" | "unsupported_content_type" | "upload_request_already_exists" | "upload_request_attempt_limit_reached" | "upload_request_expired" | "upload_request_expiry_invalid" | "upload_request_inactive" | "upload_request_not_found" | "upload_request_operation_failed" | "upload_request_policy_invalid" | "upload_request_state_conflict" | "upload_request_upload_failed");
   export type ErrorDocumentationURL = ("https://studio.inttegro.com/e/c-authentication_failed" | "https://studio.inttegro.com/e/c-authorization_failed" | "https://studio.inttegro.com/e/c-invalid_request_parameter" | "https://studio.inttegro.com/e/c-missing_request_parameter" | "https://studio.inttegro.com/e/c-precondition_unmet" | "https://studio.inttegro.com/e/c-unknown" | "https://studio.inttegro.com/e/f-abandon_request" | "https://studio.inttegro.com/e/f-change_request_parameters" | "https://studio.inttegro.com/e/f-contact_customer_support" | "https://studio.inttegro.com/e/f-repeat_same_request" | "https://studio.inttegro.com/e/f-satisfy_precondition" | "https://studio.inttegro.com/e/payment_transition_conflict" | "https://studio.inttegro.com/e/t-bad_request" | "https://studio.inttegro.com/e/t-invalid_request_parameter" | "https://studio.inttegro.com/e/t-transient_error" | "https://studio.inttegro.com/e/t-unknown_error" | "https://studio.inttegro.com/errors");
   export type ErrorEnvelope = Closed<{
     readonly "error": Output.Error;
@@ -5730,6 +5818,7 @@ export namespace Output {
   export type LegacyCheckoutPurchaseIntentLookupRequest = Closed<{
     /** Purchase Intent whose customer-selected amount policy should be loaded. */
     readonly "purchase_intent_id": `sale_${string}`;
+    readonly "currency"?: Output.Currency;
   }>;
   export type LineItem = (Output.ProductLineItem | Output.FeeLineItem | Output.ShippingLineItem);
   export type ListCountrySpecsRequest = Record<string, never>;
@@ -6188,6 +6277,9 @@ export namespace Output {
       /** Whether payment was recorded as received outside Inttegro */
       readonly "paid_offline"?: boolean;
       readonly "payment_method_types"?: Output.OrderPaymentMethodOptions;
+      readonly "mobile_money_quote"?: Output.CheckoutMobileMoneyQuote;
+      /** Method availability could not be resolved. Refresh the Order before retrying. */
+      readonly "method_lookup_failed"?: boolean;
       /** Payout configuration for this payment */
       readonly "payout_configuration"?: (Closed<{
         /** Compatibility flag. Cross-currency payout execution is not currently available. */
@@ -6383,6 +6475,8 @@ export namespace Output {
   export type OrderPaymentMethodOptions = Readonly<Record<string, Closed<{
     readonly "enabled": boolean;
     readonly "preferred"?: boolean;
+    /** A primary method for the payer's country. */
+    readonly "local"?: boolean;
     readonly "rank": number;
   }>>>;
   export type OrderPayoutSettingsRequest = Closed<{
@@ -7007,7 +7101,7 @@ export namespace Output {
   export type PaymentNextAction = ((Closed<{
     /** Type of action required */
     readonly "type": ("confirm_payment" | "execute" | "redirect" | "authorize_payment" | "request_confirmation" | "authenticate_payment");
-    /** An opaque reference for customer authentication in hosted checkout. */
+    /** Hosted checkout uses the opaque action ID. Native clients use the current attempt proof with `/checkout/stripe_intent`. */
     readonly "authenticate_payment"?: Closed<{
       readonly "action_id": string;
     }>;
@@ -7103,6 +7197,8 @@ export namespace Output {
   })) & Closed<{
     /** Unique identifier of the order to pay */
     readonly "order_id": `or_${string}`;
+    /** Reviewed quote for a Ghanaian wallet payment on a foreign-currency invoice. */
+    readonly "mobile_money_quote_id"?: string;
     /** For saved methods, verify the displayed order total before charging. A mismatch returns payment_amount_changed. */
     readonly "expected_amount"?: Closed<{
       readonly "currency": string;

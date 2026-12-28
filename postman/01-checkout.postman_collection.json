@@ -2,7 +2,7 @@
   "info": {
     "name": "Inttegro API — Checkout and Orders",
     "description": "Create hosted checkout sessions and manage the complete order lifecycle. Uses the shared Inttegro API global environment.\n\nGenerated from insomnia/01-checkout.insomnia.yaml. Edit the Insomnia source and run npm run postman:generate.",
-    "version": "0.1.0-beta121",
+    "version": "0.1.0-beta122",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -523,7 +523,7 @@
             "description": "OpenAPI operation: POST /checkout/lookup\nPaid-order receipt metadata is returned at payment.receipt; invoice.format contains only the invoice web and PDF representations.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"order_id\": \"{{order_id}}\"\n}",
+              "raw": "{\n  \"order_id\": \"{{order_id}}\",\n  \"include_native_payment_methods\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -564,6 +564,32 @@
           }
         },
         {
+          "name": "Retrieve a native Stripe intent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/checkout/stripe_intent"
+            },
+            "description": "OpenAPI operation: POST /checkout/stripe_intent\nUse only the proof from the current attempt. Never store real proofs or client secrets in a shared workspace.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{order_id}}\",\n  \"payment_method_id\": \"pm_nativeExample\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Pay a Purchase Intent checkout",
           "request": {
             "method": "POST",
@@ -582,7 +608,7 @@
             "url": {
               "raw": "{{base_url}}/checkout/pay"
             },
-            "description": "OpenAPI operation: POST /checkout/pay\nCreates the Order and starts payment only when the payer submits this request. This example uses a fixed-price Purchase Intent and a new payment method.",
+            "description": "OpenAPI operation: POST /checkout/pay\nThis example creates and pays an Order from a fixed-price Purchase Intent. Native SDKs prepare a finalized Order first.\nFor the native card variant, use the reviewed total and a fresh Stripe PaymentMethod scoped to the selected account. Example body with placeholder values:\n{\n  \"order_id\": \"{{ order_id }}\",\n  \"expected_amount\": { \"currency\": \"eur\", \"value\": 1250 },\n  \"payment_method_data\": {\n    \"type\": \"card\",\n    \"stripe\": {\n      \"payment_method_id\": \"pm_nativeExample\",\n      \"return_url\": \"inttegro-org.example.store://stripe-return\"\n    }\n  }\n}\nUse a new idempotency key for each new attempt. Retry an uncertain request with its original key and unchanged body.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"purchase_intent_id\": \"{{purchase_intent_id}}\",\n  \"customer_data\": {\n    \"name\": \"Ama Mensah\",\n    \"phone_number\": \"+233544998605\"\n  },\n  \"payment_method_data\": {\n    \"type\": \"mobile_money\",\n    \"mobile_money\": {\n      \"network\": \"mtn\",\n      \"account_number\": \"+233544998605\"\n    },\n    \"billing_details\": {\n      \"name\": \"Ama Mensah\",\n      \"phone_number\": \"+233544998605\",\n      \"address\": {\n        \"line1\": \"15 Main Street\",\n        \"city\": \"Accra\",\n        \"region\": \"Greater Accra\",\n        \"country\": \"GH\"\n      }\n    }\n  },\n  \"save_payment_method\": false\n}",

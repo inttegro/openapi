@@ -186,6 +186,7 @@ function prepareProjectionInput(document, source) {
   }
 
   const referenceAnyOfSchemas = new Set([
+    "CheckoutNativeMethodData",
     "CreateDashboardSessionRequest",
     "CreateDashboardSessionWithProfileRequest",
     "DashboardSessionAccess",

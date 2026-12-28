@@ -19,9 +19,10 @@ assertBoundedSecretKeyPage();
 assertSecretKeyUsageAttribution();
 assertOperatingPolicyUpdateRelation();
 assertTokenizationRelation();
+assertNativeCheckout();
 assertBalanceTransactionResponses();
 
-console.log("Response fidelity verified for shipment, document delivery, payouts, balance transactions, Buy links, key usage, policies, and tokenization");
+console.log("Response fidelity verified for shipment, document delivery, payouts, balance transactions, Buy links, key usage, policies, tokenization, and native checkout");
 
 function assertClosedShipmentUnion() {
   const shipment = schemas.ProductShipment;
@@ -517,4 +518,30 @@ function hasDisjointSet(schema, left, right) {
       constraint.set?.right === right &&
       constraint.set?.relation === "disjoint",
   );
+}
+
+// Why: lookup is public and repeatable. Only a separate, attempt-bound read can return
+// the secret needed for a native challenge, including on a connected account.
+function assertNativeCheckout() {
+  const options = schemas.CheckoutPaymentMethodOptions.additionalProperties.properties;
+  assert.equal(schemas.CheckoutOrderLookupRequest.properties.include_native_payment_methods.default, false);
+  assert.deepEqual(Object.keys(options.stripe.properties).sort(), ["account_id", "publishable_key"]);
+  assert.deepEqual(options.stripe.required, ["publishable_key"]);
+  assert.equal(options.stripe.additionalProperties, false);
+  assert.equal(schemas.CheckoutOrderReferenceRequest.properties.include_native_payment_methods, undefined);
+
+  const read = document.paths["/checkout/stripe_intent"].post;
+  assert.deepEqual(read.security, []);
+  assert.equal(read.parameters?.length ?? 0, 0);
+  assert.deepEqual(read.responses["200"].headers["Cache-Control"].schema.enum, ["private, no-store"]);
+  const proof = schemas.CheckoutStripeIntentRequest;
+  assert.equal(proof.additionalProperties, false);
+  assert.deepEqual(proof.required, ["order_id"]);
+  assert.deepEqual(proof.oneOf.map(branch => branch.required).sort(), [
+    ["authentication_token"], ["confirmation_token_id"], ["payment_method_id"],
+  ]);
+  const result = schemas.CheckoutStripeIntentResponse.properties.stripe;
+  assert.deepEqual(Object.keys(result.properties).sort(), ["account_id", "client_secret", "publishable_key"]);
+  assert.deepEqual(result.required.sort(), ["client_secret", "publishable_key"]);
+  assert.equal(result.additionalProperties, false);
 }

@@ -7,6 +7,158 @@ import type { Output } from "../output";
 
 /** HTTP operations in the Checkout contract area. */
 export interface CheckoutOperations {
+  readonly "checkoutStripeIntent": {
+    readonly method: "POST";
+    readonly path: "/checkout/stripe_intent";
+    readonly tags: readonly ["Checkout"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: Record<string, never>;
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.CheckoutStripeIntentRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "Cache-Control"?: "private, no-store";
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.CheckoutStripeIntentResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+          readonly "Cache-Control"?: "private, no-store";
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ErrorEnvelope & (({
+            readonly "error"?: ({
+              readonly "cause": "invalid_request_body";
+              readonly "code": "invalid_request_body";
+              readonly "fix_code": "change_request_parameters";
+              readonly "type": "invalid_request";
+              readonly "url": "https://studio.inttegro.com/errors";
+            } | (({
+              readonly "cause": "invalid_request_parameter";
+              readonly "code": ("invalid_request_parameter" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
+              readonly "fix_code": "change_request_parameters";
+              readonly "type": "invalid_request_parameter";
+              readonly "url": "https://studio.inttegro.com/e/t-invalid_request_parameter";
+            })) | (({
+              readonly "cause": "invalid_request_parameter";
+              readonly "code": ("checkout_intent_invalid" | "request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
+              readonly "fix_code": "change_request_parameters";
+              readonly "type": "invalid_request_parameter";
+              readonly "url": "https://studio.inttegro.com/errors";
+            })) | {
+              readonly "cause": "missing_request_parameter";
+              readonly "code": "missing_request_parameter";
+              readonly "fix_code": "change_request_parameters";
+              readonly "type": "invalid_request_parameter";
+              readonly "url": "https://studio.inttegro.com/e/c-missing_request_parameter";
+            } | {
+              readonly "cause": "missing_request_parameter";
+              readonly "code": "request_parameter_choice_required";
+              readonly "fix_code": "change_request_parameters";
+              readonly "type": "invalid_request_parameter";
+              readonly "url": "https://studio.inttegro.com/e/t-invalid_request_parameter";
+            } | {
+              readonly "cause": "missing_request_parameter";
+              readonly "code": "request_parameter_choice_required";
+              readonly "fix_code": "change_request_parameters";
+              readonly "type": "invalid_request_parameter";
+              readonly "url": "https://studio.inttegro.com/errors";
+            });
+          }));
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "Cache-Control"?: "private, no-store";
+          readonly "X-Request-Id"?: string;
+          readonly "Retry-After"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ErrorEnvelope & (({
+            readonly "error"?: ({
+              readonly "cause": "service_unavailable";
+              readonly "code": "endpoint_unavailable";
+              readonly "fix_code": "repeat_same_request";
+              readonly "type": "transient_error";
+              readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+            } | {
+              readonly "cause": "service_unavailable";
+              readonly "code": "checkout_intent_unavailable";
+              readonly "fix_code": "repeat_same_request";
+              readonly "type": "transient_error";
+              readonly "url": "https://studio.inttegro.com/errors";
+            });
+          }));
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.CheckoutStripeIntentResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+  readonly "error"?: ({
+    readonly "cause": "invalid_request_body";
+    readonly "code": "invalid_request_body";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request";
+    readonly "url": "https://studio.inttegro.com/errors";
+  } | (({
+    readonly "cause": "invalid_request_parameter";
+    readonly "code": ("invalid_request_parameter" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/e/t-invalid_request_parameter";
+  })) | (({
+    readonly "cause": "invalid_request_parameter";
+    readonly "code": ("checkout_intent_invalid" | "request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/errors";
+  })) | {
+    readonly "cause": "missing_request_parameter";
+    readonly "code": "missing_request_parameter";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/e/c-missing_request_parameter";
+  } | {
+    readonly "cause": "missing_request_parameter";
+    readonly "code": "request_parameter_choice_required";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/e/t-invalid_request_parameter";
+  } | {
+    readonly "cause": "missing_request_parameter";
+    readonly "code": "request_parameter_choice_required";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/errors";
+  });
+})) } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+  readonly "error"?: ({
+    readonly "cause": "service_unavailable";
+    readonly "code": "endpoint_unavailable";
+    readonly "fix_code": "repeat_same_request";
+    readonly "type": "transient_error";
+    readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+  } | {
+    readonly "cause": "service_unavailable";
+    readonly "code": "checkout_intent_unavailable";
+    readonly "fix_code": "repeat_same_request";
+    readonly "type": "transient_error";
+    readonly "url": "https://studio.inttegro.com/errors";
+  });
+})) };
+  };
   readonly "confirmCheckoutPayment": {
     readonly method: "POST";
     readonly path: "/checkout/confirm_payment";
@@ -505,7 +657,7 @@ export interface CheckoutOperations {
               readonly "url": "https://studio.inttegro.com/e/t-invalid_request_parameter";
             })) | (({
               readonly "cause": "invalid_request_parameter";
-              readonly "code": ("order_not_found" | "payment_method_invalid" | "request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
+              readonly "code": ("mobile_money_quote_invalid" | "mobile_money_quote_required" | "order_not_found" | "payment_method_invalid" | "request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
               readonly "fix_code": "change_request_parameters";
               readonly "type": "invalid_request_parameter";
               readonly "url": "https://studio.inttegro.com/errors";
@@ -536,15 +688,21 @@ export interface CheckoutOperations {
           readonly "X-Request-Id"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.ErrorEnvelope & {
-            readonly "error"?: {
+          readonly "application/json": Output.ErrorEnvelope & (({
+            readonly "error"?: ({
               readonly "cause": "idempotency_in_progress";
               readonly "code": "idempotency_key_in_progress";
               readonly "fix_code": "repeat_same_request";
               readonly "type": "idempotency_error";
               readonly "url": "https://studio.inttegro.com/errors";
-            };
-          };
+            } | (({
+              readonly "cause": "resource_state_conflict";
+              readonly "code": ("mobile_money_quote_changed" | "mobile_money_quote_expired" | "payment_amount_changed");
+              readonly "fix_code": "refresh_resource_state";
+              readonly "type": "state_conflict";
+              readonly "url": "https://studio.inttegro.com/errors";
+            })));
+          }));
         };
       };
       readonly "422": {
@@ -602,7 +760,7 @@ export interface CheckoutOperations {
               readonly "url": "https://studio.inttegro.com/e/t-transient_error";
             } | (({
               readonly "cause": "service_unavailable";
-              readonly "code": ("checkout_payment_failed" | "confirmation_request_failed" | "payment_failed");
+              readonly "code": ("checkout_payment_failed" | "confirmation_request_failed" | "mobile_money_quote_unavailable" | "payment_failed");
               readonly "fix_code": "repeat_same_request";
               readonly "type": "transient_error";
               readonly "url": "https://studio.inttegro.com/errors";
@@ -654,7 +812,7 @@ export interface CheckoutOperations {
     readonly "url": "https://studio.inttegro.com/e/t-invalid_request_parameter";
   })) | (({
     readonly "cause": "invalid_request_parameter";
-    readonly "code": ("order_not_found" | "payment_method_invalid" | "request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
+    readonly "code": ("mobile_money_quote_invalid" | "mobile_money_quote_required" | "order_not_found" | "payment_method_invalid" | "request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
     readonly "fix_code": "change_request_parameters";
     readonly "type": "invalid_request_parameter";
     readonly "url": "https://studio.inttegro.com/errors";
@@ -677,15 +835,21 @@ export interface CheckoutOperations {
     readonly "type": "invalid_request_parameter";
     readonly "url": "https://studio.inttegro.com/errors";
   });
-})) } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
-  readonly "error"?: {
+})) } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+  readonly "error"?: ({
     readonly "cause": "idempotency_in_progress";
     readonly "code": "idempotency_key_in_progress";
     readonly "fix_code": "repeat_same_request";
     readonly "type": "idempotency_error";
     readonly "url": "https://studio.inttegro.com/errors";
-  };
-} } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+  } | (({
+    readonly "cause": "resource_state_conflict";
+    readonly "code": ("mobile_money_quote_changed" | "mobile_money_quote_expired" | "payment_amount_changed");
+    readonly "fix_code": "refresh_resource_state";
+    readonly "type": "state_conflict";
+    readonly "url": "https://studio.inttegro.com/errors";
+  })));
+})) } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
   readonly "error"?: ({
     readonly "cause": "idempotency_conflict";
     readonly "code": "idempotency_key_conflict";
@@ -726,7 +890,7 @@ export interface CheckoutOperations {
     readonly "url": "https://studio.inttegro.com/e/t-transient_error";
   } | (({
     readonly "cause": "service_unavailable";
-    readonly "code": ("checkout_payment_failed" | "confirmation_request_failed" | "payment_failed");
+    readonly "code": ("checkout_payment_failed" | "confirmation_request_failed" | "mobile_money_quote_unavailable" | "payment_failed");
     readonly "fix_code": "repeat_same_request";
     readonly "type": "transient_error";
     readonly "url": "https://studio.inttegro.com/errors";

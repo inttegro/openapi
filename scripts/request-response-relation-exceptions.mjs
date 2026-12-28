@@ -2,6 +2,7 @@
 // Simile grammar can construct. Keeping one shared, exact inventory prevents the validator and
 // published coverage report from drifting or silently calling schema-only synthesis reachable.
 export const relationExceptions = new Map([
+  ["checkoutStripeIntent", "the Order and proof select an active attempt and are never echoed in the Stripe credentials"],
   ["lookupChimeSettings", "the empty request selects authentication-scoped settings"],
   ["lookupApplicationCapabilities", "the empty request returns authentication-scoped capabilities"],
   ["lookupApplication", "the empty request returns the authenticated application"],

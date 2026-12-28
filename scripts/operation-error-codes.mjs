@@ -155,11 +155,15 @@ export const operationErrorCodes = {
     "503": ["checkout_amount_selection_failed","endpoint_unavailable","idempotency_key_generation_failed","idempotency_storage_unavailable"],
   },
   "payCheckout": {
-    "400": ["confirmation_pending","idempotency_key_invalid","idempotency_key_mismatch","idempotency_key_unsupported","invalid_request_body","invalid_request_parameter","missing_request_parameter","order_not_found","payment_method_invalid","request_parameter_choice_required","request_parameter_null_rejected","request_parameter_parse_failed","request_parameter_too_large","request_parameter_too_small","request_parameter_type_mismatch","request_parameter_value_not_allowed","request_parameters_mutually_exclusive","unexpected_request_parameter"],
-    "409": ["idempotency_key_in_progress"],
+    "400": ["confirmation_pending","idempotency_key_invalid","idempotency_key_mismatch","idempotency_key_unsupported","invalid_request_body","invalid_request_parameter","missing_request_parameter","mobile_money_quote_invalid","mobile_money_quote_required","order_not_found","payment_method_invalid","request_parameter_choice_required","request_parameter_null_rejected","request_parameter_parse_failed","request_parameter_too_large","request_parameter_too_small","request_parameter_type_mismatch","request_parameter_value_not_allowed","request_parameters_mutually_exclusive","unexpected_request_parameter"],
+    "409": ["idempotency_key_in_progress","mobile_money_quote_changed","mobile_money_quote_expired","payment_amount_changed"],
     "422": ["customer_selected_amount_invalid","customer_selected_amount_required","fixed_price_unavailable","idempotency_key_conflict","purchase_intent_already_used","purchase_intent_not_found","purchase_intent_quantity_invalid","purchase_intent_selection_invalid","purchase_intent_variant_invalid","request_failed"],
-    "503": ["checkout_payment_failed","confirmation_request_failed","endpoint_unavailable","idempotency_key_generation_failed","idempotency_storage_unavailable","payment_failed"],
+    "503": ["checkout_payment_failed","confirmation_request_failed","endpoint_unavailable","idempotency_key_generation_failed","idempotency_storage_unavailable","mobile_money_quote_unavailable","payment_failed"],
     "504": ["request_timeout"],
+  },
+  "checkoutStripeIntent": {
+    "400": ["checkout_intent_invalid","invalid_request_body","invalid_request_parameter","missing_request_parameter","request_parameter_choice_required","request_parameter_null_rejected","request_parameter_parse_failed","request_parameter_too_large","request_parameter_too_small","request_parameter_type_mismatch","request_parameter_value_not_allowed","request_parameters_mutually_exclusive","unexpected_request_parameter"],
+    "503": ["checkout_intent_unavailable","endpoint_unavailable"],
   },
   "confirmCheckoutPayment": {
     "400": ["idempotency_key_invalid","idempotency_key_mismatch","idempotency_key_unsupported","invalid_request_body","invalid_request_parameter","missing_request_parameter","request_parameter_choice_required","request_parameter_null_rejected","request_parameter_parse_failed","request_parameter_too_large","request_parameter_too_small","request_parameter_type_mismatch","request_parameter_value_not_allowed","request_parameters_mutually_exclusive","unexpected_request_parameter"],
@@ -191,11 +195,11 @@ export const operationErrorCodes = {
     "401": ["authentication_failed","endpoint_authentication_required"],
   },
   "payOrder": {
-    "400": ["confirmation_pending","idempotency_key_invalid","idempotency_key_mismatch","idempotency_key_unsupported","invalid_request_body","invalid_request_parameter","missing_request_parameter","order_customer_invalid","order_not_found","order_not_payable","order_paid","order_payment_missing","order_terminated","payment_acceptance_restricted","payment_amount_changed","payment_cant_pay_offline","payment_method_invalid","request_parameter_choice_required","request_parameter_null_rejected","request_parameter_parse_failed","request_parameter_too_large","request_parameter_too_small","request_parameter_type_mismatch","request_parameter_value_not_allowed","request_parameters_mutually_exclusive","unexpected_request_parameter"],
+    "400": ["confirmation_pending","idempotency_key_invalid","idempotency_key_mismatch","idempotency_key_unsupported","invalid_request_body","invalid_request_parameter","missing_request_parameter","mobile_money_quote_invalid","mobile_money_quote_required","order_customer_invalid","order_not_found","order_not_payable","order_paid","order_payment_missing","order_terminated","payment_acceptance_restricted","payment_amount_changed","payment_cant_pay_offline","payment_method_invalid","request_parameter_choice_required","request_parameter_null_rejected","request_parameter_parse_failed","request_parameter_too_large","request_parameter_too_small","request_parameter_type_mismatch","request_parameter_value_not_allowed","request_parameters_mutually_exclusive","unexpected_request_parameter"],
     "401": ["authentication_failed","endpoint_authentication_required"],
-    "409": ["idempotency_key_in_progress","payment_transition_conflict"],
+    "409": ["idempotency_key_in_progress","mobile_money_quote_changed","mobile_money_quote_expired","payment_transition_conflict"],
     "500": ["request_failed"],
-    "503": ["confirmation_request_failed","endpoint_unavailable","idempotency_key_generation_failed","idempotency_storage_unavailable","payment_refresh_failed"],
+    "503": ["confirmation_request_failed","endpoint_unavailable","idempotency_key_generation_failed","idempotency_storage_unavailable","mobile_money_quote_unavailable","payment_refresh_failed"],
   },
   "confirmPayment": {
     "400": ["confirmation_already_satisfied","confirmation_bad_token","confirmation_expired","confirmation_failed","confirmation_max_reached","confirmation_not_found","confirmation_pending","idempotency_key_invalid","idempotency_key_mismatch","idempotency_key_unsupported","invalid_request_body","invalid_request_parameter","missing_request_parameter","order_not_found","payment_acceptance_restricted","request_parameter_choice_required","request_parameter_null_rejected","request_parameter_parse_failed","request_parameter_too_large","request_parameter_too_small","request_parameter_type_mismatch","request_parameter_value_not_allowed","request_parameters_mutually_exclusive","unexpected_request_parameter"],
@@ -872,6 +876,12 @@ export const operationErrorTupleOverrides = {
   },
   "createOrder:409": {
     purchase_intent_already_used: tuple("resource_state_conflict", "refresh_resource_state", "state_conflict", "https://studio.inttegro.com/errors"),
+  },
+  "payOrder:400": {
+    payment_amount_changed: tuple("precondition_unmet", "satisfy_precondition", "bad_request", "https://studio.inttegro.com/errors"),
+  },
+  "payCheckout:409": {
+    payment_amount_changed: tuple("resource_state_conflict", "refresh_resource_state", "state_conflict", "https://studio.inttegro.com/errors"),
   },
   "payCheckout:422": {
     purchase_intent_already_used: tuple("invalid_request_parameter", "change_request_parameters", "invalid_request_parameter", "https://studio.inttegro.com/errors"),

@@ -1,5 +1,5 @@
 // Internal compiler IR generated from commerce.yml; DO NOT EDIT OR PUBLISH AS THE TYPESCRIPT CONTRACT.
-// OpenAPI SHA-256: f4f3c260f36260fa740c71f495d774755734a3bc5d0136b6d507079f20de56d5
+// OpenAPI SHA-256: 6cbc81840d5b765df5387180fe97807fff0e0365fe3f212241000962cccd7d9e
 // This file contains declarations only and emits no JavaScript.
 
 import type {
@@ -11,10 +11,10 @@ import type {
   RelationWellFormed,
 } from "./proof-kernel";
 
-export type CollectionVersion = "0.1.0-beta121";
-export type SourceOpenApiSha256 = "f4f3c260f36260fa740c71f495d774755734a3bc5d0136b6d507079f20de56d5";
-export type OperationCount = 146;
-export type SchemaCount = 721;
+export type CollectionVersion = "0.1.0-beta122";
+export type SourceOpenApiSha256 = "6cbc81840d5b765df5387180fe97807fff0e0365fe3f212241000962cccd7d9e";
+export type OperationCount = 147;
+export type SchemaCount = 736;
 export type ConstraintCount = 275;
 export type ResponseRelationCount = 133;
 
@@ -1587,6 +1587,36 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "CheckoutAttachedCardPayRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "order_id",
+      "expected_amount",
+      "payment_method_id",
+      "authentication_token",
+    ];
+    readonly "properties": {
+      readonly "order_id": {
+        readonly "type": "string";
+        readonly "pattern": "^or_";
+      };
+      readonly "expected_amount": {
+        readonly "$ref": "#/components/schemas/CheckoutExpectedAmount";
+      };
+      readonly "payment_method_id": {
+        readonly "type": "string";
+        readonly "pattern": "^pm_";
+      };
+      readonly "authentication_token": {
+        readonly "$ref": "#/components/schemas/CheckoutAuthenticationToken";
+      };
+    };
+  };
+  readonly "CheckoutAuthenticationToken": {
+    readonly "type": "string";
+    readonly "pattern": "^[a-f0-9]{64}$";
+  };
   readonly "CheckoutBillingDetails": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -1737,9 +1767,30 @@ export interface SchemaDefinitions {
           },
         ];
       };
+      readonly "mobile_money_quote_id": {
+        readonly "type": "string";
+        readonly "pattern": "^mq_[a-f0-9]{64}$";
+      };
       readonly "save_payment_method": {
         readonly "type": "boolean";
         readonly "default": false;
+      };
+    };
+  };
+  readonly "CheckoutExpectedAmount": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "currency",
+      "value",
+    ];
+    readonly "properties": {
+      readonly "currency": {
+        readonly "$ref": "#/components/schemas/Currency";
+      };
+      readonly "value": {
+        readonly "type": "integer";
+        readonly "minimum": 1;
       };
     };
   };
@@ -1866,7 +1917,7 @@ export interface SchemaDefinitions {
   readonly "CheckoutLookupRequest": {
     readonly "oneOf": readonly [
       {
-        readonly "$ref": "#/components/schemas/CheckoutOrderReferenceRequest";
+        readonly "$ref": "#/components/schemas/CheckoutOrderLookupRequest";
       },
       {
         readonly "$ref": "#/components/schemas/LegacyCheckoutPurchaseIntentLookupRequest";
@@ -1905,6 +1956,140 @@ export interface SchemaDefinitions {
       };
       readonly "account_number": {
         readonly "type": "string";
+      };
+    };
+  };
+  readonly "CheckoutMobileMoneyQuote": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "id",
+      "invoice_amount",
+      "amount",
+      "rate",
+      "expires_at",
+    ];
+    readonly "properties": {
+      readonly "id": {
+        readonly "type": "string";
+        readonly "pattern": "^mq_[a-f0-9]{64}$";
+      };
+      readonly "invoice_amount": {
+        readonly "$ref": "#/components/schemas/Amount";
+      };
+      readonly "amount": {
+        readonly "$ref": "#/components/schemas/Amount";
+      };
+      readonly "rate": {
+        readonly "type": "string";
+      };
+      readonly "expires_at": {
+        readonly "type": "string";
+        readonly "format": "date-time";
+      };
+    };
+  };
+  readonly "CheckoutNativeCardData": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "type",
+      "stripe",
+    ];
+    readonly "properties": {
+      readonly "type": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "card",
+        ];
+      };
+      readonly "stripe": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "required": readonly [
+          "payment_method_id",
+          "return_url",
+        ];
+        readonly "properties": {
+          readonly "payment_method_id": {
+            readonly "$ref": "#/components/schemas/CheckoutStripePaymentMethodId";
+          };
+          readonly "return_url": {
+            readonly "$ref": "#/components/schemas/CheckoutStripeReturnUrl";
+          };
+        };
+      };
+    };
+  };
+  readonly "CheckoutNativeConfirmationData": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "type",
+      "stripe",
+    ];
+    readonly "properties": {
+      readonly "type": {
+        readonly "type": "string";
+        readonly "pattern": "^[a-z][a-z0-9_]*$";
+        readonly "not": {
+          readonly "enum": readonly [
+            "mobile_money",
+            "bank_account",
+            "motito",
+            "upper",
+            "type",
+            "card_present",
+            "interac_present",
+          ];
+        };
+      };
+      readonly "stripe": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "required": readonly [
+          "confirmation_token_id",
+          "return_url",
+        ];
+        readonly "properties": {
+          readonly "confirmation_token_id": {
+            readonly "$ref": "#/components/schemas/CheckoutStripeConfirmationTokenId";
+          };
+          readonly "return_url": {
+            readonly "$ref": "#/components/schemas/CheckoutStripeReturnUrl";
+          };
+        };
+      };
+    };
+  };
+  readonly "CheckoutNativeMethodData": {
+    readonly "anyOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/CheckoutNativeCardData";
+      },
+      {
+        readonly "$ref": "#/components/schemas/CheckoutNativeConfirmationData";
+      },
+    ];
+  };
+  readonly "CheckoutNativePayRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "order_id",
+      "expected_amount",
+      "payment_method_data",
+    ];
+    readonly "properties": {
+      readonly "order_id": {
+        readonly "type": "string";
+        readonly "pattern": "^or_";
+      };
+      readonly "expected_amount": {
+        readonly "$ref": "#/components/schemas/CheckoutExpectedAmount";
+      };
+      readonly "payment_method_data": {
+        readonly "$ref": "#/components/schemas/CheckoutNativeMethodData";
       };
     };
   };
@@ -2659,7 +2844,13 @@ export interface SchemaDefinitions {
             readonly "type": "string";
           };
           readonly "payment_method_types": {
-            readonly "$ref": "#/components/schemas/OrderPaymentMethodOptions";
+            readonly "$ref": "#/components/schemas/CheckoutPaymentMethodOptions";
+          };
+          readonly "method_lookup_failed": {
+            readonly "type": "boolean";
+          };
+          readonly "mobile_money_quote": {
+            readonly "$ref": "#/components/schemas/CheckoutMobileMoneyQuote";
           };
           readonly "payment_method": {
             readonly "$ref": "#/components/schemas/OrderPaymentMethod";
@@ -2764,6 +2955,24 @@ export interface SchemaDefinitions {
       };
       readonly "selected_amount": {
         readonly "$ref": "#/components/schemas/CheckoutSelectedAmount";
+      };
+    };
+  };
+  readonly "CheckoutOrderLookupRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "order_id",
+    ];
+    readonly "properties": {
+      readonly "order_id": {
+        readonly "type": "string";
+        readonly "pattern": "^or_";
+        readonly "minLength": 1;
+      };
+      readonly "include_native_payment_methods": {
+        readonly "type": "boolean";
+        readonly "default": false;
       };
     };
   };
@@ -2886,8 +3095,57 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "CheckoutPaymentMethodOptions": {
+    readonly "type": "object";
+    readonly "additionalProperties": {
+      readonly "type": "object";
+      readonly "additionalProperties": false;
+      readonly "required": readonly [
+        "enabled",
+        "rank",
+      ];
+      readonly "properties": {
+        readonly "enabled": {
+          readonly "type": "boolean";
+        };
+        readonly "preferred": {
+          readonly "type": "boolean";
+        };
+        readonly "local": {
+          readonly "type": "boolean";
+        };
+        readonly "rank": {
+          readonly "type": "integer";
+          readonly "minimum": 1;
+        };
+        readonly "stripe": {
+          readonly "type": "object";
+          readonly "additionalProperties": false;
+          readonly "required": readonly [
+            "publishable_key",
+          ];
+          readonly "properties": {
+            readonly "publishable_key": {
+              readonly "type": "string";
+              readonly "pattern": "^pk_(test|live)_[a-zA-Z0-9_]+$";
+            };
+            readonly "account_id": {
+              readonly "type": "string";
+              readonly "pattern": "^acct_[a-zA-Z0-9_]+$";
+            };
+          };
+        };
+      };
+    };
+  };
   readonly "CheckoutPayRequest": {
     readonly "oneOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/CheckoutNativePayRequest";
+      },
+      {
+        readonly "$ref": "#/components/schemas/CheckoutAttachedCardPayRequest";
+      },
       {
         readonly "$ref": "#/components/schemas/CheckoutExistingOrderPayRequest";
       },
@@ -3029,6 +3287,92 @@ export interface SchemaDefinitions {
         readonly "minimum": 1;
       };
     };
+  };
+  readonly "CheckoutStripeConfirmationTokenId": {
+    readonly "type": "string";
+    readonly "maxLength": 256;
+    readonly "pattern": "^ctoken_[a-zA-Z0-9][a-zA-Z0-9_]*$";
+  };
+  readonly "CheckoutStripeIntentRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "order_id",
+    ];
+    readonly "oneOf": readonly [
+      {
+        readonly "required": readonly [
+          "payment_method_id",
+        ];
+      },
+      {
+        readonly "required": readonly [
+          "confirmation_token_id",
+        ];
+      },
+      {
+        readonly "required": readonly [
+          "authentication_token",
+        ];
+      },
+    ];
+    readonly "properties": {
+      readonly "order_id": {
+        readonly "type": "string";
+        readonly "pattern": "^or_";
+        readonly "maxLength": 128;
+      };
+      readonly "payment_method_id": {
+        readonly "$ref": "#/components/schemas/CheckoutStripePaymentMethodId";
+      };
+      readonly "confirmation_token_id": {
+        readonly "$ref": "#/components/schemas/CheckoutStripeConfirmationTokenId";
+      };
+      readonly "authentication_token": {
+        readonly "$ref": "#/components/schemas/CheckoutAuthenticationToken";
+      };
+    };
+  };
+  readonly "CheckoutStripeIntentResponse": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "stripe",
+    ];
+    readonly "properties": {
+      readonly "stripe": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "required": readonly [
+          "publishable_key",
+          "client_secret",
+        ];
+        readonly "properties": {
+          readonly "publishable_key": {
+            readonly "type": "string";
+            readonly "pattern": "^pk_(test|live)_[a-zA-Z0-9_]+$";
+          };
+          readonly "account_id": {
+            readonly "type": "string";
+            readonly "pattern": "^acct_[a-zA-Z0-9_]+$";
+          };
+          readonly "client_secret": {
+            readonly "type": "string";
+            readonly "pattern": "^pi_[a-zA-Z0-9_]+_secret_[a-zA-Z0-9_]+$";
+          };
+        };
+      };
+    };
+  };
+  readonly "CheckoutStripePaymentMethodId": {
+    readonly "type": "string";
+    readonly "maxLength": 256;
+    readonly "pattern": "^pm_[a-zA-Z0-9][a-zA-Z0-9_]*$";
+  };
+  readonly "CheckoutStripeReturnUrl": {
+    readonly "type": "string";
+    readonly "maxLength": 512;
+    readonly "pattern": "^(inttegro-[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+://stripe-return|stripesdk://payment_return_url/[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)$";
   };
   readonly "ChildrenPolicy": {
     readonly "type": "object";
@@ -30236,6 +30580,7 @@ export interface SchemaDefinitions {
               "cannot_clear_field_once_set",
               "cannot_update_immutable_field",
               "checkout_amount_locked",
+              "checkout_intent_invalid",
               "checkout_line_item_duplicate",
               "checkout_line_item_invalid",
               "checkout_line_item_not_found",
@@ -30288,6 +30633,8 @@ export interface SchemaDefinitions {
               "message_template_variables_invalid",
               "missing_message_content",
               "mixed_message_content",
+              "mobile_money_quote_invalid",
+              "mobile_money_quote_required",
               "order_customer_invalid",
               "order_line_item_limit_exceeded",
               "order_not_found",
@@ -30902,9 +31249,12 @@ export interface SchemaDefinitions {
               "chime_schedule_already_canceled",
               "file_link_already_exists",
               "message_template_archived",
+              "mobile_money_quote_changed",
+              "mobile_money_quote_expired",
               "otp_already_verified",
               "otp_idempotency_key_already_used",
               "purchase_intent_already_used",
+              "payment_amount_changed",
               "refund_cannot_cancel",
               "refund_capacity_changed",
               "upload_request_already_exists",
@@ -31367,6 +31717,7 @@ export interface SchemaDefinitions {
           readonly "code": {
             readonly "enum": readonly [
               "checkout_amount_selection_failed",
+              "checkout_intent_unavailable",
               "checkout_payment_failed",
               "chime_broadcast_cancel_failed",
               "chime_broadcast_failed",
@@ -31386,6 +31737,7 @@ export interface SchemaDefinitions {
               "financial_accounts_search_unavailable",
               "message_template_create_failed",
               "message_template_update_failed",
+              "mobile_money_quote_unavailable",
               "order_customer_resolution_unavailable",
               "order_finalize_failed",
               "order_payment_create_failed",
@@ -31882,6 +32234,8 @@ export interface SchemaDefinitions {
       "capabilities_unavailable",
       "checkout_amount_locked",
       "checkout_amount_selection_failed",
+      "checkout_intent_invalid",
+      "checkout_intent_unavailable",
       "checkout_line_item_duplicate",
       "checkout_line_item_invalid",
       "checkout_line_item_not_found",
@@ -32033,6 +32387,11 @@ export interface SchemaDefinitions {
       "missing_message_content",
       "missing_request_parameter",
       "mixed_message_content",
+      "mobile_money_quote_changed",
+      "mobile_money_quote_expired",
+      "mobile_money_quote_invalid",
+      "mobile_money_quote_required",
+      "mobile_money_quote_unavailable",
       "offer_rejected",
       "offer_unavailable",
       "operating_policy_children_policy_conflict",
@@ -34998,7 +35357,6 @@ export interface SchemaDefinitions {
   };
   readonly "LegacyCheckoutPurchaseIntentLookupRequest": {
     readonly "type": "object";
-    readonly "deprecated": true;
     readonly "additionalProperties": false;
     readonly "required": readonly [
       "purchase_intent_id",
@@ -35008,6 +35366,9 @@ export interface SchemaDefinitions {
         readonly "type": "string";
         readonly "pattern": "^sale_";
         readonly "minLength": 1;
+      };
+      readonly "currency": {
+        readonly "$ref": "#/components/schemas/Currency";
       };
     };
   };
@@ -37479,6 +37840,12 @@ export interface SchemaDefinitions {
           readonly "payment_method_types": {
             readonly "$ref": "#/components/schemas/OrderPaymentMethodOptions";
           };
+          readonly "mobile_money_quote": {
+            readonly "$ref": "#/components/schemas/CheckoutMobileMoneyQuote";
+          };
+          readonly "method_lookup_failed": {
+            readonly "type": "boolean";
+          };
           readonly "payout_configuration": {
             readonly "type": "object";
             readonly "additionalProperties": false;
@@ -38412,6 +38779,9 @@ export interface SchemaDefinitions {
           readonly "type": "boolean";
         };
         readonly "preferred": {
+          readonly "type": "boolean";
+        };
+        readonly "local": {
           readonly "type": "boolean";
         };
         readonly "rank": {
@@ -41571,6 +41941,10 @@ export interface SchemaDefinitions {
       readonly "order_id": {
         readonly "type": "string";
         readonly "pattern": "^or_";
+      };
+      readonly "mobile_money_quote_id": {
+        readonly "type": "string";
+        readonly "pattern": "^mq_[a-f0-9]{64}$";
       };
       readonly "expected_amount": {
         readonly "type": "object";
@@ -66770,6 +67144,443 @@ export interface OperationDefinitions {
                 },
                 {
                   readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+                },
+              ];
+            };
+          };
+        };
+      };
+    };
+  };
+  readonly "checkoutStripeIntent": {
+    readonly "method": "POST";
+    readonly "path": "/checkout/stripe_intent";
+    readonly "tags": readonly [
+      "Checkout",
+    ];
+    readonly "parameters": readonly [];
+    readonly "security": readonly [];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/CheckoutStripeIntentRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "Cache-Control": {
+            readonly "schema": {
+              readonly "type": "string";
+              readonly "enum": readonly [
+                "private, no-store",
+              ];
+            };
+          };
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/CheckoutStripeIntentResponse";
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "Cache-Control": {
+            readonly "schema": {
+              readonly "type": "string";
+              readonly "enum": readonly [
+                "private, no-store",
+              ];
+            };
+          };
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "allOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                },
+                {
+                  readonly "type": "object";
+                  readonly "properties": {
+                    readonly "error": {
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "invalid_request_body",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "invalid_request_body",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "change_request_parameters",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "invalid_request",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "invalid_request_parameter",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "invalid_request_parameter",
+                                "request_parameter_null_rejected",
+                                "request_parameter_parse_failed",
+                                "request_parameter_too_large",
+                                "request_parameter_too_small",
+                                "request_parameter_type_mismatch",
+                                "request_parameter_value_not_allowed",
+                                "request_parameters_mutually_exclusive",
+                                "unexpected_request_parameter",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "change_request_parameters",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "invalid_request_parameter",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "invalid_request_parameter",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "checkout_intent_invalid",
+                                "request_parameter_choice_required",
+                                "request_parameter_null_rejected",
+                                "request_parameter_parse_failed",
+                                "request_parameter_too_large",
+                                "request_parameter_too_small",
+                                "request_parameter_type_mismatch",
+                                "request_parameter_value_not_allowed",
+                                "request_parameters_mutually_exclusive",
+                                "unexpected_request_parameter",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "change_request_parameters",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "invalid_request_parameter",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "missing_request_parameter",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "missing_request_parameter",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "change_request_parameters",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "invalid_request_parameter",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/c-missing_request_parameter",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "missing_request_parameter",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "request_parameter_choice_required",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "change_request_parameters",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "invalid_request_parameter",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "missing_request_parameter",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "request_parameter_choice_required",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "change_request_parameters",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "invalid_request_parameter",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                      ];
+                    };
+                  };
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "Cache-Control": {
+            readonly "schema": {
+              readonly "type": "string";
+              readonly "enum": readonly [
+                "private, no-store",
+              ];
+            };
+          };
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Retry-After": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "allOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                },
+                {
+                  readonly "type": "object";
+                  readonly "properties": {
+                    readonly "error": {
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "checkout_intent_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                      ];
+                    };
+                  };
                 },
               ];
             };
@@ -119353,6 +120164,8 @@ export interface OperationDefinitions {
                             };
                             readonly "code": {
                               readonly "enum": readonly [
+                                "mobile_money_quote_invalid",
+                                "mobile_money_quote_required",
                                 "order_not_found",
                                 "payment_method_invalid",
                                 "request_parameter_choice_required",
@@ -119522,41 +120335,84 @@ export interface OperationDefinitions {
                   readonly "type": "object";
                   readonly "properties": {
                     readonly "error": {
-                      readonly "type": "object";
-                      readonly "required": readonly [
-                        "cause",
-                        "code",
-                        "fix_code",
-                        "type",
-                        "url",
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "idempotency_in_progress",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "idempotency_key_in_progress",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "idempotency_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "resource_state_conflict",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "mobile_money_quote_changed",
+                                "mobile_money_quote_expired",
+                                "payment_amount_changed",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "refresh_resource_state",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "state_conflict",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
                       ];
-                      readonly "properties": {
-                        readonly "cause": {
-                          readonly "enum": readonly [
-                            "idempotency_in_progress",
-                          ];
-                        };
-                        readonly "code": {
-                          readonly "enum": readonly [
-                            "idempotency_key_in_progress",
-                          ];
-                        };
-                        readonly "fix_code": {
-                          readonly "enum": readonly [
-                            "repeat_same_request",
-                          ];
-                        };
-                        readonly "type": {
-                          readonly "enum": readonly [
-                            "idempotency_error",
-                          ];
-                        };
-                        readonly "url": {
-                          readonly "enum": readonly [
-                            "https://studio.inttegro.com/errors",
-                          ];
-                        };
-                      };
                     };
                   };
                 },
@@ -119867,6 +120723,7 @@ export interface OperationDefinitions {
                               readonly "enum": readonly [
                                 "checkout_payment_failed",
                                 "confirmation_request_failed",
+                                "mobile_money_quote_unavailable",
                                 "payment_failed",
                               ];
                             };
@@ -120225,6 +121082,8 @@ export interface OperationDefinitions {
                         };
                         readonly "code": {
                           readonly "enum": readonly [
+                            "mobile_money_quote_invalid",
+                            "mobile_money_quote_required",
                             "order_customer_invalid",
                             "order_not_found",
                             "payment_method_invalid",
@@ -120559,6 +121418,44 @@ export interface OperationDefinitions {
                         };
                         readonly "code": {
                           readonly "enum": readonly [
+                            "mobile_money_quote_changed",
+                            "mobile_money_quote_expired",
+                          ];
+                        };
+                        readonly "fix_code": {
+                          readonly "enum": readonly [
+                            "refresh_resource_state",
+                          ];
+                        };
+                        readonly "type": {
+                          readonly "enum": readonly [
+                            "state_conflict",
+                          ];
+                        };
+                        readonly "url": {
+                          readonly "enum": readonly [
+                            "https://studio.inttegro.com/errors",
+                          ];
+                        };
+                      };
+                    },
+                    {
+                      readonly "type": "object";
+                      readonly "required": readonly [
+                        "cause",
+                        "code",
+                        "fix_code",
+                        "type",
+                        "url",
+                      ];
+                      readonly "properties": {
+                        readonly "cause": {
+                          readonly "enum": readonly [
+                            "resource_state_conflict",
+                          ];
+                        };
+                        readonly "code": {
+                          readonly "enum": readonly [
                             "payment_transition_conflict",
                           ];
                         };
@@ -120796,6 +121693,7 @@ export interface OperationDefinitions {
                             readonly "code": {
                               readonly "enum": readonly [
                                 "confirmation_request_failed",
+                                "mobile_money_quote_unavailable",
                                 "payment_refresh_failed",
                               ];
                             };
@@ -149633,6 +150531,39 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "checkoutStripeIntent": {
+    readonly "request": {
+      readonly "card": {
+        readonly "order_id": "or_example";
+        readonly "payment_method_id": "pm_nativeExample";
+      };
+      readonly "confirmationToken": {
+        readonly "order_id": "or_example";
+        readonly "confirmation_token_id": "ctoken_nativeExample";
+      };
+      readonly "attachedCard": {
+        readonly "order_id": "or_example";
+        readonly "authentication_token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "direct": {
+          readonly "stripe": {
+            readonly "publishable_key": "pk_test_example";
+            readonly "account_id": "acct_example";
+            readonly "client_secret": "pi_example_secret_placeholder";
+          };
+        };
+        readonly "merchantOfRecord": {
+          readonly "stripe": {
+            readonly "publishable_key": "pk_test_example";
+            readonly "client_secret": "pi_example_secret_placeholder";
+          };
+        };
+      };
+    };
+  };
   readonly "completeOrder": {
     readonly "responses": {
       readonly "403": {
@@ -152188,6 +153119,47 @@ export interface OperationExamples {
           readonly "type": "transient_error";
           readonly "url": "https://studio.inttegro.com/e/t-transient_error";
         };
+      };
+    };
+  };
+  readonly "payCheckout": {
+    readonly "request": {
+      readonly "nativeCard": {
+        readonly "order_id": "or_example";
+        readonly "expected_amount": {
+          readonly "currency": "eur";
+          readonly "value": 1250;
+        };
+        readonly "payment_method_data": {
+          readonly "type": "card";
+          readonly "stripe": {
+            readonly "payment_method_id": "pm_nativeExample";
+            readonly "return_url": "inttegro-org.example.store://stripe-return";
+          };
+        };
+      };
+      readonly "nativeMethod": {
+        readonly "order_id": "or_example";
+        readonly "expected_amount": {
+          readonly "currency": "eur";
+          readonly "value": 1250;
+        };
+        readonly "payment_method_data": {
+          readonly "type": "bancontact";
+          readonly "stripe": {
+            readonly "confirmation_token_id": "ctoken_nativeExample";
+            readonly "return_url": "stripesdk://payment_return_url/org.example.store";
+          };
+        };
+      };
+      readonly "attachedDirectCard": {
+        readonly "order_id": "or_example";
+        readonly "expected_amount": {
+          readonly "currency": "eur";
+          readonly "value": 1250;
+        };
+        readonly "payment_method_id": "pm_attachedExample";
+        readonly "authentication_token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
       };
     };
   };

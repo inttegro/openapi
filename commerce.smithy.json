@@ -2518,6 +2518,45 @@
                 }
             }
         },
+        "com.inttegro.api#CheckoutAttachedCardPayRequest": {
+            "type": "structure",
+            "members": {
+                "order_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#pattern": "^or_",
+                        "smithy.api#required": {}
+                    }
+                },
+                "expected_amount": {
+                    "target": "com.inttegro.api#CheckoutExpectedAmount",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "payment_method_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Inttegro ID of the direct card attached to the Order.",
+                        "smithy.api#pattern": "^pm_",
+                        "smithy.api#required": {}
+                    }
+                },
+                "authentication_token": {
+                    "target": "com.inttegro.api#CheckoutAuthenticationToken",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutAuthenticationToken": {
+            "type": "string",
+            "traits": {
+                "smithy.api#documentation": "Fresh 32 random bytes encoded in lowercase hexadecimal for an attached direct card attempt. Retain only for this attempt.",
+                "smithy.api#pattern": "^[a-f0-9]{64}$"
+            }
+        },
         "com.inttegro.api#CheckoutBillingDetails": {
             "type": "structure",
             "members": {
@@ -2692,6 +2731,13 @@
                 "payment_method_data": {
                     "target": "com.inttegro.api#CheckoutExistingOrderPayRequestpaymentMethodData"
                 },
+                "mobile_money_quote_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Reviewed quote for a new or saved Ghanaian wallet when the invoice currency differs from GHS.",
+                        "smithy.api#pattern": "^mq_[a-f0-9]{64}$"
+                    }
+                },
                 "save_payment_method": {
                     "target": "smithy.api#Boolean",
                     "traits": {
@@ -2752,6 +2798,11 @@
                     ],
                     "description": "Pays an existing finalized Order with either a saved or newly supplied payment method.",
                     "properties": {
+                        "mobile_money_quote_id": {
+                            "description": "Reviewed quote for a new or saved Ghanaian wallet when the invoice currency differs from GHS.",
+                            "pattern": "^mq_[a-f0-9]{64}$",
+                            "type": "string"
+                        },
                         "order_id": {
                             "description": "The finalized Order to pay.",
                             "example": "or_a1b2c3d4e5f6",
@@ -2798,6 +2849,29 @@
             "members": {},
             "traits": {
                 "smithy.api#documentation": "New payment method details supplied by the payer. Mutually exclusive with\n`payment_method_id`. Shipping details are not accepted here because checkout\ncannot change the Order's shipping address.\n"
+            }
+        },
+        "com.inttegro.api#CheckoutExpectedAmount": {
+            "type": "structure",
+            "members": {
+                "currency": {
+                    "target": "com.inttegro.api#Currency",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "value": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#range": {
+                            "min": 1
+                        },
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Invoice total the payer reviewed, in the original currency and its smallest unit."
             }
         },
         "com.inttegro.api#CheckoutInvoiceView": {
@@ -2967,12 +3041,15 @@
         "com.inttegro.api#CheckoutLookupRequest": {
             "type": "union",
             "members": {
-                "order_id": {
-                    "target": "smithy.api#String"
+                "CheckoutOrderLookupRequest": {
+                    "target": "com.inttegro.api#CheckoutOrderLookupRequest"
                 },
-                "purchase_intent_id": {
-                    "target": "smithy.api#String"
+                "LegacyCheckoutPurchaseIntentLookupRequest": {
+                    "target": "com.inttegro.api#LegacyCheckoutPurchaseIntentLookupRequest"
                 }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
             }
         },
         "com.inttegro.api#CheckoutLookupResponse": {
@@ -3034,6 +3111,220 @@
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "telecel"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutMobileMoneyQuote": {
+            "type": "structure",
+            "members": {
+                "id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#pattern": "^mq_[a-f0-9]{64}$",
+                        "smithy.api#required": {}
+                    }
+                },
+                "invoice_amount": {
+                    "target": "com.inttegro.api#Amount",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "amount": {
+                    "target": "com.inttegro.api#Amount",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "rate": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Quoted conversion rate into GHS.",
+                        "smithy.api#required": {}
+                    }
+                },
+                "expires_at": {
+                    "target": "smithy.api#Timestamp",
+                    "traits": {
+                        "smithy.api#required": {},
+                        "smithy.api#timestampFormat": "date-time"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Display the invoice total, rate and GHS debit before accepting a foreign-currency Mobile Money payment."
+            }
+        },
+        "com.inttegro.api#CheckoutNativeCardData": {
+            "type": "structure",
+            "members": {
+                "type": {
+                    "target": "com.inttegro.api#CheckoutNativeCardDatatype",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "stripe": {
+                    "target": "com.inttegro.api#CheckoutNativeCardDatastripe",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutNativeCardDatastripe": {
+            "type": "structure",
+            "members": {
+                "payment_method_id": {
+                    "target": "com.inttegro.api#CheckoutStripePaymentMethodId",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "return_url": {
+                    "target": "com.inttegro.api#CheckoutStripeReturnUrl",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutNativeCardDatatype": {
+            "type": "enum",
+            "members": {
+                "card": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "card"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutNativeConfirmationData": {
+            "type": "structure",
+            "members": {
+                "type": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Eligible Stripe type from the Order's payment_method_types map.",
+                        "smithy.api#pattern": "^[a-z][a-z0-9_]*$",
+                        "smithy.api#required": {}
+                    }
+                },
+                "stripe": {
+                    "target": "com.inttegro.api#CheckoutNativeConfirmationDatastripe",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileSchema": {
+                    "additionalProperties": false,
+                    "properties": {
+                        "stripe": {
+                            "additionalProperties": false,
+                            "properties": {
+                                "confirmation_token_id": {
+                                    "shape": "CheckoutStripeConfirmationTokenId"
+                                },
+                                "return_url": {
+                                    "shape": "CheckoutStripeReturnUrl"
+                                }
+                            },
+                            "required": [
+                                "confirmation_token_id",
+                                "return_url"
+                            ],
+                            "type": "object"
+                        },
+                        "type": {
+                            "description": "Eligible Stripe type from the Order's payment_method_types map.",
+                            "not": {
+                                "enum": [
+                                    "mobile_money",
+                                    "bank_account",
+                                    "motito",
+                                    "upper",
+                                    "type",
+                                    "card_present",
+                                    "interac_present"
+                                ]
+                            },
+                            "pattern": "^[a-z][a-z0-9_]*$",
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "type",
+                        "stripe"
+                    ],
+                    "type": "object"
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutNativeConfirmationDatastripe": {
+            "type": "structure",
+            "members": {
+                "confirmation_token_id": {
+                    "target": "com.inttegro.api#CheckoutStripeConfirmationTokenId",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "return_url": {
+                    "target": "com.inttegro.api#CheckoutStripeReturnUrl",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutNativeMethodData": {
+            "type": "union",
+            "members": {
+                "CheckoutNativeCardData": {
+                    "target": "com.inttegro.api#CheckoutNativeCardData"
+                },
+                "CheckoutNativeConfirmationData": {
+                    "target": "com.inttegro.api#CheckoutNativeConfirmationData"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileSchema": {
+                    "anyOf": [
+                        {
+                            "shape": "CheckoutNativeCardData"
+                        },
+                        {
+                            "shape": "CheckoutNativeConfirmationData"
+                        }
+                    ]
+                },
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#CheckoutNativePayRequest": {
+            "type": "structure",
+            "members": {
+                "order_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#pattern": "^or_",
+                        "smithy.api#required": {}
+                    }
+                },
+                "expected_amount": {
+                    "target": "com.inttegro.api#CheckoutExpectedAmount",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "payment_method_data": {
+                    "target": "com.inttegro.api#CheckoutNativeMethodData",
+                    "traits": {
+                        "smithy.api#required": {}
                     }
                 }
             }
@@ -3445,6 +3736,33 @@
                 }
             }
         },
+        "com.inttegro.api#CheckoutOrderLookupRequest": {
+            "type": "structure",
+            "members": {
+                "order_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "or_a1b2c3d4e5f6"
+                            }
+                        ],
+                        "smithy.api#documentation": "The finalized Order to inspect or pay.",
+                        "smithy.api#length": {
+                            "min": 1
+                        },
+                        "smithy.api#pattern": "^or_",
+                        "smithy.api#required": {}
+                    }
+                },
+                "include_native_payment_methods": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "Request public Stripe configuration for eligible methods on this Order."
+                    }
+                }
+            }
+        },
         "com.inttegro.api#CheckoutOrderLookupResponse": {
             "type": "structure",
             "members": {
@@ -3614,7 +3932,16 @@
                     "target": "smithy.api#String"
                 },
                 "payment_method_types": {
-                    "target": "com.inttegro.api#OrderPaymentMethodOptions"
+                    "target": "com.inttegro.api#CheckoutPaymentMethodOptions"
+                },
+                "method_lookup_failed": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "If true and no methods are available, retry lookup before treating checkout as unavailable."
+                    }
+                },
+                "mobile_money_quote": {
+                    "target": "com.inttegro.api#CheckoutMobileMoneyQuote"
                 },
                 "payment_method": {
                     "target": "com.inttegro.api#OrderPaymentMethod"
@@ -4144,6 +4471,12 @@
         "com.inttegro.api#CheckoutPayRequest": {
             "type": "union",
             "members": {
+                "CheckoutNativePayRequest": {
+                    "target": "com.inttegro.api#CheckoutNativePayRequest"
+                },
+                "CheckoutAttachedCardPayRequest": {
+                    "target": "com.inttegro.api#CheckoutAttachedCardPayRequest"
+                },
                 "CheckoutExistingOrderPayRequest": {
                     "target": "com.inttegro.api#CheckoutExistingOrderPayRequest"
                 },
@@ -4235,6 +4568,69 @@
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "mobile_money"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutPaymentMethodOptions": {
+            "type": "map",
+            "key": {
+                "target": "smithy.api#String"
+            },
+            "value": {
+                "target": "com.inttegro.api#CheckoutPaymentMethodOptionsItem"
+            },
+            "traits": {
+                "smithy.api#documentation": "Methods keyed by type for this Order. Consider only enabled methods, in ascending\nrank order. Country affects Stripe eligibility and Mobile Money ranking. A native\nStripe method also needs the public configuration returned for that method.\n"
+            }
+        },
+        "com.inttegro.api#CheckoutPaymentMethodOptionsItem": {
+            "type": "structure",
+            "members": {
+                "enabled": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "preferred": {
+                    "target": "smithy.api#Boolean"
+                },
+                "local": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "A primary method for the payer's country."
+                    }
+                },
+                "rank": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#range": {
+                            "min": 1
+                        },
+                        "smithy.api#required": {}
+                    }
+                },
+                "stripe": {
+                    "target": "com.inttegro.api#CheckoutPaymentMethodOptionsItemstripe"
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutPaymentMethodOptionsItemstripe": {
+            "type": "structure",
+            "members": {
+                "publishable_key": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#pattern": "^pk_(test|live)_[a-zA-Z0-9_]+$",
+                        "smithy.api#required": {}
+                    }
+                },
+                "account_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Connected account for direct processing. Absent for Merchant of Record processing.",
+                        "smithy.api#pattern": "^acct_[a-zA-Z0-9_]+$"
                     }
                 }
             }
@@ -4499,6 +4895,103 @@
             },
             "traits": {
                 "smithy.api#mixin": {}
+            }
+        },
+        "com.inttegro.api#CheckoutStripeConfirmationTokenId": {
+            "type": "string",
+            "traits": {
+                "smithy.api#documentation": "Stripe ConfirmationToken for the selected method on this attempt.",
+                "smithy.api#length": {
+                    "max": 256
+                },
+                "smithy.api#pattern": "^ctoken_[a-zA-Z0-9][a-zA-Z0-9_]*$"
+            }
+        },
+        "com.inttegro.api#CheckoutStripeIntentRequest": {
+            "type": "structure",
+            "members": {
+                "order_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#length": {
+                            "max": 128
+                        },
+                        "smithy.api#pattern": "^or_",
+                        "smithy.api#required": {}
+                    }
+                },
+                "payment_method_id": {
+                    "target": "com.inttegro.api#CheckoutStripePaymentMethodId"
+                },
+                "confirmation_token_id": {
+                    "target": "com.inttegro.api#CheckoutStripeConfirmationTokenId"
+                },
+                "authentication_token": {
+                    "target": "com.inttegro.api#CheckoutAuthenticationToken"
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutStripeIntentResponse": {
+            "type": "structure",
+            "members": {
+                "stripe": {
+                    "target": "com.inttegro.api#CheckoutStripeIntentResponsestripe",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutStripeIntentResponsestripe": {
+            "type": "structure",
+            "members": {
+                "publishable_key": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#pattern": "^pk_(test|live)_[a-zA-Z0-9_]+$",
+                        "smithy.api#required": {}
+                    }
+                },
+                "account_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Connected account for direct processing only.",
+                        "smithy.api#pattern": "^acct_[a-zA-Z0-9_]+$"
+                    }
+                },
+                "client_secret": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Pass directly to the native Stripe SDK. Never log, cache or expose it to a framework bridge.",
+                        "smithy.api#pattern": "^pi_[a-zA-Z0-9_]+_secret_[a-zA-Z0-9_]+$",
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutStripePaymentMethodId": {
+            "type": "string",
+            "traits": {
+                "smithy.api#documentation": "Stripe PaymentMethod created for this card attempt by the native SDK.",
+                "smithy.api#length": {
+                    "max": 256
+                },
+                "smithy.api#pattern": "^pm_[a-zA-Z0-9][a-zA-Z0-9_]*$"
+            }
+        },
+        "com.inttegro.api#CheckoutStripeReturnUrl": {
+            "type": "string",
+            "traits": {
+                "com.inttegro.api#dataExamples": [
+                    {
+                        "json": "inttegro-org.example.store://stripe-return"
+                    }
+                ],
+                "smithy.api#documentation": "Native Stripe callback derived from the iOS bundle ID or Android application ID. Separate from the merchant completion URL.",
+                "smithy.api#length": {
+                    "max": 512
+                },
+                "smithy.api#pattern": "^(inttegro-[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+://stripe-return|stripesdk://payment_return_url/[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+)$"
             }
         },
         "com.inttegro.api#ChildrenPolicy": {
@@ -48831,6 +49324,18 @@
                         "smithy.api#enumValue": "checkout_amount_selection_failed"
                     }
                 },
+                "checkout_intent_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "checkout_intent_invalid"
+                    }
+                },
+                "checkout_intent_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "checkout_intent_unavailable"
+                    }
+                },
                 "checkout_line_item_duplicate": {
                     "target": "smithy.api#Unit",
                     "traits": {
@@ -49735,6 +50240,36 @@
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "mixed_message_content"
+                    }
+                },
+                "mobile_money_quote_changed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_changed"
+                    }
+                },
+                "mobile_money_quote_expired": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_expired"
+                    }
+                },
+                "mobile_money_quote_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_invalid"
+                    }
+                },
+                "mobile_money_quote_required": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_required"
+                    }
+                },
+                "mobile_money_quote_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_unavailable"
                     }
                 },
                 "offer_rejected": {
@@ -55575,7 +56110,7 @@
         },
         "com.inttegro.api#Inttegro": {
             "type": "service",
-            "version": "0.1.0-beta121",
+            "version": "0.1.0-beta122",
             "operations": [
                 {
                     "target": "com.inttegro.api#activatePaymentMethod"
@@ -55621,6 +56156,9 @@
                 },
                 {
                     "target": "com.inttegro.api#cancelUploadRequest"
+                },
+                {
+                    "target": "com.inttegro.api#checkoutStripeIntent"
                 },
                 {
                     "target": "com.inttegro.api#completeOrder"
@@ -56017,7 +56555,7 @@
                 }
             ],
             "traits": {
-                "com.inttegro.api#collectionVersion": "0.1.0-beta121",
+                "com.inttegro.api#collectionVersion": "0.1.0-beta122",
                 "smithy.api#auth": [
                     "smithy.api#httpBearerAuth"
                 ],
@@ -56092,10 +56630,13 @@
                         "smithy.api#pattern": "^sale_",
                         "smithy.api#required": {}
                     }
+                },
+                "currency": {
+                    "target": "com.inttegro.api#Currency"
                 }
             },
             "traits": {
-                "smithy.api#documentation": "Legacy Purchase Intent amount selection. New integrations should use `/checkout/pay`."
+                "smithy.api#documentation": "Read a Buy link before selecting a product, quantity or amount."
             }
         },
         "com.inttegro.api#LineItem": {
@@ -59618,6 +60159,13 @@
                                     ],
                                     "type": "object"
                                 },
+                                "method_lookup_failed": {
+                                    "description": "Method availability could not be resolved. Refresh the Order before retrying.",
+                                    "type": "boolean"
+                                },
+                                "mobile_money_quote": {
+                                    "shape": "CheckoutMobileMoneyQuote"
+                                },
                                 "next_action": {
                                     "shape": "PaymentNextAction"
                                 },
@@ -61929,6 +62477,13 @@
                                     ],
                                     "type": "object"
                                 },
+                                "method_lookup_failed": {
+                                    "description": "Method availability could not be resolved. Refresh the Order before retrying.",
+                                    "type": "boolean"
+                                },
+                                "mobile_money_quote": {
+                                    "shape": "CheckoutMobileMoneyQuote"
+                                },
                                 "next_action": {
                                     "shape": "PaymentNextAction"
                                 },
@@ -63079,6 +63634,12 @@
                 "preferred": {
                     "target": "smithy.api#Boolean"
                 },
+                "local": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "A primary method for the payer's country."
+                    }
+                },
                 "rank": {
                     "target": "smithy.api#Integer",
                     "traits": {
@@ -63826,6 +64387,15 @@
                 },
                 "payment_method_types": {
                     "target": "com.inttegro.api#OrderPaymentMethodOptions"
+                },
+                "mobile_money_quote": {
+                    "target": "com.inttegro.api#CheckoutMobileMoneyQuote"
+                },
+                "method_lookup_failed": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "Method availability could not be resolved. Refresh the Order before retrying."
+                    }
                 },
                 "payout_configuration": {
                     "target": "com.inttegro.api#OrderpaymentpayoutConfiguration"
@@ -65770,6 +66340,13 @@
                         "smithy.api#required": {}
                     }
                 },
+                "mobile_money_quote_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Reviewed quote for a Ghanaian wallet payment on a foreign-currency invoice.",
+                        "smithy.api#pattern": "^mq_[a-f0-9]{64}$"
+                    }
+                },
                 "expected_amount": {
                     "target": "com.inttegro.api#PayOrderRequestexpectedAmount"
                 },
@@ -65917,6 +66494,11 @@
                                 "value"
                             ],
                             "type": "object"
+                        },
+                        "mobile_money_quote_id": {
+                            "description": "Reviewed quote for a Ghanaian wallet payment on a foreign-currency invoice.",
+                            "pattern": "^mq_[a-f0-9]{64}$",
+                            "type": "string"
                         },
                         "order_id": {
                             "description": "Unique identifier of the order to pay",
@@ -69327,7 +69909,7 @@
                     "properties": {
                         "authenticate_payment": {
                             "additionalProperties": false,
-                            "description": "An opaque reference for customer authentication in hosted checkout.",
+                            "description": "Hosted checkout uses the opaque action ID. Native clients use the current attempt proof with `/checkout/stripe_intent`.",
                             "properties": {
                                 "action_id": {
                                     "pattern": "^ppo_[a-f0-9]{40}$",
@@ -69612,7 +70194,7 @@
                 }
             },
             "traits": {
-                "smithy.api#documentation": "An opaque reference for customer authentication in hosted checkout."
+                "smithy.api#documentation": "Hosted checkout uses the opaque action ID. Native clients use the current attempt proof with `/checkout/stripe_intent`."
             }
         },
         "com.inttegro.api#PaymentNextActionauthorize": {
@@ -111949,6 +112531,1070 @@
                 },
                 "body": {
                     "target": "com.inttegro.api#CancelUploadRequestRequest",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent": {
+            "type": "operation",
+            "input": {
+                "target": "com.inttegro.api#checkoutStripeIntentInput"
+            },
+            "output": {
+                "target": "com.inttegro.api#checkoutStripeIntent200"
+            },
+            "errors": [
+                {
+                    "target": "com.inttegro.api#checkoutStripeIntent400"
+                },
+                {
+                    "target": "com.inttegro.api#checkoutStripeIntent503"
+                }
+            ],
+            "traits": {
+                "smithy.api#auth": [],
+                "smithy.api#documentation": "Retrieve the client secret for the current checkout attempt only when the native\nStripe SDK needs it. Send the Order ID and exactly one proof from `/checkout/pay`.\nFor an attached card, use the authentication token. The saved ID alone is insufficient.\nCheck the publishable key and connected account against the selected method before\npassing the secret to Stripe. Never cache, persist or log the proof or client secret.\nThis read does not create, confirm or retry a payment.\n",
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/checkout/stripe_intent",
+                    "code": 200
+                },
+                "smithy.api#tags": [
+                    "Checkout"
+                ]
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent200": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#CheckoutStripeIntentResponse",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "Cache_Control": {
+                    "target": "com.inttegro.api#checkoutStripeIntent200CacheControl",
+                    "traits": {
+                        "smithy.api#httpHeader": "Cache-Control"
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent200CacheControl": {
+            "type": "enum",
+            "members": {
+                "privateno_store": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "private, no-store"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400body",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "Cache_Control": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400CacheControl",
+                    "traits": {
+                        "smithy.api#httpHeader": "Cache-Control"
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 400
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400CacheControl": {
+            "type": "enum",
+            "members": {
+                "privateno_store": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "private, no-store"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400body": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1error": {
+            "type": "union",
+            "members": {
+                "alt0": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt0"
+                },
+                "alt1": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt1"
+                },
+                "alt2": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt2"
+                },
+                "alt3": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt3"
+                },
+                "alt4": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt4"
+                },
+                "alt5": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt5"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt0": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt0cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt0code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt0fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt0type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt0url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt0cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_body": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_body"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt0code": {
+            "type": "enum",
+            "members": {
+                "invalid_request_body": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_body"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt0fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt0type": {
+            "type": "enum",
+            "members": {
+                "invalid_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt0url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt1": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt1cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt1code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt1fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt1type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt1url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt1cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt1code": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                },
+                "request_parameter_null_rejected": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_null_rejected"
+                    }
+                },
+                "request_parameter_parse_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_parse_failed"
+                    }
+                },
+                "request_parameter_too_large": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_large"
+                    }
+                },
+                "request_parameter_too_small": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_small"
+                    }
+                },
+                "request_parameter_type_mismatch": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_type_mismatch"
+                    }
+                },
+                "request_parameter_value_not_allowed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_value_not_allowed"
+                    }
+                },
+                "request_parameters_mutually_exclusive": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameters_mutually_exclusive"
+                    }
+                },
+                "unexpected_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "unexpected_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt1fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt1type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt1url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomet_invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/t-invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt2": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt2cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt2code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt2fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt2type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt2url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt2cause": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt2code": {
+            "type": "enum",
+            "members": {
+                "checkout_intent_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "checkout_intent_invalid"
+                    }
+                },
+                "request_parameter_choice_required": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_choice_required"
+                    }
+                },
+                "request_parameter_null_rejected": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_null_rejected"
+                    }
+                },
+                "request_parameter_parse_failed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_parse_failed"
+                    }
+                },
+                "request_parameter_too_large": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_large"
+                    }
+                },
+                "request_parameter_too_small": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_too_small"
+                    }
+                },
+                "request_parameter_type_mismatch": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_type_mismatch"
+                    }
+                },
+                "request_parameter_value_not_allowed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_value_not_allowed"
+                    }
+                },
+                "request_parameters_mutually_exclusive": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameters_mutually_exclusive"
+                    }
+                },
+                "unexpected_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "unexpected_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt2fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt2type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt2url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt3": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt3cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt3code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt3fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt3type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt3url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt3cause": {
+            "type": "enum",
+            "members": {
+                "missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt3code": {
+            "type": "enum",
+            "members": {
+                "missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt3fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt3type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt3url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomec_missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/c-missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt4": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt4cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt4code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt4fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt4type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt4url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt4cause": {
+            "type": "enum",
+            "members": {
+                "missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt4code": {
+            "type": "enum",
+            "members": {
+                "request_parameter_choice_required": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_choice_required"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt4fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt4type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt4url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomet_invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/t-invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt5": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt5cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt5code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt5fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt5type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt5url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt5cause": {
+            "type": "enum",
+            "members": {
+                "missing_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "missing_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt5code": {
+            "type": "enum",
+            "members": {
+                "request_parameter_choice_required": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "request_parameter_choice_required"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt5fixCode": {
+            "type": "enum",
+            "members": {
+                "change_request_parameters": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "change_request_parameters"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt5type": {
+            "type": "enum",
+            "members": {
+                "invalid_request_parameter": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "invalid_request_parameter"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent400bodyallOf1erroroneOfalt5url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503body",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "Cache_Control": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503CacheControl",
+                    "traits": {
+                        "smithy.api#httpHeader": "Cache-Control"
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                },
+                "Retry_After": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "30"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "Retry-After"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 503
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503CacheControl": {
+            "type": "enum",
+            "members": {
+                "privateno_store": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "private, no-store"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503body": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#checkoutStripeIntent503bodyallOf1error": {
+            "type": "union",
+            "members": {
+                "alt0": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt0"
+                },
+                "alt1": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt1"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt0": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt0cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt0code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt0fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt0type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt0url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt0cause": {
+            "type": "enum",
+            "members": {
+                "service_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "service_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt0code": {
+            "type": "enum",
+            "members": {
+                "endpoint_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "endpoint_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt0fixCode": {
+            "type": "enum",
+            "members": {
+                "repeat_same_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "repeat_same_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt0type": {
+            "type": "enum",
+            "members": {
+                "transient_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "transient_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt0url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomet_transient_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/t-transient_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt1": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt1cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt1code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt1fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt1type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt1url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt1cause": {
+            "type": "enum",
+            "members": {
+                "service_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "service_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt1code": {
+            "type": "enum",
+            "members": {
+                "checkout_intent_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "checkout_intent_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt1fixCode": {
+            "type": "enum",
+            "members": {
+                "repeat_same_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "repeat_same_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt1type": {
+            "type": "enum",
+            "members": {
+                "transient_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "transient_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntent503bodyallOf1erroroneOfalt1url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutStripeIntentInput": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#CheckoutStripeIntentRequest",
                     "traits": {
                         "com.inttegro.api#contentType": "application/json",
                         "smithy.api#httpPayload": {},
@@ -177451,7 +179097,7 @@
                     }
                 },
                 "smithy.api#auth": [],
-                "smithy.api#documentation": "Retrieve either the current public checkout representation of a finalized Order or\nthe canonical public Purchase Intent. Send exactly one reference. A Purchase Intent\nresponse includes its resolved product and price, including customer-selected amount\npolicy when the price permits the customer to choose an amount. An Order response\nincludes editable pricing policy on each eligible line while payment has not begun.\n",
+                "smithy.api#documentation": "Retrieve either the current public checkout representation of a finalized Order or\nthe canonical public Purchase Intent. Send exactly one reference. A Purchase Intent\nresponse includes its resolved product and price, including customer-selected amount\npolicy when the price permits the customer to choose an amount. An Order response\nincludes editable pricing policy on each eligible line while payment has not begun.\nNative clients can request public Stripe configuration for the eligible methods\nof a finalized Order with `include_native_payment_methods`. Use the configuration\non the selected method. This lookup never returns a Stripe client secret.\n",
                 "smithy.api#http": {
                     "method": "POST",
                     "uri": "/checkout/lookup",
@@ -236601,7 +238247,7 @@
                     }
                 },
                 "smithy.api#auth": [],
-                "smithy.api#documentation": "Send exactly one checkout reference. With `order_id`, Checkout pays the existing\nfinalized Order. With `purchase_intent_id`, Checkout validates the selected product,\nquantity, and amount, creates the finalized Order, and starts payment as one\nidempotent operation when the payer submits payment. Purchase Intent payments must\ninclude `customer_data` and new `payment_method_data`; saved payment methods can be\nused only with an existing Order.\n\nRetry an uncertain request with the same idempotency key and body.\n",
+                "smithy.api#documentation": "Send exactly one checkout reference. With `order_id`, Checkout pays the existing\nfinalized Order. With `purchase_intent_id`, Checkout validates the selected product,\nquantity, and amount, creates the finalized Order, and starts payment as one\nidempotent operation when the payer submits payment. Purchase Intent payments must\ninclude `customer_data` and new `payment_method_data`; saved payment methods can be\nused only with an existing Order.\n\nFor native Stripe collection, use a finalized Order. Submit the reviewed invoice\ntotal as `expected_amount` and a Stripe reference with the app callback URL.\nFor an attached direct card, send its Inttegro ID and a fresh authentication token.\nIf Stripe requires further action, retrieve the current intent with `/checkout/stripe_intent`.\nFor Mobile Money in another invoice currency, send the reviewed `mobile_money_quote_id`.\nOn a changed amount or stale quote, reload the Order and ask the payer to review it again.\n\nRetry an uncertain request with the same idempotency key and body.\n",
                 "smithy.api#http": {
                     "method": "POST",
                     "uri": "/checkout/pay",
@@ -237174,6 +238820,18 @@
         "com.inttegro.api#payCheckout400bodyallOf1erroroneOfalt4code": {
             "type": "enum",
             "members": {
+                "mobile_money_quote_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_invalid"
+                    }
+                },
+                "mobile_money_quote_required": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_required"
+                    }
+                },
                 "order_not_found": {
                     "target": "smithy.api#Unit",
                     "traits": {
@@ -237583,41 +239241,55 @@
             "members": {}
         },
         "com.inttegro.api#payCheckout409bodyallOf1error": {
+            "type": "union",
+            "members": {
+                "alt0": {
+                    "target": "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt0"
+                },
+                "alt1": {
+                    "target": "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt1"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt0": {
             "type": "structure",
             "members": {
                 "cause": {
-                    "target": "com.inttegro.api#payCheckout409bodyallOf1errorcause",
+                    "target": "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt0cause",
                     "traits": {
                         "smithy.api#required": {}
                     }
                 },
                 "code": {
-                    "target": "com.inttegro.api#payCheckout409bodyallOf1errorcode",
+                    "target": "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt0code",
                     "traits": {
                         "smithy.api#required": {}
                     }
                 },
                 "fix_code": {
-                    "target": "com.inttegro.api#payCheckout409bodyallOf1errorfixCode",
+                    "target": "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt0fixCode",
                     "traits": {
                         "smithy.api#required": {}
                     }
                 },
                 "type": {
-                    "target": "com.inttegro.api#payCheckout409bodyallOf1errortype",
+                    "target": "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt0type",
                     "traits": {
                         "smithy.api#required": {}
                     }
                 },
                 "url": {
-                    "target": "com.inttegro.api#payCheckout409bodyallOf1errorurl",
+                    "target": "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt0url",
                     "traits": {
                         "smithy.api#required": {}
                     }
                 }
             }
         },
-        "com.inttegro.api#payCheckout409bodyallOf1errorcause": {
+        "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt0cause": {
             "type": "enum",
             "members": {
                 "idempotency_in_progress": {
@@ -237628,7 +239300,7 @@
                 }
             }
         },
-        "com.inttegro.api#payCheckout409bodyallOf1errorcode": {
+        "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt0code": {
             "type": "enum",
             "members": {
                 "idempotency_key_in_progress": {
@@ -237639,7 +239311,7 @@
                 }
             }
         },
-        "com.inttegro.api#payCheckout409bodyallOf1errorfixCode": {
+        "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt0fixCode": {
             "type": "enum",
             "members": {
                 "repeat_same_request": {
@@ -237650,7 +239322,7 @@
                 }
             }
         },
-        "com.inttegro.api#payCheckout409bodyallOf1errortype": {
+        "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt0type": {
             "type": "enum",
             "members": {
                 "idempotency_error": {
@@ -237661,7 +239333,109 @@
                 }
             }
         },
-        "com.inttegro.api#payCheckout409bodyallOf1errorurl": {
+        "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt0url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt1": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt1cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt1code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt1fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt1type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt1url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt1cause": {
+            "type": "enum",
+            "members": {
+                "resource_state_conflict": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "resource_state_conflict"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt1code": {
+            "type": "enum",
+            "members": {
+                "mobile_money_quote_changed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_changed"
+                    }
+                },
+                "mobile_money_quote_expired": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_expired"
+                    }
+                },
+                "payment_amount_changed": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_amount_changed"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt1fixCode": {
+            "type": "enum",
+            "members": {
+                "refresh_resource_state": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "refresh_resource_state"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt1type": {
+            "type": "enum",
+            "members": {
+                "state_conflict": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "state_conflict"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#payCheckout409bodyallOf1erroroneOfalt1url": {
             "type": "enum",
             "members": {
                 "httpsstudiointtegrocomerrors": {
@@ -238437,6 +240211,12 @@
                         "smithy.api#enumValue": "confirmation_request_failed"
                     }
                 },
+                "mobile_money_quote_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_unavailable"
+                    }
+                },
                 "payment_failed": {
                     "target": "smithy.api#Unit",
                     "traits": {
@@ -238670,7 +240450,7 @@
                         }
                     }
                 },
-                "smithy.api#documentation": "Initiates payment for an existing order. Supports two payment flows:\n1. Use saved payment method: Provide only `order_id` to charge a previously saved payment method\n2. Provide new payment details: Include `payment_method_data` with payment information\n",
+                "smithy.api#documentation": "Pay a finalized order with an attached or saved method, new Mobile Money details\nor a single-use checkout token keyed by method type. For a foreign-currency\nMobile Money payment, include the reviewed quote ID. The native SDK submits\nStripe references to `/checkout/pay` using its public Checkout contract.\n",
                 "smithy.api#http": {
                     "method": "POST",
                     "uri": "/orders/pay",
@@ -239285,6 +241065,18 @@
         "com.inttegro.api#payOrder400bodyallOf1oneOfalt4code": {
             "type": "enum",
             "members": {
+                "mobile_money_quote_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_invalid"
+                    }
+                },
+                "mobile_money_quote_required": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_required"
+                    }
+                },
                 "order_customer_invalid": {
                     "target": "smithy.api#Unit",
                     "traits": {
@@ -239966,6 +241758,9 @@
                 },
                 "alt1": {
                     "target": "com.inttegro.api#payOrder409bodyallOf1oneOfalt1"
+                },
+                "alt2": {
+                    "target": "com.inttegro.api#payOrder409bodyallOf1oneOfalt2"
                 }
             },
             "traits": {
@@ -240111,10 +241906,16 @@
         "com.inttegro.api#payOrder409bodyallOf1oneOfalt1code": {
             "type": "enum",
             "members": {
-                "payment_transition_conflict": {
+                "mobile_money_quote_changed": {
                     "target": "smithy.api#Unit",
                     "traits": {
-                        "smithy.api#enumValue": "payment_transition_conflict"
+                        "smithy.api#enumValue": "mobile_money_quote_changed"
+                    }
+                },
+                "mobile_money_quote_expired": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_expired"
                     }
                 }
             }
@@ -240142,6 +241943,96 @@
             }
         },
         "com.inttegro.api#payOrder409bodyallOf1oneOfalt1url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#payOrder409bodyallOf1oneOfalt2": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#payOrder409bodyallOf1oneOfalt2cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#payOrder409bodyallOf1oneOfalt2code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#payOrder409bodyallOf1oneOfalt2fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#payOrder409bodyallOf1oneOfalt2type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#payOrder409bodyallOf1oneOfalt2url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#payOrder409bodyallOf1oneOfalt2cause": {
+            "type": "enum",
+            "members": {
+                "resource_state_conflict": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "resource_state_conflict"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#payOrder409bodyallOf1oneOfalt2code": {
+            "type": "enum",
+            "members": {
+                "payment_transition_conflict": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_transition_conflict"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#payOrder409bodyallOf1oneOfalt2fixCode": {
+            "type": "enum",
+            "members": {
+                "refresh_resource_state": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "refresh_resource_state"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#payOrder409bodyallOf1oneOfalt2type": {
+            "type": "enum",
+            "members": {
+                "state_conflict": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "state_conflict"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#payOrder409bodyallOf1oneOfalt2url": {
             "type": "enum",
             "members": {
                 "httpsstudiointtegrocomepayment_transition_conflict": {
@@ -240649,6 +242540,12 @@
                     "target": "smithy.api#Unit",
                     "traits": {
                         "smithy.api#enumValue": "confirmation_request_failed"
+                    }
+                },
+                "mobile_money_quote_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile_money_quote_unavailable"
                     }
                 },
                 "payment_refresh_failed": {
