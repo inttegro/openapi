@@ -4706,7 +4706,7 @@ export namespace Input {
     readonly "created_at": DateTime;
     readonly "ready_at"?: DateTime;
     readonly "activated_at"?: DateTime;
-    /** Last visible activity time. Present once the session has activated and retained after a terminal transition. */
+    /** Time of the latest successful launch redemption or visible dashboard heartbeat. Retained after the session ends. This does not establish that the user performed an action. */
     readonly "last_active_at"?: DateTime;
     readonly "ended_at"?: DateTime;
     readonly "revoked_at"?: DateTime;
@@ -4726,6 +4726,34 @@ export namespace Input {
   }>;
   export type DashboardSessionAccess = (Input.DashboardReadSessionAccess | Input.DashboardFullOperatorSessionAccess);
   export type DashboardSessionDefaultLifetime = Record<string, never>;
+  export type DashboardSessionDetail = ((Closed<{
+    readonly "id": Input.DashboardSessionID;
+    /** Parent application whose credential issued the session. */
+    readonly "issuer_app_id": string;
+    /** Child application selected by Inttegro-App-ID and bound to the session. */
+    readonly "subject_app_id": string;
+    readonly "principal": Input.DashboardAccessPrincipal;
+    readonly "status": Input.DashboardSessionStatus;
+    readonly "access": Input.DashboardSessionAccess;
+    readonly "resolved_experience": Input.ResolvedDashboardExperience;
+    readonly "created_at": DateTime;
+    readonly "ready_at"?: DateTime;
+    readonly "activated_at"?: DateTime;
+    /** Time of the latest successful launch redemption or visible dashboard heartbeat. Retained after the session ends. This does not establish that the user performed an action. */
+    readonly "last_active_at"?: DateTime;
+    readonly "ended_at"?: DateTime;
+    readonly "revoked_at"?: DateTime;
+    readonly "expired_at"?: DateTime;
+    readonly "expires_at": DateTime;
+    readonly "inactivity_timeout": number;
+    readonly "usage": Input.DashboardSessionUsage;
+  }>) & ((({ readonly "status": "active" }) & ({ readonly "last_active_at": NonNullable<DateTime> })) | ({ readonly "status"?: Exclude<Input.DashboardSessionStatus, "active"> })) & ((({ readonly "activated_at": NonNullable<DateTime> }) & ({ readonly "last_active_at": NonNullable<DateTime> })) | ({ readonly "activated_at"?: null }))) & ((({
+    readonly "status": ("active" | "created" | "ready");
+    readonly "resolved_experience": Input.ResolvedDashboardActiveExperience;
+  })) | (({
+    readonly "status": ("ended" | "expired" | "revoked");
+    readonly "resolved_experience": Input.ResolvedDashboardTerminalExperience;
+  })));
   export type DashboardSessionExplicitLifetime = Closed<{
     /** Absolute session lifetime in seconds. Activity never extends this limit. */
     readonly "expires_in": number;
@@ -4756,10 +4784,45 @@ export namespace Input {
   export type DashboardSessionPageResponse = Closed<{
     readonly "page": Input.DashboardSessionPage;
   }>;
+  export type DashboardSessionRedemption = (Closed<{
+    /** Time the service accepted the launch. */
+    readonly "at": DateTime;
+    /** Browser-reported details at redemption. Unknown fields are omitted. Treat these values as untrusted input. */
+    readonly "device"?: ((Closed<{
+      readonly "type"?: ("desktop" | "mobile" | "tablet");
+      readonly "os"?: ("android" | "ios" | "macos" | "windows" | "linux" | "chrome_os");
+      readonly "browser"?: ("chrome" | "safari" | "firefox" | "edge" | "opera" | "samsung_internet");
+      /** User-Agent header from the browser that redeemed the link. Omitted if absent, oversized or outside printable ASCII. */
+      readonly "user_agent"?: string;
+      /** Browser profile fingerprint scoped to this session. Compare it only between redemptions of this session. Changes in browser headers can change it. Network address changes alone do not. */
+      readonly "fingerprint"?: string;
+    }>) & ((({ readonly "user_agent": NonNullable<string> }) & ({ readonly "fingerprint": NonNullable<string> })) | ({ readonly "user_agent"?: null })) & ((({ readonly "fingerprint": NonNullable<string> }) & ({ readonly "user_agent": NonNullable<string> })) | ({ readonly "fingerprint"?: null })));
+    /** Network observed at redemption. A proxy or VPN may affect these values. */
+    readonly "network"?: (Closed<{
+      /** Client address observed at the network edge, when available. */
+      readonly "ip_address"?: (Input.IPv4Address | Input.IPv6Address);
+      /** Two-letter country code of the connecting network. */
+      readonly "country_code"?: string;
+      /** Autonomous system number of the connecting network. */
+      readonly "asn"?: number;
+    }>);
+  }>);
   export type DashboardSessionResponse = Closed<{
     readonly "dashboard_session": Input.DashboardSession;
   }>;
   export type DashboardSessionStatus = ("active" | "created" | "ended" | "expired" | "ready" | "revoked");
+  export type DashboardSessionUsage = Closed<{
+    readonly "launches": Closed<{
+      /** Number of distinct launch links issued, including the initial link and any replacements. */
+      readonly "issued": number;
+      /** Number of successful single-use link exchanges. Failed attempts, retries and dashboard visits do not increment this count. */
+      readonly "redeemed": number;
+    }>;
+    readonly "first_redemption"?: Input.DashboardSessionRedemption;
+    readonly "last_redemption"?: Input.DashboardSessionRedemption;
+    /** Time of the latest successful launch redemption or visible dashboard heartbeat. Retained after the session ends. This does not establish that the user performed an action. */
+    readonly "last_active_at"?: DateTime;
+  }>;
   export type DeleteFileRequest = Closed<{
     readonly "file_id": `file_${string}`;
   }>;
@@ -5814,6 +5877,8 @@ export namespace Input {
     readonly "footer"?: string;
     readonly "custom_data"?: Input.CustomData;
   }>;
+  export type IPv4Address = string;
+  export type IPv6Address = string;
   export type JSONData = Readonly<Record<string, unknown>>;
   export type LegacyCheckoutPurchaseIntentLookupRequest = Closed<{
     /** Purchase Intent whose customer-selected amount policy should be loaded. */
@@ -5880,6 +5945,9 @@ export namespace Input {
   }>;
   export type LookupDashboardSessionRequest = Closed<{
     readonly "id": Input.DashboardSessionID;
+  }>;
+  export type LookupDashboardSessionResponse = Closed<{
+    readonly "dashboard_session": Input.DashboardSessionDetail;
   }>;
   export type LookupFileLinkRequest = Closed<{
     readonly "id": `flink_${string}`;

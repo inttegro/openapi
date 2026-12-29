@@ -106,7 +106,7 @@ collection:
     method: POST
     meta:
       id: req_474c7a2c3ba44c28b56a54a8633b7553
-      description: Returns the selected session without launch material.
+      description: Returns launch counts, first and latest successful redemptions, and the last activity time when available. Keep IP addresses and user agents private. Compare browser fingerprints only within this session. No launch URL is returned.
     headers:
     - name: Inttegro-App-ID
       value: '{{ dashboard_subject_app_id }}'
@@ -125,6 +125,14 @@ collection:
           insomnia.test('Returns the selected session without launch material', () => {
             insomnia.expect(jsonBody?.dashboard_session?.id).to.equal(insomnia.variables.get('dashboard_session_id'));
             insomnia.expect(jsonBody).not.to.have.property('launch');
+          });
+          insomnia.test('Reports successful launches and activity for this session', () => {
+            const session = jsonBody.dashboard_session;
+            const usage = session.usage;
+            insomnia.expect(usage.launches.issued).to.be.at.least(1);
+            insomnia.expect(usage.launches.redeemed).to.be.within(0, usage.launches.issued);
+            insomnia.expect(usage.first_redemption?.at).to.equal(session.activated_at);
+            insomnia.expect(usage.last_active_at).to.equal(session.last_active_at);
           });
         } else if (insomnia.response.code === 404) {
           const jsonBody = insomnia.response.json();

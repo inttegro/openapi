@@ -126,7 +126,7 @@ paths:
     /dashboard_sessions/lookup:
         post:
             summary: Look up a dashboard session
-            description: Returns one dashboard session issued by the authenticated parent for the child selected by Inttegro-App-ID. Launch material is never returned.
+            description: Returns one dashboard session issued by the authenticated parent for the child selected by Inttegro-App-ID. Includes a usage summary without launch secrets or browsing history.
             operationId: lookupDashboardSession
             tags: [Dashboard access]
             requestBody:
@@ -137,14 +137,22 @@ paths:
                             $ref: '#/components/schemas/LookupDashboardSessionRequest'
             responses:
                 '200':
-                    description: Dashboard session retrieved without launch material.
+                    description: Dashboard session with launch counts and available redemption details.
                     headers:
                         X-Request-Id:
                             $ref: './common.yml#/components/headers/RequestId'
+                        Cache-Control:
+                            description: Session usage is private and must not be cached.
+                            schema: { type: string, enum: [no-store] }
+                            example: no-store
+                        Pragma:
+                            schema: { type: string, enum: [no-cache] }
+                        Referrer-Policy:
+                            schema: { type: string, enum: [no-referrer] }
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/DashboardSessionResponse'
+                                $ref: '#/components/schemas/LookupDashboardSessionResponse'
                             x-simile-from-request:
                                 bindings:
                                     - { from: /id, to: /dashboard_session/id }
@@ -674,7 +682,7 @@ components:
             type: object
             additionalProperties: false
             required: [id, issuer_app_id, subject_app_id, principal, status, access, resolved_experience, created_at, expires_at, inactivity_timeout]
-            oneOf:
+            oneOf: &dashboardSessionVariants
                 - required: [status, resolved_experience]
                   properties:
                       status: { type: string, enum: [active, created, ready] }
@@ -686,9 +694,11 @@ components:
                       resolved_experience:
                           $ref: './dashboard-access-controls.generated.yml#/components/schemas/ResolvedDashboardTerminalExperience'
             x-simile-constraints:
-                - ordered:
+                - &dashboardSessionTimes
+                  ordered:
                       paths: [/created_at, /ready_at, /activated_at, /last_active_at, /expires_at]
-                - lifecycle:
+                - &dashboardSessionLifecycle
+                  lifecycle:
                       state: /status
                       created-at: /created_at
                       transitions:
@@ -697,12 +707,14 @@ components:
                           - { from: active, to: ended, at: /ended_at }
                           - { from: [created, ready, active], to: revoked, at: /revoked_at }
                           - { from: [created, ready, active], to: expired, at: /expired_at }
-                - implies:
+                - &dashboardSessionActive
+                  implies:
                       when: { path: /status, equals: active }
                       then:
                           all:
                               - { path: /last_active_at, state: non-null }
-                - implies:
+                - &dashboardSessionActivated
+                  implies:
                       when: { path: /activated_at, state: non-null }
                       then:
                           all:
@@ -710,11 +722,11 @@ components:
             properties:
                 id:
                     $ref: '#/components/schemas/DashboardSessionID'
-                issuer_app_id:
+                issuer_app_id: &dashboardIssuer
                     type: string
                     pattern: '^app_[A-Za-z0-9]+$'
                     description: Parent application whose credential issued the session.
-                subject_app_id:
+                subject_app_id: &dashboardSubject
                     type: string
                     pattern: '^app_[A-Za-z0-9]+$'
                     description: Child application selected by Inttegro-App-ID and bound to the session.
@@ -726,35 +738,185 @@ components:
                     $ref: '#/components/schemas/DashboardSessionAccess'
                 resolved_experience:
                     $ref: './dashboard-access-controls.generated.yml#/components/schemas/ResolvedDashboardExperience'
-                created_at:
+                created_at: &dashboardTime
                     type: string
                     format: date-time
-                ready_at:
+                ready_at: *dashboardTime
+                activated_at: *dashboardTime
+                last_active_at: &dashboardLastActive
                     type: string
                     format: date-time
-                activated_at:
-                    type: string
-                    format: date-time
-                last_active_at:
-                    type: string
-                    format: date-time
-                    description: Last visible activity time. Present once the session has activated and retained after a terminal transition.
-                ended_at:
-                    type: string
-                    format: date-time
-                revoked_at:
-                    type: string
-                    format: date-time
-                expired_at:
-                    type: string
-                    format: date-time
-                expires_at:
-                    type: string
-                    format: date-time
-                inactivity_timeout:
+                    description: Time of the latest successful launch redemption or visible dashboard heartbeat. Retained after the session ends. This does not establish that the user performed an action.
+                ended_at: *dashboardTime
+                revoked_at: *dashboardTime
+                expired_at: *dashboardTime
+                expires_at: *dashboardTime
+                inactivity_timeout: &dashboardTimeout
                     type: integer
                     minimum: 60
                     maximum: 3600
+        # Keep the alternatives disjoint for validators that treat format as an annotation.
+        IPv4Address:
+            type: string
+            format: ipv4
+            minLength: 7
+            maxLength: 15
+            not: { pattern: '[^0-9.]' }
+        IPv6Address:
+            type: string
+            format: ipv6
+            minLength: 2
+            maxLength: 45
+            not: { pattern: '^[^:]*$' }
+        DashboardSessionRedemption:
+            type: object
+            additionalProperties: false
+            required: [at]
+            description: A successful exchange of a single-use link for dashboard access. Device and network details are optional hints from that request and cannot establish identity.
+            properties:
+                at:
+                    type: string
+                    format: date-time
+                    description: Time the service accepted the launch.
+                device:
+                    type: object
+                    description: Browser-reported details at redemption. Unknown fields are omitted. Treat these values as untrusted input.
+                    additionalProperties: false
+                    minProperties: 1
+                    x-simile-constraints:
+                        - implies:
+                              when: { path: /user_agent, state: non-null }
+                              then: { all: [{ path: /fingerprint, state: non-null }] }
+                        - implies:
+                              when: { path: /fingerprint, state: non-null }
+                              then: { all: [{ path: /user_agent, state: non-null }] }
+                    properties:
+                        type: { type: string, enum: [desktop, mobile, tablet] }
+                        os: { type: string, enum: [android, ios, macos, windows, linux, chrome_os] }
+                        browser: { type: string, enum: [chrome, safari, firefox, edge, opera, samsung_internet] }
+                        user_agent:
+                            type: string
+                            minLength: 1
+                            maxLength: 1024
+                            pattern: '^[ -~]*[!-~][ -~]*$'
+                            description: User-Agent header from the browser that redeemed the link. Omitted if absent, oversized or outside printable ASCII.
+                        fingerprint:
+                            type: string
+                            pattern: '^dfp_[0-9a-f]{64}$'
+                            description: Browser profile fingerprint scoped to this session. Compare it only between redemptions of this session. Changes in browser headers can change it. Network address changes alone do not.
+                network:
+                    type: object
+                    description: Network observed at redemption. A proxy or VPN may affect these values.
+                    additionalProperties: false
+                    minProperties: 1
+                    properties:
+                        ip_address:
+                            description: Client address observed at the network edge, when available.
+                            oneOf:
+                                - { $ref: '#/components/schemas/IPv4Address' }
+                                - { $ref: '#/components/schemas/IPv6Address' }
+                        country_code:
+                            type: string
+                            pattern: '^[A-Z]{2}$'
+                            description: Two-letter country code of the connecting network.
+                        asn:
+                            type: integer
+                            format: int64
+                            minimum: 1
+                            maximum: 4294967295
+                            description: Autonomous system number of the connecting network.
+        DashboardSessionUsage:
+            type: object
+            additionalProperties: false
+            required: [launches]
+            description: Session-wide launch totals and the first and most recent successful redemptions. Both describe the same request after one redemption. Older sessions may lack the latest timestamp or device and network details.
+            x-simile-constraints:
+                - ordered:
+                      paths: [/first_redemption/at, /last_redemption/at, /last_active_at]
+                - implies:
+                      when: { path: /launches/redeemed, equals: 1 }
+                      then:
+                          all:
+                              - { path: /first_redemption, state: non-null }
+                              - { path: /last_redemption, state: non-null }
+                - implies:
+                      when: { path: /launches/redeemed, equals: 0 }
+                      then:
+                          all:
+                              - { path: /first_redemption, state: absent }
+                              - { path: /last_redemption, state: absent }
+                              - { path: /last_active_at, state: absent }
+            properties:
+                launches:
+                    type: object
+                    additionalProperties: false
+                    required: [issued, redeemed]
+                    x-simile-constraints:
+                        - ordered: { paths: [/redeemed, /issued] }
+                    properties:
+                        issued:
+                            type: integer
+                            format: int64
+                            minimum: 1
+                            description: Number of distinct launch links issued, including the initial link and any replacements.
+                        redeemed:
+                            type: integer
+                            format: int64
+                            minimum: 0
+                            description: Number of successful single-use link exchanges. Failed attempts, retries and dashboard visits do not increment this count.
+                first_redemption:
+                    $ref: '#/components/schemas/DashboardSessionRedemption'
+                last_redemption:
+                    $ref: '#/components/schemas/DashboardSessionRedemption'
+                last_active_at: *dashboardLastActive
+        # Lookup extends the closed session shape. Keep the other responses closed to usage.
+        DashboardSessionDetail:
+            type: object
+            additionalProperties: false
+            required: [id, issuer_app_id, subject_app_id, principal, status, access, resolved_experience, created_at, expires_at, inactivity_timeout, usage]
+            oneOf: *dashboardSessionVariants
+            x-simile-constraints:
+                - *dashboardSessionTimes
+                - *dashboardSessionLifecycle
+                - *dashboardSessionActive
+                - *dashboardSessionActivated
+                - equal: { paths: [/activated_at, /usage/first_redemption/at] }
+                - equal: { paths: [/last_active_at, /usage/last_active_at] }
+                - implies:
+                      when: { path: /activated_at, state: absent }
+                      then:
+                          all:
+                              - { path: /usage/launches/redeemed, equals: 0 }
+                - implies:
+                      when: { path: /activated_at, state: non-null }
+                      then:
+                          all:
+                              - { path: /usage/first_redemption, state: non-null }
+                              - { path: /usage/last_active_at, state: non-null }
+            properties:
+                id:
+                    $ref: '#/components/schemas/DashboardSessionID'
+                issuer_app_id: *dashboardIssuer
+                subject_app_id: *dashboardSubject
+                principal:
+                    $ref: '#/components/schemas/DashboardAccessPrincipal'
+                status:
+                    $ref: '#/components/schemas/DashboardSessionStatus'
+                access:
+                    $ref: '#/components/schemas/DashboardSessionAccess'
+                resolved_experience:
+                    $ref: './dashboard-access-controls.generated.yml#/components/schemas/ResolvedDashboardExperience'
+                created_at: *dashboardTime
+                ready_at: *dashboardTime
+                activated_at: *dashboardTime
+                last_active_at: *dashboardLastActive
+                ended_at: *dashboardTime
+                revoked_at: *dashboardTime
+                expired_at: *dashboardTime
+                expires_at: *dashboardTime
+                inactivity_timeout: *dashboardTimeout
+                usage:
+                    $ref: '#/components/schemas/DashboardSessionUsage'
         DashboardSessionLaunch:
             type: object
             additionalProperties: false
@@ -795,6 +957,13 @@ components:
             properties:
                 dashboard_session:
                     $ref: '#/components/schemas/DashboardSession'
+        LookupDashboardSessionResponse:
+            type: object
+            additionalProperties: false
+            required: [dashboard_session]
+            properties:
+                dashboard_session:
+                    $ref: '#/components/schemas/DashboardSessionDetail'
         DashboardSessionLaunchResponse:
             type: object
             additionalProperties: false
@@ -1155,7 +1324,7 @@ components:
                     expires_at: '2026-12-12T10:05:00Z'
                     single_use: true
         ActiveDashboardSession:
-            summary: Active dashboard session without launch material
+            summary: Active session after two successful launches
             value:
                 dashboard_session:
                     id: das_01jz8w9h6mbx7vf4d3t2q1p0nr
@@ -1191,6 +1360,27 @@ components:
                     ready_at: '2026-12-12T10:00:00Z'
                     activated_at: '2026-12-12T10:01:00Z'
                     last_active_at: '2026-12-12T10:12:00Z'
+                    usage:
+                        launches: { issued: 3, redeemed: 2 }
+                        first_redemption:
+                            at: '2026-12-12T10:01:00Z'
+                            device:
+                                type: mobile
+                                os: ios
+                                browser: safari
+                                user_agent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1'
+                                fingerprint: dfp_4e613cbf3d87cae73e83c52d1beff3f3354346bf0bea7ce41b15060b7858b77c
+                            network: { ip_address: '192.0.2.10', country_code: GH, asn: 64496 }
+                        last_redemption:
+                            at: '2026-12-12T10:08:00Z'
+                            device:
+                                type: desktop
+                                os: windows
+                                browser: chrome
+                                user_agent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+                                fingerprint: dfp_42835d77d95fa365d8df063f10b1941acecff760776110aa05165fd7a57f1e0a
+                            network: { ip_address: '2001:db8::5', country_code: GH, asn: 64497 }
+                        last_active_at: '2026-12-12T10:12:00Z'
                     expires_at: '2026-12-12T14:00:00Z'
                     inactivity_timeout: 900
         RevokedDashboardSession:

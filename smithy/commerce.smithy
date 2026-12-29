@@ -33,14 +33,14 @@ structure untagged {}
 
 
 @collectionVersion(
-"0.1.0-beta122"
+"0.1.0-beta123"
 )
 @auth([
     httpBearerAuth
 ])
 @httpBearerAuth
 service Inttegro {
-    version: "0.1.0-beta122"
+    version: "0.1.0-beta123"
     operations: [
         activatePaymentMethod
         activatePrice
@@ -3372,7 +3372,7 @@ operation lookupCustomer {
     ]
 }
 
-/// Returns one dashboard session issued by the authenticated parent for the child selected by Inttegro-App-ID. Launch material is never returned.
+/// Returns one dashboard session issued by the authenticated parent for the child selected by Inttegro-App-ID. Includes a usage summary without launch secrets or browsing history.
 @http(
     method: "POST"
     uri: "/dashboard_sessions/lookup"
@@ -41224,7 +41224,7 @@ structure DashboardSession {
     ready_at: Timestamp
     @timestampFormat("date-time")
     activated_at: Timestamp
-    /// Last visible activity time. Present once the session has activated and retained after a terminal transition.
+    /// Time of the latest successful launch redemption or visible dashboard heartbeat. Retained after the session ends. This does not establish that the user performed an action.
     @timestampFormat("date-time")
     last_active_at: Timestamp
     @timestampFormat("date-time")
@@ -41255,6 +41255,194 @@ structure DashboardSessionAbsoluteLifetime {
 }
 
 structure DashboardSessionDefaultLifetime {}
+
+@simileConstraints(
+[
+        {
+            "ordered": {
+                "paths": [
+                    "/created_at",
+                    "/ready_at",
+                    "/activated_at",
+                    "/last_active_at",
+                    "/expires_at"
+                ]
+            }
+        },
+        {
+            "lifecycle": {
+                "created-at": "/created_at",
+                "state": "/status",
+                "transitions": [
+                    {
+                        "at": "/ready_at",
+                        "from": "created",
+                        "to": "ready"
+                    },
+                    {
+                        "at": "/activated_at",
+                        "from": "ready",
+                        "to": "active"
+                    },
+                    {
+                        "at": "/ended_at",
+                        "from": "active",
+                        "to": "ended"
+                    },
+                    {
+                        "at": "/revoked_at",
+                        "from": [
+                            "created",
+                            "ready",
+                            "active"
+                        ],
+                        "to": "revoked"
+                    },
+                    {
+                        "at": "/expired_at",
+                        "from": [
+                            "created",
+                            "ready",
+                            "active"
+                        ],
+                        "to": "expired"
+                    }
+                ]
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "path": "/last_active_at",
+                            "state": "non-null"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": "active",
+                    "path": "/status"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "path": "/last_active_at",
+                            "state": "non-null"
+                        }
+                    ]
+                },
+                "when": {
+                    "path": "/activated_at",
+                    "state": "non-null"
+                }
+            }
+        },
+        {
+            "equal": {
+                "paths": [
+                    "/activated_at",
+                    "/usage/first_redemption/at"
+                ]
+            }
+        },
+        {
+            "equal": {
+                "paths": [
+                    "/last_active_at",
+                    "/usage/last_active_at"
+                ]
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": 0,
+                            "path": "/usage/launches/redeemed"
+                        }
+                    ]
+                },
+                "when": {
+                    "path": "/activated_at",
+                    "state": "absent"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "path": "/usage/first_redemption",
+                            "state": "non-null"
+                        },
+                        {
+                            "path": "/usage/last_active_at",
+                            "state": "non-null"
+                        }
+                    ]
+                },
+                "when": {
+                    "path": "/activated_at",
+                    "state": "non-null"
+                }
+            }
+        }
+    ]
+)
+structure DashboardSessionDetail {
+    @required
+    id: DashboardSessionID
+    /// Parent application whose credential issued the session.
+    @pattern("^app_[A-Za-z0-9]+$")
+    @required
+    issuer_app_id: String
+    /// Child application selected by Inttegro-App-ID and bound to the session.
+    @pattern("^app_[A-Za-z0-9]+$")
+    @required
+    subject_app_id: String
+    @required
+    principal: DashboardAccessPrincipal
+    @required
+    status: DashboardSessionStatus
+    @required
+    access: DashboardSessionAccess
+    @required
+    resolved_experience: ResolvedDashboardExperience
+    @required
+    @timestampFormat("date-time")
+    created_at: Timestamp
+    @timestampFormat("date-time")
+    ready_at: Timestamp
+    @timestampFormat("date-time")
+    activated_at: Timestamp
+    /// Time of the latest successful launch redemption or visible dashboard heartbeat. Retained after the session ends. This does not establish that the user performed an action.
+    @timestampFormat("date-time")
+    last_active_at: Timestamp
+    @timestampFormat("date-time")
+    ended_at: Timestamp
+    @timestampFormat("date-time")
+    revoked_at: Timestamp
+    @timestampFormat("date-time")
+    expired_at: Timestamp
+    @required
+    @timestampFormat("date-time")
+    expires_at: Timestamp
+    @range(
+        min: 60
+        max: 3600
+    )
+    @required
+    inactivity_timeout: Integer
+    @required
+    usage: DashboardSessionUsage
+}
 
 @simileConstraints(
 [
@@ -41372,9 +41560,181 @@ structure DashboardSessionPageResponse {
     page: DashboardSessionPage
 }
 
+/// A successful exchange of a single-use link for dashboard access. Device and network details are optional hints from that request and cannot establish identity.
+structure DashboardSessionRedemption {
+    /// Time the service accepted the launch.
+    @required
+    @timestampFormat("date-time")
+    at: Timestamp
+    device: DashboardSessionRedemptiondevice
+    network: DashboardSessionRedemptionnetwork
+}
+
+/// Browser-reported details at redemption. Unknown fields are omitted. Treat these values as untrusted input.
+@simileConstraints(
+[
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "path": "/fingerprint",
+                            "state": "non-null"
+                        }
+                    ]
+                },
+                "when": {
+                    "path": "/user_agent",
+                    "state": "non-null"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "path": "/user_agent",
+                            "state": "non-null"
+                        }
+                    ]
+                },
+                "when": {
+                    "path": "/fingerprint",
+                    "state": "non-null"
+                }
+            }
+        }
+    ]
+)
+structure DashboardSessionRedemptiondevice {
+    type: DashboardSessionRedemptiondevicetype
+    os: DashboardSessionRedemptiondeviceos
+    browser: DashboardSessionRedemptiondevicebrowser
+    /// User-Agent header from the browser that redeemed the link. Omitted if absent, oversized or outside printable ASCII.
+    @length(
+        min: 1
+        max: 1024
+    )
+    @pattern("^[ -~]*[!-~][ -~]*$")
+    user_agent: String
+    /// Browser profile fingerprint scoped to this session. Compare it only between redemptions of this session. Changes in browser headers can change it. Network address changes alone do not.
+    @pattern("^dfp_[0-9a-f]{64}$")
+    fingerprint: String
+}
+
+/// Network observed at redemption. A proxy or VPN may affect these values.
+structure DashboardSessionRedemptionnetwork {
+    ip_address: DashboardSessionRedemptionnetworkipAddress
+    /// Two-letter country code of the connecting network.
+    @pattern("^[A-Z]{2}$")
+    country_code: String
+    /// Autonomous system number of the connecting network.
+    @range(
+        min: 1
+        max: 4294967295
+    )
+    asn: Long
+}
+
 structure DashboardSessionResponse {
     @required
     dashboard_session: DashboardSession
+}
+
+/// Session-wide launch totals and the first and most recent successful redemptions. Both describe the same request after one redemption. Older sessions may lack the latest timestamp or device and network details.
+@simileConstraints(
+[
+        {
+            "ordered": {
+                "paths": [
+                    "/first_redemption/at",
+                    "/last_redemption/at",
+                    "/last_active_at"
+                ]
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "path": "/first_redemption",
+                            "state": "non-null"
+                        },
+                        {
+                            "path": "/last_redemption",
+                            "state": "non-null"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": 1,
+                    "path": "/launches/redeemed"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "path": "/first_redemption",
+                            "state": "absent"
+                        },
+                        {
+                            "path": "/last_redemption",
+                            "state": "absent"
+                        },
+                        {
+                            "path": "/last_active_at",
+                            "state": "absent"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": 0,
+                    "path": "/launches/redeemed"
+                }
+            }
+        }
+    ]
+)
+structure DashboardSessionUsage {
+    @required
+    launches: DashboardSessionUsagelaunches
+    first_redemption: DashboardSessionRedemption
+    last_redemption: DashboardSessionRedemption
+    /// Time of the latest successful launch redemption or visible dashboard heartbeat. Retained after the session ends. This does not establish that the user performed an action.
+    @timestampFormat("date-time")
+    last_active_at: Timestamp
+}
+
+@simileConstraints(
+[
+        {
+            "ordered": {
+                "paths": [
+                    "/redeemed",
+                    "/issued"
+                ]
+            }
+        }
+    ]
+)
+structure DashboardSessionUsagelaunches {
+    /// Number of distinct launch links issued, including the initial link and any replacements.
+    @range(
+        min: 1
+    )
+    @required
+    issued: Long
+    /// Number of successful single-use link exchanges. Failed attempts, retries and dashboard visits do not increment this count.
+    @range(
+        min: 0
+    )
+    @required
+    redeemed: Long
 }
 
 structure DeleteFileRequest {
@@ -43865,6 +44225,11 @@ structure LookupCustomerRequest {
 structure LookupDashboardSessionRequest {
     @required
     id: DashboardSessionID
+}
+
+structure LookupDashboardSessionResponse {
+    @required
+    dashboard_session: DashboardSessionDetail
 }
 
 structure LookupFileLinkRequest {
@@ -71665,7 +72030,7 @@ structure lookupDashboardSession200 {
     @httpPayload
     @required
     @contentType("application/json")
-    body: DashboardSessionResponse
+    body: LookupDashboardSessionResponse
     @dataExamples([
     {
         "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
@@ -71673,6 +72038,12 @@ structure lookupDashboardSession200 {
 ])
     @httpHeader("X-Request-Id")
     X_Request_Id: String
+    @httpHeader("Cache-Control")
+    Cache_Control: lookupDashboardSession200CacheControl
+    @httpHeader("Pragma")
+    Pragma: lookupDashboardSession200Pragma
+    @httpHeader("Referrer-Policy")
+    Referrer_Policy: lookupDashboardSession200ReferrerPolicy
 }
 
 @error("client")
@@ -95757,6 +96128,13 @@ union DashboardSessionLifetime {
     DashboardSessionExplicitLifetime: DashboardSessionExplicitLifetime
 }
 
+/// Client address observed at the network edge, when available.
+@untagged
+union DashboardSessionRedemptionnetworkipAddress {
+    IPv4Address: IPv4Address
+    IPv6Address: IPv6Address
+}
+
 @untagged
 @simileSchema(
 {
@@ -108226,6 +108604,30 @@ enum DashboardReadSessionAccessprofile {
 @pattern("^das_[A-Za-z0-9]+$")
 string DashboardSessionID
 
+enum DashboardSessionRedemptiondevicebrowser {
+    chrome
+    safari
+    firefox
+    edge
+    opera
+    samsung_internet
+}
+
+enum DashboardSessionRedemptiondeviceos {
+    android
+    ios
+    macos
+    windows
+    linux
+    chrome_os
+}
+
+enum DashboardSessionRedemptiondevicetype {
+    desktop
+    mobile
+    tablet
+}
+
 enum DashboardSessionStatus {
     active
     created
@@ -108865,6 +109267,40 @@ enum InlineProductDetailstype {
     custom
     cause
 }
+
+@simileSchema(
+{
+        "format": "ipv4",
+        "maxLength": 15,
+        "minLength": 7,
+        "not": {
+            "pattern": "[^0-9.]"
+        },
+        "type": "string"
+    }
+)
+@length(
+    min: 7
+    max: 15
+)
+string IPv4Address
+
+@simileSchema(
+{
+        "format": "ipv6",
+        "maxLength": 45,
+        "minLength": 2,
+        "not": {
+            "pattern": "^[^:]*$"
+        },
+        "type": "string"
+    }
+)
+@length(
+    min: 2
+    max: 45
+)
+string IPv6Address
 
 /// Deliberately extensible JSON object whose keys and values are defined by the selected integration or resource subtype.
 document JSONData
@@ -122336,6 +122772,18 @@ enum lookupCustomer500bodyallOf1type {
 
 enum lookupCustomer500bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum lookupDashboardSession200CacheControl {
+    no_store = "no-store"
+}
+
+enum lookupDashboardSession200Pragma {
+    no_cache = "no-cache"
+}
+
+enum lookupDashboardSession200ReferrerPolicy {
+    no_referrer = "no-referrer"
 }
 
 enum lookupFile400bodyallOf1oneOfalt0cause {

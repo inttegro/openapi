@@ -191,9 +191,12 @@ export interface DashboardAccessOperations {
       readonly "200": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
+          readonly "Cache-Control"?: "no-store";
+          readonly "Pragma"?: "no-cache";
+          readonly "Referrer-Policy"?: "no-referrer";
         };
         readonly content: {
-          readonly "application/json": Output.DashboardSessionResponse;
+          readonly "application/json": Output.LookupDashboardSessionResponse;
         };
       };
       readonly "400": {
@@ -238,7 +241,7 @@ export interface DashboardAccessOperations {
         };
       };
     };
-    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.DashboardSessionResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardAccessRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessAuthorizationErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope) } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.DashboardAccessSessionNotFoundErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessReadUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope) };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.LookupDashboardSessionResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardAccessRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessAuthorizationErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope) } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.DashboardAccessSessionNotFoundErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessReadUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
   readonly "pageDashboardSessions": {
     readonly method: "POST";

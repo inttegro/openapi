@@ -5,8 +5,8 @@ info:
     description: Machine-readable reference for the public Inttegro API
     # Why: contract and client artifacts are reviewed as one immutable bundle;
     # changing soundness rules or executable examples requires a new bundle identity.
-    version: 0.1.0-beta122
-    x-inttegro-collection-version: 0.1.0-beta122
+    version: 0.1.0-beta123
+    x-inttegro-collection-version: 0.1.0-beta123
     contact:
         name: Inttegro Engineering
         url: "https://inttegro.com"
@@ -1768,12 +1768,24 @@ components:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionAccess'
         DashboardSession:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSession'
+        IPv4Address:
+            $ref: './resources/dashboard-access.yml#/components/schemas/IPv4Address'
+        IPv6Address:
+            $ref: './resources/dashboard-access.yml#/components/schemas/IPv6Address'
+        DashboardSessionRedemption:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionRedemption'
+        DashboardSessionUsage:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionUsage'
+        DashboardSessionDetail:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionDetail'
         DashboardSessionLaunch:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionLaunch'
         CreateDashboardSessionResponse:
             $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionResponse'
         DashboardSessionResponse:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionResponse'
+        LookupDashboardSessionResponse:
+            $ref: './resources/dashboard-access.yml#/components/schemas/LookupDashboardSessionResponse'
         DashboardSessionLaunchResponse:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionLaunchResponse'
         PageDashboardSessionsRequest:

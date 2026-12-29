@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { isIP } from "node:net";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -98,6 +99,50 @@ assert.deepEqual(schemas.DashboardSession.oneOf.map((branch) => branch.propertie
 ]);
 assert.ok(schemas.DashboardSession["x-simile-constraints"].some((constraint) => constraint.lifecycle));
 
+const lookup = resource.paths["/dashboard_sessions/lookup"].post.responses["200"];
+assert.equal(lookup.content["application/json"].schema.$ref, "#/components/schemas/LookupDashboardSessionResponse");
+assert.deepEqual(lookup.headers["Cache-Control"].schema.enum, ["no-store"]);
+assert.equal(schemas.LookupDashboardSessionResponse.properties.dashboard_session.$ref,
+  "#/components/schemas/DashboardSessionDetail");
+const detail = schemas.DashboardSessionDetail;
+const session = schemas.DashboardSession;
+assert.deepEqual(detail.required, [...session.required, "usage"]);
+assert.deepEqual(detail.properties, { ...session.properties, usage: { $ref: "#/components/schemas/DashboardSessionUsage" } });
+assert.deepEqual(detail.oneOf, session.oneOf);
+assert.deepEqual(detail["x-simile-constraints"].slice(0, session["x-simile-constraints"].length),
+  session["x-simile-constraints"]);
+const usage = schemas.DashboardSessionUsage;
+const redemption = schemas.DashboardSessionRedemption;
+assert.deepEqual(usage.required, ["launches"]);
+assert.deepEqual(usage.properties.launches.required, ["issued", "redeemed"]);
+assert.deepEqual(redemption.required, ["at"]);
+for (const [schema, allowed] of [
+  [usage, ["launches", "first_redemption", "last_redemption", "last_active_at"]],
+  [usage.properties.launches, ["issued", "redeemed"]],
+  [redemption, ["at", "device", "network"]],
+  [redemption.properties.device, ["type", "os", "browser", "user_agent", "fingerprint"]],
+  [redemption.properties.network, ["ip_address", "country_code", "asn"]],
+]) {
+  assert.equal(schema.additionalProperties, false);
+  assert.deepEqual(Object.keys(schema.properties).sort(), allowed.sort());
+}
+assert.equal(detail.additionalProperties, false);
+assert.equal(redemption.properties.device.minProperties, 1);
+assert.equal(redemption.properties.network.minProperties, 1);
+const device = redemption.properties.device.properties;
+const address = redemption.properties.network.properties.ip_address;
+const exampleUsage = resource.components.examples.ActiveDashboardSession.value.dashboard_session.usage;
+for (const snapshot of [exampleUsage.first_redemption, exampleUsage.last_redemption]) {
+  assert.match(snapshot.device.user_agent, new RegExp(device.user_agent.pattern));
+  assert.ok(snapshot.device.user_agent.length <= device.user_agent.maxLength);
+  assert.match(snapshot.device.fingerprint, new RegExp(device.fingerprint.pattern));
+  const ip = snapshot.network.ip_address;
+  const variants = address.oneOf.map(({ $ref }) => schemas[$ref.split("/").at(-1)]);
+  const matches = variants.filter((schema) =>
+    ip.length >= schema.minLength && ip.length <= schema.maxLength && !new RegExp(schema.not.pattern).test(ip));
+  assert.deepEqual(matches.map(({ format }) => format), [`ipv${isIP(ip)}`]);
+}
+
 for (const name of ["ChildrenPolicyDashboardAccessCapabilities", "OperatingPolicyDashboardAccessCapabilities"]) {
   const policy = platformSchemas[name];
   assert.equal(policy.additionalProperties, false);
@@ -135,7 +180,10 @@ for (const [name, example] of Object.entries(resource.components.examples)) {
   const sessions = example.value.dashboard_session
     ? [example.value.dashboard_session]
     : example.value.page?.dashboard_sessions ?? [];
-  for (const session of sessions) assertResolvedExperience(session.resolved_experience, `${name}.resolved_experience`);
+  for (const session of sessions) {
+    assertResolvedExperience(session.resolved_experience, `${name}.resolved_experience`);
+    assert.equal("usage" in session, name === "ActiveDashboardSession", `${name} must respect lookup-only usage`);
+  }
 }
 
 for (const file of [

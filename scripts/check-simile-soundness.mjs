@@ -19,6 +19,9 @@ const constrainedObjects = [
   ["components", "schemas", "ChildrenPolicyVersionsPage"],
   ["components", "schemas", "OperatingPolicy"],
   ["components", "schemas", "OperatingPolicyVersionsPage"],
+  ["components", "schemas", "DashboardSessionRedemption", "properties", "device"],
+  ["components", "schemas", "DashboardSessionUsage"],
+  ["components", "schemas", "DashboardSessionUsage", "properties", "launches"],
   ["components", "schemas", "ResourceSearchSort"],
   ["components", "schemas", "ResourceSearchPage"],
   ["components", "schemas", "SecretKeyPage"],
@@ -146,7 +149,30 @@ function synthesizeChangedSchemas() {
     }
     args.push("--output", "json");
     runSimile(args);
+    if (label(location) === "DashboardSessionUsage") checkSingleRedemption(args);
   });
+}
+
+function checkSingleRedemption(args) {
+  const first = document.components.examples.ActiveDashboardSession.value.dashboard_session.usage.first_redemption;
+  const usage = {
+    launches: { issued: 1, redeemed: 1 },
+    first_redemption: first,
+    last_redemption: first,
+    last_active_at: first.at,
+  };
+  const request = (body) => [...args, "--request", JSON.stringify(requestFixture(body))];
+  runSimile(request(usage), "rejected a single successful redemption");
+  for (const field of ["first_redemption", "last_redemption"]) {
+    const incomplete = { ...usage };
+    delete incomplete[field];
+    runSimile(request(incomplete), `accepted a single redemption without ${field}`, false);
+  }
+  for (const field of ["user_agent", "fingerprint"]) {
+    const incomplete = structuredClone(usage);
+    delete incomplete.first_redemption.device[field];
+    runSimile(request(incomplete), `accepted partial device evidence missing ${field}`, false);
+  }
 }
 
 function schemaSynthesisSeed(location) {

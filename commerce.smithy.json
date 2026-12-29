@@ -48392,7 +48392,7 @@
                 "last_active_at": {
                     "target": "smithy.api#Timestamp",
                     "traits": {
-                        "smithy.api#documentation": "Last visible activity time. Present once the session has activated and retained after a terminal transition.",
+                        "smithy.api#documentation": "Time of the latest successful launch redemption or visible dashboard heartbeat. Retained after the session ends. This does not establish that the user performed an action.",
                         "smithy.api#timestampFormat": "date-time"
                     }
                 },
@@ -48564,6 +48564,264 @@
         "com.inttegro.api#DashboardSessionDefaultLifetime": {
             "type": "structure",
             "members": {}
+        },
+        "com.inttegro.api#DashboardSessionDetail": {
+            "type": "structure",
+            "members": {
+                "id": {
+                    "target": "com.inttegro.api#DashboardSessionID",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "issuer_app_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Parent application whose credential issued the session.",
+                        "smithy.api#pattern": "^app_[A-Za-z0-9]+$",
+                        "smithy.api#required": {}
+                    }
+                },
+                "subject_app_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Child application selected by Inttegro-App-ID and bound to the session.",
+                        "smithy.api#pattern": "^app_[A-Za-z0-9]+$",
+                        "smithy.api#required": {}
+                    }
+                },
+                "principal": {
+                    "target": "com.inttegro.api#DashboardAccessPrincipal",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "status": {
+                    "target": "com.inttegro.api#DashboardSessionStatus",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "access": {
+                    "target": "com.inttegro.api#DashboardSessionAccess",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "resolved_experience": {
+                    "target": "com.inttegro.api#ResolvedDashboardExperience",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "created_at": {
+                    "target": "smithy.api#Timestamp",
+                    "traits": {
+                        "smithy.api#required": {},
+                        "smithy.api#timestampFormat": "date-time"
+                    }
+                },
+                "ready_at": {
+                    "target": "smithy.api#Timestamp",
+                    "traits": {
+                        "smithy.api#timestampFormat": "date-time"
+                    }
+                },
+                "activated_at": {
+                    "target": "smithy.api#Timestamp",
+                    "traits": {
+                        "smithy.api#timestampFormat": "date-time"
+                    }
+                },
+                "last_active_at": {
+                    "target": "smithy.api#Timestamp",
+                    "traits": {
+                        "smithy.api#documentation": "Time of the latest successful launch redemption or visible dashboard heartbeat. Retained after the session ends. This does not establish that the user performed an action.",
+                        "smithy.api#timestampFormat": "date-time"
+                    }
+                },
+                "ended_at": {
+                    "target": "smithy.api#Timestamp",
+                    "traits": {
+                        "smithy.api#timestampFormat": "date-time"
+                    }
+                },
+                "revoked_at": {
+                    "target": "smithy.api#Timestamp",
+                    "traits": {
+                        "smithy.api#timestampFormat": "date-time"
+                    }
+                },
+                "expired_at": {
+                    "target": "smithy.api#Timestamp",
+                    "traits": {
+                        "smithy.api#timestampFormat": "date-time"
+                    }
+                },
+                "expires_at": {
+                    "target": "smithy.api#Timestamp",
+                    "traits": {
+                        "smithy.api#required": {},
+                        "smithy.api#timestampFormat": "date-time"
+                    }
+                },
+                "inactivity_timeout": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#range": {
+                            "min": 60,
+                            "max": 3600
+                        },
+                        "smithy.api#required": {}
+                    }
+                },
+                "usage": {
+                    "target": "com.inttegro.api#DashboardSessionUsage",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "ordered": {
+                            "paths": [
+                                "/created_at",
+                                "/ready_at",
+                                "/activated_at",
+                                "/last_active_at",
+                                "/expires_at"
+                            ]
+                        }
+                    },
+                    {
+                        "lifecycle": {
+                            "created-at": "/created_at",
+                            "state": "/status",
+                            "transitions": [
+                                {
+                                    "at": "/ready_at",
+                                    "from": "created",
+                                    "to": "ready"
+                                },
+                                {
+                                    "at": "/activated_at",
+                                    "from": "ready",
+                                    "to": "active"
+                                },
+                                {
+                                    "at": "/ended_at",
+                                    "from": "active",
+                                    "to": "ended"
+                                },
+                                {
+                                    "at": "/revoked_at",
+                                    "from": [
+                                        "created",
+                                        "ready",
+                                        "active"
+                                    ],
+                                    "to": "revoked"
+                                },
+                                {
+                                    "at": "/expired_at",
+                                    "from": [
+                                        "created",
+                                        "ready",
+                                        "active"
+                                    ],
+                                    "to": "expired"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "path": "/last_active_at",
+                                        "state": "non-null"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": "active",
+                                "path": "/status"
+                            }
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "path": "/last_active_at",
+                                        "state": "non-null"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "path": "/activated_at",
+                                "state": "non-null"
+                            }
+                        }
+                    },
+                    {
+                        "equal": {
+                            "paths": [
+                                "/activated_at",
+                                "/usage/first_redemption/at"
+                            ]
+                        }
+                    },
+                    {
+                        "equal": {
+                            "paths": [
+                                "/last_active_at",
+                                "/usage/last_active_at"
+                            ]
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "equals": 0,
+                                        "path": "/usage/launches/redeemed"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "path": "/activated_at",
+                                "state": "absent"
+                            }
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "path": "/usage/first_redemption",
+                                        "state": "non-null"
+                                    },
+                                    {
+                                        "path": "/usage/last_active_at",
+                                        "state": "non-null"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "path": "/activated_at",
+                                "state": "non-null"
+                            }
+                        }
+                    }
+                ]
+            }
         },
         "com.inttegro.api#DashboardSessionExplicitLifetime": {
             "type": "structure",
@@ -48790,6 +49048,245 @@
                 }
             }
         },
+        "com.inttegro.api#DashboardSessionRedemption": {
+            "type": "structure",
+            "members": {
+                "at": {
+                    "target": "smithy.api#Timestamp",
+                    "traits": {
+                        "smithy.api#documentation": "Time the service accepted the launch.",
+                        "smithy.api#required": {},
+                        "smithy.api#timestampFormat": "date-time"
+                    }
+                },
+                "device": {
+                    "target": "com.inttegro.api#DashboardSessionRedemptiondevice"
+                },
+                "network": {
+                    "target": "com.inttegro.api#DashboardSessionRedemptionnetwork"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "A successful exchange of a single-use link for dashboard access. Device and network details are optional hints from that request and cannot establish identity."
+            }
+        },
+        "com.inttegro.api#DashboardSessionRedemptiondevice": {
+            "type": "structure",
+            "members": {
+                "type": {
+                    "target": "com.inttegro.api#DashboardSessionRedemptiondevicetype"
+                },
+                "os": {
+                    "target": "com.inttegro.api#DashboardSessionRedemptiondeviceos"
+                },
+                "browser": {
+                    "target": "com.inttegro.api#DashboardSessionRedemptiondevicebrowser"
+                },
+                "user_agent": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "User-Agent header from the browser that redeemed the link. Omitted if absent, oversized or outside printable ASCII.",
+                        "smithy.api#length": {
+                            "min": 1,
+                            "max": 1024
+                        },
+                        "smithy.api#pattern": "^[ -~]*[!-~][ -~]*$"
+                    }
+                },
+                "fingerprint": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Browser profile fingerprint scoped to this session. Compare it only between redemptions of this session. Changes in browser headers can change it. Network address changes alone do not.",
+                        "smithy.api#pattern": "^dfp_[0-9a-f]{64}$"
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "path": "/fingerprint",
+                                        "state": "non-null"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "path": "/user_agent",
+                                "state": "non-null"
+                            }
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "path": "/user_agent",
+                                        "state": "non-null"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "path": "/fingerprint",
+                                "state": "non-null"
+                            }
+                        }
+                    }
+                ],
+                "smithy.api#documentation": "Browser-reported details at redemption. Unknown fields are omitted. Treat these values as untrusted input."
+            }
+        },
+        "com.inttegro.api#DashboardSessionRedemptiondevicebrowser": {
+            "type": "enum",
+            "members": {
+                "chrome": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "chrome"
+                    }
+                },
+                "safari": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "safari"
+                    }
+                },
+                "firefox": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "firefox"
+                    }
+                },
+                "edge": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "edge"
+                    }
+                },
+                "opera": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "opera"
+                    }
+                },
+                "samsung_internet": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "samsung_internet"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardSessionRedemptiondeviceos": {
+            "type": "enum",
+            "members": {
+                "android": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "android"
+                    }
+                },
+                "ios": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "ios"
+                    }
+                },
+                "macos": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "macos"
+                    }
+                },
+                "windows": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "windows"
+                    }
+                },
+                "linux": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "linux"
+                    }
+                },
+                "chrome_os": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "chrome_os"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardSessionRedemptiondevicetype": {
+            "type": "enum",
+            "members": {
+                "desktop": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "desktop"
+                    }
+                },
+                "mobile": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "mobile"
+                    }
+                },
+                "tablet": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "tablet"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#DashboardSessionRedemptionnetwork": {
+            "type": "structure",
+            "members": {
+                "ip_address": {
+                    "target": "com.inttegro.api#DashboardSessionRedemptionnetworkipAddress"
+                },
+                "country_code": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Two-letter country code of the connecting network.",
+                        "smithy.api#pattern": "^[A-Z]{2}$"
+                    }
+                },
+                "asn": {
+                    "target": "smithy.api#Long",
+                    "traits": {
+                        "smithy.api#documentation": "Autonomous system number of the connecting network.",
+                        "smithy.api#range": {
+                            "min": 1,
+                            "max": 4294967295
+                        }
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Network observed at redemption. A proxy or VPN may affect these values."
+            }
+        },
+        "com.inttegro.api#DashboardSessionRedemptionnetworkipAddress": {
+            "type": "union",
+            "members": {
+                "IPv4Address": {
+                    "target": "com.inttegro.api#IPv4Address"
+                },
+                "IPv6Address": {
+                    "target": "com.inttegro.api#IPv6Address"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {},
+                "smithy.api#documentation": "Client address observed at the network edge, when available."
+            }
+        },
         "com.inttegro.api#DashboardSessionResponse": {
             "type": "structure",
             "members": {
@@ -48840,6 +49337,125 @@
                         "smithy.api#enumValue": "revoked"
                     }
                 }
+            }
+        },
+        "com.inttegro.api#DashboardSessionUsage": {
+            "type": "structure",
+            "members": {
+                "launches": {
+                    "target": "com.inttegro.api#DashboardSessionUsagelaunches",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "first_redemption": {
+                    "target": "com.inttegro.api#DashboardSessionRedemption"
+                },
+                "last_redemption": {
+                    "target": "com.inttegro.api#DashboardSessionRedemption"
+                },
+                "last_active_at": {
+                    "target": "smithy.api#Timestamp",
+                    "traits": {
+                        "smithy.api#documentation": "Time of the latest successful launch redemption or visible dashboard heartbeat. Retained after the session ends. This does not establish that the user performed an action.",
+                        "smithy.api#timestampFormat": "date-time"
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "ordered": {
+                            "paths": [
+                                "/first_redemption/at",
+                                "/last_redemption/at",
+                                "/last_active_at"
+                            ]
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "path": "/first_redemption",
+                                        "state": "non-null"
+                                    },
+                                    {
+                                        "path": "/last_redemption",
+                                        "state": "non-null"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": 1,
+                                "path": "/launches/redeemed"
+                            }
+                        }
+                    },
+                    {
+                        "implies": {
+                            "then": {
+                                "all": [
+                                    {
+                                        "path": "/first_redemption",
+                                        "state": "absent"
+                                    },
+                                    {
+                                        "path": "/last_redemption",
+                                        "state": "absent"
+                                    },
+                                    {
+                                        "path": "/last_active_at",
+                                        "state": "absent"
+                                    }
+                                ]
+                            },
+                            "when": {
+                                "equals": 0,
+                                "path": "/launches/redeemed"
+                            }
+                        }
+                    }
+                ],
+                "smithy.api#documentation": "Session-wide launch totals and the first and most recent successful redemptions. Both describe the same request after one redemption. Older sessions may lack the latest timestamp or device and network details."
+            }
+        },
+        "com.inttegro.api#DashboardSessionUsagelaunches": {
+            "type": "structure",
+            "members": {
+                "issued": {
+                    "target": "smithy.api#Long",
+                    "traits": {
+                        "smithy.api#documentation": "Number of distinct launch links issued, including the initial link and any replacements.",
+                        "smithy.api#range": {
+                            "min": 1
+                        },
+                        "smithy.api#required": {}
+                    }
+                },
+                "redeemed": {
+                    "target": "smithy.api#Long",
+                    "traits": {
+                        "smithy.api#documentation": "Number of successful single-use link exchanges. Failed attempts, retries and dashboard visits do not increment this count.",
+                        "smithy.api#range": {
+                            "min": 0
+                        },
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "com.inttegro.api#simileConstraints": [
+                    {
+                        "ordered": {
+                            "paths": [
+                                "/redeemed",
+                                "/issued"
+                            ]
+                        }
+                    }
+                ]
             }
         },
         "com.inttegro.api#DeleteFileRequest": {
@@ -55696,6 +56312,42 @@
             ],
             "members": {}
         },
+        "com.inttegro.api#IPv4Address": {
+            "type": "string",
+            "traits": {
+                "com.inttegro.api#simileSchema": {
+                    "format": "ipv4",
+                    "maxLength": 15,
+                    "minLength": 7,
+                    "not": {
+                        "pattern": "[^0-9.]"
+                    },
+                    "type": "string"
+                },
+                "smithy.api#length": {
+                    "min": 7,
+                    "max": 15
+                }
+            }
+        },
+        "com.inttegro.api#IPv6Address": {
+            "type": "string",
+            "traits": {
+                "com.inttegro.api#simileSchema": {
+                    "format": "ipv6",
+                    "maxLength": 45,
+                    "minLength": 2,
+                    "not": {
+                        "pattern": "^[^:]*$"
+                    },
+                    "type": "string"
+                },
+                "smithy.api#length": {
+                    "min": 2,
+                    "max": 45
+                }
+            }
+        },
         "com.inttegro.api#IdempotencyKeyValue": {
             "type": "string",
             "traits": {
@@ -56110,7 +56762,7 @@
         },
         "com.inttegro.api#Inttegro": {
             "type": "service",
-            "version": "0.1.0-beta122",
+            "version": "0.1.0-beta123",
             "operations": [
                 {
                     "target": "com.inttegro.api#activatePaymentMethod"
@@ -56555,7 +57207,7 @@
                 }
             ],
             "traits": {
-                "com.inttegro.api#collectionVersion": "0.1.0-beta122",
+                "com.inttegro.api#collectionVersion": "0.1.0-beta123",
                 "smithy.api#auth": [
                     "smithy.api#httpBearerAuth"
                 ],
@@ -57068,6 +57720,17 @@
             "members": {
                 "id": {
                     "target": "com.inttegro.api#DashboardSessionID",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#LookupDashboardSessionResponse": {
+            "type": "structure",
+            "members": {
+                "dashboard_session": {
+                    "target": "com.inttegro.api#DashboardSessionDetail",
                     "traits": {
                         "smithy.api#required": {}
                     }
@@ -186084,7 +186747,7 @@
                         }
                     }
                 },
-                "smithy.api#documentation": "Returns one dashboard session issued by the authenticated parent for the child selected by Inttegro-App-ID. Launch material is never returned.",
+                "smithy.api#documentation": "Returns one dashboard session issued by the authenticated parent for the child selected by Inttegro-App-ID. Includes a usage summary without launch secrets or browsing history.",
                 "smithy.api#http": {
                     "method": "POST",
                     "uri": "/dashboard_sessions/lookup",
@@ -186099,7 +186762,7 @@
             "type": "structure",
             "members": {
                 "body": {
-                    "target": "com.inttegro.api#DashboardSessionResponse",
+                    "target": "com.inttegro.api#LookupDashboardSessionResponse",
                     "traits": {
                         "com.inttegro.api#contentType": "application/json",
                         "smithy.api#httpPayload": {},
@@ -186115,6 +186778,57 @@
                             }
                         ],
                         "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                },
+                "Cache_Control": {
+                    "target": "com.inttegro.api#lookupDashboardSession200CacheControl",
+                    "traits": {
+                        "smithy.api#httpHeader": "Cache-Control"
+                    }
+                },
+                "Pragma": {
+                    "target": "com.inttegro.api#lookupDashboardSession200Pragma",
+                    "traits": {
+                        "smithy.api#httpHeader": "Pragma"
+                    }
+                },
+                "Referrer_Policy": {
+                    "target": "com.inttegro.api#lookupDashboardSession200ReferrerPolicy",
+                    "traits": {
+                        "smithy.api#httpHeader": "Referrer-Policy"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#lookupDashboardSession200CacheControl": {
+            "type": "enum",
+            "members": {
+                "no_store": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "no-store"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#lookupDashboardSession200Pragma": {
+            "type": "enum",
+            "members": {
+                "no_cache": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "no-cache"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#lookupDashboardSession200ReferrerPolicy": {
+            "type": "enum",
+            "members": {
+                "no_referrer": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "no-referrer"
                     }
                 }
             }

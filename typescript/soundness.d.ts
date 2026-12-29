@@ -2,7 +2,7 @@
 // This is a semantic, declarations-only contract. It emits no JavaScript.
 
 import type { Add, Aggregate, Bounded, CompareAt, ContainsAt, DistinctValues, EqualFields, EqualsAt, Equation, Field, Implies, Lifecycle, Literal, Multiply, Ordered, Select, SetRelationship, StateAt, Subtract, Template } from "./core";
-import type { BalanceTransactionAllocationBase, BalanceTransactionPayoutAllocation, BalanceTransactionRefundAllocation, BroadcastDetail, CheckoutInvoiceView, CheckoutOrder, ChildrenPolicy, ChildrenPolicyVersionsPage, ChimeSMSSettings, ChimeTransmission, CreateDashboardSessionResponse, CreateDashboardSessionWithCapabilitiesRequest, CreatePurchaseIntentRequest, CustomerPage, CustomerSelectedAmount, CustomerSelectedAmountParams, CustomerSelectedCatalogPriceFields, DashboardFullOperatorSessionAccess, DashboardReadSessionAccess, DashboardSession, DashboardSessionExplicitLifetime, DashboardSessionPage, FileLinkAccess, FileLinkObject, FileLinkPage, FilePage, FinancialAccountPage, FinancialAccountVerification, FixedCatalogPrice, MessageTemplate, MessageTemplatesPage, OTPTransaction, OperatingPolicy, OperatingPolicyVersionsPage, Order, OrderDocumentDelivery, OrderDocumentPartialDelivery, OrderPaymentAttempt, OrderPaymentMethod, PageChimesResponse, PageFilesRequest, PageOrdersResponse, PageProductsResponse, PagePurchaseIntentsResponse, PaymentBalanceTransaction, PaymentMethodObject, PaymentMethodPageResponse, Payout, PayoutAmountLimits, PayoutAmountLimitsInput, PayoutBalanceTransaction, PolicyAmountRange, PriceEmbeddedProduct, PricePageResponse, Product, PurchaseIntent, Refund, RefundLineItem, RefundPage, ResourceSearchPage, ResourceSearchSort, ScheduleCreationDetail, ScheduleDetail, SecretKey, SecretKeyPage, SecretKeyUsagePage, UpdatePurchaseIntentRequestFields, UploadRequestAttempt, UploadRequestAttempts, UploadRequestConstraints, UploadRequestObject, UploadRequestPage, UploadRequestReview } from "./models";
+import type { BalanceTransactionAllocationBase, BalanceTransactionPayoutAllocation, BalanceTransactionRefundAllocation, BroadcastDetail, CheckoutInvoiceView, CheckoutOrder, ChildrenPolicy, ChildrenPolicyVersionsPage, ChimeSMSSettings, ChimeTransmission, CreateDashboardSessionResponse, CreateDashboardSessionWithCapabilitiesRequest, CreatePurchaseIntentRequest, CustomerPage, CustomerSelectedAmount, CustomerSelectedAmountParams, CustomerSelectedCatalogPriceFields, DashboardFullOperatorSessionAccess, DashboardReadSessionAccess, DashboardSession, DashboardSessionDetail, DashboardSessionExplicitLifetime, DashboardSessionPage, DashboardSessionRedemption, DashboardSessionUsage, FileLinkAccess, FileLinkObject, FileLinkPage, FilePage, FinancialAccountPage, FinancialAccountVerification, FixedCatalogPrice, MessageTemplate, MessageTemplatesPage, OTPTransaction, OperatingPolicy, OperatingPolicyVersionsPage, Order, OrderDocumentDelivery, OrderDocumentPartialDelivery, OrderPaymentAttempt, OrderPaymentMethod, PageChimesResponse, PageFilesRequest, PageOrdersResponse, PageProductsResponse, PagePurchaseIntentsResponse, PaymentBalanceTransaction, PaymentMethodObject, PaymentMethodPageResponse, Payout, PayoutAmountLimits, PayoutAmountLimitsInput, PayoutBalanceTransaction, PolicyAmountRange, PriceEmbeddedProduct, PricePageResponse, Product, PurchaseIntent, Refund, RefundLineItem, RefundPage, ResourceSearchPage, ResourceSearchSort, ScheduleCreationDetail, ScheduleDetail, SecretKey, SecretKeyPage, SecretKeyUsagePage, UpdatePurchaseIntentRequestFields, UploadRequestAttempt, UploadRequestAttempts, UploadRequestConstraints, UploadRequestObject, UploadRequestPage, UploadRequestReview } from "./models";
 
 /** Cross-field business invariants stated over the public payload types. */
 export interface SchemaSoundness {
@@ -132,6 +132,16 @@ export interface SchemaSoundness {
     Implies<EqualsAt<DashboardSession, readonly ["status"], "active">, readonly [StateAt<DashboardSession, readonly ["last_active_at"], "non-null">]>,
     Implies<StateAt<DashboardSession, readonly ["activated_at"], "non-null">, readonly [StateAt<DashboardSession, readonly ["last_active_at"], "non-null">]>,
   ];
+  readonly "DashboardSessionDetail": readonly [
+    Ordered<DashboardSessionDetail, readonly [readonly ["created_at"], readonly ["ready_at"], readonly ["activated_at"], readonly ["last_active_at"], readonly ["expires_at"]]>,
+    Lifecycle<DashboardSessionDetail, readonly ["status"], readonly ["created_at"], readonly [{ readonly from: "created"; readonly to: "ready"; readonly at: readonly ["ready_at"] }, { readonly from: "ready"; readonly to: "active"; readonly at: readonly ["activated_at"] }, { readonly from: "active"; readonly to: "ended"; readonly at: readonly ["ended_at"] }, { readonly from: readonly ["created", "ready", "active"]; readonly to: "revoked"; readonly at: readonly ["revoked_at"] }, { readonly from: readonly ["created", "ready", "active"]; readonly to: "expired"; readonly at: readonly ["expired_at"] }]>,
+    Implies<EqualsAt<DashboardSessionDetail, readonly ["status"], "active">, readonly [StateAt<DashboardSessionDetail, readonly ["last_active_at"], "non-null">]>,
+    Implies<StateAt<DashboardSessionDetail, readonly ["activated_at"], "non-null">, readonly [StateAt<DashboardSessionDetail, readonly ["last_active_at"], "non-null">]>,
+    EqualFields<DashboardSessionDetail, readonly [readonly ["activated_at"], readonly ["usage", "first_redemption", "at"]]>,
+    EqualFields<DashboardSessionDetail, readonly [readonly ["last_active_at"], readonly ["usage", "last_active_at"]]>,
+    Implies<StateAt<DashboardSessionDetail, readonly ["activated_at"], "absent">, readonly [EqualsAt<DashboardSessionDetail, readonly ["usage", "launches", "redeemed"], 0>]>,
+    Implies<StateAt<DashboardSessionDetail, readonly ["activated_at"], "non-null">, readonly [StateAt<DashboardSessionDetail, readonly ["usage", "first_redemption"], "non-null">, StateAt<DashboardSessionDetail, readonly ["usage", "last_active_at"], "non-null">]>,
+  ];
   readonly "DashboardSessionExplicitLifetime": readonly [
     Bounded<DashboardSessionExplicitLifetime, readonly ["inactivity_timeout"], { readonly "maximum": Field<DashboardSessionExplicitLifetime, readonly ["expires_in"]> }>,
   ];
@@ -139,6 +149,16 @@ export interface SchemaSoundness {
     Aggregate<DashboardSessionPage, readonly ["count"], "count", readonly ["dashboard_sessions", "*"], never>,
     Bounded<DashboardSessionPage, readonly ["count"], { readonly "maximum": Field<DashboardSessionPage, readonly ["size"]> }>,
     Implies<EqualsAt<DashboardSessionPage, readonly ["count"], 0>, readonly [EqualsAt<DashboardSessionPage, readonly ["has_more"], false>]>,
+  ];
+  readonly "DashboardSessionRedemption": readonly [
+    Implies<StateAt<Select<DashboardSessionRedemption, readonly ["device"]>, readonly ["user_agent"], "non-null">, readonly [StateAt<Select<DashboardSessionRedemption, readonly ["device"]>, readonly ["fingerprint"], "non-null">]>,
+    Implies<StateAt<Select<DashboardSessionRedemption, readonly ["device"]>, readonly ["fingerprint"], "non-null">, readonly [StateAt<Select<DashboardSessionRedemption, readonly ["device"]>, readonly ["user_agent"], "non-null">]>,
+  ];
+  readonly "DashboardSessionUsage": readonly [
+    Ordered<DashboardSessionUsage, readonly [readonly ["first_redemption", "at"], readonly ["last_redemption", "at"], readonly ["last_active_at"]]>,
+    Implies<EqualsAt<DashboardSessionUsage, readonly ["launches", "redeemed"], 1>, readonly [StateAt<DashboardSessionUsage, readonly ["first_redemption"], "non-null">, StateAt<DashboardSessionUsage, readonly ["last_redemption"], "non-null">]>,
+    Implies<EqualsAt<DashboardSessionUsage, readonly ["launches", "redeemed"], 0>, readonly [StateAt<DashboardSessionUsage, readonly ["first_redemption"], "absent">, StateAt<DashboardSessionUsage, readonly ["last_redemption"], "absent">, StateAt<DashboardSessionUsage, readonly ["last_active_at"], "absent">]>,
+    Ordered<Select<DashboardSessionUsage, readonly ["launches"]>, readonly [readonly ["redeemed"], readonly ["issued"]]>,
   ];
   readonly "FileLinkAccess": readonly [
     Ordered<FileLinkAccess, readonly [readonly ["access_count"], readonly ["max_accesses"]]>,

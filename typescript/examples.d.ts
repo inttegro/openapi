@@ -2086,6 +2086,43 @@ export interface OperationExamples {
             readonly "ready_at": "2026-12-12T10:00:00Z";
             readonly "activated_at": "2026-12-12T10:01:00Z";
             readonly "last_active_at": "2026-12-12T10:12:00Z";
+            readonly "usage": {
+              readonly "launches": {
+                readonly "issued": 3;
+                readonly "redeemed": 2;
+              };
+              readonly "first_redemption": {
+                readonly "at": "2026-12-12T10:01:00Z";
+                readonly "device": {
+                  readonly "type": "mobile";
+                  readonly "os": "ios";
+                  readonly "browser": "safari";
+                  readonly "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1";
+                  readonly "fingerprint": "dfp_4e613cbf3d87cae73e83c52d1beff3f3354346bf0bea7ce41b15060b7858b77c";
+                };
+                readonly "network": {
+                  readonly "ip_address": "192.0.2.10";
+                  readonly "country_code": "GH";
+                  readonly "asn": 64496;
+                };
+              };
+              readonly "last_redemption": {
+                readonly "at": "2026-12-12T10:08:00Z";
+                readonly "device": {
+                  readonly "type": "desktop";
+                  readonly "os": "windows";
+                  readonly "browser": "chrome";
+                  readonly "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+                  readonly "fingerprint": "dfp_42835d77d95fa365d8df063f10b1941acecff760776110aa05165fd7a57f1e0a";
+                };
+                readonly "network": {
+                  readonly "ip_address": "2001:db8::5";
+                  readonly "country_code": "GH";
+                  readonly "asn": 64497;
+                };
+              };
+              readonly "last_active_at": "2026-12-12T10:12:00Z";
+            };
             readonly "expires_at": "2026-12-12T14:00:00Z";
             readonly "inactivity_timeout": 900;
           };

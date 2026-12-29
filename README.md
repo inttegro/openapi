@@ -44,6 +44,30 @@ Validate the specification with:
 npm run lint:openapi
 ```
 
+## Dashboard session usage
+
+Call `POST /dashboard_sessions/lookup` with the issuing parent's credential,
+the child's `Inttegro-App-ID` and the session `id`. Read `dashboard_session.usage`
+to check whether anyone redeemed a launch link.
+
+- `launches.issued` counts the initial link and any replacements. A value of
+  zero for `launches.redeemed` means no link has been successfully exchanged.
+- `first_redemption` and `last_redemption` each contain the acceptance time
+  (`at`) and, when available, device and network details. After one redemption
+  the two entries describe the same request. Older sessions may lack some details.
+- `last_active_at` records the latest redemption or visible dashboard heartbeat.
+  A heartbeat alone cannot tell you which actions a person performed.
+
+Each redemption can include `device.user_agent`, `device.fingerprint` and
+`network.ip_address`. Compare fingerprints **within one session**. A change
+can indicate a different browser or a change to browser settings. Two
+devices can report identical headers. A match alone cannot establish identity.
+Changing networks alone does not change the fingerprint.
+
+The IP address, country code and autonomous system number (ASN) describe the
+connecting network, which could be a proxy. Keep the response private and out
+of application logs. Treat user agents as untrusted text when displaying them.
+
 ## Native mobile checkout
 
 The [Checkout contract](src/resources/checkout.yml) covers direct and

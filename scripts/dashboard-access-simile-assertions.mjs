@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { isIP } from "node:net";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,6 +72,11 @@ export function assertDashboardAccessSynthesis(operationId, output) {
 
 function assertSession(operationId, session) {
   assert.ok(session, `${operationId} synthesized an empty dashboard session`);
+  if (operationId === "lookupDashboardSession") {
+    assertSessionUsage(session);
+  } else {
+    assert.ok(!("usage" in session), `${operationId} exposed lookup-only usage`);
+  }
   const accessKeys = Object.keys(session.access ?? {}).sort();
   assert.ok(accessKeys.every((key) =>
     ["effective_capabilities", "profile", "requested_capabilities"].includes(key)),
@@ -122,6 +128,38 @@ function assertSession(operationId, session) {
   }
   assert.ok(surfaceIDs.includes(experience.entry_point),
     `${operationId} synthesized an unknown entry point`);
+}
+
+function assertSessionUsage(session) {
+  const { usage } = session;
+  assert.ok(usage?.launches, "lookup omitted launch counts");
+  const { issued, redeemed } = usage.launches;
+  assert.ok(Number.isInteger(issued) && issued > 0);
+  assert.ok(Number.isInteger(redeemed) && redeemed >= 0 && redeemed <= issued);
+  assert.equal(usage.first_redemption?.at, session.activated_at);
+  assert.equal(usage.last_active_at, session.last_active_at);
+  if (redeemed === 0) {
+    assert.deepEqual(Object.keys(usage), ["launches"]);
+    return;
+  }
+  const first = Date.parse(usage.first_redemption.at);
+  const active = Date.parse(usage.last_active_at);
+  assert.ok(first <= active);
+  if (redeemed === 1) assert.deepEqual(usage.last_redemption, usage.first_redemption);
+  for (const snapshot of [usage.first_redemption, usage.last_redemption]) {
+    if (!snapshot) continue;
+    const { device, network } = snapshot;
+    if (device?.user_agent !== undefined || device?.fingerprint !== undefined) {
+      assert.match(device.user_agent, /^[ -~]*[!-~][ -~]*$/);
+      assert.ok(device.user_agent.length <= 1024);
+      assert.match(device.fingerprint, /^dfp_[0-9a-f]{64}$/);
+    }
+    if (network?.ip_address !== undefined) assert.ok(isIP(network.ip_address));
+  }
+  if (usage.last_redemption) {
+    const last = Date.parse(usage.last_redemption.at);
+    assert.ok(first <= last && last <= active);
+  }
 }
 
 function assertLaunch(launch) {

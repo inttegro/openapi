@@ -2,7 +2,7 @@
   "info": {
     "name": "Inttegro API — Dashboard Access",
     "description": "Delegates bounded access to the ordinary Merx experience from a parent application to one child application. Uses the shared Inttegro API environment. Launch URLs are single-use bearer capabilities; never log, persist, or save them into collection variables.\n\nGenerated from insomnia/14-dashboard-access.insomnia.yaml. Edit the Insomnia source and run npm run postman:generate.",
-    "version": "0.1.0-beta122",
+    "version": "0.1.0-beta123",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -113,7 +113,7 @@
             "url": {
               "raw": "{{base_url}}/dashboard_sessions/lookup"
             },
-            "description": "Returns the selected session without launch material.",
+            "description": "Returns launch counts, first and latest successful redemptions, and the last activity time when available. Keep IP addresses and user agents private. Compare browser fingerprints only within this session. No launch URL is returned.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"id\": \"{{dashboard_session_id}}\"\n}",
@@ -135,6 +135,14 @@
                   "  pm.test('Returns the selected session without launch material', () => {",
                   "    pm.expect(jsonBody?.dashboard_session?.id).to.equal(pm.variables.get('dashboard_session_id'));",
                   "    pm.expect(jsonBody).not.to.have.property('launch');",
+                  "  });",
+                  "  pm.test('Reports successful launches and activity for this session', () => {",
+                  "    const session = jsonBody.dashboard_session;",
+                  "    const usage = session.usage;",
+                  "    pm.expect(usage.launches.issued).to.be.at.least(1);",
+                  "    pm.expect(usage.launches.redeemed).to.be.within(0, usage.launches.issued);",
+                  "    pm.expect(usage.first_redemption?.at).to.equal(session.activated_at);",
+                  "    pm.expect(usage.last_active_at).to.equal(session.last_active_at);",
                   "  });",
                   "} else if (pm.response.code === 404) {",
                   "  const jsonBody = pm.response.json();",
