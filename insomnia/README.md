@@ -20,7 +20,7 @@ This directory contains the public HTTP collections for the Inttegro API. The fi
 | `11-files.insomnia.yaml`                      | Files, file links, and third-party upload requests                  |
 | `12-platform.insomnia.yaml`                   | Apps, API keys, and reference data                                  |
 | `13-refunds.insomnia.yaml`                    | Refund creation, lookup, and history                                |
-| `14-dashboard-access.insomnia.yaml`           | Delegated Merx dashboard sessions and one-time launch capabilities  |
+| `14-dashboard-access.insomnia.yaml`           | Reusable dashboard profiles, delegated Merx sessions and launch URLs |
 | `workflows/checkout-quickstart.insomnia.yaml` | Safe create-and-lookup hosted checkout workflow with contract tests |
 
 ## Import and configure

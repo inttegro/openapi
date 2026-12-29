@@ -13,6 +13,12 @@ export type ActivatePaymentMethodResponse = Closed<{
   readonly "payment_method": PaymentMethodObject;
 }>;
 
+export type ActiveDashboardProfileResponse = Closed<{
+  readonly "dashboard_profile": DashboardProfile & {
+    readonly "status": "active";
+  };
+}>;
+
 export type AddCustomerSelectedProductPriceRequest = Closed<{
   /** Product ID to attach the new price to */
   readonly "product_id": `prod_${string}`;
@@ -131,6 +137,13 @@ export type ApplicationContextUnavailableErrorEnvelope = Closed<{
 export type ApplicationOperatingPolicy = Closed<{
   readonly "capabilities": OperatingPolicyCapabilities;
   readonly "source": OperatingPolicySource;
+}>;
+
+export type ArchivedDashboardProfileResponse = Closed<{
+  readonly "dashboard_profile": DashboardProfile & {
+    readonly "status": "archived";
+    readonly "archived_at": unknown;
+  };
 }>;
 
 export type ArchivedPriceResponse = (Closed<{
@@ -1160,12 +1173,20 @@ export type CreateCustomerRequest = Closed<{
   readonly "title"?: string;
 }>;
 
+export type CreateDashboardProfileRequest = Closed<{
+  readonly "name": DashboardProfileName;
+  readonly "description"?: DashboardProfileDescription;
+  readonly "access": DashboardProfileAccess;
+  readonly "experience": DashboardAccessExperience;
+  readonly "lifetime"?: DashboardSessionLifetime;
+}>;
+
 export type CreateDashboardSessionLaunchRequest = Closed<{
   readonly "id": DashboardSessionID;
 }>;
 
 /** Creates an immediate-launch dashboard session. The experience is configured with stable public surface, feature, and control identifiers. Email, SMS, and other verification modes are not part of this contract. */
-export type CreateDashboardSessionRequest = (CreateDashboardSessionWithProfileRequest | CreateDashboardSessionWithCapabilitiesRequest);
+export type CreateDashboardSessionRequest = (CreateDashboardSessionWithRoleRequest | CreateDashboardSessionWithCapabilitiesRequest | CreateDashboardSessionWithProfileRequest);
 
 export type CreateDashboardSessionResponse = Closed<{
   readonly "dashboard_session": DashboardSession;
@@ -1181,19 +1202,25 @@ export type CreateDashboardSessionWithCapabilitiesRequest = Closed<{
 
 export type CreateDashboardSessionWithFinanceViewerRequest = Closed<{
   readonly "principal": DashboardAccessPrincipalInput;
-  readonly "access": DashboardFinanceViewerProfileAccessSelection;
+  readonly "access": DashboardFinanceViewerRoleAccessSelection;
   readonly "experience": DashboardAccessExperience;
   readonly "lifetime"?: DashboardSessionLifetime;
 }>;
 
 export type CreateDashboardSessionWithFullOperatorRequest = Closed<{
   readonly "principal": DashboardAccessPrincipalInput;
-  readonly "access": DashboardFullOperatorProfileAccessSelection;
+  readonly "access": DashboardFullOperatorRoleAccessSelection;
   readonly "experience": DashboardAccessExperience;
   readonly "lifetime"?: DashboardSessionLifetime;
 }>;
 
-export type CreateDashboardSessionWithProfileRequest = (CreateDashboardSessionWithFinanceViewerRequest | CreateDashboardSessionWithFullOperatorRequest);
+export type CreateDashboardSessionWithProfileRequest = Closed<{
+  readonly "principal": DashboardAccessPrincipalInput;
+  readonly "profile_id": DashboardProfileID;
+  readonly "lifetime"?: DashboardProfileLifetimeOverride;
+}>;
+
+export type CreateDashboardSessionWithRoleRequest = (CreateDashboardSessionWithFinanceViewerRequest | CreateDashboardSessionWithFullOperatorRequest);
 
 export type CreateEmailMessageTemplateRequest = Closed<{
   readonly "about"?: string;
@@ -1681,6 +1708,91 @@ export type CustomerSelectedProductPriceSummary = (Closed<{
   readonly "label"?: (string) | null;
   readonly "type": "customer_selected_amount";
   readonly "customer_selected_amount": CustomerSelectedAmount;
+}>);
+
+export type DashboardAccessAnalyticsRequestSurface = (Closed<{
+  readonly "features": (Closed<{
+    readonly "science"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Open Science for the child app. */
+        readonly "analytics.view_science"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "insights"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Open Insights for the child app. */
+        readonly "analytics.view_insights"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "goals"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Open Goal Tracker for the child app. */
+        readonly "analytics.view_goals"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+  }>) & ((({
+    readonly "science": (true | Closed<{
+      readonly "controls": Closed<{
+        readonly "analytics.view_science": "enabled";
+      }>;
+    }>);
+  })) | (({
+    readonly "insights": (true | Closed<{
+      readonly "controls": Closed<{
+        readonly "analytics.view_insights": "enabled";
+      }>;
+    }>);
+  })) | (({
+    readonly "goals": (true | Closed<{
+      readonly "controls": Closed<{
+        readonly "analytics.view_goals": "enabled";
+      }>;
+    }>);
+  })));
+}>);
+
+export type DashboardAccessAnalyticsResolvedSurface = (Closed<{
+  readonly "features": (Closed<{
+    readonly "science": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Open Science for the child app. */
+        readonly "analytics.view_science": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "insights": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Open Insights for the child app. */
+        readonly "analytics.view_insights": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "goals": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Open Goal Tracker for the child app. */
+        readonly "analytics.view_goals": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+  }>) & ((({
+    readonly "science": (Closed<{
+      readonly "controls": (Closed<{
+        /** Open Science for the child app. */
+        readonly "analytics.view_science": DashboardAccessControlState & (("enabled" | "disabled" | "hidden")) & "enabled";
+      }>);
+    }>);
+  })) | (({
+    readonly "insights": (Closed<{
+      readonly "controls": (Closed<{
+        /** Open Insights for the child app. */
+        readonly "analytics.view_insights": DashboardAccessControlState & (("enabled" | "disabled" | "hidden")) & "enabled";
+      }>);
+    }>);
+  })) | (({
+    readonly "goals": (Closed<{
+      readonly "controls": (Closed<{
+        /** Open Goal Tracker for the child app. */
+        readonly "analytics.view_goals": DashboardAccessControlState & (("enabled" | "disabled" | "hidden")) & "enabled";
+      }>);
+    }>);
+  })));
 }>);
 
 export type DashboardAccessAuthenticationErrorEnvelope = ErrorEnvelope & (({
@@ -2389,7 +2501,7 @@ export type DashboardAccessCommunicationsResolvedSurface = (Closed<{
 }>);
 
 /** Stable public Merx control identifier. It describes user intent and never exposes a service, route, or implementation operation. */
-export type DashboardAccessControlID = ("buy_links.cancel" | "buy_links.create" | "buy_links.list" | "buy_links.sync_product_links" | "buy_links.update" | "buy_links.view" | "buy_links.view_activity" | "communications.archive_sender_id" | "communications.archive_template" | "communications.cancel_broadcast" | "communications.cancel_schedule" | "communications.create_sender_id" | "communications.create_template" | "communications.list_messages" | "communications.list_sender_ids" | "communications.list_templates" | "communications.preview_template" | "communications.publish_template" | "communications.schedule_message" | "communications.send_broadcast" | "communications.send_message" | "communications.update_template" | "communications.view_broadcast" | "communications.view_message" | "communications.view_schedule" | "communications.view_sender_id" | "communications.view_settings" | "communications.view_template" | "customers.create" | "customers.list" | "customers.start_merge" | "customers.update" | "customers.update_preferences" | "customers.view" | "customers.view_merge_candidates" | "customers.view_preferences" | "financial_accounts.connect" | "financial_accounts.create_connection_link" | "financial_accounts.disable_direct_charges" | "financial_accounts.disable_payouts" | "financial_accounts.disconnect" | "financial_accounts.enable_direct_charges" | "financial_accounts.enable_payouts" | "financial_accounts.list" | "financial_accounts.reconnect" | "financial_accounts.send_connection_request" | "financial_accounts.update" | "financial_accounts.view" | "orders.cancel" | "orders.complete" | "orders.confirm_payment" | "orders.create" | "orders.download_invoice" | "orders.download_receipt" | "orders.finalize" | "orders.list" | "orders.mark_paid" | "orders.pay" | "orders.preview" | "orders.request_confirmation" | "orders.send_invoice" | "orders.send_receipt" | "orders.update" | "orders.view" | "overview.view_balances" | "overview.view_recent_activity" | "payment_methods.activate" | "payment_methods.archive" | "payment_methods.collection_requests_create" | "payment_methods.collection_requests_list" | "payment_methods.collection_requests_view" | "payment_methods.deactivate" | "payment_methods.list" | "payment_methods.settings_update" | "payment_methods.settings_view" | "payment_methods.tokenize" | "payment_methods.unarchive" | "payment_methods.update" | "payment_methods.verify" | "payment_methods.view" | "payouts.automatic_disable" | "payouts.automatic_enable" | "payouts.cancel" | "payouts.destinations_update" | "payouts.fx_disable" | "payouts.fx_enable" | "payouts.list" | "payouts.schedule" | "payouts.settings_view" | "payouts.view" | "prices.activate" | "prices.archive" | "prices.deactivate" | "prices.list" | "prices.make_default" | "prices.update" | "prices.view" | "products.add_price" | "products.archive" | "products.archive_bundle" | "products.create" | "products.create_bundle" | "products.list" | "products.list_bundles" | "products.manage_media" | "products.publish" | "products.publish_bundle" | "products.unpublish" | "products.unpublish_bundle" | "products.update" | "products.update_bundle" | "products.view" | "products.view_bundle" | "refunds.cancel" | "refunds.create" | "refunds.list" | "refunds.process" | "refunds.settle" | "refunds.view" | "requirements.view" | "transactions.list" | "transactions.view");
+export type DashboardAccessControlID = ("analytics.view_goals" | "analytics.view_insights" | "analytics.view_science" | "buy_links.cancel" | "buy_links.create" | "buy_links.list" | "buy_links.sync_product_links" | "buy_links.update" | "buy_links.view" | "buy_links.view_activity" | "communications.archive_sender_id" | "communications.archive_template" | "communications.cancel_broadcast" | "communications.cancel_schedule" | "communications.create_sender_id" | "communications.create_template" | "communications.list_messages" | "communications.list_sender_ids" | "communications.list_templates" | "communications.preview_template" | "communications.publish_template" | "communications.schedule_message" | "communications.send_broadcast" | "communications.send_message" | "communications.update_template" | "communications.view_broadcast" | "communications.view_message" | "communications.view_schedule" | "communications.view_sender_id" | "communications.view_settings" | "communications.view_template" | "customers.create" | "customers.list" | "customers.start_merge" | "customers.update" | "customers.update_preferences" | "customers.view" | "customers.view_merge_candidates" | "customers.view_preferences" | "files.archive" | "files.create_link" | "files.create_request" | "files.download" | "files.list" | "files.list_links" | "files.list_requests" | "files.upload" | "files.view" | "financial_accounts.connect" | "financial_accounts.create_connection_link" | "financial_accounts.disable_direct_charges" | "financial_accounts.disable_payouts" | "financial_accounts.disconnect" | "financial_accounts.enable_direct_charges" | "financial_accounts.enable_payouts" | "financial_accounts.list" | "financial_accounts.reconnect" | "financial_accounts.send_connection_request" | "financial_accounts.update" | "financial_accounts.view" | "notes.create" | "notes.delete" | "notes.list" | "notes.pin" | "offers.activate_promotion" | "offers.adjust_schedule" | "offers.apply_discount" | "offers.create" | "offers.create_promotion" | "offers.deactivate_promotion" | "offers.list" | "offers.update" | "offers.update_promotion" | "offers.view" | "orders.cancel" | "orders.complete" | "orders.confirm_payment" | "orders.create" | "orders.download_invoice" | "orders.download_receipt" | "orders.finalize" | "orders.list" | "orders.list_issues" | "orders.mark_paid" | "orders.pay" | "orders.preview" | "orders.request_confirmation" | "orders.send_invoice" | "orders.send_receipt" | "orders.update" | "orders.view" | "orders.view_issue" | "orders.view_issue_messages" | "overview.view_balances" | "overview.view_recent_activity" | "payment_methods.activate" | "payment_methods.archive" | "payment_methods.collection_requests_create" | "payment_methods.collection_requests_list" | "payment_methods.collection_requests_view" | "payment_methods.deactivate" | "payment_methods.list" | "payment_methods.settings_update" | "payment_methods.settings_view" | "payment_methods.tokenize" | "payment_methods.unarchive" | "payment_methods.update" | "payment_methods.verify" | "payment_methods.view" | "payouts.automatic_disable" | "payouts.automatic_enable" | "payouts.cancel" | "payouts.destinations_update" | "payouts.fx_disable" | "payouts.fx_enable" | "payouts.list" | "payouts.schedule" | "payouts.settings_view" | "payouts.view" | "prices.activate" | "prices.archive" | "prices.deactivate" | "prices.list" | "prices.make_default" | "prices.update" | "prices.view" | "products.add_price" | "products.archive" | "products.archive_bundle" | "products.archive_category" | "products.archive_collection" | "products.archive_treatments" | "products.archive_variant" | "products.create" | "products.create_bundle" | "products.create_category" | "products.create_collection" | "products.create_variant" | "products.list" | "products.list_bundles" | "products.list_categories" | "products.list_collections" | "products.list_imports" | "products.list_variants" | "products.manage_media" | "products.publish" | "products.publish_bundle" | "products.unpublish" | "products.unpublish_bundle" | "products.update" | "products.update_bundle" | "products.update_category" | "products.update_collection" | "products.update_treatments" | "products.update_variant" | "products.view" | "products.view_bundle" | "products.view_category" | "products.view_collection" | "products.view_import" | "products.view_treatments" | "products.view_variant" | "refunds.cancel" | "refunds.create" | "refunds.list" | "refunds.process" | "refunds.settle" | "refunds.view" | "requirements.view" | "shop.update" | "shop.view" | "transactions.list" | "transactions.view");
 
 /** Canonical lexically sorted set of stable public Merx control identifiers. */
 export type DashboardAccessControlIDs = readonly (DashboardAccessControlID)[];
@@ -2644,10 +2756,10 @@ export type DashboardAccessCustomersResolvedSurface = (Closed<{
   })));
 }>);
 
-/** Effective read grant. Requirements access is mandatory. The full operator authority is represented by the profile, not by a private operation list in this array. */
+/** Effective read grant. Requirements access is mandatory. The full operator authority is represented by the role, not by a private operation list in this array. */
 export type DashboardAccessEffectiveCapabilities = readonly (DashboardAccessEffectiveCapability)[];
 
-/** Explicit read capability effective for this session. The full operator profile additionally grants the cataloged safe child-app operations identified by its profile value. */
+/** Explicit read capability effective for this session. The full operator role additionally grants the cataloged safe child-app operations identified by its role value. */
 export type DashboardAccessEffectiveCapability = ("balances:read" | "orders:read" | "payouts:read" | "platform:view_requirements" | "transactions:read");
 
 /** Unversioned hosted Merx experience. Boolean shorthand selects safe defaults; feature objects select stable public control states without exposing private execution topology. */
@@ -2665,9 +2777,14 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices"?: (boolean | DashboardAccessPricesRequestSurface);
     readonly "communications"?: (boolean | DashboardAccessCommunicationsRequestSurface);
     readonly "payment_methods"?: (boolean | DashboardAccessPaymentMethodsRequestSurface);
+    readonly "offers"?: (boolean | DashboardAccessOffersRequestSurface);
+    readonly "files"?: (boolean | DashboardAccessFilesRequestSurface);
+    readonly "notes"?: (boolean | DashboardAccessNotesRequestSurface);
+    readonly "shop"?: (boolean | DashboardAccessShopRequestSurface);
+    readonly "analytics"?: (boolean | DashboardAccessAnalyticsRequestSurface);
     readonly "requirements": (true | DashboardAccessRequirementsRequestSurface);
   }>);
-  readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "financial_accounts" | "refunds" | "customers" | "buy_links" | "products" | "prices" | "communications" | "payment_methods" | "requirements");
+  readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "financial_accounts" | "refunds" | "customers" | "buy_links" | "products" | "prices" | "communications" | "payment_methods" | "offers" | "files" | "notes" | "shop" | "analytics" | "requirements");
 }>) & ((({
   readonly "entry_point": "overview";
   readonly "surfaces": (Closed<{
@@ -2683,6 +2800,11 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>);
 })) | (({
@@ -2700,6 +2822,11 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>);
 })) | (({
@@ -2717,6 +2844,11 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>);
 })) | (({
@@ -2734,6 +2866,11 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>);
 })) | (({
@@ -2751,6 +2888,11 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>);
 })) | (({
@@ -2768,6 +2910,11 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>);
 })) | (({
@@ -2785,6 +2932,11 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>);
 })) | (({
@@ -2802,6 +2954,11 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>);
 })) | (({
@@ -2819,6 +2976,11 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>);
 })) | (({
@@ -2836,6 +2998,11 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices": (true | DashboardAccessPricesRequestSurface);
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>);
 })) | (({
@@ -2853,6 +3020,11 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications": (true | DashboardAccessCommunicationsRequestSurface);
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>);
 })) | (({
@@ -2870,6 +3042,121 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods": (true | DashboardAccessPaymentMethodsRequestSurface);
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
+    readonly "requirements"?: unknown;
+  }>);
+})) | (({
+  readonly "entry_point": "offers";
+  readonly "surfaces": (Closed<{
+    readonly "overview"?: unknown;
+    readonly "transactions"?: unknown;
+    readonly "orders"?: unknown;
+    readonly "payouts"?: unknown;
+    readonly "financial_accounts"?: unknown;
+    readonly "refunds"?: unknown;
+    readonly "customers"?: unknown;
+    readonly "buy_links"?: unknown;
+    readonly "products"?: unknown;
+    readonly "prices"?: unknown;
+    readonly "communications"?: unknown;
+    readonly "payment_methods"?: unknown;
+    readonly "offers": (true | DashboardAccessOffersRequestSurface);
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
+    readonly "requirements"?: unknown;
+  }>);
+})) | (({
+  readonly "entry_point": "files";
+  readonly "surfaces": (Closed<{
+    readonly "overview"?: unknown;
+    readonly "transactions"?: unknown;
+    readonly "orders"?: unknown;
+    readonly "payouts"?: unknown;
+    readonly "financial_accounts"?: unknown;
+    readonly "refunds"?: unknown;
+    readonly "customers"?: unknown;
+    readonly "buy_links"?: unknown;
+    readonly "products"?: unknown;
+    readonly "prices"?: unknown;
+    readonly "communications"?: unknown;
+    readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files": (true | DashboardAccessFilesRequestSurface);
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
+    readonly "requirements"?: unknown;
+  }>);
+})) | (({
+  readonly "entry_point": "notes";
+  readonly "surfaces": (Closed<{
+    readonly "overview"?: unknown;
+    readonly "transactions"?: unknown;
+    readonly "orders"?: unknown;
+    readonly "payouts"?: unknown;
+    readonly "financial_accounts"?: unknown;
+    readonly "refunds"?: unknown;
+    readonly "customers"?: unknown;
+    readonly "buy_links"?: unknown;
+    readonly "products"?: unknown;
+    readonly "prices"?: unknown;
+    readonly "communications"?: unknown;
+    readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes": (true | DashboardAccessNotesRequestSurface);
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
+    readonly "requirements"?: unknown;
+  }>);
+})) | (({
+  readonly "entry_point": "shop";
+  readonly "surfaces": (Closed<{
+    readonly "overview"?: unknown;
+    readonly "transactions"?: unknown;
+    readonly "orders"?: unknown;
+    readonly "payouts"?: unknown;
+    readonly "financial_accounts"?: unknown;
+    readonly "refunds"?: unknown;
+    readonly "customers"?: unknown;
+    readonly "buy_links"?: unknown;
+    readonly "products"?: unknown;
+    readonly "prices"?: unknown;
+    readonly "communications"?: unknown;
+    readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop": (true | DashboardAccessShopRequestSurface);
+    readonly "analytics"?: unknown;
+    readonly "requirements"?: unknown;
+  }>);
+})) | (({
+  readonly "entry_point": "analytics";
+  readonly "surfaces": (Closed<{
+    readonly "overview"?: unknown;
+    readonly "transactions"?: unknown;
+    readonly "orders"?: unknown;
+    readonly "payouts"?: unknown;
+    readonly "financial_accounts"?: unknown;
+    readonly "refunds"?: unknown;
+    readonly "customers"?: unknown;
+    readonly "buy_links"?: unknown;
+    readonly "products"?: unknown;
+    readonly "prices"?: unknown;
+    readonly "communications"?: unknown;
+    readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics": (true | DashboardAccessAnalyticsRequestSurface);
     readonly "requirements"?: unknown;
   }>);
 })) | (({
@@ -2887,9 +3174,186 @@ export type DashboardAccessExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements": (true | DashboardAccessRequirementsRequestSurface);
   }>);
 })));
+
+export type DashboardAccessFilesRequestSurface = (Closed<{
+  readonly "features": (Closed<{
+    readonly "directory"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a file for the child app. */
+        readonly "files.archive"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Download a file for the child app. */
+        readonly "files.download"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** List files for the child app. */
+        readonly "files.list"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Upload a file for the child app. */
+        readonly "files.upload"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View file metadata for the child app. */
+        readonly "files.view"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "requests"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Create an upload request for the child app. */
+        readonly "files.create_request"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List upload requests for the child app. */
+        readonly "files.list_requests"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "links"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Create a public file link for the child app. */
+        readonly "files.create_link"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List file links for the child app. */
+        readonly "files.list_links"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+  }>) & ((({
+    readonly "directory": (true | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a file for the child app. */
+        readonly "files.archive"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Download a file for the child app. */
+        readonly "files.download"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** List files for the child app. */
+        readonly "files.list"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Upload a file for the child app. */
+        readonly "files.upload"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View file metadata for the child app. */
+        readonly "files.view"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "files.archive": ("enabled" | "read_only");
+      })) | {
+        readonly "files.download": "enabled";
+      } | {
+        readonly "files.list": "enabled";
+      } | (({
+        readonly "files.upload": ("enabled" | "read_only");
+      })) | {
+        readonly "files.view": "enabled";
+      });
+    }>)));
+  })) | (({
+    readonly "requests": (true | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Create an upload request for the child app. */
+        readonly "files.create_request"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List upload requests for the child app. */
+        readonly "files.list_requests"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "files.create_request": ("enabled" | "read_only");
+      })) | {
+        readonly "files.list_requests": "enabled";
+      });
+    }>)));
+  })) | (({
+    readonly "links": (true | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Create a public file link for the child app. */
+        readonly "files.create_link"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List file links for the child app. */
+        readonly "files.list_links"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "files.create_link": ("enabled" | "read_only");
+      })) | {
+        readonly "files.list_links": "enabled";
+      });
+    }>)));
+  })));
+}>);
+
+export type DashboardAccessFilesResolvedSurface = (Closed<{
+  readonly "features": (Closed<{
+    readonly "directory": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a file for the child app. */
+        readonly "files.archive": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Download a file for the child app. */
+        readonly "files.download": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** List files for the child app. */
+        readonly "files.list": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Upload a file for the child app. */
+        readonly "files.upload": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View file metadata for the child app. */
+        readonly "files.view": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "requests": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Create an upload request for the child app. */
+        readonly "files.create_request": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List upload requests for the child app. */
+        readonly "files.list_requests": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "links": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Create a public file link for the child app. */
+        readonly "files.create_link": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List file links for the child app. */
+        readonly "files.list_links": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+  }>) & ((({
+    readonly "directory": (Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a file for the child app. */
+        readonly "files.archive": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Download a file for the child app. */
+        readonly "files.download": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** List files for the child app. */
+        readonly "files.list": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Upload a file for the child app. */
+        readonly "files.upload": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View file metadata for the child app. */
+        readonly "files.view": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "files.archive": ("enabled" | "read_only");
+      })) | {
+        readonly "files.download": "enabled";
+      } | {
+        readonly "files.list": "enabled";
+      } | (({
+        readonly "files.upload": ("enabled" | "read_only");
+      })) | {
+        readonly "files.view": "enabled";
+      });
+    }>);
+  })) | (({
+    readonly "requests": (Closed<{
+      readonly "controls": (Closed<{
+        /** Create an upload request for the child app. */
+        readonly "files.create_request": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List upload requests for the child app. */
+        readonly "files.list_requests": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "files.create_request": ("enabled" | "read_only");
+      })) | {
+        readonly "files.list_requests": "enabled";
+      });
+    }>);
+  })) | (({
+    readonly "links": (Closed<{
+      readonly "controls": (Closed<{
+        /** Create a public file link for the child app. */
+        readonly "files.create_link": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List file links for the child app. */
+        readonly "files.list_links": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "files.create_link": ("enabled" | "read_only");
+      })) | {
+        readonly "files.list_links": "enabled";
+      });
+    }>);
+  })));
+}>);
 
 export type DashboardAccessFinancialAccountsRequestSurface = (Closed<{
   readonly "features": ((unknown | (({
@@ -3234,6 +3698,222 @@ export type DashboardAccessMutationRequestErrorEnvelope = ErrorEnvelope & (({
   })));
 }));
 
+export type DashboardAccessNotesRequestSurface = (Closed<{
+  readonly "features": (Closed<{
+    readonly "entries": (true | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Create a note for the child app. */
+        readonly "notes.create"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Delete a note for the child app. */
+        readonly "notes.delete"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List notes for the child app. */
+        readonly "notes.list"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Pin or unpin a note for the child app. */
+        readonly "notes.pin"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "notes.create": ("enabled" | "read_only");
+      })) | (({
+        readonly "notes.delete": ("enabled" | "read_only");
+      })) | {
+        readonly "notes.list": "enabled";
+      } | (({
+        readonly "notes.pin": ("enabled" | "read_only");
+      })));
+    }>)));
+  }>);
+}>);
+
+export type DashboardAccessNotesResolvedSurface = (Closed<{
+  readonly "features": (Closed<{
+    readonly "entries": (Closed<{
+      readonly "controls": (Closed<{
+        /** Create a note for the child app. */
+        readonly "notes.create": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Delete a note for the child app. */
+        readonly "notes.delete": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List notes for the child app. */
+        readonly "notes.list": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Pin or unpin a note for the child app. */
+        readonly "notes.pin": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "notes.create": ("enabled" | "read_only");
+      })) | (({
+        readonly "notes.delete": ("enabled" | "read_only");
+      })) | {
+        readonly "notes.list": "enabled";
+      } | (({
+        readonly "notes.pin": ("enabled" | "read_only");
+      })));
+    }>);
+  }>);
+}>);
+
+export type DashboardAccessOffersRequestSurface = (Closed<{
+  readonly "features": (Closed<{
+    readonly "catalog"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** List offers and promotions for the child app. */
+        readonly "offers.list"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** View an offer or promotion for the child app. */
+        readonly "offers.view"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "management"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Activate a promotion for the child app. */
+        readonly "offers.activate_promotion"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Adjust a promotion schedule for the child app. */
+        readonly "offers.adjust_schedule"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Apply a catalog discount for the child app. */
+        readonly "offers.apply_discount"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a coupon or discount for the child app. */
+        readonly "offers.create"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a promotion for the child app. */
+        readonly "offers.create_promotion"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Deactivate a promotion for the child app. */
+        readonly "offers.deactivate_promotion"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Edit a coupon or discount for the child app. */
+        readonly "offers.update"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Update a promotion for the child app. */
+        readonly "offers.update_promotion"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+      }>);
+    }>)));
+  }>) & ((({
+    readonly "catalog": (true | ((Closed<{
+      readonly "controls": (Closed<{
+        /** List offers and promotions for the child app. */
+        readonly "offers.list"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** View an offer or promotion for the child app. */
+        readonly "offers.view"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ({
+        readonly "offers.list": "enabled";
+      } | {
+        readonly "offers.view": "enabled";
+      });
+    }>)));
+  })) | (({
+    readonly "management": (true | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Activate a promotion for the child app. */
+        readonly "offers.activate_promotion"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Adjust a promotion schedule for the child app. */
+        readonly "offers.adjust_schedule"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Apply a catalog discount for the child app. */
+        readonly "offers.apply_discount"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a coupon or discount for the child app. */
+        readonly "offers.create"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a promotion for the child app. */
+        readonly "offers.create_promotion"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Deactivate a promotion for the child app. */
+        readonly "offers.deactivate_promotion"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Edit a coupon or discount for the child app. */
+        readonly "offers.update"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Update a promotion for the child app. */
+        readonly "offers.update_promotion"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "offers.activate_promotion": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.adjust_schedule": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.apply_discount": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.create": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.create_promotion": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.deactivate_promotion": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.update": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.update_promotion": ("enabled" | "read_only");
+      })));
+    }>)));
+  })));
+}>);
+
+export type DashboardAccessOffersResolvedSurface = (Closed<{
+  readonly "features": (Closed<{
+    readonly "catalog": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** List offers and promotions for the child app. */
+        readonly "offers.list": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** View an offer or promotion for the child app. */
+        readonly "offers.view": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "management": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Activate a promotion for the child app. */
+        readonly "offers.activate_promotion": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Adjust a promotion schedule for the child app. */
+        readonly "offers.adjust_schedule": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Apply a catalog discount for the child app. */
+        readonly "offers.apply_discount": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a coupon or discount for the child app. */
+        readonly "offers.create": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a promotion for the child app. */
+        readonly "offers.create_promotion": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Deactivate a promotion for the child app. */
+        readonly "offers.deactivate_promotion": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Edit a coupon or discount for the child app. */
+        readonly "offers.update": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Update a promotion for the child app. */
+        readonly "offers.update_promotion": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+      }>);
+    }>)));
+  }>) & ((({
+    readonly "catalog": (Closed<{
+      readonly "controls": (Closed<{
+        /** List offers and promotions for the child app. */
+        readonly "offers.list": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** View an offer or promotion for the child app. */
+        readonly "offers.view": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ({
+        readonly "offers.list": "enabled";
+      } | {
+        readonly "offers.view": "enabled";
+      });
+    }>);
+  })) | (({
+    readonly "management": (Closed<{
+      readonly "controls": (Closed<{
+        /** Activate a promotion for the child app. */
+        readonly "offers.activate_promotion": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Adjust a promotion schedule for the child app. */
+        readonly "offers.adjust_schedule": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Apply a catalog discount for the child app. */
+        readonly "offers.apply_discount": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a coupon or discount for the child app. */
+        readonly "offers.create": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a promotion for the child app. */
+        readonly "offers.create_promotion": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Deactivate a promotion for the child app. */
+        readonly "offers.deactivate_promotion": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Edit a coupon or discount for the child app. */
+        readonly "offers.update": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Update a promotion for the child app. */
+        readonly "offers.update_promotion": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "offers.activate_promotion": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.adjust_schedule": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.apply_discount": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.create": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.create_promotion": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.deactivate_promotion": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.update": ("enabled" | "read_only");
+      })) | (({
+        readonly "offers.update_promotion": ("enabled" | "read_only");
+      })));
+    }>);
+  })));
+}>);
+
 /** Named Merx authority for safe public controls scoped to one pinned child application. It excludes staff, internal, organization-global, cross-application, team, key, relationship, operating-policy, and Dashboard Access administration controls. */
 export type DashboardAccessOperatorProfile = "full_child_app_operator";
 
@@ -3320,6 +4000,16 @@ export type DashboardAccessOrdersRequestSurface = (Closed<{
         readonly "orders.update"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
       }>);
     }>)));
+    readonly "issues"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** List shared issues for the child app. */
+        readonly "orders.list_issues"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** View a shared issue for the child app. */
+        readonly "orders.view_issue"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Read shared issue messages for the child app. */
+        readonly "orders.view_issue_messages"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
   }>) & ((({
     readonly "history": (true | Closed<{
       readonly "controls": Closed<{
@@ -3396,6 +4086,23 @@ export type DashboardAccessOrdersRequestSurface = (Closed<{
         readonly "orders.update": ("enabled" | "read_only");
       })));
     }>)));
+  })) | (({
+    readonly "issues": (true | ((Closed<{
+      readonly "controls": (Closed<{
+        /** List shared issues for the child app. */
+        readonly "orders.list_issues"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** View a shared issue for the child app. */
+        readonly "orders.view_issue"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Read shared issue messages for the child app. */
+        readonly "orders.view_issue_messages"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ({
+        readonly "orders.list_issues": "enabled";
+      } | {
+        readonly "orders.view_issue": "enabled";
+      } | {
+        readonly "orders.view_issue_messages": "enabled";
+      });
+    }>)));
   })));
 }>);
 
@@ -3461,6 +4168,16 @@ export type DashboardAccessOrdersResolvedSurface = (Closed<{
         readonly "orders.send_receipt": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
         /** Permits the delegated dashboard user to update an order for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
         readonly "orders.update": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "issues": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** List shared issues for the child app. */
+        readonly "orders.list_issues": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** View a shared issue for the child app. */
+        readonly "orders.view_issue": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Read shared issue messages for the child app. */
+        readonly "orders.view_issue_messages": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
       }>);
     }>)));
   }>) & ((({
@@ -3539,6 +4256,23 @@ export type DashboardAccessOrdersResolvedSurface = (Closed<{
       })) | (({
         readonly "orders.update": ("enabled" | "read_only");
       })));
+    }>);
+  })) | (({
+    readonly "issues": (Closed<{
+      readonly "controls": (Closed<{
+        /** List shared issues for the child app. */
+        readonly "orders.list_issues": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** View a shared issue for the child app. */
+        readonly "orders.view_issue": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Read shared issue messages for the child app. */
+        readonly "orders.view_issue_messages": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ({
+        readonly "orders.list_issues": "enabled";
+      } | {
+        readonly "orders.view_issue": "enabled";
+      } | {
+        readonly "orders.view_issue_messages": "enabled";
+      });
     }>);
   })));
 }>);
@@ -4379,6 +5113,66 @@ export type DashboardAccessProductsRequestSurface = (Closed<{
         readonly "products.update_bundle"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
       }>);
     }>)));
+    readonly "categories"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a product category for the child app. */
+        readonly "products.archive_category"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a product category for the child app. */
+        readonly "products.create_category"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List product categories for the child app. */
+        readonly "products.list_categories"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Update a product category for the child app. */
+        readonly "products.update_category"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View a product category for the child app. */
+        readonly "products.view_category"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "collections"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a product collection for the child app. */
+        readonly "products.archive_collection"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a product collection for the child app. */
+        readonly "products.create_collection"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List product collections for the child app. */
+        readonly "products.list_collections"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Update a product collection for the child app. */
+        readonly "products.update_collection"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View a product collection for the child app. */
+        readonly "products.view_collection"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "variants"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a product variant set for the child app. */
+        readonly "products.archive_variant"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a product variant set for the child app. */
+        readonly "products.create_variant"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List product variant sets for the child app. */
+        readonly "products.list_variants"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Update a product variant set for the child app. */
+        readonly "products.update_variant"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View a product variant set for the child app. */
+        readonly "products.view_variant"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "treatments"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive catalog treatments for the child app. */
+        readonly "products.archive_treatments"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Update catalog treatments for the child app. */
+        readonly "products.update_treatments"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View catalog treatments for the child app. */
+        readonly "products.view_treatments"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "imports"?: (boolean | ((Closed<{
+      readonly "controls": (Closed<{
+        /** List product imports for the child app. */
+        readonly "products.list_imports"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** View product import results for the child app. */
+        readonly "products.view_import"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
   }>) & ((({
     readonly "catalog": (true | ((Closed<{
       readonly "controls": (Closed<{
@@ -4453,6 +5247,111 @@ export type DashboardAccessProductsRequestSurface = (Closed<{
         readonly "products.update_bundle": ("enabled" | "read_only");
       })));
     }>)));
+  })) | (({
+    readonly "categories": (true | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a product category for the child app. */
+        readonly "products.archive_category"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a product category for the child app. */
+        readonly "products.create_category"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List product categories for the child app. */
+        readonly "products.list_categories"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Update a product category for the child app. */
+        readonly "products.update_category"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View a product category for the child app. */
+        readonly "products.view_category"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "products.archive_category": ("enabled" | "read_only");
+      })) | (({
+        readonly "products.create_category": ("enabled" | "read_only");
+      })) | {
+        readonly "products.list_categories": "enabled";
+      } | (({
+        readonly "products.update_category": ("enabled" | "read_only");
+      })) | {
+        readonly "products.view_category": "enabled";
+      });
+    }>)));
+  })) | (({
+    readonly "collections": (true | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a product collection for the child app. */
+        readonly "products.archive_collection"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a product collection for the child app. */
+        readonly "products.create_collection"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List product collections for the child app. */
+        readonly "products.list_collections"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Update a product collection for the child app. */
+        readonly "products.update_collection"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View a product collection for the child app. */
+        readonly "products.view_collection"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "products.archive_collection": ("enabled" | "read_only");
+      })) | (({
+        readonly "products.create_collection": ("enabled" | "read_only");
+      })) | {
+        readonly "products.list_collections": "enabled";
+      } | (({
+        readonly "products.update_collection": ("enabled" | "read_only");
+      })) | {
+        readonly "products.view_collection": "enabled";
+      });
+    }>)));
+  })) | (({
+    readonly "variants": (true | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a product variant set for the child app. */
+        readonly "products.archive_variant"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a product variant set for the child app. */
+        readonly "products.create_variant"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List product variant sets for the child app. */
+        readonly "products.list_variants"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Update a product variant set for the child app. */
+        readonly "products.update_variant"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View a product variant set for the child app. */
+        readonly "products.view_variant"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "products.archive_variant": ("enabled" | "read_only");
+      })) | (({
+        readonly "products.create_variant": ("enabled" | "read_only");
+      })) | {
+        readonly "products.list_variants": "enabled";
+      } | (({
+        readonly "products.update_variant": ("enabled" | "read_only");
+      })) | {
+        readonly "products.view_variant": "enabled";
+      });
+    }>)));
+  })) | (({
+    readonly "treatments": (true | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive catalog treatments for the child app. */
+        readonly "products.archive_treatments"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Update catalog treatments for the child app. */
+        readonly "products.update_treatments"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View catalog treatments for the child app. */
+        readonly "products.view_treatments"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "products.archive_treatments": ("enabled" | "read_only");
+      })) | (({
+        readonly "products.update_treatments": ("enabled" | "read_only");
+      })) | {
+        readonly "products.view_treatments": "enabled";
+      });
+    }>)));
+  })) | (({
+    readonly "imports": (true | ((Closed<{
+      readonly "controls": (Closed<{
+        /** List product imports for the child app. */
+        readonly "products.list_imports"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** View product import results for the child app. */
+        readonly "products.view_import"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ({
+        readonly "products.list_imports": "enabled";
+      } | {
+        readonly "products.view_import": "enabled";
+      });
+    }>)));
   })));
 }>);
 
@@ -4519,6 +5418,66 @@ export type DashboardAccessProductsResolvedSurface = (Closed<{
         readonly "products.update": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
         /** Permits the delegated dashboard user to update a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards. */
         readonly "products.update_bundle": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "categories": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a product category for the child app. */
+        readonly "products.archive_category": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a product category for the child app. */
+        readonly "products.create_category": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List product categories for the child app. */
+        readonly "products.list_categories": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Update a product category for the child app. */
+        readonly "products.update_category": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View a product category for the child app. */
+        readonly "products.view_category": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "collections": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a product collection for the child app. */
+        readonly "products.archive_collection": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a product collection for the child app. */
+        readonly "products.create_collection": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List product collections for the child app. */
+        readonly "products.list_collections": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Update a product collection for the child app. */
+        readonly "products.update_collection": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View a product collection for the child app. */
+        readonly "products.view_collection": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "variants": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a product variant set for the child app. */
+        readonly "products.archive_variant": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a product variant set for the child app. */
+        readonly "products.create_variant": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List product variant sets for the child app. */
+        readonly "products.list_variants": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Update a product variant set for the child app. */
+        readonly "products.update_variant": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View a product variant set for the child app. */
+        readonly "products.view_variant": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "treatments": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Archive catalog treatments for the child app. */
+        readonly "products.archive_treatments": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Update catalog treatments for the child app. */
+        readonly "products.update_treatments": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View catalog treatments for the child app. */
+        readonly "products.view_treatments": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>);
+    }>)));
+    readonly "imports": (false | ((Closed<{
+      readonly "controls": (Closed<{
+        /** List product imports for the child app. */
+        readonly "products.list_imports": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** View product import results for the child app. */
+        readonly "products.view_import": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
       }>);
     }>)));
   }>) & ((({
@@ -4595,6 +5554,111 @@ export type DashboardAccessProductsResolvedSurface = (Closed<{
         readonly "products.update_bundle": ("enabled" | "read_only");
       })));
     }>);
+  })) | (({
+    readonly "categories": (Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a product category for the child app. */
+        readonly "products.archive_category": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a product category for the child app. */
+        readonly "products.create_category": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List product categories for the child app. */
+        readonly "products.list_categories": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Update a product category for the child app. */
+        readonly "products.update_category": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View a product category for the child app. */
+        readonly "products.view_category": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "products.archive_category": ("enabled" | "read_only");
+      })) | (({
+        readonly "products.create_category": ("enabled" | "read_only");
+      })) | {
+        readonly "products.list_categories": "enabled";
+      } | (({
+        readonly "products.update_category": ("enabled" | "read_only");
+      })) | {
+        readonly "products.view_category": "enabled";
+      });
+    }>);
+  })) | (({
+    readonly "collections": (Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a product collection for the child app. */
+        readonly "products.archive_collection": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a product collection for the child app. */
+        readonly "products.create_collection": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List product collections for the child app. */
+        readonly "products.list_collections": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Update a product collection for the child app. */
+        readonly "products.update_collection": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View a product collection for the child app. */
+        readonly "products.view_collection": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "products.archive_collection": ("enabled" | "read_only");
+      })) | (({
+        readonly "products.create_collection": ("enabled" | "read_only");
+      })) | {
+        readonly "products.list_collections": "enabled";
+      } | (({
+        readonly "products.update_collection": ("enabled" | "read_only");
+      })) | {
+        readonly "products.view_collection": "enabled";
+      });
+    }>);
+  })) | (({
+    readonly "variants": (Closed<{
+      readonly "controls": (Closed<{
+        /** Archive a product variant set for the child app. */
+        readonly "products.archive_variant": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Create a product variant set for the child app. */
+        readonly "products.create_variant": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** List product variant sets for the child app. */
+        readonly "products.list_variants": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** Update a product variant set for the child app. */
+        readonly "products.update_variant": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View a product variant set for the child app. */
+        readonly "products.view_variant": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "products.archive_variant": ("enabled" | "read_only");
+      })) | (({
+        readonly "products.create_variant": ("enabled" | "read_only");
+      })) | {
+        readonly "products.list_variants": "enabled";
+      } | (({
+        readonly "products.update_variant": ("enabled" | "read_only");
+      })) | {
+        readonly "products.view_variant": "enabled";
+      });
+    }>);
+  })) | (({
+    readonly "treatments": (Closed<{
+      readonly "controls": (Closed<{
+        /** Archive catalog treatments for the child app. */
+        readonly "products.archive_treatments": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** Update catalog treatments for the child app. */
+        readonly "products.update_treatments": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View catalog treatments for the child app. */
+        readonly "products.view_treatments": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "products.archive_treatments": ("enabled" | "read_only");
+      })) | (({
+        readonly "products.update_treatments": ("enabled" | "read_only");
+      })) | {
+        readonly "products.view_treatments": "enabled";
+      });
+    }>);
+  })) | (({
+    readonly "imports": (Closed<{
+      readonly "controls": (Closed<{
+        /** List product imports for the child app. */
+        readonly "products.list_imports": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+        /** View product import results for the child app. */
+        readonly "products.view_import": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ({
+        readonly "products.list_imports": "enabled";
+      } | {
+        readonly "products.view_import": "enabled";
+      });
+    }>);
   })));
 }>);
 
@@ -4602,7 +5666,7 @@ export type DashboardAccessProductsResolvedSurface = (Closed<{
 export type DashboardAccessReadCapability = ("balances:read" | "platform:view_requirements");
 
 /** Stable public read control that can be admitted without an operator profile. */
-export type DashboardAccessReadControlID = ("buy_links.list" | "buy_links.view" | "buy_links.view_activity" | "communications.list_messages" | "communications.list_sender_ids" | "communications.list_templates" | "communications.preview_template" | "communications.view_broadcast" | "communications.view_message" | "communications.view_schedule" | "communications.view_sender_id" | "communications.view_settings" | "communications.view_template" | "customers.list" | "customers.view" | "customers.view_merge_candidates" | "customers.view_preferences" | "financial_accounts.list" | "financial_accounts.view" | "orders.download_invoice" | "orders.download_receipt" | "orders.list" | "orders.preview" | "orders.view" | "overview.view_balances" | "overview.view_recent_activity" | "payment_methods.collection_requests_list" | "payment_methods.collection_requests_view" | "payment_methods.list" | "payment_methods.settings_view" | "payment_methods.view" | "payouts.list" | "payouts.settings_view" | "payouts.view" | "prices.list" | "prices.view" | "products.list" | "products.list_bundles" | "products.view" | "products.view_bundle" | "refunds.list" | "refunds.view" | "requirements.view" | "transactions.list" | "transactions.view");
+export type DashboardAccessReadControlID = ("analytics.view_goals" | "analytics.view_insights" | "analytics.view_science" | "buy_links.list" | "buy_links.view" | "buy_links.view_activity" | "communications.list_messages" | "communications.list_sender_ids" | "communications.list_templates" | "communications.preview_template" | "communications.view_broadcast" | "communications.view_message" | "communications.view_schedule" | "communications.view_sender_id" | "communications.view_settings" | "communications.view_template" | "customers.list" | "customers.view" | "customers.view_merge_candidates" | "customers.view_preferences" | "files.download" | "files.list" | "files.list_links" | "files.list_requests" | "files.view" | "financial_accounts.list" | "financial_accounts.view" | "notes.list" | "offers.list" | "offers.view" | "orders.download_invoice" | "orders.download_receipt" | "orders.list" | "orders.list_issues" | "orders.preview" | "orders.view" | "orders.view_issue" | "orders.view_issue_messages" | "overview.view_balances" | "overview.view_recent_activity" | "payment_methods.collection_requests_list" | "payment_methods.collection_requests_view" | "payment_methods.list" | "payment_methods.settings_view" | "payment_methods.view" | "payouts.list" | "payouts.settings_view" | "payouts.view" | "prices.list" | "prices.view" | "products.list" | "products.list_bundles" | "products.list_categories" | "products.list_collections" | "products.list_imports" | "products.list_variants" | "products.view" | "products.view_bundle" | "products.view_category" | "products.view_collection" | "products.view_import" | "products.view_treatments" | "products.view_variant" | "refunds.list" | "refunds.view" | "requirements.view" | "shop.view" | "transactions.list" | "transactions.view");
 
 export type DashboardAccessReadUnavailableErrorEnvelope = ErrorEnvelope & (({
   readonly "error"?: ({
@@ -4874,6 +5938,40 @@ export type DashboardAccessSessionUnavailableErrorEnvelope = ErrorEnvelope & (({
   });
 }));
 
+export type DashboardAccessShopRequestSurface = (Closed<{
+  readonly "features": (Closed<{
+    readonly "theme": (true | ((Closed<{
+      readonly "controls": (Closed<{
+        /** Update shop appearance for the child app. */
+        readonly "shop.update"?: DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View shop appearance for the child app. */
+        readonly "shop.view"?: DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "shop.update": ("enabled" | "read_only");
+      })) | {
+        readonly "shop.view": "enabled";
+      });
+    }>)));
+  }>);
+}>);
+
+export type DashboardAccessShopResolvedSurface = (Closed<{
+  readonly "features": (Closed<{
+    readonly "theme": (Closed<{
+      readonly "controls": (Closed<{
+        /** Update shop appearance for the child app. */
+        readonly "shop.update": DashboardAccessControlState & (("enabled" | "read_only" | "disabled" | "hidden"));
+        /** View shop appearance for the child app. */
+        readonly "shop.view": DashboardAccessControlState & (("enabled" | "disabled" | "hidden"));
+      }>) & ((({
+        readonly "shop.update": ("enabled" | "read_only");
+      })) | {
+        readonly "shop.view": "enabled";
+      });
+    }>);
+  }>);
+}>);
+
 export type DashboardAccessTransactionsRequestSurface = (Closed<{
   readonly "features": ((unknown | (({
     readonly "details": (false | ((Closed<{
@@ -4959,26 +6057,256 @@ export type DashboardCapabilityAccessSelection = Closed<{
   readonly "capabilities": readonly (DashboardAccessCapability)[];
 }>;
 
-export type DashboardFinanceViewerProfileAccessSelection = Closed<{
-  readonly "profile": "finance_viewer";
-}>;
-
-export type DashboardFullOperatorProfileAccessSelection = Closed<{
-  readonly "profile": "full_child_app_operator";
+export type DashboardFinanceViewerRoleAccessSelection = Closed<{
+  readonly "role": "finance_viewer";
 }>;
 
 export type DashboardFullOperatorReadCapabilities = readonly (DashboardFullOperatorReadCapability)[];
 
 export type DashboardFullOperatorReadCapability = ("balances:read" | "orders:read" | "payouts:read" | "platform:view_requirements" | "transactions:read");
 
+export type DashboardFullOperatorRoleAccessSelection = Closed<{
+  readonly "role": "full_child_app_operator";
+}>;
+
 export type DashboardFullOperatorSessionAccess = Closed<{
-  readonly "profile": "full_child_app_operator";
+  readonly "role": "full_child_app_operator";
   readonly "requested_capabilities": DashboardFullOperatorReadCapabilities;
   readonly "effective_capabilities": DashboardFullOperatorReadCapabilities;
 }>;
 
+export type DashboardPageInvalidErrorEnvelope = ErrorEnvelope & (({
+  readonly "error"?: ({
+    readonly "cause": "invalid_request_body";
+    readonly "code": "invalid_request_body";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request";
+    readonly "url": "https://studio.inttegro.com/errors";
+  } | (({
+    readonly "cause": "invalid_request_parameter";
+    readonly "code": ("invalid_request_parameter" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/e/t-invalid_request_parameter";
+  })) | (({
+    readonly "cause": "invalid_request_parameter";
+    readonly "code": ("request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/errors";
+  })) | {
+    readonly "cause": "missing_request_parameter";
+    readonly "code": "missing_request_parameter";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/e/c-missing_request_parameter";
+  } | {
+    readonly "cause": "missing_request_parameter";
+    readonly "code": "request_parameter_choice_required";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/e/t-invalid_request_parameter";
+  } | {
+    readonly "cause": "missing_request_parameter";
+    readonly "code": "request_parameter_choice_required";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/errors";
+  } | {
+    readonly "cause": "invalid_request_parameter";
+    readonly "code": "dashboard_access_pagination_invalid";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/errors";
+  });
+}));
+
+export type DashboardProfile = ((Closed<{
+  readonly "id": DashboardProfileID;
+  readonly "name": DashboardProfileName;
+  readonly "description"?: DashboardProfileDescription;
+  readonly "access": DashboardProfileAccess;
+  readonly "experience": ResolvedDashboardActiveExperience;
+  readonly "lifetime": DashboardSessionExplicitLifetime;
+  readonly "status": ("active" | "archived");
+  readonly "created_at": DateTime;
+  readonly "updated_at": DateTime;
+  readonly "archived_at"?: DateTime;
+}>) & ((({ readonly "status": "archived" }) & ({ readonly "archived_at": NonNullable<DateTime> })) | ({ readonly "status"?: Exclude<("active" | "archived"), "archived"> })) & ((({ readonly "status": "active" }) & ({ readonly "archived_at"?: never })) | ({ readonly "status"?: Exclude<("active" | "archived"), "active"> })));
+
+export type DashboardProfileAccess = (DashboardFinanceViewerRoleAccessSelection | DashboardFullOperatorRoleAccessSelection | DashboardCapabilityAccessSelection);
+
+export type DashboardProfileConflictErrorEnvelope = ErrorEnvelope & (({
+  readonly "error"?: ({
+    readonly "cause": "idempotency_in_progress";
+    readonly "code": "idempotency_key_in_progress";
+    readonly "fix_code": "repeat_same_request";
+    readonly "type": "idempotency_error";
+    readonly "url": "https://studio.inttegro.com/errors";
+  } | {
+    readonly "cause": "resource_state_conflict";
+    readonly "code": "dashboard_access_profile_conflict";
+    readonly "fix_code": "refresh_resource_state";
+    readonly "type": "state_conflict";
+    readonly "url": "https://studio.inttegro.com/errors";
+  });
+}));
+
+export type DashboardProfileDeniedErrorEnvelope = ErrorEnvelope & {
+  readonly "error"?: {
+    readonly "cause": "authorization_failed";
+    readonly "code": "dashboard_access_not_authorized";
+    readonly "fix_code": "use_authorized_credentials";
+    readonly "type": "authorization_error";
+    readonly "url": "https://studio.inttegro.com/errors";
+  };
+};
+
+export type DashboardProfileDescription = string;
+
+export type DashboardProfileID = string;
+
+export type DashboardProfileIDRequest = Closed<{
+  readonly "id": DashboardProfileID;
+}>;
+
+export type DashboardProfileInvalidErrorEnvelope = ErrorEnvelope & (({
+  readonly "error"?: ({
+    readonly "cause": "invalid_request_body";
+    readonly "code": "invalid_request_body";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request";
+    readonly "url": "https://studio.inttegro.com/errors";
+  } | (({
+    readonly "cause": "invalid_request_parameter";
+    readonly "code": ("invalid_request_parameter" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/e/t-invalid_request_parameter";
+  })) | (({
+    readonly "cause": "invalid_request_parameter";
+    readonly "code": ("request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "unexpected_request_parameter");
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/errors";
+  })) | {
+    readonly "cause": "missing_request_parameter";
+    readonly "code": "missing_request_parameter";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/e/c-missing_request_parameter";
+  } | {
+    readonly "cause": "missing_request_parameter";
+    readonly "code": "request_parameter_choice_required";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/e/t-invalid_request_parameter";
+  } | {
+    readonly "cause": "missing_request_parameter";
+    readonly "code": "request_parameter_choice_required";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/errors";
+  } | (({
+    readonly "cause": "invalid_request_parameter";
+    readonly "code": ("idempotency_key_invalid" | "idempotency_key_mismatch" | "idempotency_key_unsupported");
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "idempotency_error";
+    readonly "url": "https://studio.inttegro.com/errors";
+  })) | {
+    readonly "cause": "invalid_request_parameter";
+    readonly "code": "dashboard_access_profile_invalid";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/errors";
+  });
+}));
+
+/** Inherit both timeouts unless shortened. An omitted inactivity timeout is capped at the shorter absolute lifetime. */
+export type DashboardProfileLifetimeOverride = (DashboardSessionDefaultLifetime | Closed<{
+  readonly "expires_in": number;
+}> | DashboardSessionInactivityLifetime | DashboardSessionExplicitLifetime);
+
+export type DashboardProfileName = string;
+
+export type DashboardProfileNotFoundErrorEnvelope = ErrorEnvelope & {
+  readonly "error"?: {
+    readonly "cause": "resource_not_found";
+    readonly "code": "dashboard_access_profile_not_found";
+    readonly "fix_code": "refresh_resource_state";
+    readonly "type": "not_found";
+    readonly "url": "https://studio.inttegro.com/errors";
+  };
+};
+
+/** A bounded newest-first keyset page. When has_more is true, use the id of the last dashboard_profiles item as starting_after in the next request. */
+export type DashboardProfilePage = Closed<{
+  readonly "size": number;
+  readonly "count": number;
+  readonly "has_more": boolean;
+  readonly "dashboard_profiles": readonly (DashboardProfile)[];
+}>;
+
+export type DashboardProfilePageResponse = Closed<{
+  readonly "page": DashboardProfilePage;
+}>;
+
+export type DashboardProfileReadUnavailableErrorEnvelope = ErrorEnvelope & (({
+  readonly "error"?: ({
+    readonly "cause": "dependency_unavailable";
+    readonly "code": "dashboard_access_profile_unavailable";
+    readonly "fix_code": "retry_with_backoff";
+    readonly "type": "service_unavailable";
+    readonly "url": "https://studio.inttegro.com/errors";
+  } | {
+    readonly "cause": "service_unavailable";
+    readonly "code": "endpoint_unavailable";
+    readonly "fix_code": "repeat_same_request";
+    readonly "type": "transient_error";
+    readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+  });
+}));
+
+/** Profile ID and name at issuance. Present on session lookup only when a profile was used. */
+export type DashboardProfileReference = Closed<{
+  readonly "id": DashboardProfileID;
+  readonly "name": DashboardProfileName;
+}>;
+
+export type DashboardProfileResponse = Closed<{
+  readonly "dashboard_profile": DashboardProfile;
+}>;
+
+export type DashboardProfileWriteUnavailableErrorEnvelope = ErrorEnvelope & (({
+  readonly "error"?: ({
+    readonly "cause": "dependency_unavailable";
+    readonly "code": "dashboard_access_profile_unavailable";
+    readonly "fix_code": "retry_with_backoff";
+    readonly "type": "service_unavailable";
+    readonly "url": "https://studio.inttegro.com/errors";
+  } | {
+    readonly "cause": "dependency_unavailable";
+    readonly "code": "idempotency_storage_unavailable";
+    readonly "fix_code": "repeat_same_request";
+    readonly "type": "idempotency_error";
+    readonly "url": "https://studio.inttegro.com/errors";
+  } | {
+    readonly "cause": "service_unavailable";
+    readonly "code": "idempotency_key_generation_failed";
+    readonly "fix_code": "repeat_same_request";
+    readonly "type": "idempotency_error";
+    readonly "url": "https://studio.inttegro.com/errors";
+  } | {
+    readonly "cause": "service_unavailable";
+    readonly "code": "endpoint_unavailable";
+    readonly "fix_code": "repeat_same_request";
+    readonly "type": "transient_error";
+    readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+  });
+}));
+
 export type DashboardReadSessionAccess = Closed<{
-  readonly "profile"?: "finance_viewer";
+  readonly "role"?: "finance_viewer";
   readonly "requested_capabilities": readonly (DashboardAccessCapability)[];
   readonly "effective_capabilities": DashboardAccessEffectiveCapabilities;
 }>;
@@ -5040,6 +6368,7 @@ export type DashboardSessionDetail = ((Closed<{
   readonly "expired_at"?: DateTime;
   readonly "expires_at": DateTime;
   readonly "inactivity_timeout": number;
+  readonly "profile"?: DashboardProfileReference;
   readonly "usage": DashboardSessionUsage;
 }>) & ((({ readonly "status": "active" }) & ({ readonly "last_active_at": NonNullable<DateTime> })) | ({ readonly "status"?: Exclude<DashboardSessionStatus, "active"> })) & ((({ readonly "activated_at": NonNullable<DateTime> }) & ({ readonly "last_active_at": NonNullable<DateTime> })) | ({ readonly "activated_at"?: null }))) & ((({
   readonly "status": ("active" | "created" | "ready");
@@ -5517,27 +6846,27 @@ export type Error = Closed<{
   readonly "fix_code": "use_authorized_credentials";
   readonly "type": "authorization_error";
   readonly "url": "https://studio.inttegro.com/errors";
-})) | {
+})) | (({
   readonly "cause": "invalid_request_parameter";
-  readonly "code": "dashboard_access_experience_invalid";
+  readonly "code": ("dashboard_access_experience_invalid" | "dashboard_access_pagination_invalid" | "dashboard_access_profile_invalid");
   readonly "fix_code": "change_request_parameters";
   readonly "type": "invalid_request_parameter";
   readonly "url": "https://studio.inttegro.com/errors";
-} | {
+})) | (({
   readonly "cause": "resource_not_found";
-  readonly "code": "dashboard_access_session_not_found";
+  readonly "code": ("dashboard_access_profile_not_found" | "dashboard_access_session_not_found");
   readonly "fix_code": "refresh_resource_state";
   readonly "type": "not_found";
   readonly "url": "https://studio.inttegro.com/errors";
-} | {
+})) | (({
   readonly "cause": "resource_state_conflict";
-  readonly "code": "dashboard_access_session_not_launchable";
+  readonly "code": ("dashboard_access_profile_conflict" | "dashboard_access_session_not_launchable");
   readonly "fix_code": "refresh_resource_state";
   readonly "type": "state_conflict";
   readonly "url": "https://studio.inttegro.com/errors";
-} | (({
+})) | (({
   readonly "cause": "dependency_unavailable";
-  readonly "code": ("dashboard_access_launch_unavailable" | "dashboard_access_session_unavailable");
+  readonly "code": ("dashboard_access_launch_unavailable" | "dashboard_access_profile_unavailable" | "dashboard_access_session_unavailable");
   readonly "fix_code": "retry_with_backoff";
   readonly "type": "service_unavailable";
   readonly "url": "https://studio.inttegro.com/errors";
@@ -5547,7 +6876,7 @@ export type Error = Closed<{
 export type ErrorCause = ("authentication_failed" | "authorization_failed" | "capability_unsupported" | "configuration_missing" | "dependency_failed" | "dependency_unavailable" | "idempotency_conflict" | "idempotency_in_progress" | "invalid_request_body" | "invalid_request_parameter" | "limit_exceeded" | "method_not_allowed" | "missing_request_parameter" | "operation_in_progress" | "payload_too_large" | "precondition_unmet" | "provider_declined" | "provider_unavailable" | "quota_exceeded" | "rate_limited" | "request_timeout" | "resource_locked" | "resource_not_found" | "resource_state_conflict" | "resource_state_invalid" | "service_unavailable" | "unknown" | "unsupported_content_type");
 
 /** Stable public identifier for a documented endpoint or shared HTTP failure. */
-export type ErrorCode = ("application_context_forbidden" | "application_context_unavailable" | "application_create_failed" | "application_create_unavailable" | "application_lookup_failed" | "application_update_failed" | "authentication_failed" | "cannot_change_price_amount" | "cannot_change_product_id" | "cannot_clear_field_once_set" | "cannot_update_immutable_field" | "capabilities_authentication_required" | "capabilities_scope_required" | "capabilities_temporarily_unavailable" | "capabilities_unavailable" | "checkout_amount_locked" | "checkout_amount_selection_failed" | "checkout_intent_invalid" | "checkout_intent_unavailable" | "checkout_line_item_duplicate" | "checkout_line_item_invalid" | "checkout_line_item_not_found" | "checkout_order_not_found" | "checkout_payment_failed" | "checkout_reference_not_found" | "children_policy_invalid" | "children_policy_not_found" | "children_policy_request_failed" | "children_policy_required" | "children_policy_validation_unavailable" | "children_policy_version_conflict" | "chime_broadcast_already_canceled" | "chime_broadcast_already_completed" | "chime_broadcast_cancel_failed" | "chime_broadcast_failed" | "chime_broadcast_lookup_failed" | "chime_broadcast_not_found" | "chime_cooldown_active" | "chime_cooldown_unavailable" | "chime_lookup_failed" | "chime_not_found" | "chime_page_failed" | "chime_schedule_already_canceled" | "chime_schedule_already_completed" | "chime_schedule_cancel_failed" | "chime_schedule_failed" | "chime_schedule_lookup_failed" | "chime_schedule_not_found" | "chime_send_failed" | "confirmation_already_satisfied" | "confirmation_bad_token" | "confirmation_expired" | "confirmation_failed" | "confirmation_max_reached" | "confirmation_not_found" | "confirmation_not_needed" | "confirmation_pending" | "confirmation_request_failed" | "coupon_duplicate" | "coupon_not_applicable" | "coupon_not_found" | "coupon_unavailable" | "customer_not_found" | "customer_resolution_unavailable" | "customer_selected_amount_invalid" | "customer_selected_amount_required" | "customers_search_invalid" | "customers_search_response_unsafe" | "customers_search_unavailable" | "dashboard_access_capability_not_delegable" | "dashboard_access_experience_invalid" | "dashboard_access_launch_unavailable" | "dashboard_access_not_authorized" | "dashboard_access_session_not_found" | "dashboard_access_session_not_launchable" | "dashboard_access_session_unavailable" | "discount_duplicate" | "draft_mode_order_has_no_invoice" | "email_message_unsafe" | "email_recipient_domain_blocked" | "email_recipient_suppressed" | "email_sender_unauthorized" | "empty_file" | "endpoint_authentication_required" | "endpoint_authorization_denied" | "endpoint_caller_denied" | "endpoint_caller_required" | "endpoint_control_authentication_required" | "endpoint_control_denied" | "endpoint_control_unavailable" | "endpoint_unavailable" | "fa_is_payout_dest" | "file_api_unavailable" | "file_content_type_not_allowed" | "file_contents_unavailable" | "file_extension_not_allowed" | "file_has_live_references" | "file_link_access_denied" | "file_link_access_limit_reached" | "file_link_already_exists" | "file_link_delivery_invalid" | "file_link_expired" | "file_link_inactive" | "file_link_not_found" | "file_link_operation_failed" | "file_link_purpose_not_allowed" | "file_metadata_unavailable" | "file_name_mismatch" | "file_not_found" | "file_operation_failed" | "file_purpose_not_allowed" | "file_reference_reconcile_failed" | "file_row_limit_exceeded" | "file_schema_mismatch" | "file_size_mismatch" | "file_storage_encoding_unsupported" | "file_too_large" | "file_too_small" | "financial_account_not_found" | "financial_accounts_search_invalid" | "financial_accounts_search_response_unsafe" | "financial_accounts_search_unavailable" | "fixed_price_unavailable" | "ghana_bank_identifiers_conflict" | "idempotency_key_conflict" | "idempotency_key_generation_failed" | "idempotency_key_in_progress" | "idempotency_key_invalid" | "idempotency_key_mismatch" | "idempotency_key_unsupported" | "idempotency_scope_unavailable" | "idempotency_storage_unavailable" | "image_metadata_unreadable" | "invalid_chime_broadcast_request" | "invalid_chime_request" | "invalid_chime_schedule_request" | "invalid_line_items" | "invalid_otp_initiation_request" | "invalid_product_type" | "invalid_purchase_intent_quantity_range" | "invalid_purchase_intent_target" | "invalid_recipient" | "invalid_refund" | "invalid_request_body" | "invalid_request_parameter" | "invalid_response_projection" | "invalid_secret_key_request" | "message_template_archived" | "message_template_attachments_unsupported" | "message_template_channel_mismatch" | "message_template_create_failed" | "message_template_email_subject_empty" | "message_template_email_text_empty" | "message_template_email_unsafe" | "message_template_id_required" | "message_template_invalid" | "message_template_not_found" | "message_template_not_published" | "message_template_render_invalid" | "message_template_render_too_long" | "message_template_render_unsafe" | "message_template_request_invalid" | "message_template_required" | "message_template_sms_empty" | "message_template_update_failed" | "message_template_variables_invalid" | "method_not_allowed" | "missing_message_content" | "missing_request_parameter" | "mixed_message_content" | "mobile_money_quote_changed" | "mobile_money_quote_expired" | "mobile_money_quote_invalid" | "mobile_money_quote_required" | "mobile_money_quote_unavailable" | "offer_rejected" | "offer_unavailable" | "operating_policy_children_policy_conflict" | "operating_policy_invalid" | "operating_policy_not_found" | "operating_policy_request_failed" | "operating_policy_required" | "operating_policy_resolution_conflict" | "operating_policy_validation_unavailable" | "operating_policy_version_conflict" | "order_application_not_found" | "order_canceled" | "order_completed" | "order_customer_invalid" | "order_customer_resolution_unavailable" | "order_delivery_auth_failed" | "order_delivery_contact_missing" | "order_delivery_failed" | "order_delivery_history_failed" | "order_expired" | "order_finalize_failed" | "order_finalize_required" | "order_line_item_limit_exceeded" | "order_not_found" | "order_not_payable" | "order_paid" | "order_payment_create_failed" | "order_payment_execution_failed" | "order_payment_missing" | "order_payment_not_paid" | "order_payment_touched" | "order_receipt_missing" | "order_receipt_number_invalid" | "order_terminated" | "order_total_limit_exceeded" | "order_update_empty" | "orders_page_unavailable" | "orders_search_invalid" | "orders_search_response_unsafe" | "orders_search_unavailable" | "otp_already_verified" | "otp_idempotency_key_already_used" | "otp_initiation_failed" | "otp_lookup_failed" | "otp_max_verification_attempts_exceeded" | "otp_token_size_invalid" | "otp_transaction_canceled" | "otp_transaction_expired" | "otp_transaction_not_found" | "otp_verification_failed" | "payment_acceptance_restricted" | "payment_amount_changed" | "payment_cant_pay_offline" | "payment_failed" | "payment_method_already_active" | "payment_method_already_archived" | "payment_method_already_inactive" | "payment_method_archived" | "payment_method_conflicting_state_updates" | "payment_method_inactive" | "payment_method_invalid" | "payment_method_no_updates" | "payment_method_not_archived" | "payment_method_not_found" | "payment_method_owner_address_country_required" | "payment_method_settings_invalid" | "payment_method_settings_not_authorized" | "payment_method_settings_policy_unavailable" | "payment_refresh_failed" | "payment_transition_conflict" | "payout_bt_aging_spec_invalid" | "payout_bt_aging_spec_not_authorized" | "payout_limits_invalid" | "payout_limits_not_authorized" | "payout_not_found" | "payout_policy_unavailable" | "payout_restricted" | "payout_settings_conflict" | "payouts_search_invalid" | "payouts_search_response_unsafe" | "payouts_search_unavailable" | "price_already_active" | "price_already_archived" | "price_already_inactive" | "price_archived" | "price_create_failed" | "price_inactive" | "price_not_found" | "product_add_price_failed" | "product_already_archived" | "product_already_published" | "product_already_unpublished" | "product_archived" | "product_media_downloads_too_large" | "product_media_gallery_too_large" | "product_modifier_groups_invalid" | "product_mutation_conflict" | "product_not_found" | "products_search_invalid" | "products_search_response_unsafe" | "products_search_unavailable" | "purchase_intent_already_used" | "purchase_intent_bundle_not_found" | "purchase_intent_bundle_price_unavailable" | "purchase_intent_bundle_unavailable" | "purchase_intent_invalid" | "purchase_intent_not_found" | "purchase_intent_price_not_found" | "purchase_intent_price_product_mismatch" | "purchase_intent_price_unavailable" | "purchase_intent_product_not_found" | "purchase_intent_product_unavailable" | "purchase_intent_quantity_invalid" | "purchase_intent_selection_invalid" | "purchase_intent_variant_invalid" | "refund_amount_exceeds_line_item" | "refund_cancel_failed" | "refund_cannot_cancel" | "refund_capacity_changed" | "refund_create_failed" | "refund_currency_mismatch" | "refund_customer_unavailable" | "refund_duplicate_line_item" | "refund_insufficient_merchant_balance" | "refund_line_item_not_found" | "refund_merchant_balance_unavailable" | "refund_not_found" | "refund_order_not_found" | "refund_order_not_paid" | "refund_original_payment_method_unavailable" | "refund_page_unavailable" | "refund_paid_allocation_unavailable" | "request_failed" | "request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "request_timeout" | "request_too_large" | "secret_key_generation_failed" | "secret_key_not_found" | "secret_key_read_failed" | "secret_key_request_failed" | "sms_sender_id_authorization_unavailable" | "sms_sender_id_not_approved" | "storage_quota_exceeded" | "unexpected_request_parameter" | "unprocessable_request" | "unsupported_content_type" | "upload_request_already_exists" | "upload_request_attempt_limit_reached" | "upload_request_expired" | "upload_request_expiry_invalid" | "upload_request_inactive" | "upload_request_not_found" | "upload_request_operation_failed" | "upload_request_policy_invalid" | "upload_request_state_conflict" | "upload_request_upload_failed");
+export type ErrorCode = ("application_context_forbidden" | "application_context_unavailable" | "application_create_failed" | "application_create_unavailable" | "application_lookup_failed" | "application_update_failed" | "authentication_failed" | "cannot_change_price_amount" | "cannot_change_product_id" | "cannot_clear_field_once_set" | "cannot_update_immutable_field" | "capabilities_authentication_required" | "capabilities_scope_required" | "capabilities_temporarily_unavailable" | "capabilities_unavailable" | "checkout_amount_locked" | "checkout_amount_selection_failed" | "checkout_intent_invalid" | "checkout_intent_unavailable" | "checkout_line_item_duplicate" | "checkout_line_item_invalid" | "checkout_line_item_not_found" | "checkout_order_not_found" | "checkout_payment_failed" | "checkout_reference_not_found" | "children_policy_invalid" | "children_policy_not_found" | "children_policy_request_failed" | "children_policy_required" | "children_policy_validation_unavailable" | "children_policy_version_conflict" | "chime_broadcast_already_canceled" | "chime_broadcast_already_completed" | "chime_broadcast_cancel_failed" | "chime_broadcast_failed" | "chime_broadcast_lookup_failed" | "chime_broadcast_not_found" | "chime_cooldown_active" | "chime_cooldown_unavailable" | "chime_lookup_failed" | "chime_not_found" | "chime_page_failed" | "chime_schedule_already_canceled" | "chime_schedule_already_completed" | "chime_schedule_cancel_failed" | "chime_schedule_failed" | "chime_schedule_lookup_failed" | "chime_schedule_not_found" | "chime_send_failed" | "confirmation_already_satisfied" | "confirmation_bad_token" | "confirmation_expired" | "confirmation_failed" | "confirmation_max_reached" | "confirmation_not_found" | "confirmation_not_needed" | "confirmation_pending" | "confirmation_request_failed" | "coupon_duplicate" | "coupon_not_applicable" | "coupon_not_found" | "coupon_unavailable" | "customer_not_found" | "customer_resolution_unavailable" | "customer_selected_amount_invalid" | "customer_selected_amount_required" | "customers_search_invalid" | "customers_search_response_unsafe" | "customers_search_unavailable" | "dashboard_access_capability_not_delegable" | "dashboard_access_experience_invalid" | "dashboard_access_launch_unavailable" | "dashboard_access_not_authorized" | "dashboard_access_pagination_invalid" | "dashboard_access_profile_conflict" | "dashboard_access_profile_invalid" | "dashboard_access_profile_not_found" | "dashboard_access_profile_unavailable" | "dashboard_access_session_not_found" | "dashboard_access_session_not_launchable" | "dashboard_access_session_unavailable" | "discount_duplicate" | "draft_mode_order_has_no_invoice" | "email_message_unsafe" | "email_recipient_domain_blocked" | "email_recipient_suppressed" | "email_sender_unauthorized" | "empty_file" | "endpoint_authentication_required" | "endpoint_authorization_denied" | "endpoint_caller_denied" | "endpoint_caller_required" | "endpoint_control_authentication_required" | "endpoint_control_denied" | "endpoint_control_unavailable" | "endpoint_unavailable" | "fa_is_payout_dest" | "file_api_unavailable" | "file_content_type_not_allowed" | "file_contents_unavailable" | "file_extension_not_allowed" | "file_has_live_references" | "file_link_access_denied" | "file_link_access_limit_reached" | "file_link_already_exists" | "file_link_delivery_invalid" | "file_link_expired" | "file_link_inactive" | "file_link_not_found" | "file_link_operation_failed" | "file_link_purpose_not_allowed" | "file_metadata_unavailable" | "file_name_mismatch" | "file_not_found" | "file_operation_failed" | "file_purpose_not_allowed" | "file_reference_reconcile_failed" | "file_row_limit_exceeded" | "file_schema_mismatch" | "file_size_mismatch" | "file_storage_encoding_unsupported" | "file_too_large" | "file_too_small" | "financial_account_not_found" | "financial_accounts_search_invalid" | "financial_accounts_search_response_unsafe" | "financial_accounts_search_unavailable" | "fixed_price_unavailable" | "ghana_bank_identifiers_conflict" | "idempotency_key_conflict" | "idempotency_key_generation_failed" | "idempotency_key_in_progress" | "idempotency_key_invalid" | "idempotency_key_mismatch" | "idempotency_key_unsupported" | "idempotency_scope_unavailable" | "idempotency_storage_unavailable" | "image_metadata_unreadable" | "invalid_chime_broadcast_request" | "invalid_chime_request" | "invalid_chime_schedule_request" | "invalid_line_items" | "invalid_otp_initiation_request" | "invalid_product_type" | "invalid_purchase_intent_quantity_range" | "invalid_purchase_intent_target" | "invalid_recipient" | "invalid_refund" | "invalid_request_body" | "invalid_request_parameter" | "invalid_response_projection" | "invalid_secret_key_request" | "message_template_archived" | "message_template_attachments_unsupported" | "message_template_channel_mismatch" | "message_template_create_failed" | "message_template_email_subject_empty" | "message_template_email_text_empty" | "message_template_email_unsafe" | "message_template_id_required" | "message_template_invalid" | "message_template_not_found" | "message_template_not_published" | "message_template_render_invalid" | "message_template_render_too_long" | "message_template_render_unsafe" | "message_template_request_invalid" | "message_template_required" | "message_template_sms_empty" | "message_template_update_failed" | "message_template_variables_invalid" | "method_not_allowed" | "missing_message_content" | "missing_request_parameter" | "mixed_message_content" | "mobile_money_quote_changed" | "mobile_money_quote_expired" | "mobile_money_quote_invalid" | "mobile_money_quote_required" | "mobile_money_quote_unavailable" | "offer_rejected" | "offer_unavailable" | "operating_policy_children_policy_conflict" | "operating_policy_invalid" | "operating_policy_not_found" | "operating_policy_request_failed" | "operating_policy_required" | "operating_policy_resolution_conflict" | "operating_policy_validation_unavailable" | "operating_policy_version_conflict" | "order_application_not_found" | "order_canceled" | "order_completed" | "order_customer_invalid" | "order_customer_resolution_unavailable" | "order_delivery_auth_failed" | "order_delivery_contact_missing" | "order_delivery_failed" | "order_delivery_history_failed" | "order_expired" | "order_finalize_failed" | "order_finalize_required" | "order_line_item_limit_exceeded" | "order_not_found" | "order_not_payable" | "order_paid" | "order_payment_create_failed" | "order_payment_execution_failed" | "order_payment_missing" | "order_payment_not_paid" | "order_payment_touched" | "order_receipt_missing" | "order_receipt_number_invalid" | "order_terminated" | "order_total_limit_exceeded" | "order_update_empty" | "orders_page_unavailable" | "orders_search_invalid" | "orders_search_response_unsafe" | "orders_search_unavailable" | "otp_already_verified" | "otp_idempotency_key_already_used" | "otp_initiation_failed" | "otp_lookup_failed" | "otp_max_verification_attempts_exceeded" | "otp_token_size_invalid" | "otp_transaction_canceled" | "otp_transaction_expired" | "otp_transaction_not_found" | "otp_verification_failed" | "payment_acceptance_restricted" | "payment_amount_changed" | "payment_cant_pay_offline" | "payment_failed" | "payment_method_already_active" | "payment_method_already_archived" | "payment_method_already_inactive" | "payment_method_archived" | "payment_method_conflicting_state_updates" | "payment_method_inactive" | "payment_method_invalid" | "payment_method_no_updates" | "payment_method_not_archived" | "payment_method_not_found" | "payment_method_owner_address_country_required" | "payment_method_settings_invalid" | "payment_method_settings_not_authorized" | "payment_method_settings_policy_unavailable" | "payment_refresh_failed" | "payment_transition_conflict" | "payout_bt_aging_spec_invalid" | "payout_bt_aging_spec_not_authorized" | "payout_limits_invalid" | "payout_limits_not_authorized" | "payout_not_found" | "payout_policy_unavailable" | "payout_restricted" | "payout_settings_conflict" | "payouts_search_invalid" | "payouts_search_response_unsafe" | "payouts_search_unavailable" | "price_already_active" | "price_already_archived" | "price_already_inactive" | "price_archived" | "price_create_failed" | "price_inactive" | "price_not_found" | "product_add_price_failed" | "product_already_archived" | "product_already_published" | "product_already_unpublished" | "product_archived" | "product_media_downloads_too_large" | "product_media_gallery_too_large" | "product_modifier_groups_invalid" | "product_mutation_conflict" | "product_not_found" | "products_search_invalid" | "products_search_response_unsafe" | "products_search_unavailable" | "purchase_intent_already_used" | "purchase_intent_bundle_not_found" | "purchase_intent_bundle_price_unavailable" | "purchase_intent_bundle_unavailable" | "purchase_intent_invalid" | "purchase_intent_not_found" | "purchase_intent_price_not_found" | "purchase_intent_price_product_mismatch" | "purchase_intent_price_unavailable" | "purchase_intent_product_not_found" | "purchase_intent_product_unavailable" | "purchase_intent_quantity_invalid" | "purchase_intent_selection_invalid" | "purchase_intent_variant_invalid" | "refund_amount_exceeds_line_item" | "refund_cancel_failed" | "refund_cannot_cancel" | "refund_capacity_changed" | "refund_create_failed" | "refund_currency_mismatch" | "refund_customer_unavailable" | "refund_duplicate_line_item" | "refund_insufficient_merchant_balance" | "refund_line_item_not_found" | "refund_merchant_balance_unavailable" | "refund_not_found" | "refund_order_not_found" | "refund_order_not_paid" | "refund_original_payment_method_unavailable" | "refund_page_unavailable" | "refund_paid_allocation_unavailable" | "request_failed" | "request_parameter_choice_required" | "request_parameter_null_rejected" | "request_parameter_parse_failed" | "request_parameter_too_large" | "request_parameter_too_small" | "request_parameter_type_mismatch" | "request_parameter_value_not_allowed" | "request_parameters_mutually_exclusive" | "request_timeout" | "request_too_large" | "secret_key_generation_failed" | "secret_key_not_found" | "secret_key_read_failed" | "secret_key_request_failed" | "sms_sender_id_authorization_unavailable" | "sms_sender_id_not_approved" | "storage_quota_exceeded" | "unexpected_request_parameter" | "unprocessable_request" | "unsupported_content_type" | "upload_request_already_exists" | "upload_request_attempt_limit_reached" | "upload_request_expired" | "upload_request_expiry_invalid" | "upload_request_inactive" | "upload_request_not_found" | "upload_request_operation_failed" | "upload_request_policy_invalid" | "upload_request_state_conflict" | "upload_request_upload_failed");
 
 /** Canonical Studio documentation URL selected by the public error URL resolver. */
 export type ErrorDocumentationURL = ("https://studio.inttegro.com/e/c-authentication_failed" | "https://studio.inttegro.com/e/c-authorization_failed" | "https://studio.inttegro.com/e/c-invalid_request_parameter" | "https://studio.inttegro.com/e/c-missing_request_parameter" | "https://studio.inttegro.com/e/c-precondition_unmet" | "https://studio.inttegro.com/e/c-unknown" | "https://studio.inttegro.com/e/f-abandon_request" | "https://studio.inttegro.com/e/f-change_request_parameters" | "https://studio.inttegro.com/e/f-contact_customer_support" | "https://studio.inttegro.com/e/f-repeat_same_request" | "https://studio.inttegro.com/e/f-satisfy_precondition" | "https://studio.inttegro.com/e/payment_transition_conflict" | "https://studio.inttegro.com/e/t-bad_request" | "https://studio.inttegro.com/e/t-invalid_request_parameter" | "https://studio.inttegro.com/e/t-transient_error" | "https://studio.inttegro.com/e/t-unknown_error" | "https://studio.inttegro.com/errors");
@@ -7264,6 +8593,12 @@ export type PageCustomersRequest = Closed<{
 
 export type PageCustomersResponse = Closed<{
   readonly "page": CustomerPage;
+}>;
+
+export type PageDashboardProfilesRequest = Closed<{
+  readonly "size"?: number;
+  /** Dashboard profile id at the end of the preceding page. It must come from the same authenticated issuer scope. Omit it for the first page. */
+  readonly "starting_after"?: DashboardProfileID;
 }>;
 
 export type PageDashboardSessionsRequest = Closed<{
@@ -9034,9 +10369,14 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices": (false | DashboardAccessPricesResolvedSurface);
     readonly "communications": (false | DashboardAccessCommunicationsResolvedSurface);
     readonly "payment_methods": (false | DashboardAccessPaymentMethodsResolvedSurface);
+    readonly "offers": (false | DashboardAccessOffersResolvedSurface);
+    readonly "files": (false | DashboardAccessFilesResolvedSurface);
+    readonly "notes": (false | DashboardAccessNotesResolvedSurface);
+    readonly "shop": (false | DashboardAccessShopResolvedSurface);
+    readonly "analytics": (false | DashboardAccessAnalyticsResolvedSurface);
     readonly "requirements": DashboardAccessRequirementsResolvedSurface;
   }>);
-  readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "financial_accounts" | "refunds" | "customers" | "buy_links" | "products" | "prices" | "communications" | "payment_methods" | "requirements");
+  readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "financial_accounts" | "refunds" | "customers" | "buy_links" | "products" | "prices" | "communications" | "payment_methods" | "offers" | "files" | "notes" | "shop" | "analytics" | "requirements");
 }>) & ({
   readonly "entry_point": "overview";
   readonly "surfaces": Closed<{
@@ -9052,6 +10392,11 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>;
 } | {
@@ -9069,6 +10414,11 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>;
 } | {
@@ -9086,6 +10436,11 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>;
 } | {
@@ -9103,6 +10458,11 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>;
 } | {
@@ -9120,6 +10480,11 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>;
 } | {
@@ -9137,6 +10502,11 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>;
 } | {
@@ -9154,6 +10524,11 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>;
 } | {
@@ -9171,6 +10546,11 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>;
 } | {
@@ -9188,6 +10568,11 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>;
 } | {
@@ -9205,6 +10590,11 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices": DashboardAccessPricesResolvedSurface;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>;
 } | {
@@ -9222,6 +10612,11 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications": DashboardAccessCommunicationsResolvedSurface;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements"?: unknown;
   }>;
 } | {
@@ -9239,6 +10634,121 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods": DashboardAccessPaymentMethodsResolvedSurface;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
+    readonly "requirements"?: unknown;
+  }>;
+} | {
+  readonly "entry_point": "offers";
+  readonly "surfaces": Closed<{
+    readonly "overview"?: unknown;
+    readonly "transactions"?: unknown;
+    readonly "orders"?: unknown;
+    readonly "payouts"?: unknown;
+    readonly "financial_accounts"?: unknown;
+    readonly "refunds"?: unknown;
+    readonly "customers"?: unknown;
+    readonly "buy_links"?: unknown;
+    readonly "products"?: unknown;
+    readonly "prices"?: unknown;
+    readonly "communications"?: unknown;
+    readonly "payment_methods"?: unknown;
+    readonly "offers": DashboardAccessOffersResolvedSurface;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
+    readonly "requirements"?: unknown;
+  }>;
+} | {
+  readonly "entry_point": "files";
+  readonly "surfaces": Closed<{
+    readonly "overview"?: unknown;
+    readonly "transactions"?: unknown;
+    readonly "orders"?: unknown;
+    readonly "payouts"?: unknown;
+    readonly "financial_accounts"?: unknown;
+    readonly "refunds"?: unknown;
+    readonly "customers"?: unknown;
+    readonly "buy_links"?: unknown;
+    readonly "products"?: unknown;
+    readonly "prices"?: unknown;
+    readonly "communications"?: unknown;
+    readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files": DashboardAccessFilesResolvedSurface;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
+    readonly "requirements"?: unknown;
+  }>;
+} | {
+  readonly "entry_point": "notes";
+  readonly "surfaces": Closed<{
+    readonly "overview"?: unknown;
+    readonly "transactions"?: unknown;
+    readonly "orders"?: unknown;
+    readonly "payouts"?: unknown;
+    readonly "financial_accounts"?: unknown;
+    readonly "refunds"?: unknown;
+    readonly "customers"?: unknown;
+    readonly "buy_links"?: unknown;
+    readonly "products"?: unknown;
+    readonly "prices"?: unknown;
+    readonly "communications"?: unknown;
+    readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes": DashboardAccessNotesResolvedSurface;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
+    readonly "requirements"?: unknown;
+  }>;
+} | {
+  readonly "entry_point": "shop";
+  readonly "surfaces": Closed<{
+    readonly "overview"?: unknown;
+    readonly "transactions"?: unknown;
+    readonly "orders"?: unknown;
+    readonly "payouts"?: unknown;
+    readonly "financial_accounts"?: unknown;
+    readonly "refunds"?: unknown;
+    readonly "customers"?: unknown;
+    readonly "buy_links"?: unknown;
+    readonly "products"?: unknown;
+    readonly "prices"?: unknown;
+    readonly "communications"?: unknown;
+    readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop": DashboardAccessShopResolvedSurface;
+    readonly "analytics"?: unknown;
+    readonly "requirements"?: unknown;
+  }>;
+} | {
+  readonly "entry_point": "analytics";
+  readonly "surfaces": Closed<{
+    readonly "overview"?: unknown;
+    readonly "transactions"?: unknown;
+    readonly "orders"?: unknown;
+    readonly "payouts"?: unknown;
+    readonly "financial_accounts"?: unknown;
+    readonly "refunds"?: unknown;
+    readonly "customers"?: unknown;
+    readonly "buy_links"?: unknown;
+    readonly "products"?: unknown;
+    readonly "prices"?: unknown;
+    readonly "communications"?: unknown;
+    readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics": DashboardAccessAnalyticsResolvedSurface;
     readonly "requirements"?: unknown;
   }>;
 } | {
@@ -9256,6 +10766,11 @@ export type ResolvedDashboardActiveExperience = (Closed<{
     readonly "prices"?: unknown;
     readonly "communications"?: unknown;
     readonly "payment_methods"?: unknown;
+    readonly "offers"?: unknown;
+    readonly "files"?: unknown;
+    readonly "notes"?: unknown;
+    readonly "shop"?: unknown;
+    readonly "analytics"?: unknown;
     readonly "requirements": DashboardAccessRequirementsResolvedSurface;
   }>;
 });
@@ -9277,9 +10792,14 @@ export type ResolvedDashboardTerminalExperience = (Closed<{
     readonly "prices": (false | DashboardAccessPricesResolvedSurface);
     readonly "communications": (false | DashboardAccessCommunicationsResolvedSurface);
     readonly "payment_methods": (false | DashboardAccessPaymentMethodsResolvedSurface);
+    readonly "offers": (false | DashboardAccessOffersResolvedSurface);
+    readonly "files": (false | DashboardAccessFilesResolvedSurface);
+    readonly "notes": (false | DashboardAccessNotesResolvedSurface);
+    readonly "shop": (false | DashboardAccessShopResolvedSurface);
+    readonly "analytics": (false | DashboardAccessAnalyticsResolvedSurface);
     readonly "requirements": (false | DashboardAccessRequirementsResolvedSurface);
   }>);
-  readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "financial_accounts" | "refunds" | "customers" | "buy_links" | "products" | "prices" | "communications" | "payment_methods" | "requirements");
+  readonly "entry_point": ("overview" | "transactions" | "orders" | "payouts" | "financial_accounts" | "refunds" | "customers" | "buy_links" | "products" | "prices" | "communications" | "payment_methods" | "offers" | "files" | "notes" | "shop" | "analytics" | "requirements");
 }>);
 
 export type ResourceSearchAmount = Closed<{
@@ -9910,6 +11430,15 @@ export type UpdateCustomerRequest = Closed<{
   readonly "shipping_address"?: CustomerAddressInput;
   readonly "suffix"?: string;
   readonly "title"?: string;
+}>;
+
+export type UpdateDashboardProfileRequest = Closed<{
+  readonly "id": DashboardProfileID;
+  readonly "name": DashboardProfileName;
+  readonly "description"?: DashboardProfileDescription;
+  readonly "access": DashboardProfileAccess;
+  readonly "experience": DashboardAccessExperience;
+  readonly "lifetime"?: DashboardSessionLifetime;
 }>;
 
 export type UpdatedProduct = (Closed<{

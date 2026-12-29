@@ -99,7 +99,7 @@ assert.deepEqual(
   Object.keys(expectedOperationErrorCodes).sort(),
   "operation error inventory contains missing or obsolete operations",
 );
-assert.equal(operationLocations.size, 147, "public operation inventory changed");
+assert.equal(operationLocations.size, 153, "public operation inventory changed");
 assert.equal(
   statusCount,
   Object.values(expectedOperationErrorCodes).reduce(
@@ -127,6 +127,8 @@ for (const [code, tuple] of Object.entries(operationErrorTupleDefaults)) {
 // rather than merely looking correct in YAML while Simile synthesizes through the shared schema.
 const representativeCases = [
   ["initiateOTP", "400"],
+  ["lookupDashboardProfile", "404"],
+  ["archiveDashboardProfile", "409"],
   ["createCustomer", "400"],
   ["payCheckout", "400"],
   ["confirmPayment", "409"],

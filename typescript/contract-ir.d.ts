@@ -1,5 +1,5 @@
 // Internal compiler IR generated from commerce.yml; DO NOT EDIT OR PUBLISH AS THE TYPESCRIPT CONTRACT.
-// OpenAPI SHA-256: 85b347864f0f25a53aa7cd5850802fb0b6a613a3ecbfffc86ad9247757cf3122
+// OpenAPI SHA-256: 36136364555299d990735b56169deba1562d8f52e8d4c0c4d3254f1eec1f516d
 // This file contains declarations only and emits no JavaScript.
 
 import type {
@@ -11,12 +11,12 @@ import type {
   RelationWellFormed,
 } from "./proof-kernel";
 
-export type CollectionVersion = "0.1.0-beta123";
-export type SourceOpenApiSha256 = "85b347864f0f25a53aa7cd5850802fb0b6a613a3ecbfffc86ad9247757cf3122";
-export type OperationCount = 147;
-export type SchemaCount = 742;
-export type ConstraintCount = 289;
-export type ResponseRelationCount = 133;
+export type CollectionVersion = "0.1.0-beta124";
+export type SourceOpenApiSha256 = "36136364555299d990735b56169deba1562d8f52e8d4c0c4d3254f1eec1f516d";
+export type OperationCount = 153;
+export type SchemaCount = 776;
+export type ConstraintCount = 295;
+export type ResponseRelationCount = 139;
 
 /** Closed OpenAPI schema algebra. InferSchema turns a node into its payload type. */
 export interface SchemaDefinitions {
@@ -42,6 +42,44 @@ export interface SchemaDefinitions {
     readonly "properties": {
       readonly "payment_method": {
         readonly "$ref": "#/components/schemas/PaymentMethodObject";
+      };
+    };
+  };
+  readonly "ActiveDashboardProfileResponse": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "dashboard_profile",
+    ];
+    readonly "properties": {
+      readonly "dashboard_profile": {
+        readonly "allOf": readonly [
+          {
+            readonly "$ref": "#/components/schemas/DashboardProfile";
+          },
+          {
+            readonly "type": "object";
+            readonly "required": readonly [
+              "status",
+            ];
+            readonly "properties": {
+              readonly "status": {
+                readonly "type": "string";
+                readonly "enum": readonly [
+                  "active",
+                ];
+              };
+            };
+            readonly "not": {
+              readonly "required": readonly [
+                "archived_at",
+              ];
+              readonly "properties": {
+                readonly "archived_at": {};
+              };
+            };
+          },
+        ];
       };
     };
   };
@@ -455,6 +493,37 @@ export interface SchemaDefinitions {
       };
       readonly "source": {
         readonly "$ref": "#/components/schemas/OperatingPolicySource";
+      };
+    };
+  };
+  readonly "ArchivedDashboardProfileResponse": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "dashboard_profile",
+    ];
+    readonly "properties": {
+      readonly "dashboard_profile": {
+        readonly "allOf": readonly [
+          {
+            readonly "$ref": "#/components/schemas/DashboardProfile";
+          },
+          {
+            readonly "type": "object";
+            readonly "required": readonly [
+              "status",
+              "archived_at",
+            ];
+            readonly "properties": {
+              readonly "status": {
+                readonly "type": "string";
+                readonly "enum": readonly [
+                  "archived",
+                ];
+              };
+            };
+          },
+        ];
       };
     };
   };
@@ -4755,6 +4824,32 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "CreateDashboardProfileRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "name",
+      "access",
+      "experience",
+    ];
+    readonly "properties": {
+      readonly "name": {
+        readonly "$ref": "#/components/schemas/DashboardProfileName";
+      };
+      readonly "description": {
+        readonly "$ref": "#/components/schemas/DashboardProfileDescription";
+      };
+      readonly "access": {
+        readonly "$ref": "#/components/schemas/DashboardProfileAccess";
+      };
+      readonly "experience": {
+        readonly "$ref": "#/components/schemas/DashboardAccessExperience";
+      };
+      readonly "lifetime": {
+        readonly "$ref": "#/components/schemas/DashboardSessionLifetime";
+      };
+    };
+  };
   readonly "CreateDashboardSessionLaunchRequest": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -4770,10 +4865,13 @@ export interface SchemaDefinitions {
   readonly "CreateDashboardSessionRequest": {
     readonly "anyOf": readonly [
       {
-        readonly "$ref": "#/components/schemas/CreateDashboardSessionWithProfileRequest";
+        readonly "$ref": "#/components/schemas/CreateDashboardSessionWithRoleRequest";
       },
       {
         readonly "$ref": "#/components/schemas/CreateDashboardSessionWithCapabilitiesRequest";
+      },
+      {
+        readonly "$ref": "#/components/schemas/CreateDashboardSessionWithProfileRequest";
       },
     ];
   };
@@ -5050,7 +5148,7 @@ export interface SchemaDefinitions {
         readonly "$ref": "#/components/schemas/DashboardAccessPrincipalInput";
       };
       readonly "access": {
-        readonly "$ref": "#/components/schemas/DashboardFinanceViewerProfileAccessSelection";
+        readonly "$ref": "#/components/schemas/DashboardFinanceViewerRoleAccessSelection";
       };
       readonly "experience": {
         readonly "$ref": "#/components/schemas/DashboardAccessExperience";
@@ -5073,7 +5171,7 @@ export interface SchemaDefinitions {
         readonly "$ref": "#/components/schemas/DashboardAccessPrincipalInput";
       };
       readonly "access": {
-        readonly "$ref": "#/components/schemas/DashboardFullOperatorProfileAccessSelection";
+        readonly "$ref": "#/components/schemas/DashboardFullOperatorRoleAccessSelection";
       };
       readonly "experience": {
         readonly "$ref": "#/components/schemas/DashboardAccessExperience";
@@ -5084,6 +5182,25 @@ export interface SchemaDefinitions {
     };
   };
   readonly "CreateDashboardSessionWithProfileRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "principal",
+      "profile_id",
+    ];
+    readonly "properties": {
+      readonly "principal": {
+        readonly "$ref": "#/components/schemas/DashboardAccessPrincipalInput";
+      };
+      readonly "profile_id": {
+        readonly "$ref": "#/components/schemas/DashboardProfileID";
+      };
+      readonly "lifetime": {
+        readonly "$ref": "#/components/schemas/DashboardProfileLifetimeOverride";
+      };
+    };
+  };
+  readonly "CreateDashboardSessionWithRoleRequest": {
     readonly "anyOf": readonly [
       {
         readonly "$ref": "#/components/schemas/CreateDashboardSessionWithFinanceViewerRequest";
@@ -7168,6 +7285,541 @@ export interface SchemaDefinitions {
       };
       readonly "customer_selected_amount": {
         readonly "$ref": "#/components/schemas/CustomerSelectedAmount";
+      };
+    };
+  };
+  readonly "DashboardAccessAnalyticsRequestSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "properties": {
+          readonly "science": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "analytics.view_science": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "insights": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "analytics.view_insights": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "goals": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "analytics.view_goals": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+        };
+        readonly "anyOf": readonly [
+          {
+            readonly "required": readonly [
+              "science",
+            ];
+            readonly "properties": {
+              readonly "science": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "analytics.view_science": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                        readonly "required": readonly [
+                          "analytics.view_science",
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "insights",
+            ];
+            readonly "properties": {
+              readonly "insights": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "analytics.view_insights": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                        readonly "required": readonly [
+                          "analytics.view_insights",
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "goals",
+            ];
+            readonly "properties": {
+              readonly "goals": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "analytics.view_goals": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                        readonly "required": readonly [
+                          "analytics.view_goals",
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+        ];
+        readonly "minProperties": 1;
+      };
+    };
+  };
+  readonly "DashboardAccessAnalyticsResolvedSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "properties": {
+          readonly "science": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "analytics.view_science",
+                    ];
+                    readonly "properties": {
+                      readonly "analytics.view_science": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "insights": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "analytics.view_insights",
+                    ];
+                    readonly "properties": {
+                      readonly "analytics.view_insights": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "goals": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "analytics.view_goals",
+                    ];
+                    readonly "properties": {
+                      readonly "analytics.view_goals": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+        };
+        readonly "anyOf": readonly [
+          {
+            readonly "required": readonly [
+              "science",
+            ];
+            readonly "properties": {
+              readonly "science": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "analytics.view_science",
+                    ];
+                    readonly "properties": {
+                      readonly "analytics.view_science": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                        readonly "enum": readonly [
+                          "enabled",
+                        ];
+                      };
+                    };
+                  };
+                };
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "insights",
+            ];
+            readonly "properties": {
+              readonly "insights": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "analytics.view_insights",
+                    ];
+                    readonly "properties": {
+                      readonly "analytics.view_insights": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                        readonly "enum": readonly [
+                          "enabled",
+                        ];
+                      };
+                    };
+                  };
+                };
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "goals",
+            ];
+            readonly "properties": {
+              readonly "goals": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "analytics.view_goals",
+                    ];
+                    readonly "properties": {
+                      readonly "analytics.view_goals": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                        readonly "enum": readonly [
+                          "enabled",
+                        ];
+                      };
+                    };
+                  };
+                };
+              };
+            };
+          },
+        ];
+        readonly "required": readonly [
+          "science",
+          "insights",
+          "goals",
+        ];
       };
     };
   };
@@ -12111,6 +12763,9 @@ export interface SchemaDefinitions {
   readonly "DashboardAccessControlID": {
     readonly "type": "string";
     readonly "enum": readonly [
+      "analytics.view_goals",
+      "analytics.view_insights",
+      "analytics.view_science",
       "buy_links.cancel",
       "buy_links.create",
       "buy_links.list",
@@ -12147,6 +12802,15 @@ export interface SchemaDefinitions {
       "customers.view",
       "customers.view_merge_candidates",
       "customers.view_preferences",
+      "files.archive",
+      "files.create_link",
+      "files.create_request",
+      "files.download",
+      "files.list",
+      "files.list_links",
+      "files.list_requests",
+      "files.upload",
+      "files.view",
       "financial_accounts.connect",
       "financial_accounts.create_connection_link",
       "financial_accounts.disable_direct_charges",
@@ -12159,6 +12823,20 @@ export interface SchemaDefinitions {
       "financial_accounts.send_connection_request",
       "financial_accounts.update",
       "financial_accounts.view",
+      "notes.create",
+      "notes.delete",
+      "notes.list",
+      "notes.pin",
+      "offers.activate_promotion",
+      "offers.adjust_schedule",
+      "offers.apply_discount",
+      "offers.create",
+      "offers.create_promotion",
+      "offers.deactivate_promotion",
+      "offers.list",
+      "offers.update",
+      "offers.update_promotion",
+      "offers.view",
       "orders.cancel",
       "orders.complete",
       "orders.confirm_payment",
@@ -12167,6 +12845,7 @@ export interface SchemaDefinitions {
       "orders.download_receipt",
       "orders.finalize",
       "orders.list",
+      "orders.list_issues",
       "orders.mark_paid",
       "orders.pay",
       "orders.preview",
@@ -12175,6 +12854,8 @@ export interface SchemaDefinitions {
       "orders.send_receipt",
       "orders.update",
       "orders.view",
+      "orders.view_issue",
+      "orders.view_issue_messages",
       "overview.view_balances",
       "overview.view_recent_activity",
       "payment_methods.activate",
@@ -12211,10 +12892,21 @@ export interface SchemaDefinitions {
       "products.add_price",
       "products.archive",
       "products.archive_bundle",
+      "products.archive_category",
+      "products.archive_collection",
+      "products.archive_treatments",
+      "products.archive_variant",
       "products.create",
       "products.create_bundle",
+      "products.create_category",
+      "products.create_collection",
+      "products.create_variant",
       "products.list",
       "products.list_bundles",
+      "products.list_categories",
+      "products.list_collections",
+      "products.list_imports",
+      "products.list_variants",
       "products.manage_media",
       "products.publish",
       "products.publish_bundle",
@@ -12222,8 +12914,17 @@ export interface SchemaDefinitions {
       "products.unpublish_bundle",
       "products.update",
       "products.update_bundle",
+      "products.update_category",
+      "products.update_collection",
+      "products.update_treatments",
+      "products.update_variant",
       "products.view",
       "products.view_bundle",
+      "products.view_category",
+      "products.view_collection",
+      "products.view_import",
+      "products.view_treatments",
+      "products.view_variant",
       "refunds.cancel",
       "refunds.create",
       "refunds.list",
@@ -12231,13 +12932,15 @@ export interface SchemaDefinitions {
       "refunds.settle",
       "refunds.view",
       "requirements.view",
+      "shop.update",
+      "shop.view",
       "transactions.list",
       "transactions.view",
     ];
   };
   readonly "DashboardAccessControlIDs": {
     readonly "type": "array";
-    readonly "maxItems": 122;
+    readonly "maxItems": 173;
     readonly "uniqueItems": true;
     readonly "items": {
       readonly "$ref": "#/components/schemas/DashboardAccessControlID";
@@ -14008,6 +14711,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -14056,6 +14764,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -14104,6 +14817,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -14152,6 +14870,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -14200,6 +14923,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -14248,6 +14976,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -14296,6 +15029,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -14344,6 +15082,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -14392,6 +15135,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -14440,6 +15188,11 @@ export interface SchemaDefinitions {
               };
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -14488,6 +15241,11 @@ export interface SchemaDefinitions {
                 ];
               };
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -14536,6 +15294,276 @@ export interface SchemaDefinitions {
                   },
                 ];
               };
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
+              readonly "requirements": {};
+            };
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "entry_point",
+          "surfaces",
+        ];
+        readonly "properties": {
+          readonly "entry_point": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "offers",
+            ];
+          };
+          readonly "surfaces": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "offers",
+            ];
+            readonly "properties": {
+              readonly "overview": {};
+              readonly "transactions": {};
+              readonly "orders": {};
+              readonly "payouts": {};
+              readonly "financial_accounts": {};
+              readonly "refunds": {};
+              readonly "customers": {};
+              readonly "buy_links": {};
+              readonly "products": {};
+              readonly "prices": {};
+              readonly "communications": {};
+              readonly "payment_methods": {};
+              readonly "offers": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "$ref": "#/components/schemas/DashboardAccessOffersRequestSurface";
+                  },
+                ];
+              };
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
+              readonly "requirements": {};
+            };
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "entry_point",
+          "surfaces",
+        ];
+        readonly "properties": {
+          readonly "entry_point": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "files",
+            ];
+          };
+          readonly "surfaces": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "files",
+            ];
+            readonly "properties": {
+              readonly "overview": {};
+              readonly "transactions": {};
+              readonly "orders": {};
+              readonly "payouts": {};
+              readonly "financial_accounts": {};
+              readonly "refunds": {};
+              readonly "customers": {};
+              readonly "buy_links": {};
+              readonly "products": {};
+              readonly "prices": {};
+              readonly "communications": {};
+              readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "$ref": "#/components/schemas/DashboardAccessFilesRequestSurface";
+                  },
+                ];
+              };
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
+              readonly "requirements": {};
+            };
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "entry_point",
+          "surfaces",
+        ];
+        readonly "properties": {
+          readonly "entry_point": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "notes",
+            ];
+          };
+          readonly "surfaces": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "notes",
+            ];
+            readonly "properties": {
+              readonly "overview": {};
+              readonly "transactions": {};
+              readonly "orders": {};
+              readonly "payouts": {};
+              readonly "financial_accounts": {};
+              readonly "refunds": {};
+              readonly "customers": {};
+              readonly "buy_links": {};
+              readonly "products": {};
+              readonly "prices": {};
+              readonly "communications": {};
+              readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "$ref": "#/components/schemas/DashboardAccessNotesRequestSurface";
+                  },
+                ];
+              };
+              readonly "shop": {};
+              readonly "analytics": {};
+              readonly "requirements": {};
+            };
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "entry_point",
+          "surfaces",
+        ];
+        readonly "properties": {
+          readonly "entry_point": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "shop",
+            ];
+          };
+          readonly "surfaces": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "shop",
+            ];
+            readonly "properties": {
+              readonly "overview": {};
+              readonly "transactions": {};
+              readonly "orders": {};
+              readonly "payouts": {};
+              readonly "financial_accounts": {};
+              readonly "refunds": {};
+              readonly "customers": {};
+              readonly "buy_links": {};
+              readonly "products": {};
+              readonly "prices": {};
+              readonly "communications": {};
+              readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "$ref": "#/components/schemas/DashboardAccessShopRequestSurface";
+                  },
+                ];
+              };
+              readonly "analytics": {};
+              readonly "requirements": {};
+            };
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "entry_point",
+          "surfaces",
+        ];
+        readonly "properties": {
+          readonly "entry_point": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "analytics",
+            ];
+          };
+          readonly "surfaces": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "analytics",
+            ];
+            readonly "properties": {
+              readonly "overview": {};
+              readonly "transactions": {};
+              readonly "orders": {};
+              readonly "payouts": {};
+              readonly "financial_accounts": {};
+              readonly "refunds": {};
+              readonly "customers": {};
+              readonly "buy_links": {};
+              readonly "products": {};
+              readonly "prices": {};
+              readonly "communications": {};
+              readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "$ref": "#/components/schemas/DashboardAccessAnalyticsRequestSurface";
+                  },
+                ];
+              };
               readonly "requirements": {};
             };
           };
@@ -14572,6 +15600,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {
                 readonly "oneOf": readonly [
                   {
@@ -14719,6 +15752,56 @@ export interface SchemaDefinitions {
               },
             ];
           };
+          readonly "offers": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessOffersRequestSurface";
+              },
+            ];
+          };
+          readonly "files": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessFilesRequestSurface";
+              },
+            ];
+          };
+          readonly "notes": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessNotesRequestSurface";
+              },
+            ];
+          };
+          readonly "shop": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessShopRequestSurface";
+              },
+            ];
+          };
+          readonly "analytics": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessAnalyticsRequestSurface";
+              },
+            ];
+          };
           readonly "requirements": {
             readonly "oneOf": readonly [
               {
@@ -14749,7 +15832,1183 @@ export interface SchemaDefinitions {
           "prices",
           "communications",
           "payment_methods",
+          "offers",
+          "files",
+          "notes",
+          "shop",
+          "analytics",
           "requirements",
+        ];
+      };
+    };
+  };
+  readonly "DashboardAccessFilesRequestSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "properties": {
+          readonly "directory": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "files.archive": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.download": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.list": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.upload": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.view": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "requests": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "files.create_request": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.list_requests": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "links": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "files.create_link": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.list_links": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+        };
+        readonly "anyOf": readonly [
+          {
+            readonly "required": readonly [
+              "directory",
+            ];
+            readonly "properties": {
+              readonly "directory": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "files.archive": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "files.download": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "files.list": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "files.upload": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "files.view": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                        };
+                        readonly "anyOf": readonly [
+                          {
+                            readonly "required": readonly [
+                              "files.archive",
+                            ];
+                            readonly "properties": {
+                              readonly "files.archive": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "files.download",
+                            ];
+                            readonly "properties": {
+                              readonly "files.download": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "files.list",
+                            ];
+                            readonly "properties": {
+                              readonly "files.list": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "files.upload",
+                            ];
+                            readonly "properties": {
+                              readonly "files.upload": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "files.view",
+                            ];
+                            readonly "properties": {
+                              readonly "files.view": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "requests",
+            ];
+            readonly "properties": {
+              readonly "requests": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "files.create_request": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "files.list_requests": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                        };
+                        readonly "anyOf": readonly [
+                          {
+                            readonly "required": readonly [
+                              "files.create_request",
+                            ];
+                            readonly "properties": {
+                              readonly "files.create_request": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "files.list_requests",
+                            ];
+                            readonly "properties": {
+                              readonly "files.list_requests": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "links",
+            ];
+            readonly "properties": {
+              readonly "links": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "files.create_link": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "files.list_links": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                        };
+                        readonly "anyOf": readonly [
+                          {
+                            readonly "required": readonly [
+                              "files.create_link",
+                            ];
+                            readonly "properties": {
+                              readonly "files.create_link": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "files.list_links",
+                            ];
+                            readonly "properties": {
+                              readonly "files.list_links": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+        ];
+        readonly "minProperties": 1;
+      };
+    };
+  };
+  readonly "DashboardAccessFilesResolvedSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "properties": {
+          readonly "directory": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "files.archive",
+                      "files.download",
+                      "files.list",
+                      "files.upload",
+                      "files.view",
+                    ];
+                    readonly "properties": {
+                      readonly "files.archive": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.download": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.list": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.upload": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.view": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "requests": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "files.create_request",
+                      "files.list_requests",
+                    ];
+                    readonly "properties": {
+                      readonly "files.create_request": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.list_requests": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "links": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "files.create_link",
+                      "files.list_links",
+                    ];
+                    readonly "properties": {
+                      readonly "files.create_link": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.list_links": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+        };
+        readonly "anyOf": readonly [
+          {
+            readonly "required": readonly [
+              "directory",
+            ];
+            readonly "properties": {
+              readonly "directory": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "files.archive",
+                      "files.download",
+                      "files.list",
+                      "files.upload",
+                      "files.view",
+                    ];
+                    readonly "properties": {
+                      readonly "files.archive": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.download": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.list": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.upload": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.view": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                    readonly "anyOf": readonly [
+                      {
+                        readonly "required": readonly [
+                          "files.archive",
+                        ];
+                        readonly "properties": {
+                          readonly "files.archive": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "files.download",
+                        ];
+                        readonly "properties": {
+                          readonly "files.download": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "files.list",
+                        ];
+                        readonly "properties": {
+                          readonly "files.list": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "files.upload",
+                        ];
+                        readonly "properties": {
+                          readonly "files.upload": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "files.view",
+                        ];
+                        readonly "properties": {
+                          readonly "files.view": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                    ];
+                  };
+                };
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "requests",
+            ];
+            readonly "properties": {
+              readonly "requests": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "files.create_request",
+                      "files.list_requests",
+                    ];
+                    readonly "properties": {
+                      readonly "files.create_request": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.list_requests": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                    readonly "anyOf": readonly [
+                      {
+                        readonly "required": readonly [
+                          "files.create_request",
+                        ];
+                        readonly "properties": {
+                          readonly "files.create_request": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "files.list_requests",
+                        ];
+                        readonly "properties": {
+                          readonly "files.list_requests": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                    ];
+                  };
+                };
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "links",
+            ];
+            readonly "properties": {
+              readonly "links": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "files.create_link",
+                      "files.list_links",
+                    ];
+                    readonly "properties": {
+                      readonly "files.create_link": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "files.list_links": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                    readonly "anyOf": readonly [
+                      {
+                        readonly "required": readonly [
+                          "files.create_link",
+                        ];
+                        readonly "properties": {
+                          readonly "files.create_link": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "files.list_links",
+                        ];
+                        readonly "properties": {
+                          readonly "files.list_links": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                    ];
+                  };
+                };
+              };
+            };
+          },
+        ];
+        readonly "required": readonly [
+          "directory",
+          "requests",
+          "links",
         ];
       };
     };
@@ -17064,6 +19323,1491 @@ export interface SchemaDefinitions {
       },
     ];
   };
+  readonly "DashboardAccessNotesRequestSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "properties": {
+          readonly "entries": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  true,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "notes.create": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "notes.delete": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "notes.list": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "notes.pin": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                    readonly "anyOf": readonly [
+                      {
+                        readonly "required": readonly [
+                          "notes.create",
+                        ];
+                        readonly "properties": {
+                          readonly "notes.create": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "notes.delete",
+                        ];
+                        readonly "properties": {
+                          readonly "notes.delete": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "notes.list",
+                        ];
+                        readonly "properties": {
+                          readonly "notes.list": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "notes.pin",
+                        ];
+                        readonly "properties": {
+                          readonly "notes.pin": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+        readonly "minProperties": 1;
+        readonly "required": readonly [
+          "entries",
+        ];
+      };
+    };
+  };
+  readonly "DashboardAccessNotesResolvedSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "properties": {
+          readonly "entries": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "controls",
+            ];
+            readonly "properties": {
+              readonly "controls": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "notes.create",
+                  "notes.delete",
+                  "notes.list",
+                  "notes.pin",
+                ];
+                readonly "properties": {
+                  readonly "notes.create": {
+                    readonly "allOf": readonly [
+                      {
+                        readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                      },
+                      {
+                        readonly "type": "string";
+                        readonly "enum": readonly [
+                          "enabled",
+                          "read_only",
+                          "disabled",
+                          "hidden",
+                        ];
+                      },
+                    ];
+                  };
+                  readonly "notes.delete": {
+                    readonly "allOf": readonly [
+                      {
+                        readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                      },
+                      {
+                        readonly "type": "string";
+                        readonly "enum": readonly [
+                          "enabled",
+                          "read_only",
+                          "disabled",
+                          "hidden",
+                        ];
+                      },
+                    ];
+                  };
+                  readonly "notes.list": {
+                    readonly "allOf": readonly [
+                      {
+                        readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                      },
+                      {
+                        readonly "type": "string";
+                        readonly "enum": readonly [
+                          "enabled",
+                          "disabled",
+                          "hidden",
+                        ];
+                      },
+                    ];
+                  };
+                  readonly "notes.pin": {
+                    readonly "allOf": readonly [
+                      {
+                        readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                      },
+                      {
+                        readonly "type": "string";
+                        readonly "enum": readonly [
+                          "enabled",
+                          "read_only",
+                          "disabled",
+                          "hidden",
+                        ];
+                      },
+                    ];
+                  };
+                };
+                readonly "anyOf": readonly [
+                  {
+                    readonly "required": readonly [
+                      "notes.create",
+                    ];
+                    readonly "properties": {
+                      readonly "notes.create": {
+                        readonly "enum": readonly [
+                          "enabled",
+                          "read_only",
+                        ];
+                      };
+                    };
+                  },
+                  {
+                    readonly "required": readonly [
+                      "notes.delete",
+                    ];
+                    readonly "properties": {
+                      readonly "notes.delete": {
+                        readonly "enum": readonly [
+                          "enabled",
+                          "read_only",
+                        ];
+                      };
+                    };
+                  },
+                  {
+                    readonly "required": readonly [
+                      "notes.list",
+                    ];
+                    readonly "properties": {
+                      readonly "notes.list": {
+                        readonly "enum": readonly [
+                          "enabled",
+                        ];
+                      };
+                    };
+                  },
+                  {
+                    readonly "required": readonly [
+                      "notes.pin",
+                    ];
+                    readonly "properties": {
+                      readonly "notes.pin": {
+                        readonly "enum": readonly [
+                          "enabled",
+                          "read_only",
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          };
+        };
+        readonly "required": readonly [
+          "entries",
+        ];
+      };
+    };
+  };
+  readonly "DashboardAccessOffersRequestSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "properties": {
+          readonly "catalog": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "offers.list": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.view": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "management": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "offers.activate_promotion": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.adjust_schedule": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.apply_discount": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.create": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.create_promotion": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.deactivate_promotion": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.update": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.update_promotion": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+        };
+        readonly "anyOf": readonly [
+          {
+            readonly "required": readonly [
+              "catalog",
+            ];
+            readonly "properties": {
+              readonly "catalog": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "offers.list": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "offers.view": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                        };
+                        readonly "anyOf": readonly [
+                          {
+                            readonly "required": readonly [
+                              "offers.list",
+                            ];
+                            readonly "properties": {
+                              readonly "offers.list": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "offers.view",
+                            ];
+                            readonly "properties": {
+                              readonly "offers.view": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "management",
+            ];
+            readonly "properties": {
+              readonly "management": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "offers.activate_promotion": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "offers.adjust_schedule": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "offers.apply_discount": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "offers.create": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "offers.create_promotion": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "offers.deactivate_promotion": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "offers.update": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "offers.update_promotion": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                        };
+                        readonly "anyOf": readonly [
+                          {
+                            readonly "required": readonly [
+                              "offers.activate_promotion",
+                            ];
+                            readonly "properties": {
+                              readonly "offers.activate_promotion": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "offers.adjust_schedule",
+                            ];
+                            readonly "properties": {
+                              readonly "offers.adjust_schedule": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "offers.apply_discount",
+                            ];
+                            readonly "properties": {
+                              readonly "offers.apply_discount": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "offers.create",
+                            ];
+                            readonly "properties": {
+                              readonly "offers.create": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "offers.create_promotion",
+                            ];
+                            readonly "properties": {
+                              readonly "offers.create_promotion": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "offers.deactivate_promotion",
+                            ];
+                            readonly "properties": {
+                              readonly "offers.deactivate_promotion": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "offers.update",
+                            ];
+                            readonly "properties": {
+                              readonly "offers.update": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "offers.update_promotion",
+                            ];
+                            readonly "properties": {
+                              readonly "offers.update_promotion": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+        ];
+        readonly "minProperties": 1;
+      };
+    };
+  };
+  readonly "DashboardAccessOffersResolvedSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "properties": {
+          readonly "catalog": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "offers.list",
+                      "offers.view",
+                    ];
+                    readonly "properties": {
+                      readonly "offers.list": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.view": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "management": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "offers.activate_promotion",
+                      "offers.adjust_schedule",
+                      "offers.apply_discount",
+                      "offers.create",
+                      "offers.create_promotion",
+                      "offers.deactivate_promotion",
+                      "offers.update",
+                      "offers.update_promotion",
+                    ];
+                    readonly "properties": {
+                      readonly "offers.activate_promotion": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.adjust_schedule": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.apply_discount": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.create": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.create_promotion": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.deactivate_promotion": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.update": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.update_promotion": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+        };
+        readonly "anyOf": readonly [
+          {
+            readonly "required": readonly [
+              "catalog",
+            ];
+            readonly "properties": {
+              readonly "catalog": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "offers.list",
+                      "offers.view",
+                    ];
+                    readonly "properties": {
+                      readonly "offers.list": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.view": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                    readonly "anyOf": readonly [
+                      {
+                        readonly "required": readonly [
+                          "offers.list",
+                        ];
+                        readonly "properties": {
+                          readonly "offers.list": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "offers.view",
+                        ];
+                        readonly "properties": {
+                          readonly "offers.view": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                    ];
+                  };
+                };
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "management",
+            ];
+            readonly "properties": {
+              readonly "management": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "offers.activate_promotion",
+                      "offers.adjust_schedule",
+                      "offers.apply_discount",
+                      "offers.create",
+                      "offers.create_promotion",
+                      "offers.deactivate_promotion",
+                      "offers.update",
+                      "offers.update_promotion",
+                    ];
+                    readonly "properties": {
+                      readonly "offers.activate_promotion": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.adjust_schedule": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.apply_discount": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.create": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.create_promotion": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.deactivate_promotion": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.update": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "offers.update_promotion": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                    readonly "anyOf": readonly [
+                      {
+                        readonly "required": readonly [
+                          "offers.activate_promotion",
+                        ];
+                        readonly "properties": {
+                          readonly "offers.activate_promotion": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "offers.adjust_schedule",
+                        ];
+                        readonly "properties": {
+                          readonly "offers.adjust_schedule": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "offers.apply_discount",
+                        ];
+                        readonly "properties": {
+                          readonly "offers.apply_discount": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "offers.create",
+                        ];
+                        readonly "properties": {
+                          readonly "offers.create": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "offers.create_promotion",
+                        ];
+                        readonly "properties": {
+                          readonly "offers.create_promotion": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "offers.deactivate_promotion",
+                        ];
+                        readonly "properties": {
+                          readonly "offers.deactivate_promotion": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "offers.update",
+                        ];
+                        readonly "properties": {
+                          readonly "offers.update": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "offers.update_promotion",
+                        ];
+                        readonly "properties": {
+                          readonly "offers.update_promotion": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                    ];
+                  };
+                };
+              };
+            };
+          },
+        ];
+        readonly "required": readonly [
+          "catalog",
+          "management",
+        ];
+      };
+    };
+  };
   readonly "DashboardAccessOperatorProfile": {
     readonly "type": "string";
     readonly "enum": readonly [
@@ -17389,6 +21133,74 @@ export interface SchemaDefinitions {
                             readonly "enum": readonly [
                               "enabled",
                               "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "issues": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "orders.list_issues": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "orders.view_issue": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "orders.view_issue_messages": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
                               "disabled",
                               "hidden",
                             ];
@@ -17929,6 +21741,122 @@ export interface SchemaDefinitions {
                                 readonly "enum": readonly [
                                   "enabled",
                                   "read_only",
+                                ];
+                              };
+                            };
+                          },
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "issues",
+            ];
+            readonly "properties": {
+              readonly "issues": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "orders.list_issues": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "orders.view_issue": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "orders.view_issue_messages": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                        };
+                        readonly "anyOf": readonly [
+                          {
+                            readonly "required": readonly [
+                              "orders.list_issues",
+                            ];
+                            readonly "properties": {
+                              readonly "orders.list_issues": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "orders.view_issue",
+                            ];
+                            readonly "properties": {
+                              readonly "orders.view_issue": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "orders.view_issue_messages",
+                            ];
+                            readonly "properties": {
+                              readonly "orders.view_issue_messages": {
+                                readonly "enum": readonly [
+                                  "enabled",
                                 ];
                               };
                             };
@@ -18573,6 +22501,81 @@ export interface SchemaDefinitions {
               },
             ];
           };
+          readonly "issues": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "orders.list_issues",
+                      "orders.view_issue",
+                      "orders.view_issue_messages",
+                    ];
+                    readonly "properties": {
+                      readonly "orders.list_issues": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "orders.view_issue": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "orders.view_issue_messages": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
         };
         readonly "anyOf": readonly [
           {
@@ -19112,11 +23115,122 @@ export interface SchemaDefinitions {
               };
             };
           },
+          {
+            readonly "required": readonly [
+              "issues",
+            ];
+            readonly "properties": {
+              readonly "issues": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "orders.list_issues",
+                      "orders.view_issue",
+                      "orders.view_issue_messages",
+                    ];
+                    readonly "properties": {
+                      readonly "orders.list_issues": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "orders.view_issue": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "orders.view_issue_messages": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                    readonly "anyOf": readonly [
+                      {
+                        readonly "required": readonly [
+                          "orders.list_issues",
+                        ];
+                        readonly "properties": {
+                          readonly "orders.list_issues": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "orders.view_issue",
+                        ];
+                        readonly "properties": {
+                          readonly "orders.view_issue": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "orders.view_issue_messages",
+                        ];
+                        readonly "properties": {
+                          readonly "orders.view_issue_messages": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                    ];
+                  };
+                };
+              };
+            };
+          },
         ];
         readonly "required": readonly [
           "history",
           "details",
           "management",
+          "issues",
         ];
         readonly "allOf": readonly [
           {
@@ -24796,6 +28910,432 @@ export interface SchemaDefinitions {
               },
             ];
           };
+          readonly "categories": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "products.archive_category": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.create_category": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.list_categories": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.update_category": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_category": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "collections": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "products.archive_collection": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.create_collection": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.list_collections": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.update_collection": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_collection": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "variants": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "products.archive_variant": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.create_variant": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.list_variants": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.update_variant": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_variant": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "treatments": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "products.archive_treatments": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.update_treatments": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_treatments": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "imports": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "products.list_imports": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_import": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
         };
         readonly "anyOf": readonly [
           {
@@ -25312,6 +29852,743 @@ export interface SchemaDefinitions {
                                 readonly "enum": readonly [
                                   "enabled",
                                   "read_only",
+                                ];
+                              };
+                            };
+                          },
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "categories",
+            ];
+            readonly "properties": {
+              readonly "categories": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "products.archive_category": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.create_category": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.list_categories": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.update_category": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.view_category": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                        };
+                        readonly "anyOf": readonly [
+                          {
+                            readonly "required": readonly [
+                              "products.archive_category",
+                            ];
+                            readonly "properties": {
+                              readonly "products.archive_category": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.create_category",
+                            ];
+                            readonly "properties": {
+                              readonly "products.create_category": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.list_categories",
+                            ];
+                            readonly "properties": {
+                              readonly "products.list_categories": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.update_category",
+                            ];
+                            readonly "properties": {
+                              readonly "products.update_category": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.view_category",
+                            ];
+                            readonly "properties": {
+                              readonly "products.view_category": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "collections",
+            ];
+            readonly "properties": {
+              readonly "collections": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "products.archive_collection": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.create_collection": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.list_collections": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.update_collection": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.view_collection": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                        };
+                        readonly "anyOf": readonly [
+                          {
+                            readonly "required": readonly [
+                              "products.archive_collection",
+                            ];
+                            readonly "properties": {
+                              readonly "products.archive_collection": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.create_collection",
+                            ];
+                            readonly "properties": {
+                              readonly "products.create_collection": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.list_collections",
+                            ];
+                            readonly "properties": {
+                              readonly "products.list_collections": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.update_collection",
+                            ];
+                            readonly "properties": {
+                              readonly "products.update_collection": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.view_collection",
+                            ];
+                            readonly "properties": {
+                              readonly "products.view_collection": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "variants",
+            ];
+            readonly "properties": {
+              readonly "variants": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "products.archive_variant": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.create_variant": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.list_variants": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.update_variant": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.view_variant": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                        };
+                        readonly "anyOf": readonly [
+                          {
+                            readonly "required": readonly [
+                              "products.archive_variant",
+                            ];
+                            readonly "properties": {
+                              readonly "products.archive_variant": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.create_variant",
+                            ];
+                            readonly "properties": {
+                              readonly "products.create_variant": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.list_variants",
+                            ];
+                            readonly "properties": {
+                              readonly "products.list_variants": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.update_variant",
+                            ];
+                            readonly "properties": {
+                              readonly "products.update_variant": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.view_variant",
+                            ];
+                            readonly "properties": {
+                              readonly "products.view_variant": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "treatments",
+            ];
+            readonly "properties": {
+              readonly "treatments": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "products.archive_treatments": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.update_treatments": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.view_treatments": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                        };
+                        readonly "anyOf": readonly [
+                          {
+                            readonly "required": readonly [
+                              "products.archive_treatments",
+                            ];
+                            readonly "properties": {
+                              readonly "products.archive_treatments": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.update_treatments",
+                            ];
+                            readonly "properties": {
+                              readonly "products.update_treatments": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "read_only",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.view_treatments",
+                            ];
+                            readonly "properties": {
+                              readonly "products.view_treatments": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "imports",
+            ];
+            readonly "properties": {
+              readonly "imports": {
+                readonly "oneOf": readonly [
+                  {
+                    readonly "type": "boolean";
+                    readonly "enum": readonly [
+                      true,
+                    ];
+                  },
+                  {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "controls",
+                    ];
+                    readonly "properties": {
+                      readonly "controls": {
+                        readonly "type": "object";
+                        readonly "additionalProperties": false;
+                        readonly "minProperties": 1;
+                        readonly "properties": {
+                          readonly "products.list_imports": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                          readonly "products.view_import": {
+                            readonly "allOf": readonly [
+                              {
+                                readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                              },
+                              {
+                                readonly "type": "string";
+                                readonly "enum": readonly [
+                                  "enabled",
+                                  "disabled",
+                                  "hidden",
+                                ];
+                              },
+                            ];
+                          };
+                        };
+                        readonly "anyOf": readonly [
+                          {
+                            readonly "required": readonly [
+                              "products.list_imports",
+                            ];
+                            readonly "properties": {
+                              readonly "products.list_imports": {
+                                readonly "enum": readonly [
+                                  "enabled",
+                                ];
+                              };
+                            };
+                          },
+                          {
+                            readonly "required": readonly [
+                              "products.view_import",
+                            ];
+                            readonly "properties": {
+                              readonly "products.view_import": {
+                                readonly "enum": readonly [
+                                  "enabled",
                                 ];
                               };
                             };
@@ -25926,6 +31203,472 @@ export interface SchemaDefinitions {
               },
             ];
           };
+          readonly "categories": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "products.archive_category",
+                      "products.create_category",
+                      "products.list_categories",
+                      "products.update_category",
+                      "products.view_category",
+                    ];
+                    readonly "properties": {
+                      readonly "products.archive_category": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.create_category": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.list_categories": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.update_category": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_category": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "collections": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "products.archive_collection",
+                      "products.create_collection",
+                      "products.list_collections",
+                      "products.update_collection",
+                      "products.view_collection",
+                    ];
+                    readonly "properties": {
+                      readonly "products.archive_collection": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.create_collection": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.list_collections": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.update_collection": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_collection": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "variants": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "products.archive_variant",
+                      "products.create_variant",
+                      "products.list_variants",
+                      "products.update_variant",
+                      "products.view_variant",
+                    ];
+                    readonly "properties": {
+                      readonly "products.archive_variant": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.create_variant": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.list_variants": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.update_variant": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_variant": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "treatments": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "products.archive_treatments",
+                      "products.update_treatments",
+                      "products.view_treatments",
+                    ];
+                    readonly "properties": {
+                      readonly "products.archive_treatments": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.update_treatments": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_treatments": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
+          readonly "imports": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "products.list_imports",
+                      "products.view_import",
+                    ];
+                    readonly "properties": {
+                      readonly "products.list_imports": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_import": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                  };
+                };
+              },
+            ];
+          };
         };
         readonly "anyOf": readonly [
           {
@@ -26452,10 +32195,727 @@ export interface SchemaDefinitions {
               };
             };
           },
+          {
+            readonly "required": readonly [
+              "categories",
+            ];
+            readonly "properties": {
+              readonly "categories": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "products.archive_category",
+                      "products.create_category",
+                      "products.list_categories",
+                      "products.update_category",
+                      "products.view_category",
+                    ];
+                    readonly "properties": {
+                      readonly "products.archive_category": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.create_category": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.list_categories": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.update_category": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_category": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                    readonly "anyOf": readonly [
+                      {
+                        readonly "required": readonly [
+                          "products.archive_category",
+                        ];
+                        readonly "properties": {
+                          readonly "products.archive_category": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.create_category",
+                        ];
+                        readonly "properties": {
+                          readonly "products.create_category": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.list_categories",
+                        ];
+                        readonly "properties": {
+                          readonly "products.list_categories": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.update_category",
+                        ];
+                        readonly "properties": {
+                          readonly "products.update_category": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.view_category",
+                        ];
+                        readonly "properties": {
+                          readonly "products.view_category": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                    ];
+                  };
+                };
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "collections",
+            ];
+            readonly "properties": {
+              readonly "collections": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "products.archive_collection",
+                      "products.create_collection",
+                      "products.list_collections",
+                      "products.update_collection",
+                      "products.view_collection",
+                    ];
+                    readonly "properties": {
+                      readonly "products.archive_collection": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.create_collection": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.list_collections": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.update_collection": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_collection": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                    readonly "anyOf": readonly [
+                      {
+                        readonly "required": readonly [
+                          "products.archive_collection",
+                        ];
+                        readonly "properties": {
+                          readonly "products.archive_collection": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.create_collection",
+                        ];
+                        readonly "properties": {
+                          readonly "products.create_collection": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.list_collections",
+                        ];
+                        readonly "properties": {
+                          readonly "products.list_collections": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.update_collection",
+                        ];
+                        readonly "properties": {
+                          readonly "products.update_collection": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.view_collection",
+                        ];
+                        readonly "properties": {
+                          readonly "products.view_collection": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                    ];
+                  };
+                };
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "variants",
+            ];
+            readonly "properties": {
+              readonly "variants": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "products.archive_variant",
+                      "products.create_variant",
+                      "products.list_variants",
+                      "products.update_variant",
+                      "products.view_variant",
+                    ];
+                    readonly "properties": {
+                      readonly "products.archive_variant": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.create_variant": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.list_variants": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.update_variant": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_variant": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                    readonly "anyOf": readonly [
+                      {
+                        readonly "required": readonly [
+                          "products.archive_variant",
+                        ];
+                        readonly "properties": {
+                          readonly "products.archive_variant": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.create_variant",
+                        ];
+                        readonly "properties": {
+                          readonly "products.create_variant": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.list_variants",
+                        ];
+                        readonly "properties": {
+                          readonly "products.list_variants": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.update_variant",
+                        ];
+                        readonly "properties": {
+                          readonly "products.update_variant": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.view_variant",
+                        ];
+                        readonly "properties": {
+                          readonly "products.view_variant": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                    ];
+                  };
+                };
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "treatments",
+            ];
+            readonly "properties": {
+              readonly "treatments": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "products.archive_treatments",
+                      "products.update_treatments",
+                      "products.view_treatments",
+                    ];
+                    readonly "properties": {
+                      readonly "products.archive_treatments": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.update_treatments": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_treatments": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                    readonly "anyOf": readonly [
+                      {
+                        readonly "required": readonly [
+                          "products.archive_treatments",
+                        ];
+                        readonly "properties": {
+                          readonly "products.archive_treatments": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.update_treatments",
+                        ];
+                        readonly "properties": {
+                          readonly "products.update_treatments": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.view_treatments",
+                        ];
+                        readonly "properties": {
+                          readonly "products.view_treatments": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                    ];
+                  };
+                };
+              };
+            };
+          },
+          {
+            readonly "required": readonly [
+              "imports",
+            ];
+            readonly "properties": {
+              readonly "imports": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "required": readonly [
+                      "products.list_imports",
+                      "products.view_import",
+                    ];
+                    readonly "properties": {
+                      readonly "products.list_imports": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "products.view_import": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                    readonly "anyOf": readonly [
+                      {
+                        readonly "required": readonly [
+                          "products.list_imports",
+                        ];
+                        readonly "properties": {
+                          readonly "products.list_imports": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "products.view_import",
+                        ];
+                        readonly "properties": {
+                          readonly "products.view_import": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                    ];
+                  };
+                };
+              };
+            };
+          },
         ];
         readonly "required": readonly [
           "catalog",
           "management",
+          "categories",
+          "collections",
+          "variants",
+          "treatments",
+          "imports",
         ];
         readonly "allOf": readonly [
           {
@@ -26637,6 +33097,9 @@ export interface SchemaDefinitions {
   readonly "DashboardAccessReadControlID": {
     readonly "type": "string";
     readonly "enum": readonly [
+      "analytics.view_goals",
+      "analytics.view_insights",
+      "analytics.view_science",
       "buy_links.list",
       "buy_links.view",
       "buy_links.view_activity",
@@ -26654,13 +33117,24 @@ export interface SchemaDefinitions {
       "customers.view",
       "customers.view_merge_candidates",
       "customers.view_preferences",
+      "files.download",
+      "files.list",
+      "files.list_links",
+      "files.list_requests",
+      "files.view",
       "financial_accounts.list",
       "financial_accounts.view",
+      "notes.list",
+      "offers.list",
+      "offers.view",
       "orders.download_invoice",
       "orders.download_receipt",
       "orders.list",
+      "orders.list_issues",
       "orders.preview",
       "orders.view",
+      "orders.view_issue",
+      "orders.view_issue_messages",
       "overview.view_balances",
       "overview.view_recent_activity",
       "payment_methods.collection_requests_list",
@@ -26675,11 +33149,21 @@ export interface SchemaDefinitions {
       "prices.view",
       "products.list",
       "products.list_bundles",
+      "products.list_categories",
+      "products.list_collections",
+      "products.list_imports",
+      "products.list_variants",
       "products.view",
       "products.view_bundle",
+      "products.view_category",
+      "products.view_collection",
+      "products.view_import",
+      "products.view_treatments",
+      "products.view_variant",
       "refunds.list",
       "refunds.view",
       "requirements.view",
+      "shop.view",
       "transactions.list",
       "transactions.view",
     ];
@@ -28423,6 +34907,204 @@ export interface SchemaDefinitions {
       },
     ];
   };
+  readonly "DashboardAccessShopRequestSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "properties": {
+          readonly "theme": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  true,
+                ];
+              },
+              {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "controls",
+                ];
+                readonly "properties": {
+                  readonly "controls": {
+                    readonly "type": "object";
+                    readonly "additionalProperties": false;
+                    readonly "minProperties": 1;
+                    readonly "properties": {
+                      readonly "shop.update": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                      readonly "shop.view": {
+                        readonly "allOf": readonly [
+                          {
+                            readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                          },
+                          {
+                            readonly "type": "string";
+                            readonly "enum": readonly [
+                              "enabled",
+                              "disabled",
+                              "hidden",
+                            ];
+                          },
+                        ];
+                      };
+                    };
+                    readonly "anyOf": readonly [
+                      {
+                        readonly "required": readonly [
+                          "shop.update",
+                        ];
+                        readonly "properties": {
+                          readonly "shop.update": {
+                            readonly "enum": readonly [
+                              "enabled",
+                              "read_only",
+                            ];
+                          };
+                        };
+                      },
+                      {
+                        readonly "required": readonly [
+                          "shop.view",
+                        ];
+                        readonly "properties": {
+                          readonly "shop.view": {
+                            readonly "enum": readonly [
+                              "enabled",
+                            ];
+                          };
+                        };
+                      },
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+        readonly "minProperties": 1;
+        readonly "required": readonly [
+          "theme",
+        ];
+      };
+    };
+  };
+  readonly "DashboardAccessShopResolvedSurface": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "features",
+    ];
+    readonly "properties": {
+      readonly "features": {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "properties": {
+          readonly "theme": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "controls",
+            ];
+            readonly "properties": {
+              readonly "controls": {
+                readonly "type": "object";
+                readonly "additionalProperties": false;
+                readonly "required": readonly [
+                  "shop.update",
+                  "shop.view",
+                ];
+                readonly "properties": {
+                  readonly "shop.update": {
+                    readonly "allOf": readonly [
+                      {
+                        readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                      },
+                      {
+                        readonly "type": "string";
+                        readonly "enum": readonly [
+                          "enabled",
+                          "read_only",
+                          "disabled",
+                          "hidden",
+                        ];
+                      },
+                    ];
+                  };
+                  readonly "shop.view": {
+                    readonly "allOf": readonly [
+                      {
+                        readonly "$ref": "#/components/schemas/DashboardAccessControlState";
+                      },
+                      {
+                        readonly "type": "string";
+                        readonly "enum": readonly [
+                          "enabled",
+                          "disabled",
+                          "hidden",
+                        ];
+                      },
+                    ];
+                  };
+                };
+                readonly "anyOf": readonly [
+                  {
+                    readonly "required": readonly [
+                      "shop.update",
+                    ];
+                    readonly "properties": {
+                      readonly "shop.update": {
+                        readonly "enum": readonly [
+                          "enabled",
+                          "read_only",
+                        ];
+                      };
+                    };
+                  },
+                  {
+                    readonly "required": readonly [
+                      "shop.view",
+                    ];
+                    readonly "properties": {
+                      readonly "shop.view": {
+                        readonly "enum": readonly [
+                          "enabled",
+                        ];
+                      };
+                    };
+                  },
+                ];
+              };
+            };
+          };
+        };
+        readonly "required": readonly [
+          "theme",
+        ];
+      };
+    };
+  };
   readonly "DashboardAccessTransactionsRequestSurface": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -28978,32 +35660,17 @@ export interface SchemaDefinitions {
       };
     };
   };
-  readonly "DashboardFinanceViewerProfileAccessSelection": {
+  readonly "DashboardFinanceViewerRoleAccessSelection": {
     readonly "type": "object";
     readonly "additionalProperties": false;
     readonly "required": readonly [
-      "profile",
+      "role",
     ];
     readonly "properties": {
-      readonly "profile": {
+      readonly "role": {
         readonly "type": "string";
         readonly "enum": readonly [
           "finance_viewer",
-        ];
-      };
-    };
-  };
-  readonly "DashboardFullOperatorProfileAccessSelection": {
-    readonly "type": "object";
-    readonly "additionalProperties": false;
-    readonly "required": readonly [
-      "profile",
-    ];
-    readonly "properties": {
-      readonly "profile": {
-        readonly "type": "string";
-        readonly "enum": readonly [
-          "full_child_app_operator",
         ];
       };
     };
@@ -29027,16 +35694,31 @@ export interface SchemaDefinitions {
       "transactions:read",
     ];
   };
+  readonly "DashboardFullOperatorRoleAccessSelection": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "role",
+    ];
+    readonly "properties": {
+      readonly "role": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "full_child_app_operator",
+        ];
+      };
+    };
+  };
   readonly "DashboardFullOperatorSessionAccess": {
     readonly "type": "object";
     readonly "additionalProperties": false;
     readonly "required": readonly [
-      "profile",
+      "role",
       "requested_capabilities",
       "effective_capabilities",
     ];
     readonly "properties": {
-      readonly "profile": {
+      readonly "role": {
         readonly "type": "string";
         readonly "enum": readonly [
           "full_child_app_operator",
@@ -29053,7 +35735,7 @@ export interface SchemaDefinitions {
       {
         readonly "implies": {
           readonly "when": {
-            readonly "path": "/profile";
+            readonly "path": "/role";
             readonly "equals": "full_child_app_operator";
           };
           readonly "then": {
@@ -29104,6 +35786,1342 @@ export interface SchemaDefinitions {
       },
     ];
   };
+  readonly "DashboardPageInvalidErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "request_parameters_mutually_exclusive",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "request_parameters_mutually_exclusive",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/c-missing_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "dashboard_access_pagination_invalid",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardProfile": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "id",
+      "name",
+      "access",
+      "experience",
+      "lifetime",
+      "status",
+      "created_at",
+      "updated_at",
+    ];
+    readonly "properties": {
+      readonly "id": {
+        readonly "$ref": "#/components/schemas/DashboardProfileID";
+      };
+      readonly "name": {
+        readonly "$ref": "#/components/schemas/DashboardProfileName";
+      };
+      readonly "description": {
+        readonly "$ref": "#/components/schemas/DashboardProfileDescription";
+      };
+      readonly "access": {
+        readonly "$ref": "#/components/schemas/DashboardProfileAccess";
+      };
+      readonly "experience": {
+        readonly "$ref": "#/components/schemas/ResolvedDashboardActiveExperience";
+      };
+      readonly "lifetime": {
+        readonly "$ref": "#/components/schemas/DashboardSessionExplicitLifetime";
+      };
+      readonly "status": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "active",
+          "archived",
+        ];
+      };
+      readonly "created_at": {
+        readonly "type": "string";
+        readonly "format": "date-time";
+      };
+      readonly "updated_at": {
+        readonly "type": "string";
+        readonly "format": "date-time";
+      };
+      readonly "archived_at": {
+        readonly "type": "string";
+        readonly "format": "date-time";
+      };
+    };
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "ordered": {
+          readonly "paths": readonly [
+            "/created_at",
+            "/archived_at",
+            "/updated_at",
+          ];
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/status";
+            readonly "equals": "archived";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/archived_at";
+                readonly "state": "non-null";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/status";
+            readonly "equals": "active";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/archived_at";
+                readonly "state": "absent";
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardProfileAccess": {
+    readonly "anyOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/DashboardFinanceViewerRoleAccessSelection";
+      },
+      {
+        readonly "$ref": "#/components/schemas/DashboardFullOperatorRoleAccessSelection";
+      },
+      {
+        readonly "$ref": "#/components/schemas/DashboardCapabilityAccessSelection";
+      },
+    ];
+  };
+  readonly "DashboardProfileConflictErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "idempotency_in_progress",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_key_in_progress",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "resource_state_conflict",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "dashboard_access_profile_conflict",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "refresh_resource_state",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "state_conflict",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardProfileDeniedErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": true;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "authorization_failed",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "dashboard_access_not_authorized",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "use_authorized_credentials",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "authorization_error",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardProfileDescription": {
+    readonly "type": "string";
+    readonly "minLength": 1;
+    readonly "maxLength": 500;
+    readonly "pattern": "\\S";
+  };
+  readonly "DashboardProfileID": {
+    readonly "type": "string";
+    readonly "pattern": "^dpf_[A-Za-z0-9]+$";
+    readonly "minLength": 5;
+    readonly "maxLength": 132;
+  };
+  readonly "DashboardProfileIDRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "id",
+    ];
+    readonly "properties": {
+      readonly "id": {
+        readonly "$ref": "#/components/schemas/DashboardProfileID";
+      };
+    };
+  };
+  readonly "DashboardProfileInvalidErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_body",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "request_parameters_mutually_exclusive",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                      "request_parameter_null_rejected",
+                      "request_parameter_parse_failed",
+                      "request_parameter_too_large",
+                      "request_parameter_too_small",
+                      "request_parameter_type_mismatch",
+                      "request_parameter_value_not_allowed",
+                      "request_parameters_mutually_exclusive",
+                      "unexpected_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/c-missing_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-invalid_request_parameter",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "missing_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "request_parameter_choice_required",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_key_invalid",
+                      "idempotency_key_mismatch",
+                      "idempotency_key_unsupported",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "dashboard_access_profile_invalid",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "change_request_parameters",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "invalid_request_parameter",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardProfileLifetimeOverride": {
+    readonly "oneOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/DashboardSessionDefaultLifetime";
+      },
+      {
+        readonly "type": "object";
+        readonly "additionalProperties": false;
+        readonly "required": readonly [
+          "expires_in",
+        ];
+        readonly "properties": {
+          readonly "expires_in": {
+            readonly "type": "integer";
+            readonly "minimum": 300;
+            readonly "maximum": 28800;
+          };
+        };
+      },
+      {
+        readonly "$ref": "#/components/schemas/DashboardSessionInactivityLifetime";
+      },
+      {
+        readonly "$ref": "#/components/schemas/DashboardSessionExplicitLifetime";
+      },
+    ];
+  };
+  readonly "DashboardProfileName": {
+    readonly "type": "string";
+    readonly "minLength": 1;
+    readonly "maxLength": 100;
+    readonly "pattern": "\\S";
+  };
+  readonly "DashboardProfileNotFoundErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "type": "object";
+            readonly "additionalProperties": true;
+            readonly "required": readonly [
+              "cause",
+              "code",
+              "fix_code",
+              "type",
+              "url",
+            ];
+            readonly "properties": {
+              readonly "cause": {
+                readonly "enum": readonly [
+                  "resource_not_found",
+                ];
+              };
+              readonly "code": {
+                readonly "enum": readonly [
+                  "dashboard_access_profile_not_found",
+                ];
+              };
+              readonly "fix_code": {
+                readonly "enum": readonly [
+                  "refresh_resource_state",
+                ];
+              };
+              readonly "type": {
+                readonly "enum": readonly [
+                  "not_found",
+                ];
+              };
+              readonly "url": {
+                readonly "enum": readonly [
+                  "https://studio.inttegro.com/errors",
+                ];
+              };
+            };
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardProfilePage": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "size",
+      "count",
+      "has_more",
+      "dashboard_profiles",
+    ];
+    readonly "x-simile-constraints": readonly [
+      {
+        readonly "aggregate": {
+          readonly "target": "/count";
+          readonly "operation": "count";
+          readonly "source": "/dashboard_profiles/*";
+        };
+      },
+      {
+        readonly "bounded": {
+          readonly "path": "/count";
+          readonly "maximum": {
+            readonly "path": "/size";
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/count";
+            readonly "equals": 0;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/has_more";
+                readonly "equals": false;
+              },
+            ];
+          };
+        };
+      },
+    ];
+    readonly "properties": {
+      readonly "size": {
+        readonly "type": "integer";
+        readonly "minimum": 1;
+        readonly "maximum": 100;
+      };
+      readonly "count": {
+        readonly "type": "integer";
+        readonly "minimum": 0;
+        readonly "maximum": 100;
+      };
+      readonly "has_more": {
+        readonly "type": "boolean";
+      };
+      readonly "dashboard_profiles": {
+        readonly "type": "array";
+        readonly "maxItems": 100;
+        readonly "items": {
+          readonly "$ref": "#/components/schemas/DashboardProfile";
+        };
+      };
+    };
+  };
+  readonly "DashboardProfilePageResponse": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "page",
+    ];
+    readonly "properties": {
+      readonly "page": {
+        readonly "$ref": "#/components/schemas/DashboardProfilePage";
+      };
+    };
+  };
+  readonly "DashboardProfileReadUnavailableErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "dependency_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "dashboard_access_profile_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "retry_with_backoff",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "endpoint_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "transient_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-transient_error",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardProfileReference": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "id",
+      "name",
+    ];
+    readonly "properties": {
+      readonly "id": {
+        readonly "$ref": "#/components/schemas/DashboardProfileID";
+      };
+      readonly "name": {
+        readonly "$ref": "#/components/schemas/DashboardProfileName";
+      };
+    };
+  };
+  readonly "DashboardProfileResponse": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "dashboard_profile",
+    ];
+    readonly "properties": {
+      readonly "dashboard_profile": {
+        readonly "$ref": "#/components/schemas/DashboardProfile";
+      };
+    };
+  };
+  readonly "DashboardProfileWriteUnavailableErrorEnvelope": {
+    readonly "allOf": readonly [
+      {
+        readonly "$ref": "#/components/schemas/ErrorEnvelope";
+      },
+      {
+        readonly "type": "object";
+        readonly "properties": {
+          readonly "error": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "dependency_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "dashboard_access_profile_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "retry_with_backoff",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "dependency_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_storage_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "idempotency_key_generation_failed",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "idempotency_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/errors",
+                    ];
+                  };
+                };
+              },
+              {
+                readonly "type": "object";
+                readonly "required": readonly [
+                  "cause",
+                  "code",
+                  "fix_code",
+                  "type",
+                  "url",
+                ];
+                readonly "properties": {
+                  readonly "cause": {
+                    readonly "enum": readonly [
+                      "service_unavailable",
+                    ];
+                  };
+                  readonly "code": {
+                    readonly "enum": readonly [
+                      "endpoint_unavailable",
+                    ];
+                  };
+                  readonly "fix_code": {
+                    readonly "enum": readonly [
+                      "repeat_same_request",
+                    ];
+                  };
+                  readonly "type": {
+                    readonly "enum": readonly [
+                      "transient_error",
+                    ];
+                  };
+                  readonly "url": {
+                    readonly "enum": readonly [
+                      "https://studio.inttegro.com/e/t-transient_error",
+                    ];
+                  };
+                };
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
   readonly "DashboardReadSessionAccess": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -29112,7 +37130,7 @@ export interface SchemaDefinitions {
       "effective_capabilities",
     ];
     readonly "properties": {
-      readonly "profile": {
+      readonly "role": {
         readonly "type": "string";
         readonly "enum": readonly [
           "finance_viewer",
@@ -29158,7 +37176,7 @@ export interface SchemaDefinitions {
       {
         readonly "implies": {
           readonly "when": {
-            readonly "path": "/profile";
+            readonly "path": "/role";
             readonly "equals": "finance_viewer";
           };
           readonly "then": {
@@ -29676,6 +37694,9 @@ export interface SchemaDefinitions {
         readonly "type": "integer";
         readonly "minimum": 60;
         readonly "maximum": 3600;
+      };
+      readonly "profile": {
+        readonly "$ref": "#/components/schemas/DashboardProfileReference";
       };
       readonly "usage": {
         readonly "$ref": "#/components/schemas/DashboardSessionUsage";
@@ -32477,6 +40498,8 @@ export interface SchemaDefinitions {
           readonly "code": {
             readonly "enum": readonly [
               "dashboard_access_experience_invalid",
+              "dashboard_access_pagination_invalid",
+              "dashboard_access_profile_invalid",
             ];
           };
           readonly "fix_code": {
@@ -32513,6 +40536,7 @@ export interface SchemaDefinitions {
           };
           readonly "code": {
             readonly "enum": readonly [
+              "dashboard_access_profile_not_found",
               "dashboard_access_session_not_found",
             ];
           };
@@ -32550,6 +40574,7 @@ export interface SchemaDefinitions {
           };
           readonly "code": {
             readonly "enum": readonly [
+              "dashboard_access_profile_conflict",
               "dashboard_access_session_not_launchable",
             ];
           };
@@ -32588,6 +40613,7 @@ export interface SchemaDefinitions {
           readonly "code": {
             readonly "enum": readonly [
               "dashboard_access_launch_unavailable",
+              "dashboard_access_profile_unavailable",
               "dashboard_access_session_unavailable",
             ];
           };
@@ -32775,6 +40801,11 @@ export interface SchemaDefinitions {
       "dashboard_access_experience_invalid",
       "dashboard_access_launch_unavailable",
       "dashboard_access_not_authorized",
+      "dashboard_access_pagination_invalid",
+      "dashboard_access_profile_conflict",
+      "dashboard_access_profile_invalid",
+      "dashboard_access_profile_not_found",
+      "dashboard_access_profile_unavailable",
       "dashboard_access_session_not_found",
       "dashboard_access_session_not_launchable",
       "dashboard_access_session_unavailable",
@@ -40031,6 +48062,25 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "PageDashboardProfilesRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "properties": {
+      readonly "size": {
+        readonly "type": "integer";
+        readonly "minimum": 1;
+        readonly "maximum": 100;
+        readonly "default": 20;
+      };
+      readonly "starting_after": {
+        readonly "allOf": readonly [
+          {
+            readonly "$ref": "#/components/schemas/DashboardProfileID";
+          },
+        ];
+      };
+    };
+  };
   readonly "PageDashboardSessionsRequest": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -47211,6 +55261,11 @@ export interface SchemaDefinitions {
           "prices",
           "communications",
           "payment_methods",
+          "offers",
+          "files",
+          "notes",
+          "shop",
+          "analytics",
           "requirements",
         ];
         readonly "properties": {
@@ -47370,6 +55425,71 @@ export interface SchemaDefinitions {
               },
             ];
           };
+          readonly "offers": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessOffersResolvedSurface";
+              },
+            ];
+          };
+          readonly "files": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessFilesResolvedSurface";
+              },
+            ];
+          };
+          readonly "notes": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessNotesResolvedSurface";
+              },
+            ];
+          };
+          readonly "shop": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessShopResolvedSurface";
+              },
+            ];
+          };
+          readonly "analytics": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessAnalyticsResolvedSurface";
+              },
+            ];
+          };
           readonly "requirements": {
             readonly "$ref": "#/components/schemas/DashboardAccessRequirementsResolvedSurface";
           };
@@ -47390,6 +55510,11 @@ export interface SchemaDefinitions {
           "prices",
           "communications",
           "payment_methods",
+          "offers",
+          "files",
+          "notes",
+          "shop",
+          "analytics",
           "requirements",
         ];
       };
@@ -47428,6 +55553,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -47466,6 +55596,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -47504,6 +55639,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -47542,6 +55682,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -47580,6 +55725,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -47618,6 +55768,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -47656,6 +55811,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -47694,6 +55854,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -47732,6 +55897,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -47770,6 +55940,11 @@ export interface SchemaDefinitions {
               };
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -47808,6 +55983,11 @@ export interface SchemaDefinitions {
                 readonly "$ref": "#/components/schemas/DashboardAccessCommunicationsResolvedSurface";
               };
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {};
             };
           };
@@ -47846,6 +56026,226 @@ export interface SchemaDefinitions {
               readonly "payment_methods": {
                 readonly "$ref": "#/components/schemas/DashboardAccessPaymentMethodsResolvedSurface";
               };
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
+              readonly "requirements": {};
+            };
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "entry_point",
+          "surfaces",
+        ];
+        readonly "properties": {
+          readonly "entry_point": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "offers",
+            ];
+          };
+          readonly "surfaces": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "offers",
+            ];
+            readonly "properties": {
+              readonly "overview": {};
+              readonly "transactions": {};
+              readonly "orders": {};
+              readonly "payouts": {};
+              readonly "financial_accounts": {};
+              readonly "refunds": {};
+              readonly "customers": {};
+              readonly "buy_links": {};
+              readonly "products": {};
+              readonly "prices": {};
+              readonly "communications": {};
+              readonly "payment_methods": {};
+              readonly "offers": {
+                readonly "$ref": "#/components/schemas/DashboardAccessOffersResolvedSurface";
+              };
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
+              readonly "requirements": {};
+            };
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "entry_point",
+          "surfaces",
+        ];
+        readonly "properties": {
+          readonly "entry_point": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "files",
+            ];
+          };
+          readonly "surfaces": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "files",
+            ];
+            readonly "properties": {
+              readonly "overview": {};
+              readonly "transactions": {};
+              readonly "orders": {};
+              readonly "payouts": {};
+              readonly "financial_accounts": {};
+              readonly "refunds": {};
+              readonly "customers": {};
+              readonly "buy_links": {};
+              readonly "products": {};
+              readonly "prices": {};
+              readonly "communications": {};
+              readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {
+                readonly "$ref": "#/components/schemas/DashboardAccessFilesResolvedSurface";
+              };
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
+              readonly "requirements": {};
+            };
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "entry_point",
+          "surfaces",
+        ];
+        readonly "properties": {
+          readonly "entry_point": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "notes",
+            ];
+          };
+          readonly "surfaces": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "notes",
+            ];
+            readonly "properties": {
+              readonly "overview": {};
+              readonly "transactions": {};
+              readonly "orders": {};
+              readonly "payouts": {};
+              readonly "financial_accounts": {};
+              readonly "refunds": {};
+              readonly "customers": {};
+              readonly "buy_links": {};
+              readonly "products": {};
+              readonly "prices": {};
+              readonly "communications": {};
+              readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {
+                readonly "$ref": "#/components/schemas/DashboardAccessNotesResolvedSurface";
+              };
+              readonly "shop": {};
+              readonly "analytics": {};
+              readonly "requirements": {};
+            };
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "entry_point",
+          "surfaces",
+        ];
+        readonly "properties": {
+          readonly "entry_point": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "shop",
+            ];
+          };
+          readonly "surfaces": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "shop",
+            ];
+            readonly "properties": {
+              readonly "overview": {};
+              readonly "transactions": {};
+              readonly "orders": {};
+              readonly "payouts": {};
+              readonly "financial_accounts": {};
+              readonly "refunds": {};
+              readonly "customers": {};
+              readonly "buy_links": {};
+              readonly "products": {};
+              readonly "prices": {};
+              readonly "communications": {};
+              readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {
+                readonly "$ref": "#/components/schemas/DashboardAccessShopResolvedSurface";
+              };
+              readonly "analytics": {};
+              readonly "requirements": {};
+            };
+          };
+        };
+      },
+      {
+        readonly "required": readonly [
+          "entry_point",
+          "surfaces",
+        ];
+        readonly "properties": {
+          readonly "entry_point": {
+            readonly "type": "string";
+            readonly "enum": readonly [
+              "analytics",
+            ];
+          };
+          readonly "surfaces": {
+            readonly "type": "object";
+            readonly "additionalProperties": false;
+            readonly "required": readonly [
+              "analytics",
+            ];
+            readonly "properties": {
+              readonly "overview": {};
+              readonly "transactions": {};
+              readonly "orders": {};
+              readonly "payouts": {};
+              readonly "financial_accounts": {};
+              readonly "refunds": {};
+              readonly "customers": {};
+              readonly "buy_links": {};
+              readonly "products": {};
+              readonly "prices": {};
+              readonly "communications": {};
+              readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {
+                readonly "$ref": "#/components/schemas/DashboardAccessAnalyticsResolvedSurface";
+              };
               readonly "requirements": {};
             };
           };
@@ -47882,6 +56282,11 @@ export interface SchemaDefinitions {
               readonly "prices": {};
               readonly "communications": {};
               readonly "payment_methods": {};
+              readonly "offers": {};
+              readonly "files": {};
+              readonly "notes": {};
+              readonly "shop": {};
+              readonly "analytics": {};
               readonly "requirements": {
                 readonly "$ref": "#/components/schemas/DashboardAccessRequirementsResolvedSurface";
               };
@@ -47925,6 +56330,11 @@ export interface SchemaDefinitions {
           "prices",
           "communications",
           "payment_methods",
+          "offers",
+          "files",
+          "notes",
+          "shop",
+          "analytics",
           "requirements",
         ];
         readonly "properties": {
@@ -48084,6 +56494,71 @@ export interface SchemaDefinitions {
               },
             ];
           };
+          readonly "offers": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessOffersResolvedSurface";
+              },
+            ];
+          };
+          readonly "files": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessFilesResolvedSurface";
+              },
+            ];
+          };
+          readonly "notes": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessNotesResolvedSurface";
+              },
+            ];
+          };
+          readonly "shop": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessShopResolvedSurface";
+              },
+            ];
+          };
+          readonly "analytics": {
+            readonly "oneOf": readonly [
+              {
+                readonly "type": "boolean";
+                readonly "enum": readonly [
+                  false,
+                ];
+              },
+              {
+                readonly "$ref": "#/components/schemas/DashboardAccessAnalyticsResolvedSurface";
+              },
+            ];
+          };
           readonly "requirements": {
             readonly "oneOf": readonly [
               {
@@ -48114,6 +56589,11 @@ export interface SchemaDefinitions {
           "prices",
           "communications",
           "payment_methods",
+          "offers",
+          "files",
+          "notes",
+          "shop",
+          "analytics",
           "requirements",
         ];
       };
@@ -50667,6 +59147,36 @@ export interface SchemaDefinitions {
         readonly "type": "string";
         readonly "minLength": 1;
         readonly "maxLength": 20;
+      };
+    };
+  };
+  readonly "UpdateDashboardProfileRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "id",
+      "name",
+      "access",
+      "experience",
+    ];
+    readonly "properties": {
+      readonly "id": {
+        readonly "$ref": "#/components/schemas/DashboardProfileID";
+      };
+      readonly "name": {
+        readonly "$ref": "#/components/schemas/DashboardProfileName";
+      };
+      readonly "description": {
+        readonly "$ref": "#/components/schemas/DashboardProfileDescription";
+      };
+      readonly "access": {
+        readonly "$ref": "#/components/schemas/DashboardProfileAccess";
+      };
+      readonly "experience": {
+        readonly "$ref": "#/components/schemas/DashboardAccessExperience";
+      };
+      readonly "lifetime": {
+        readonly "$ref": "#/components/schemas/DashboardSessionLifetime";
       };
     };
   };
@@ -53509,7 +62019,7 @@ export interface SchemaConstraintSites {
       {
         readonly "implies": {
           readonly "when": {
-            readonly "path": "/profile";
+            readonly "path": "/role";
             readonly "equals": "full_child_app_operator";
           };
           readonly "then": {
@@ -53560,6 +62070,86 @@ export interface SchemaConstraintSites {
       },
     ];
   };
+  readonly "DashboardProfile": {
+    readonly "/": readonly [
+      {
+        readonly "ordered": {
+          readonly "paths": readonly [
+            "/created_at",
+            "/archived_at",
+            "/updated_at",
+          ];
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/status";
+            readonly "equals": "archived";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/archived_at";
+                readonly "state": "non-null";
+              },
+            ];
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/status";
+            readonly "equals": "active";
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/archived_at";
+                readonly "state": "absent";
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
+  readonly "DashboardProfilePage": {
+    readonly "/": readonly [
+      {
+        readonly "aggregate": {
+          readonly "target": "/count";
+          readonly "operation": "count";
+          readonly "source": "/dashboard_profiles/*";
+        };
+      },
+      {
+        readonly "bounded": {
+          readonly "path": "/count";
+          readonly "maximum": {
+            readonly "path": "/size";
+          };
+        };
+      },
+      {
+        readonly "implies": {
+          readonly "when": {
+            readonly "path": "/count";
+            readonly "equals": 0;
+          };
+          readonly "then": {
+            readonly "all": readonly [
+              {
+                readonly "path": "/has_more";
+                readonly "equals": false;
+              },
+            ];
+          };
+        };
+      },
+    ];
+  };
   readonly "DashboardReadSessionAccess": {
     readonly "/": readonly [
       {
@@ -53588,7 +62178,7 @@ export interface SchemaConstraintSites {
       {
         readonly "implies": {
           readonly "when": {
-            readonly "path": "/profile";
+            readonly "path": "/role";
             readonly "equals": "finance_viewer";
           };
           readonly "then": {
@@ -59046,6 +67636,176 @@ export interface OperationDefinitions {
           readonly "application/json": {
             readonly "schema": {
               readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+            };
+          };
+        };
+      };
+    };
+  };
+  readonly "archiveDashboardProfile": {
+    readonly "method": "POST";
+    readonly "path": "/dashboard_profiles/archive";
+    readonly "tags": readonly [
+      "Dashboard access",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Idempotency-Key";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "$ref": "#/components/schemas/IdempotencyKeyValue";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/DashboardProfileIDRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ArchivedDashboardProfileResponse";
+            };
+            readonly "relation": {
+              readonly "bindings": readonly [
+                {
+                  readonly "from": "/id";
+                  readonly "to": "/dashboard_profile/id";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessMutationRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileDeniedErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "404": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileNotFoundErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "409": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "422": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessIdempotencyConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Retry-After": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileWriteUnavailableErrorEnvelope";
             };
           };
         };
@@ -72768,6 +81528,184 @@ export interface OperationDefinitions {
       };
     };
   };
+  readonly "createDashboardProfile": {
+    readonly "method": "POST";
+    readonly "path": "/dashboard_profiles/create";
+    readonly "tags": readonly [
+      "Dashboard access",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Idempotency-Key";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "$ref": "#/components/schemas/IdempotencyKeyValue";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/CreateDashboardProfileRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ActiveDashboardProfileResponse";
+            };
+            readonly "relation": {
+              readonly "bindings": readonly [
+                {
+                  readonly "from": "/name";
+                  readonly "to": "/dashboard_profile/name";
+                },
+                {
+                  readonly "from": "/description";
+                  readonly "to": "/dashboard_profile/description";
+                },
+                {
+                  readonly "to": "/dashboard_profile/access";
+                  readonly "value": {
+                    readonly "request": "/access";
+                  };
+                },
+                {
+                  readonly "from": "/lifetime/expires_in";
+                  readonly "to": "/dashboard_profile/lifetime/expires_in";
+                  readonly "default": 14400;
+                },
+                {
+                  readonly "from": "/lifetime/inactivity_timeout";
+                  readonly "to": "/dashboard_profile/lifetime/inactivity_timeout";
+                  readonly "default": 900;
+                },
+                {
+                  readonly "from": "/experience/entry_point";
+                  readonly "to": "/dashboard_profile/experience/entry_point";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileInvalidErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileDeniedErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "409": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessIdempotencyInProgressErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "422": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessIdempotencyConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Retry-After": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileWriteUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
+    };
+  };
   readonly "createDashboardSession": {
     readonly "method": "POST";
     readonly "path": "/dashboard_sessions/create";
@@ -72844,13 +81782,12 @@ export interface OperationDefinitions {
                   readonly "to": "/dashboard_session/resolved_experience/entry_point";
                 },
                 {
-                  readonly "from": "/access/profile";
-                  readonly "to": "/dashboard_session/access/profile";
+                  readonly "from": "/access/role";
+                  readonly "to": "/dashboard_session/access/role";
                 },
                 {
                   readonly "from": "/lifetime/inactivity_timeout";
                   readonly "to": "/dashboard_session/inactivity_timeout";
-                  readonly "default": 900;
                 },
               ];
             };
@@ -72912,6 +81849,22 @@ export interface OperationDefinitions {
           };
         };
       };
+      readonly "404": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileNotFoundErrorEnvelope";
+            };
+          };
+        };
+      };
       readonly "409": {
         readonly "headers": {
           readonly "X-Request-Id": {
@@ -72923,7 +81876,7 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "$ref": "#/components/schemas/DashboardAccessIdempotencyInProgressErrorEnvelope";
+              readonly "$ref": "#/components/schemas/DashboardProfileConflictErrorEnvelope";
             };
           };
         };
@@ -98989,6 +107942,135 @@ export interface OperationDefinitions {
       };
     };
   };
+  readonly "lookupDashboardProfile": {
+    readonly "method": "POST";
+    readonly "path": "/dashboard_profiles/lookup";
+    readonly "tags": readonly [
+      "Dashboard access",
+    ];
+    readonly "parameters": readonly [];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/DashboardProfileIDRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileResponse";
+            };
+            readonly "relation": {
+              readonly "bindings": readonly [
+                {
+                  readonly "from": "/id";
+                  readonly "to": "/dashboard_profile/id";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileDeniedErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "404": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileNotFoundErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Retry-After": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileReadUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
+    };
+  };
   readonly "lookupDashboardSession": {
     readonly "method": "POST";
     readonly "path": "/dashboard_sessions/lookup";
@@ -112261,6 +121343,120 @@ export interface OperationDefinitions {
       };
     };
   };
+  readonly "pageDashboardProfiles": {
+    readonly "method": "POST";
+    readonly "path": "/dashboard_profiles/page";
+    readonly "tags": readonly [
+      "Dashboard access",
+    ];
+    readonly "parameters": readonly [];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/PageDashboardProfilesRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfilePageResponse";
+            };
+            readonly "relation": {
+              readonly "bindings": readonly [
+                {
+                  readonly "from": "/size";
+                  readonly "to": "/page/size";
+                  readonly "default": 20;
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardPageInvalidErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileDeniedErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Retry-After": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileReadUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
+    };
+  };
   readonly "pageDashboardSessions": {
     readonly "method": "POST";
     readonly "path": "/dashboard_sessions/page";
@@ -112327,7 +121523,7 @@ export interface OperationDefinitions {
         readonly "content": {
           readonly "application/json": {
             readonly "schema": {
-              readonly "$ref": "#/components/schemas/DashboardAccessRequestErrorEnvelope";
+              readonly "$ref": "#/components/schemas/DashboardPageInvalidErrorEnvelope";
             };
           };
         };
@@ -127589,6 +136785,176 @@ export interface OperationDefinitions {
                   readonly "$ref": "#/components/schemas/ApplicationContextUnavailableErrorEnvelope";
                 },
               ];
+            };
+          };
+        };
+      };
+    };
+  };
+  readonly "restoreDashboardProfile": {
+    readonly "method": "POST";
+    readonly "path": "/dashboard_profiles/restore";
+    readonly "tags": readonly [
+      "Dashboard access",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Idempotency-Key";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "$ref": "#/components/schemas/IdempotencyKeyValue";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/DashboardProfileIDRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ActiveDashboardProfileResponse";
+            };
+            readonly "relation": {
+              readonly "bindings": readonly [
+                {
+                  readonly "from": "/id";
+                  readonly "to": "/dashboard_profile/id";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessMutationRequestErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileDeniedErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "404": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileNotFoundErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "409": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "422": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessIdempotencyConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Retry-After": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileWriteUnavailableErrorEnvelope";
             };
           };
         };
@@ -143277,6 +152643,204 @@ export interface OperationDefinitions {
       };
     };
   };
+  readonly "updateDashboardProfile": {
+    readonly "method": "POST";
+    readonly "path": "/dashboard_profiles/update";
+    readonly "tags": readonly [
+      "Dashboard access",
+    ];
+    readonly "parameters": readonly [
+      {
+        readonly "name": "Idempotency-Key";
+        readonly "in": "header";
+        readonly "required": false;
+        readonly "schema": {
+          readonly "$ref": "#/components/schemas/IdempotencyKeyValue";
+        };
+      },
+    ];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/UpdateDashboardProfileRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/ActiveDashboardProfileResponse";
+            };
+            readonly "relation": {
+              readonly "bindings": readonly [
+                {
+                  readonly "from": "/id";
+                  readonly "to": "/dashboard_profile/id";
+                },
+                {
+                  readonly "from": "/name";
+                  readonly "to": "/dashboard_profile/name";
+                },
+                {
+                  readonly "from": "/description";
+                  readonly "to": "/dashboard_profile/description";
+                },
+                {
+                  readonly "to": "/dashboard_profile/access";
+                  readonly "value": {
+                    readonly "request": "/access";
+                  };
+                },
+                {
+                  readonly "from": "/lifetime/expires_in";
+                  readonly "to": "/dashboard_profile/lifetime/expires_in";
+                  readonly "default": 14400;
+                },
+                {
+                  readonly "from": "/lifetime/inactivity_timeout";
+                  readonly "to": "/dashboard_profile/lifetime/inactivity_timeout";
+                  readonly "default": 900;
+                },
+                {
+                  readonly "from": "/experience/entry_point";
+                  readonly "to": "/dashboard_profile/experience/entry_point";
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileInvalidErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "401": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessAuthenticationErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "403": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileDeniedErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "404": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileNotFoundErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "409": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "422": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardAccessIdempotencyConflictErrorEnvelope";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Retry-After": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/DashboardProfileWriteUnavailableErrorEnvelope";
+            };
+          };
+        };
+      };
+    };
+  };
   readonly "updateFinancialAccount": {
     readonly "method": "POST";
     readonly "path": "/financial_accounts/update";
@@ -150954,6 +160518,96 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "archiveDashboardProfile": {
+    readonly "request": {
+      readonly "balance_review": {
+        readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "archived": {
+          readonly "dashboard_profile": {
+            readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "name": "Balance review";
+            readonly "access": {
+              readonly "role": "finance_viewer";
+            };
+            readonly "experience": {
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": {
+                      readonly "controls": {
+                        readonly "overview.view_balances": "enabled";
+                      };
+                    };
+                    readonly "recent_activity": false;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": {
+                      readonly "controls": {
+                        readonly "requirements.view": "enabled";
+                      };
+                    };
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "lifetime": {
+              readonly "expires_in": 3600;
+              readonly "inactivity_timeout": 600;
+            };
+            readonly "status": "archived";
+            readonly "created_at": "2026-12-10T09:00:00Z";
+            readonly "updated_at": "2026-12-11T09:00:00Z";
+            readonly "archived_at": "2026-12-11T09:00:00Z";
+          };
+        };
+      };
+      readonly "404": {
+        readonly "profile_not_found": {
+          readonly "error": {
+            readonly "cause": "resource_not_found";
+            readonly "code": "dashboard_access_profile_not_found";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "not_found";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "409": {
+        readonly "profile_conflict": {
+          readonly "error": {
+            readonly "cause": "resource_state_conflict";
+            readonly "code": "dashboard_access_profile_conflict";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "state_conflict";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
   readonly "archiveMessageTemplate": {
     readonly "responses": {
       readonly "403": {
@@ -151454,6 +161108,102 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "createDashboardProfile": {
+    readonly "request": {
+      readonly "balance_review": {
+        readonly "name": "Balance review";
+        readonly "access": {
+          readonly "role": "finance_viewer";
+        };
+        readonly "experience": {
+          readonly "surfaces": {
+            readonly "overview": {
+              readonly "features": {
+                readonly "balances": true;
+              };
+            };
+            readonly "requirements": true;
+          };
+          readonly "entry_point": "overview";
+        };
+        readonly "lifetime": {
+          readonly "expires_in": 3600;
+          readonly "inactivity_timeout": 600;
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "active": {
+          readonly "dashboard_profile": {
+            readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "name": "Balance review";
+            readonly "access": {
+              readonly "role": "finance_viewer";
+            };
+            readonly "experience": {
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": {
+                      readonly "controls": {
+                        readonly "overview.view_balances": "enabled";
+                      };
+                    };
+                    readonly "recent_activity": false;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": {
+                      readonly "controls": {
+                        readonly "requirements.view": "enabled";
+                      };
+                    };
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "lifetime": {
+              readonly "expires_in": 3600;
+              readonly "inactivity_timeout": 600;
+            };
+            readonly "status": "active";
+            readonly "created_at": "2026-12-10T09:00:00Z";
+            readonly "updated_at": "2026-12-11T09:00:00Z";
+          };
+        };
+      };
+      readonly "400": {
+        readonly "profile_invalid": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "dashboard_access_profile_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
   readonly "createDashboardSession": {
     readonly "request": {
       readonly "full_child_app_operator": {
@@ -151463,7 +161213,7 @@ export interface OperationExamples {
           readonly "email_address": "ama@example.test";
         };
         readonly "access": {
-          readonly "profile": "full_child_app_operator";
+          readonly "role": "full_child_app_operator";
         };
         readonly "experience": {
           readonly "surfaces": {
@@ -151495,7 +161245,7 @@ export interface OperationExamples {
           readonly "email_address": "ama@example.test";
         };
         readonly "access": {
-          readonly "profile": "full_child_app_operator";
+          readonly "role": "full_child_app_operator";
         };
         readonly "experience": {
           readonly "surfaces": {
@@ -151530,7 +161280,7 @@ export interface OperationExamples {
           readonly "email_address": "ama@example.test";
         };
         readonly "access": {
-          readonly "profile": "finance_viewer";
+          readonly "role": "finance_viewer";
         };
         readonly "experience": {
           readonly "surfaces": {
@@ -151546,6 +161296,16 @@ export interface OperationExamples {
         readonly "lifetime": {
           readonly "expires_in": 14400;
           readonly "inactivity_timeout": 900;
+        };
+      };
+      readonly "saved_profile": {
+        readonly "principal": {
+          readonly "external_id": "support_user_17";
+        };
+        readonly "profile_id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+        readonly "lifetime": {
+          readonly "expires_in": 1800;
+          readonly "inactivity_timeout": 300;
         };
       };
       readonly "inline_read_only": {
@@ -151586,7 +161346,7 @@ export interface OperationExamples {
             };
             readonly "status": "ready";
             readonly "access": {
-              readonly "profile": "full_child_app_operator";
+              readonly "role": "full_child_app_operator";
               readonly "requested_capabilities": readonly [
                 "balances:read",
                 "orders:read",
@@ -151625,6 +161385,11 @@ export interface OperationExamples {
                 readonly "prices": false;
                 readonly "communications": false;
                 readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
                 readonly "requirements": {
                   readonly "features": {
                     readonly "status": {
@@ -151659,6 +161424,28 @@ export interface OperationExamples {
             readonly "fix_code": "use_authorized_credentials";
             readonly "type": "authorization_error";
             readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "404": {
+        readonly "profile_not_found": {
+          readonly "error": {
+            readonly "cause": "resource_not_found";
+            readonly "code": "dashboard_access_profile_not_found";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "not_found";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "409": {
+        readonly "profile_conflict": {
+          readonly "error": {
+            readonly "cause": "resource_state_conflict";
+            readonly "code": "dashboard_access_profile_conflict";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "state_conflict";
+            readonly "url": "https://studio.inttegro.com/errors";
           };
         };
       };
@@ -152896,6 +162683,84 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "lookupDashboardProfile": {
+    readonly "request": {
+      readonly "balance_review": {
+        readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "active": {
+          readonly "dashboard_profile": {
+            readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "name": "Balance review";
+            readonly "access": {
+              readonly "role": "finance_viewer";
+            };
+            readonly "experience": {
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": {
+                      readonly "controls": {
+                        readonly "overview.view_balances": "enabled";
+                      };
+                    };
+                    readonly "recent_activity": false;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": {
+                      readonly "controls": {
+                        readonly "requirements.view": "enabled";
+                      };
+                    };
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "lifetime": {
+              readonly "expires_in": 3600;
+              readonly "inactivity_timeout": 600;
+            };
+            readonly "status": "active";
+            readonly "created_at": "2026-12-10T09:00:00Z";
+            readonly "updated_at": "2026-12-11T09:00:00Z";
+          };
+        };
+      };
+      readonly "404": {
+        readonly "profile_not_found": {
+          readonly "error": {
+            readonly "cause": "resource_not_found";
+            readonly "code": "dashboard_access_profile_not_found";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "not_found";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
   readonly "lookupDashboardSession": {
     readonly "responses": {
       readonly "200": {
@@ -152910,6 +162775,10 @@ export interface OperationExamples {
               readonly "display_name": "Ama Mensah";
             };
             readonly "status": "active";
+            readonly "profile": {
+              readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+              readonly "name": "Balance review";
+            };
             readonly "access": {
               readonly "requested_capabilities": readonly [
                 "balances:read",
@@ -152943,6 +162812,11 @@ export interface OperationExamples {
                 readonly "prices": false;
                 readonly "communications": false;
                 readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
                 readonly "requirements": {
                   readonly "features": {
                     readonly "status": {
@@ -153521,6 +163395,91 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "pageDashboardProfiles": {
+    readonly "request": {
+      readonly "balance_review": {
+        readonly "size": 20;
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "first_page": {
+          readonly "page": {
+            readonly "size": 20;
+            readonly "count": 1;
+            readonly "has_more": false;
+            readonly "dashboard_profiles": readonly [
+              {
+                readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+                readonly "name": "Balance review";
+                readonly "access": {
+                  readonly "role": "finance_viewer";
+                };
+                readonly "experience": {
+                  readonly "surfaces": {
+                    readonly "overview": {
+                      readonly "features": {
+                        readonly "balances": {
+                          readonly "controls": {
+                            readonly "overview.view_balances": "enabled";
+                          };
+                        };
+                        readonly "recent_activity": false;
+                      };
+                    };
+                    readonly "transactions": false;
+                    readonly "orders": false;
+                    readonly "payouts": false;
+                    readonly "financial_accounts": false;
+                    readonly "refunds": false;
+                    readonly "customers": false;
+                    readonly "buy_links": false;
+                    readonly "products": false;
+                    readonly "prices": false;
+                    readonly "communications": false;
+                    readonly "payment_methods": false;
+                    readonly "offers": false;
+                    readonly "files": false;
+                    readonly "notes": false;
+                    readonly "shop": false;
+                    readonly "analytics": false;
+                    readonly "requirements": {
+                      readonly "features": {
+                        readonly "status": {
+                          readonly "controls": {
+                            readonly "requirements.view": "enabled";
+                          };
+                        };
+                      };
+                    };
+                  };
+                  readonly "entry_point": "overview";
+                };
+                readonly "lifetime": {
+                  readonly "expires_in": 3600;
+                  readonly "inactivity_timeout": 600;
+                };
+                readonly "status": "active";
+                readonly "created_at": "2026-12-10T09:00:00Z";
+                readonly "updated_at": "2026-12-11T09:00:00Z";
+              },
+            ];
+          };
+        };
+      };
+      readonly "400": {
+        readonly "pagination_invalid": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "dashboard_access_pagination_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
   readonly "pageDashboardSessions": {
     readonly "responses": {
       readonly "200": {
@@ -153572,6 +163531,11 @@ export interface OperationExamples {
                     readonly "prices": false;
                     readonly "communications": false;
                     readonly "payment_methods": false;
+                    readonly "offers": false;
+                    readonly "files": false;
+                    readonly "notes": false;
+                    readonly "shop": false;
+                    readonly "analytics": false;
                     readonly "requirements": {
                       readonly "features": {
                         readonly "status": {
@@ -153590,6 +163554,17 @@ export interface OperationExamples {
                 readonly "inactivity_timeout": 900;
               },
             ];
+          };
+        };
+      };
+      readonly "400": {
+        readonly "pagination_invalid": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "dashboard_access_pagination_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
           };
         };
       };
@@ -154180,6 +164155,95 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "restoreDashboardProfile": {
+    readonly "request": {
+      readonly "balance_review": {
+        readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "active": {
+          readonly "dashboard_profile": {
+            readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "name": "Balance review";
+            readonly "access": {
+              readonly "role": "finance_viewer";
+            };
+            readonly "experience": {
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": {
+                      readonly "controls": {
+                        readonly "overview.view_balances": "enabled";
+                      };
+                    };
+                    readonly "recent_activity": false;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": {
+                      readonly "controls": {
+                        readonly "requirements.view": "enabled";
+                      };
+                    };
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "lifetime": {
+              readonly "expires_in": 3600;
+              readonly "inactivity_timeout": 600;
+            };
+            readonly "status": "active";
+            readonly "created_at": "2026-12-10T09:00:00Z";
+            readonly "updated_at": "2026-12-11T09:00:00Z";
+          };
+        };
+      };
+      readonly "404": {
+        readonly "profile_not_found": {
+          readonly "error": {
+            readonly "cause": "resource_not_found";
+            readonly "code": "dashboard_access_profile_not_found";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "not_found";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "409": {
+        readonly "profile_conflict": {
+          readonly "error": {
+            readonly "cause": "resource_state_conflict";
+            readonly "code": "dashboard_access_profile_conflict";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "state_conflict";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
   readonly "reviewUploadRequestAttempt": {
     readonly "responses": {
       readonly "403": {
@@ -154243,6 +164307,11 @@ export interface OperationExamples {
                 readonly "prices": false;
                 readonly "communications": false;
                 readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
                 readonly "requirements": false;
               };
               readonly "entry_point": "requirements";
@@ -155168,6 +165237,125 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "updateDashboardProfile": {
+    readonly "request": {
+      readonly "balance_review": {
+        readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+        readonly "name": "Balance review";
+        readonly "access": {
+          readonly "role": "finance_viewer";
+        };
+        readonly "experience": {
+          readonly "surfaces": {
+            readonly "overview": {
+              readonly "features": {
+                readonly "balances": true;
+              };
+            };
+            readonly "requirements": true;
+          };
+          readonly "entry_point": "overview";
+        };
+        readonly "lifetime": {
+          readonly "expires_in": 3600;
+          readonly "inactivity_timeout": 600;
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "active": {
+          readonly "dashboard_profile": {
+            readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "name": "Balance review";
+            readonly "access": {
+              readonly "role": "finance_viewer";
+            };
+            readonly "experience": {
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": {
+                      readonly "controls": {
+                        readonly "overview.view_balances": "enabled";
+                      };
+                    };
+                    readonly "recent_activity": false;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": {
+                      readonly "controls": {
+                        readonly "requirements.view": "enabled";
+                      };
+                    };
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "lifetime": {
+              readonly "expires_in": 3600;
+              readonly "inactivity_timeout": 600;
+            };
+            readonly "status": "active";
+            readonly "created_at": "2026-12-10T09:00:00Z";
+            readonly "updated_at": "2026-12-11T09:00:00Z";
+          };
+        };
+      };
+      readonly "400": {
+        readonly "profile_invalid": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "dashboard_access_profile_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "404": {
+        readonly "profile_not_found": {
+          readonly "error": {
+            readonly "cause": "resource_not_found";
+            readonly "code": "dashboard_access_profile_not_found";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "not_found";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "409": {
+        readonly "profile_conflict": {
+          readonly "error": {
+            readonly "cause": "resource_state_conflict";
+            readonly "code": "dashboard_access_profile_conflict";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "state_conflict";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
   readonly "updateFinancialAccount": {
     readonly "responses": {
       readonly "403": {
@@ -155672,633 +165860,651 @@ type _ConstraintProof078 = Assert<
   ConstraintsWellFormed<Schema<"DashboardFullOperatorSessionAccess">, readonly [SchemaConstraintSites["DashboardFullOperatorSessionAccess"]["/"][0]]>
 >;
 type _ConstraintProof079 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardReadSessionAccess">, readonly [SchemaConstraintSites["DashboardReadSessionAccess"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardProfile">, readonly [SchemaConstraintSites["DashboardProfile"]["/"][0]]>
 >;
 type _ConstraintProof080 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardReadSessionAccess">, readonly [SchemaConstraintSites["DashboardReadSessionAccess"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"DashboardProfile">, readonly [SchemaConstraintSites["DashboardProfile"]["/"][1]]>
 >;
 type _ConstraintProof081 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardReadSessionAccess">, readonly [SchemaConstraintSites["DashboardReadSessionAccess"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"DashboardProfile">, readonly [SchemaConstraintSites["DashboardProfile"]["/"][2]]>
 >;
 type _ConstraintProof082 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardProfilePage">, readonly [SchemaConstraintSites["DashboardProfilePage"]["/"][0]]>
 >;
 type _ConstraintProof083 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"DashboardProfilePage">, readonly [SchemaConstraintSites["DashboardProfilePage"]["/"][1]]>
 >;
 type _ConstraintProof084 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"DashboardProfilePage">, readonly [SchemaConstraintSites["DashboardProfilePage"]["/"][2]]>
 >;
 type _ConstraintProof085 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"DashboardReadSessionAccess">, readonly [SchemaConstraintSites["DashboardReadSessionAccess"]["/"][0]]>
 >;
 type _ConstraintProof086 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardReadSessionAccess">, readonly [SchemaConstraintSites["DashboardReadSessionAccess"]["/"][1]]>
 >;
 type _ConstraintProof087 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"DashboardReadSessionAccess">, readonly [SchemaConstraintSites["DashboardReadSessionAccess"]["/"][2]]>
 >;
 type _ConstraintProof088 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][0]]>
 >;
 type _ConstraintProof089 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][1]]>
 >;
 type _ConstraintProof090 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][2]]>
 >;
 type _ConstraintProof091 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"DashboardSession">, readonly [SchemaConstraintSites["DashboardSession"]["/"][3]]>
 >;
 type _ConstraintProof092 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][0]]>
 >;
 type _ConstraintProof093 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][1]]>
 >;
 type _ConstraintProof094 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionExplicitLifetime">, readonly [SchemaConstraintSites["DashboardSessionExplicitLifetime"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][2]]>
 >;
 type _ConstraintProof095 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][3]]>
 >;
 type _ConstraintProof096 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][4]]>
 >;
 type _ConstraintProof097 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][5]]>
 >;
 type _ConstraintProof098 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"DashboardSessionRedemption">, "/device">, readonly [SchemaConstraintSites["DashboardSessionRedemption"]["/device"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][6]]>
 >;
 type _ConstraintProof099 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"DashboardSessionRedemption">, "/device">, readonly [SchemaConstraintSites["DashboardSessionRedemption"]["/device"][1]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionDetail">, readonly [SchemaConstraintSites["DashboardSessionDetail"]["/"][7]]>
 >;
 type _ConstraintProof100 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionUsage">, readonly [SchemaConstraintSites["DashboardSessionUsage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionExplicitLifetime">, readonly [SchemaConstraintSites["DashboardSessionExplicitLifetime"]["/"][0]]>
 >;
 type _ConstraintProof101 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionUsage">, readonly [SchemaConstraintSites["DashboardSessionUsage"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][0]]>
 >;
 type _ConstraintProof102 = Assert<
-  ConstraintsWellFormed<Schema<"DashboardSessionUsage">, readonly [SchemaConstraintSites["DashboardSessionUsage"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][1]]>
 >;
 type _ConstraintProof103 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"DashboardSessionUsage">, "/launches">, readonly [SchemaConstraintSites["DashboardSessionUsage"]["/launches"][0]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionPage">, readonly [SchemaConstraintSites["DashboardSessionPage"]["/"][2]]>
 >;
 type _ConstraintProof104 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkAccess">, readonly [SchemaConstraintSites["FileLinkAccess"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"DashboardSessionRedemption">, "/device">, readonly [SchemaConstraintSites["DashboardSessionRedemption"]["/device"][0]]>
 >;
 type _ConstraintProof105 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"DashboardSessionRedemption">, "/device">, readonly [SchemaConstraintSites["DashboardSessionRedemption"]["/device"][1]]>
 >;
 type _ConstraintProof106 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionUsage">, readonly [SchemaConstraintSites["DashboardSessionUsage"]["/"][0]]>
 >;
 type _ConstraintProof107 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionUsage">, readonly [SchemaConstraintSites["DashboardSessionUsage"]["/"][1]]>
 >;
 type _ConstraintProof108 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"DashboardSessionUsage">, readonly [SchemaConstraintSites["DashboardSessionUsage"]["/"][2]]>
 >;
 type _ConstraintProof109 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][4]]>
+  ConstraintsWellFormed<PathValue<Schema<"DashboardSessionUsage">, "/launches">, readonly [SchemaConstraintSites["DashboardSessionUsage"]["/launches"][0]]>
 >;
 type _ConstraintProof110 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"FileLinkAccess">, readonly [SchemaConstraintSites["FileLinkAccess"]["/"][0]]>
 >;
 type _ConstraintProof111 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][0]]>
 >;
 type _ConstraintProof112 = Assert<
-  ConstraintsWellFormed<Schema<"FileLinkPage">, readonly [SchemaConstraintSites["FileLinkPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][1]]>
 >;
 type _ConstraintProof113 = Assert<
-  ConstraintsWellFormed<Schema<"FilePage">, readonly [SchemaConstraintSites["FilePage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][2]]>
 >;
 type _ConstraintProof114 = Assert<
-  ConstraintsWellFormed<Schema<"FinancialAccountPage">, readonly [SchemaConstraintSites["FinancialAccountPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][3]]>
 >;
 type _ConstraintProof115 = Assert<
-  ConstraintsWellFormed<Schema<"FinancialAccountVerification">, readonly [SchemaConstraintSites["FinancialAccountVerification"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][4]]>
 >;
 type _ConstraintProof116 = Assert<
-  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][5]]>
 >;
 type _ConstraintProof117 = Assert<
-  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"FileLinkObject">, readonly [SchemaConstraintSites["FileLinkObject"]["/"][6]]>
 >;
 type _ConstraintProof118 = Assert<
-  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"FileLinkPage">, readonly [SchemaConstraintSites["FileLinkPage"]["/"][0]]>
 >;
 type _ConstraintProof119 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FilePage">, readonly [SchemaConstraintSites["FilePage"]["/"][0]]>
 >;
 type _ConstraintProof120 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"FinancialAccountPage">, readonly [SchemaConstraintSites["FinancialAccountPage"]["/"][0]]>
 >;
 type _ConstraintProof121 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"FinancialAccountVerification">, readonly [SchemaConstraintSites["FinancialAccountVerification"]["/"][0]]>
 >;
 type _ConstraintProof122 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][0]]>
 >;
 type _ConstraintProof123 = Assert<
-  ConstraintsWellFormed<Schema<"MessageTemplatesPage">, readonly [SchemaConstraintSites["MessageTemplatesPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][1]]>
 >;
 type _ConstraintProof124 = Assert<
-  ConstraintsWellFormed<Schema<"OperatingPolicy">, readonly [SchemaConstraintSites["OperatingPolicy"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"FixedCatalogPrice">, readonly [SchemaConstraintSites["FixedCatalogPrice"]["/"][2]]>
 >;
 type _ConstraintProof125 = Assert<
-  ConstraintsWellFormed<Schema<"OperatingPolicy">, readonly [SchemaConstraintSites["OperatingPolicy"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][0]]>
 >;
 type _ConstraintProof126 = Assert<
-  ConstraintsWellFormed<Schema<"OperatingPolicyVersionsPage">, readonly [SchemaConstraintSites["OperatingPolicyVersionsPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][1]]>
 >;
 type _ConstraintProof127 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][2]]>
 >;
 type _ConstraintProof128 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"MessageTemplate">, readonly [SchemaConstraintSites["MessageTemplate"]["/"][3]]>
 >;
 type _ConstraintProof129 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"MessageTemplatesPage">, readonly [SchemaConstraintSites["MessageTemplatesPage"]["/"][0]]>
 >;
 type _ConstraintProof130 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"OperatingPolicy">, readonly [SchemaConstraintSites["OperatingPolicy"]["/"][0]]>
 >;
 type _ConstraintProof131 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"OperatingPolicy">, readonly [SchemaConstraintSites["OperatingPolicy"]["/"][1]]>
 >;
 type _ConstraintProof132 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"OperatingPolicyVersionsPage">, readonly [SchemaConstraintSites["OperatingPolicyVersionsPage"]["/"][0]]>
 >;
 type _ConstraintProof133 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][0]]>
 >;
 type _ConstraintProof134 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][1]]>
 >;
 type _ConstraintProof135 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][2]]>
 >;
 type _ConstraintProof136 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][3]]>
 >;
 type _ConstraintProof137 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][4]]>
 >;
 type _ConstraintProof138 = Assert<
-  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][11]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][5]]>
 >;
 type _ConstraintProof139 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][0]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][6]]>
 >;
 type _ConstraintProof140 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][1]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][7]]>
 >;
 type _ConstraintProof141 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][2]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][8]]>
 >;
 type _ConstraintProof142 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][3]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][9]]>
 >;
 type _ConstraintProof143 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][4]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][10]]>
 >;
 type _ConstraintProof144 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][5]]>
+  ConstraintsWellFormed<Schema<"Order">, readonly [SchemaConstraintSites["Order"]["/"][11]]>
 >;
 type _ConstraintProof145 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][6]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][0]]>
 >;
 type _ConstraintProof146 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][7]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][1]]>
 >;
 type _ConstraintProof147 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][8]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][2]]>
 >;
 type _ConstraintProof148 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][9]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][3]]>
 >;
 type _ConstraintProof149 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][10]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][4]]>
 >;
 type _ConstraintProof150 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][11]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][5]]>
 >;
 type _ConstraintProof151 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][12]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][6]]>
 >;
 type _ConstraintProof152 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][13]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][7]]>
 >;
 type _ConstraintProof153 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][8]]>
 >;
 type _ConstraintProof154 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][1]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][9]]>
 >;
 type _ConstraintProof155 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][10]]>
 >;
 type _ConstraintProof156 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentDelivery">, readonly [SchemaConstraintSites["OrderDocumentDelivery"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][11]]>
 >;
 type _ConstraintProof157 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentDelivery">, readonly [SchemaConstraintSites["OrderDocumentDelivery"]["/"][1]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][12]]>
 >;
 type _ConstraintProof158 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment">, readonly [SchemaConstraintSites["Order"]["/payment"][13]]>
 >;
 type _ConstraintProof159 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][1]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][0]]>
 >;
 type _ConstraintProof160 = Assert<
-  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][1]]>
 >;
 type _ConstraintProof161 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"Order">, "/payment/latest_attempt">, readonly [SchemaConstraintSites["Order"]["/payment/latest_attempt"][2]]>
 >;
 type _ConstraintProof162 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentDelivery">, readonly [SchemaConstraintSites["OrderDocumentDelivery"]["/"][0]]>
 >;
 type _ConstraintProof163 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentDelivery">, readonly [SchemaConstraintSites["OrderDocumentDelivery"]["/"][1]]>
 >;
 type _ConstraintProof164 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][0]]>
 >;
 type _ConstraintProof165 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][1]]>
 >;
 type _ConstraintProof166 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"OrderDocumentPartialDelivery">, readonly [SchemaConstraintSites["OrderDocumentPartialDelivery"]["/"][2]]>
 >;
 type _ConstraintProof167 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][0]]>
 >;
 type _ConstraintProof168 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][1]]>
 >;
 type _ConstraintProof169 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentAttempt">, readonly [SchemaConstraintSites["OrderPaymentAttempt"]["/"][2]]>
 >;
 type _ConstraintProof170 = Assert<
-  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][0]]>
 >;
 type _ConstraintProof171 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][1]]>
 >;
 type _ConstraintProof172 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][2]]>
 >;
 type _ConstraintProof173 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][3]]>
 >;
 type _ConstraintProof174 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][4]]>
 >;
 type _ConstraintProof175 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][5]]>
 >;
 type _ConstraintProof176 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"OrderPaymentMethod">, readonly [SchemaConstraintSites["OrderPaymentMethod"]["/"][6]]>
 >;
 type _ConstraintProof177 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][0]]>
 >;
 type _ConstraintProof178 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][1]]>
 >;
 type _ConstraintProof179 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][2]]>
 >;
 type _ConstraintProof180 = Assert<
-  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][3]]>
 >;
 type _ConstraintProof181 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PageChimesResponse">, "/page">, readonly [SchemaConstraintSites["PageChimesResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][4]]>
 >;
 type _ConstraintProof182 = Assert<
-  ConstraintsWellFormed<Schema<"PageFilesRequest">, readonly [SchemaConstraintSites["PageFilesRequest"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][5]]>
 >;
 type _ConstraintProof183 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PageOrdersResponse">, "/page">, readonly [SchemaConstraintSites["PageOrdersResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][6]]>
 >;
 type _ConstraintProof184 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PageProductsResponse">, "/page">, readonly [SchemaConstraintSites["PageProductsResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][7]]>
 >;
 type _ConstraintProof185 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PagePurchaseIntentsResponse">, "/page">, readonly [SchemaConstraintSites["PagePurchaseIntentsResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][8]]>
 >;
 type _ConstraintProof186 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"OTPTransaction">, readonly [SchemaConstraintSites["OTPTransaction"]["/"][9]]>
 >;
 type _ConstraintProof187 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][1]]>
+  ConstraintsWellFormed<PathValue<Schema<"PageChimesResponse">, "/page">, readonly [SchemaConstraintSites["PageChimesResponse"]["/page"][0]]>
 >;
 type _ConstraintProof188 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PageFilesRequest">, readonly [SchemaConstraintSites["PageFilesRequest"]["/"][0]]>
 >;
 type _ConstraintProof189 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][3]]>
+  ConstraintsWellFormed<PathValue<Schema<"PageOrdersResponse">, "/page">, readonly [SchemaConstraintSites["PageOrdersResponse"]["/page"][0]]>
 >;
 type _ConstraintProof190 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][4]]>
+  ConstraintsWellFormed<PathValue<Schema<"PageProductsResponse">, "/page">, readonly [SchemaConstraintSites["PageProductsResponse"]["/page"][0]]>
 >;
 type _ConstraintProof191 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][0]]>
+  ConstraintsWellFormed<PathValue<Schema<"PagePurchaseIntentsResponse">, "/page">, readonly [SchemaConstraintSites["PagePurchaseIntentsResponse"]["/page"][0]]>
 >;
 type _ConstraintProof192 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][0]]>
 >;
 type _ConstraintProof193 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][1]]>
 >;
 type _ConstraintProof194 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][2]]>
 >;
 type _ConstraintProof195 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][3]]>
 >;
 type _ConstraintProof196 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"PaymentBalanceTransaction">, readonly [SchemaConstraintSites["PaymentBalanceTransaction"]["/"][4]]>
 >;
 type _ConstraintProof197 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][0]]>
 >;
 type _ConstraintProof198 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][1]]>
 >;
 type _ConstraintProof199 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][2]]>
 >;
 type _ConstraintProof200 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][3]]>
 >;
 type _ConstraintProof201 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][4]]>
 >;
 type _ConstraintProof202 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][11]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][5]]>
 >;
 type _ConstraintProof203 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][12]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][6]]>
 >;
 type _ConstraintProof204 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][13]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][7]]>
 >;
 type _ConstraintProof205 = Assert<
-  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][14]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][8]]>
 >;
 type _ConstraintProof206 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodObject">, "/mobile_money">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/mobile_money"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][9]]>
 >;
 type _ConstraintProof207 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodPageResponse">, "/page">, readonly [SchemaConstraintSites["PaymentMethodPageResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][10]]>
 >;
 type _ConstraintProof208 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][11]]>
 >;
 type _ConstraintProof209 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][12]]>
 >;
 type _ConstraintProof210 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][13]]>
 >;
 type _ConstraintProof211 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"PaymentMethodObject">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/"][14]]>
 >;
 type _ConstraintProof212 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][4]]>
+  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodObject">, "/mobile_money">, readonly [SchemaConstraintSites["PaymentMethodObject"]["/mobile_money"][0]]>
 >;
 type _ConstraintProof213 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][5]]>
+  ConstraintsWellFormed<PathValue<Schema<"PaymentMethodPageResponse">, "/page">, readonly [SchemaConstraintSites["PaymentMethodPageResponse"]["/page"][0]]>
 >;
 type _ConstraintProof214 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][0]]>
 >;
 type _ConstraintProof215 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][1]]>
 >;
 type _ConstraintProof216 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][2]]>
 >;
 type _ConstraintProof217 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][3]]>
 >;
 type _ConstraintProof218 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][4]]>
 >;
 type _ConstraintProof219 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][11]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][5]]>
 >;
 type _ConstraintProof220 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][12]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][6]]>
 >;
 type _ConstraintProof221 = Assert<
-  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][13]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][7]]>
 >;
 type _ConstraintProof222 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutAmountLimits">, readonly [SchemaConstraintSites["PayoutAmountLimits"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][8]]>
 >;
 type _ConstraintProof223 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutAmountLimitsInput">, readonly [SchemaConstraintSites["PayoutAmountLimitsInput"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][9]]>
 >;
 type _ConstraintProof224 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][10]]>
 >;
 type _ConstraintProof225 = Assert<
-  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][11]]>
 >;
 type _ConstraintProof226 = Assert<
-  ConstraintsWellFormed<Schema<"PolicyAmountRange">, readonly [SchemaConstraintSites["PolicyAmountRange"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][12]]>
 >;
 type _ConstraintProof227 = Assert<
-  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Payout">, readonly [SchemaConstraintSites["Payout"]["/"][13]]>
 >;
 type _ConstraintProof228 = Assert<
-  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PayoutAmountLimits">, readonly [SchemaConstraintSites["PayoutAmountLimits"]["/"][0]]>
 >;
 type _ConstraintProof229 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PricePageResponse">, "/page">, readonly [SchemaConstraintSites["PricePageResponse"]["/page"][0]]>
+  ConstraintsWellFormed<Schema<"PayoutAmountLimitsInput">, readonly [SchemaConstraintSites["PayoutAmountLimitsInput"]["/"][0]]>
 >;
 type _ConstraintProof230 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][0]]>
 >;
 type _ConstraintProof231 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PayoutBalanceTransaction">, readonly [SchemaConstraintSites["PayoutBalanceTransaction"]["/"][1]]>
 >;
 type _ConstraintProof232 = Assert<
-  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PolicyAmountRange">, readonly [SchemaConstraintSites["PolicyAmountRange"]["/"][0]]>
 >;
 type _ConstraintProof233 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][0]]>
 >;
 type _ConstraintProof234 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PriceEmbeddedProduct">, readonly [SchemaConstraintSites["PriceEmbeddedProduct"]["/"][1]]>
 >;
 type _ConstraintProof235 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][2]]>
+  ConstraintsWellFormed<PathValue<Schema<"PricePageResponse">, "/page">, readonly [SchemaConstraintSites["PricePageResponse"]["/page"][0]]>
 >;
 type _ConstraintProof236 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][0]]>
 >;
 type _ConstraintProof237 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][1]]>
 >;
 type _ConstraintProof238 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"Product">, readonly [SchemaConstraintSites["Product"]["/"][2]]>
 >;
 type _ConstraintProof239 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][0]]>
 >;
 type _ConstraintProof240 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][1]]>
 >;
 type _ConstraintProof241 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][2]]>
 >;
 type _ConstraintProof242 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][3]]>
 >;
 type _ConstraintProof243 = Assert<
-  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][4]]>
 >;
 type _ConstraintProof244 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"PurchaseIntent">, "/quantity">, readonly [SchemaConstraintSites["PurchaseIntent"]["/quantity"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][5]]>
 >;
 type _ConstraintProof245 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][6]]>
 >;
 type _ConstraintProof246 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][7]]>
 >;
 type _ConstraintProof247 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][8]]>
 >;
 type _ConstraintProof248 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][9]]>
 >;
 type _ConstraintProof249 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"PurchaseIntent">, readonly [SchemaConstraintSites["PurchaseIntent"]["/"][10]]>
 >;
 type _ConstraintProof250 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][5]]>
+  ConstraintsWellFormed<PathValue<Schema<"PurchaseIntent">, "/quantity">, readonly [SchemaConstraintSites["PurchaseIntent"]["/quantity"][0]]>
 >;
 type _ConstraintProof251 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][0]]>
 >;
 type _ConstraintProof252 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][1]]>
 >;
 type _ConstraintProof253 = Assert<
-  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][2]]>
 >;
 type _ConstraintProof254 = Assert<
-  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][3]]>
 >;
 type _ConstraintProof255 = Assert<
-  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][4]]>
 >;
 type _ConstraintProof256 = Assert<
-  ConstraintsWellFormed<Schema<"RefundPage">, readonly [SchemaConstraintSites["RefundPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][5]]>
 >;
 type _ConstraintProof257 = Assert<
-  ConstraintsWellFormed<Schema<"ResourceSearchPage">, readonly [SchemaConstraintSites["ResourceSearchPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][6]]>
 >;
 type _ConstraintProof258 = Assert<
-  ConstraintsWellFormed<Schema<"ResourceSearchSort">, readonly [SchemaConstraintSites["ResourceSearchSort"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][7]]>
 >;
 type _ConstraintProof259 = Assert<
-  ConstraintsWellFormed<Schema<"ScheduleCreationDetail">, readonly [SchemaConstraintSites["ScheduleCreationDetail"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"Refund">, readonly [SchemaConstraintSites["Refund"]["/"][8]]>
 >;
 type _ConstraintProof260 = Assert<
-  ConstraintsWellFormed<Schema<"ScheduleDetail">, readonly [SchemaConstraintSites["ScheduleDetail"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][0]]>
 >;
 type _ConstraintProof261 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"RefundLineItem">, readonly [SchemaConstraintSites["RefundLineItem"]["/"][1]]>
 >;
 type _ConstraintProof262 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"RefundPage">, readonly [SchemaConstraintSites["RefundPage"]["/"][0]]>
 >;
 type _ConstraintProof263 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"ResourceSearchPage">, readonly [SchemaConstraintSites["ResourceSearchPage"]["/"][0]]>
 >;
 type _ConstraintProof264 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"ResourceSearchSort">, readonly [SchemaConstraintSites["ResourceSearchSort"]["/"][0]]>
 >;
 type _ConstraintProof265 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"ScheduleCreationDetail">, readonly [SchemaConstraintSites["ScheduleCreationDetail"]["/"][0]]>
 >;
 type _ConstraintProof266 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"ScheduleDetail">, readonly [SchemaConstraintSites["ScheduleDetail"]["/"][0]]>
 >;
 type _ConstraintProof267 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][0]]>
 >;
 type _ConstraintProof268 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][1]]>
 >;
 type _ConstraintProof269 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][2]]>
 >;
 type _ConstraintProof270 = Assert<
-  ConstraintsWellFormed<Schema<"SecretKeyUsagePage">, readonly [SchemaConstraintSites["SecretKeyUsagePage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][3]]>
 >;
 type _ConstraintProof271 = Assert<
-  ConstraintsWellFormed<PathValue<Schema<"UpdatePurchaseIntentRequestFields">, "/quantity">, readonly [SchemaConstraintSites["UpdatePurchaseIntentRequestFields"]["/quantity"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][4]]>
 >;
 type _ConstraintProof272 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKey">, readonly [SchemaConstraintSites["SecretKey"]["/"][5]]>
 >;
 type _ConstraintProof273 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][1]]>
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][0]]>
 >;
 type _ConstraintProof274 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestAttempts">, readonly [SchemaConstraintSites["UploadRequestAttempts"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][1]]>
 >;
 type _ConstraintProof275 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestConstraints">, readonly [SchemaConstraintSites["UploadRequestConstraints"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKeyPage">, readonly [SchemaConstraintSites["SecretKeyPage"]["/"][2]]>
 >;
 type _ConstraintProof276 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"SecretKeyUsagePage">, readonly [SchemaConstraintSites["SecretKeyUsagePage"]["/"][0]]>
 >;
 type _ConstraintProof277 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][1]]>
+  ConstraintsWellFormed<PathValue<Schema<"UpdatePurchaseIntentRequestFields">, "/quantity">, readonly [SchemaConstraintSites["UpdatePurchaseIntentRequestFields"]["/quantity"][0]]>
 >;
 type _ConstraintProof278 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][2]]>
+  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][0]]>
 >;
 type _ConstraintProof279 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][3]]>
+  ConstraintsWellFormed<Schema<"UploadRequestAttempt">, readonly [SchemaConstraintSites["UploadRequestAttempt"]["/"][1]]>
 >;
 type _ConstraintProof280 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][4]]>
+  ConstraintsWellFormed<Schema<"UploadRequestAttempts">, readonly [SchemaConstraintSites["UploadRequestAttempts"]["/"][0]]>
 >;
 type _ConstraintProof281 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][5]]>
+  ConstraintsWellFormed<Schema<"UploadRequestConstraints">, readonly [SchemaConstraintSites["UploadRequestConstraints"]["/"][0]]>
 >;
 type _ConstraintProof282 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][6]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][0]]>
 >;
 type _ConstraintProof283 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][7]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][1]]>
 >;
 type _ConstraintProof284 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][8]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][2]]>
 >;
 type _ConstraintProof285 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][9]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][3]]>
 >;
 type _ConstraintProof286 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][10]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][4]]>
 >;
 type _ConstraintProof287 = Assert<
-  ConstraintsWellFormed<Schema<"UploadRequestPage">, readonly [SchemaConstraintSites["UploadRequestPage"]["/"][0]]>
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][5]]>
 >;
 type _ConstraintProof288 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][6]]>
+>;
+type _ConstraintProof289 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][7]]>
+>;
+type _ConstraintProof290 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][8]]>
+>;
+type _ConstraintProof291 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][9]]>
+>;
+type _ConstraintProof292 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestObject">, readonly [SchemaConstraintSites["UploadRequestObject"]["/"][10]]>
+>;
+type _ConstraintProof293 = Assert<
+  ConstraintsWellFormed<Schema<"UploadRequestPage">, readonly [SchemaConstraintSites["UploadRequestPage"]["/"][0]]>
+>;
+type _ConstraintProof294 = Assert<
   ConstraintsWellFormed<Schema<"UploadRequestReview">, readonly [SchemaConstraintSites["UploadRequestReview"]["/"][0]]>
 >;
 
@@ -156326,908 +166532,950 @@ type _RelationProof002 = Assert<
 >;
 type _RelationProof003 = Assert<
   RelationWellFormed<
+    RequestValues<"archiveDashboardProfile", "application/json">,
+    ResponseBody<"archiveDashboardProfile", "200", "application/json">,
+    ResponseRelation<"archiveDashboardProfile", "200", "application/json">
+  >
+>;
+type _RelationProof004 = Assert<
+  RelationWellFormed<
     RequestValues<"archiveMessageTemplate", "application/json">,
     ResponseBody<"archiveMessageTemplate", "200", "application/json">,
     ResponseRelation<"archiveMessageTemplate", "200", "application/json">
   >
 >;
-type _RelationProof004 = Assert<
+type _RelationProof005 = Assert<
   RelationWellFormed<
     RequestValues<"archivePaymentMethod", "application/json">,
     ResponseBody<"archivePaymentMethod", "200", "application/json">,
     ResponseRelation<"archivePaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof005 = Assert<
+type _RelationProof006 = Assert<
   RelationWellFormed<
     RequestValues<"archivePrice", "application/json">,
     ResponseBody<"archivePrice", "200", "application/json">,
     ResponseRelation<"archivePrice", "200", "application/json">
   >
 >;
-type _RelationProof006 = Assert<
+type _RelationProof007 = Assert<
   RelationWellFormed<
     RequestValues<"archiveProduct", "application/json">,
     ResponseBody<"archiveProduct", "200", "application/json">,
     ResponseRelation<"archiveProduct", "200", "application/json">
   >
 >;
-type _RelationProof007 = Assert<
+type _RelationProof008 = Assert<
   RelationWellFormed<
     RequestValues<"broadcastChime", "application/json">,
     ResponseBody<"broadcastChime", "202", "application/json">,
     ResponseRelation<"broadcastChime", "202", "application/json">
   >
 >;
-type _RelationProof008 = Assert<
+type _RelationProof009 = Assert<
   RelationWellFormed<
     RequestValues<"cancelBroadcast", "application/json">,
     ResponseBody<"cancelBroadcast", "200", "application/json">,
     ResponseRelation<"cancelBroadcast", "200", "application/json">
   >
 >;
-type _RelationProof009 = Assert<
+type _RelationProof010 = Assert<
   RelationWellFormed<
     RequestValues<"cancelOrder", "application/json">,
     ResponseBody<"cancelOrder", "200", "application/json">,
     ResponseRelation<"cancelOrder", "200", "application/json">
   >
 >;
-type _RelationProof010 = Assert<
+type _RelationProof011 = Assert<
   RelationWellFormed<
     RequestValues<"cancelPayout", "application/json">,
     ResponseBody<"cancelPayout", "200", "application/json">,
     ResponseRelation<"cancelPayout", "200", "application/json">
   >
 >;
-type _RelationProof011 = Assert<
+type _RelationProof012 = Assert<
   RelationWellFormed<
     RequestValues<"cancelPurchaseIntent", "application/json">,
     ResponseBody<"cancelPurchaseIntent", "200", "application/json">,
     ResponseRelation<"cancelPurchaseIntent", "200", "application/json">
   >
 >;
-type _RelationProof012 = Assert<
+type _RelationProof013 = Assert<
   RelationWellFormed<
     RequestValues<"cancelRefund", "application/json">,
     ResponseBody<"cancelRefund", "200", "application/json">,
     ResponseRelation<"cancelRefund", "200", "application/json">
   >
 >;
-type _RelationProof013 = Assert<
+type _RelationProof014 = Assert<
   RelationWellFormed<
     RequestValues<"cancelSchedule", "application/json">,
     ResponseBody<"cancelSchedule", "200", "application/json">,
     ResponseRelation<"cancelSchedule", "200", "application/json">
   >
 >;
-type _RelationProof014 = Assert<
+type _RelationProof015 = Assert<
   RelationWellFormed<
     RequestValues<"cancelUploadRequest", "application/json">,
     ResponseBody<"cancelUploadRequest", "200", "application/json">,
     ResponseRelation<"cancelUploadRequest", "200", "application/json">
   >
 >;
-type _RelationProof015 = Assert<
+type _RelationProof016 = Assert<
   RelationWellFormed<
     RequestValues<"completeOrder", "application/json">,
     ResponseBody<"completeOrder", "200", "application/json">,
     ResponseRelation<"completeOrder", "200", "application/json">
   >
 >;
-type _RelationProof016 = Assert<
+type _RelationProof017 = Assert<
   RelationWellFormed<
     RequestValues<"confirmCheckoutPayment", "application/json">,
     ResponseBody<"confirmCheckoutPayment", "200", "application/json">,
     ResponseRelation<"confirmCheckoutPayment", "200", "application/json">
   >
 >;
-type _RelationProof017 = Assert<
+type _RelationProof018 = Assert<
   RelationWellFormed<
     RequestValues<"confirmPayment", "application/json">,
     ResponseBody<"confirmPayment", "200", "application/json">,
     ResponseRelation<"confirmPayment", "200", "application/json">
   >
 >;
-type _RelationProof018 = Assert<
+type _RelationProof019 = Assert<
   RelationWellFormed<
     RequestValues<"connectFinancialAccount", "application/json">,
     ResponseBody<"connectFinancialAccount", "200", "application/json">,
     ResponseRelation<"connectFinancialAccount", "200", "application/json">
   >
 >;
-type _RelationProof019 = Assert<
+type _RelationProof020 = Assert<
   RelationWellFormed<
     RequestValues<"createApplication", "application/json">,
     ResponseBody<"createApplication", "200", "application/json">,
     ResponseRelation<"createApplication", "200", "application/json">
   >
 >;
-type _RelationProof020 = Assert<
+type _RelationProof021 = Assert<
   RelationWellFormed<
     RequestValues<"createCustomer", "application/json">,
     ResponseBody<"createCustomer", "200", "application/json">,
     ResponseRelation<"createCustomer", "200", "application/json">
   >
 >;
-type _RelationProof021 = Assert<
+type _RelationProof022 = Assert<
+  RelationWellFormed<
+    RequestValues<"createDashboardProfile", "application/json">,
+    ResponseBody<"createDashboardProfile", "200", "application/json">,
+    ResponseRelation<"createDashboardProfile", "200", "application/json">
+  >
+>;
+type _RelationProof023 = Assert<
   RelationWellFormed<
     RequestValues<"createDashboardSession", "application/json">,
     ResponseBody<"createDashboardSession", "200", "application/json">,
     ResponseRelation<"createDashboardSession", "200", "application/json">
   >
 >;
-type _RelationProof022 = Assert<
+type _RelationProof024 = Assert<
   RelationWellFormed<
     RequestValues<"createFileLink", "application/json">,
     ResponseBody<"createFileLink", "200", "application/json">,
     ResponseRelation<"createFileLink", "200", "application/json">
   >
 >;
-type _RelationProof023 = Assert<
+type _RelationProof025 = Assert<
   RelationWellFormed<
     RequestValues<"createFinancialAccount", "application/json">,
     ResponseBody<"createFinancialAccount", "200", "application/json">,
     ResponseRelation<"createFinancialAccount", "200", "application/json">
   >
 >;
-type _RelationProof024 = Assert<
+type _RelationProof026 = Assert<
   RelationWellFormed<
     RequestValues<"createMessageTemplate", "application/json">,
     ResponseBody<"createMessageTemplate", "200", "application/json">,
     ResponseRelation<"createMessageTemplate", "200", "application/json">
   >
 >;
-type _RelationProof025 = Assert<
+type _RelationProof027 = Assert<
   RelationWellFormed<
     RequestValues<"createOperatingPolicy", "application/json">,
     ResponseBody<"createOperatingPolicy", "200", "application/json">,
     ResponseRelation<"createOperatingPolicy", "200", "application/json">
   >
 >;
-type _RelationProof026 = Assert<
+type _RelationProof028 = Assert<
   RelationWellFormed<
     RequestValues<"createOrder", "application/json">,
     ResponseBody<"createOrder", "200", "application/json">,
     ResponseRelation<"createOrder", "200", "application/json">
   >
 >;
-type _RelationProof027 = Assert<
+type _RelationProof029 = Assert<
   RelationWellFormed<
     RequestValues<"createPrice", "application/json">,
     ResponseBody<"createPrice", "200", "application/json">,
     ResponseRelation<"createPrice", "200", "application/json">
   >
 >;
-type _RelationProof028 = Assert<
+type _RelationProof030 = Assert<
   RelationWellFormed<
     RequestValues<"createProduct", "application/json">,
     ResponseBody<"createProduct", "200", "application/json">,
     ResponseRelation<"createProduct", "200", "application/json">
   >
 >;
-type _RelationProof029 = Assert<
+type _RelationProof031 = Assert<
   RelationWellFormed<
     RequestValues<"createPurchaseIntent", "application/json">,
     ResponseBody<"createPurchaseIntent", "200", "application/json">,
     ResponseRelation<"createPurchaseIntent", "200", "application/json">
   >
 >;
-type _RelationProof030 = Assert<
+type _RelationProof032 = Assert<
   RelationWellFormed<
     RequestValues<"createRefund", "application/json">,
     ResponseBody<"createRefund", "200", "application/json">,
     ResponseRelation<"createRefund", "200", "application/json">
   >
 >;
-type _RelationProof031 = Assert<
+type _RelationProof033 = Assert<
   RelationWellFormed<
     RequestValues<"createUploadRequest", "application/json">,
     ResponseBody<"createUploadRequest", "200", "application/json">,
     ResponseRelation<"createUploadRequest", "200", "application/json">
   >
 >;
-type _RelationProof032 = Assert<
+type _RelationProof034 = Assert<
   RelationWellFormed<
     RequestValues<"deactivatePrice", "application/json">,
     ResponseBody<"deactivatePrice", "200", "application/json">,
     ResponseRelation<"deactivatePrice", "200", "application/json">
   >
 >;
-type _RelationProof033 = Assert<
+type _RelationProof035 = Assert<
   RelationWellFormed<
     RequestValues<"deleteFile", "application/json">,
     ResponseBody<"deleteFile", "200", "application/json">,
     ResponseRelation<"deleteFile", "200", "application/json">
   >
 >;
-type _RelationProof034 = Assert<
+type _RelationProof036 = Assert<
   RelationWellFormed<
     RequestValues<"destroySecretKey", "application/json">,
     ResponseBody<"destroySecretKey", "200", "application/json">,
     ResponseRelation<"destroySecretKey", "200", "application/json">
   >
 >;
-type _RelationProof035 = Assert<
+type _RelationProof037 = Assert<
   RelationWellFormed<
     RequestValues<"disableAutomaticPayouts", "application/json">,
     ResponseBody<"disableAutomaticPayouts", "200", "application/json">,
     ResponseRelation<"disableAutomaticPayouts", "200", "application/json">
   >
 >;
-type _RelationProof036 = Assert<
+type _RelationProof038 = Assert<
   RelationWellFormed<
     RequestValues<"disableFinancialAccountPull", "application/json">,
     ResponseBody<"disableFinancialAccountPull", "200", "application/json">,
     ResponseRelation<"disableFinancialAccountPull", "200", "application/json">
   >
 >;
-type _RelationProof037 = Assert<
+type _RelationProof039 = Assert<
   RelationWellFormed<
     RequestValues<"disableFinancialAccountPush", "application/json">,
     ResponseBody<"disableFinancialAccountPush", "200", "application/json">,
     ResponseRelation<"disableFinancialAccountPush", "200", "application/json">
   >
 >;
-type _RelationProof038 = Assert<
+type _RelationProof040 = Assert<
   RelationWellFormed<
     RequestValues<"disablePaymentMethodType", "application/json">,
     ResponseBody<"disablePaymentMethodType", "200", "application/json">,
     ResponseRelation<"disablePaymentMethodType", "200", "application/json">
   >
 >;
-type _RelationProof039 = Assert<
+type _RelationProof041 = Assert<
   RelationWellFormed<
     RequestValues<"disactivatePaymentMethod", "application/json">,
     ResponseBody<"disactivatePaymentMethod", "200", "application/json">,
     ResponseRelation<"disactivatePaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof040 = Assert<
+type _RelationProof042 = Assert<
   RelationWellFormed<
     RequestValues<"disconnectFinancialAccount", "application/json">,
     ResponseBody<"disconnectFinancialAccount", "200", "application/json">,
     ResponseRelation<"disconnectFinancialAccount", "200", "application/json">
   >
 >;
-type _RelationProof041 = Assert<
+type _RelationProof043 = Assert<
   RelationWellFormed<
     RequestValues<"enableFinancialAccountPull", "application/json">,
     ResponseBody<"enableFinancialAccountPull", "200", "application/json">,
     ResponseRelation<"enableFinancialAccountPull", "200", "application/json">
   >
 >;
-type _RelationProof042 = Assert<
+type _RelationProof044 = Assert<
   RelationWellFormed<
     RequestValues<"enableFinancialAccountPush", "application/json">,
     ResponseBody<"enableFinancialAccountPush", "200", "application/json">,
     ResponseRelation<"enableFinancialAccountPush", "200", "application/json">
   >
 >;
-type _RelationProof043 = Assert<
+type _RelationProof045 = Assert<
   RelationWellFormed<
     RequestValues<"enablePaymentMethodType", "application/json">,
     ResponseBody<"enablePaymentMethodType", "200", "application/json">,
     ResponseRelation<"enablePaymentMethodType", "200", "application/json">
   >
 >;
-type _RelationProof044 = Assert<
+type _RelationProof046 = Assert<
   RelationWellFormed<
     RequestValues<"finalizeOrder", "application/json">,
     ResponseBody<"finalizeOrder", "200", "application/json">,
     ResponseRelation<"finalizeOrder", "200", "application/json">
   >
 >;
-type _RelationProof045 = Assert<
+type _RelationProof047 = Assert<
   RelationWellFormed<
     RequestValues<"generateSecretKey", "application/json">,
     ResponseBody<"generateSecretKey", "200", "application/json">,
     ResponseRelation<"generateSecretKey", "200", "application/json">
   >
 >;
-type _RelationProof046 = Assert<
+type _RelationProof048 = Assert<
   RelationWellFormed<
     RequestValues<"initiateOTP", "application/json">,
     ResponseBody<"initiateOTP", "200", "application/json">,
     ResponseRelation<"initiateOTP", "200", "application/json">
   >
 >;
-type _RelationProof047 = Assert<
+type _RelationProof049 = Assert<
   RelationWellFormed<
     RequestValues<"lookupBalanceTransaction", "application/json">,
     ResponseBody<"lookupBalanceTransaction", "200", "application/json">,
     ResponseRelation<"lookupBalanceTransaction", "200", "application/json">
   >
 >;
-type _RelationProof048 = Assert<
+type _RelationProof050 = Assert<
   RelationWellFormed<
     RequestValues<"lookupBroadcast", "application/json">,
     ResponseBody<"lookupBroadcast", "200", "application/json">,
     ResponseRelation<"lookupBroadcast", "200", "application/json">
   >
 >;
-type _RelationProof049 = Assert<
+type _RelationProof051 = Assert<
   RelationWellFormed<
     RequestValues<"lookupCheckoutResource", "application/json">,
     ResponseBody<"lookupCheckoutResource", "200", "application/json">,
     ResponseRelation<"lookupCheckoutResource", "200", "application/json">
   >
 >;
-type _RelationProof050 = Assert<
+type _RelationProof052 = Assert<
   RelationWellFormed<
     RequestValues<"lookupChildrenPolicy", "application/json">,
     ResponseBody<"lookupChildrenPolicy", "200", "application/json">,
     ResponseRelation<"lookupChildrenPolicy", "200", "application/json">
   >
 >;
-type _RelationProof051 = Assert<
+type _RelationProof053 = Assert<
   RelationWellFormed<
     RequestValues<"lookupChime", "application/json">,
     ResponseBody<"lookupChime", "200", "application/json">,
     ResponseRelation<"lookupChime", "200", "application/json">
   >
 >;
-type _RelationProof052 = Assert<
+type _RelationProof054 = Assert<
   RelationWellFormed<
     RequestValues<"lookupCustomer", "application/json">,
     ResponseBody<"lookupCustomer", "200", "application/json">,
     ResponseRelation<"lookupCustomer", "200", "application/json">
   >
 >;
-type _RelationProof053 = Assert<
+type _RelationProof055 = Assert<
+  RelationWellFormed<
+    RequestValues<"lookupDashboardProfile", "application/json">,
+    ResponseBody<"lookupDashboardProfile", "200", "application/json">,
+    ResponseRelation<"lookupDashboardProfile", "200", "application/json">
+  >
+>;
+type _RelationProof056 = Assert<
   RelationWellFormed<
     RequestValues<"lookupDashboardSession", "application/json">,
     ResponseBody<"lookupDashboardSession", "200", "application/json">,
     ResponseRelation<"lookupDashboardSession", "200", "application/json">
   >
 >;
-type _RelationProof054 = Assert<
+type _RelationProof057 = Assert<
   RelationWellFormed<
     RequestValues<"lookupFile", "application/json">,
     ResponseBody<"lookupFile", "200", "application/json">,
     ResponseRelation<"lookupFile", "200", "application/json">
   >
 >;
-type _RelationProof055 = Assert<
+type _RelationProof058 = Assert<
   RelationWellFormed<
     RequestValues<"lookupFileLink", "application/json">,
     ResponseBody<"lookupFileLink", "200", "application/json">,
     ResponseRelation<"lookupFileLink", "200", "application/json">
   >
 >;
-type _RelationProof056 = Assert<
+type _RelationProof059 = Assert<
   RelationWellFormed<
     RequestValues<"lookupFinancialAccount", "application/json">,
     ResponseBody<"lookupFinancialAccount", "200", "application/json">,
     ResponseRelation<"lookupFinancialAccount", "200", "application/json">
   >
 >;
-type _RelationProof057 = Assert<
+type _RelationProof060 = Assert<
   RelationWellFormed<
     RequestValues<"lookupMessageTemplate", "application/json">,
     ResponseBody<"lookupMessageTemplate", "200", "application/json">,
     ResponseRelation<"lookupMessageTemplate", "200", "application/json">
   >
 >;
-type _RelationProof058 = Assert<
+type _RelationProof061 = Assert<
   RelationWellFormed<
     RequestValues<"lookupOperatingPolicy", "application/json">,
     ResponseBody<"lookupOperatingPolicy", "200", "application/json">,
     ResponseRelation<"lookupOperatingPolicy", "200", "application/json">
   >
 >;
-type _RelationProof059 = Assert<
+type _RelationProof062 = Assert<
   RelationWellFormed<
     RequestValues<"lookupOrder", "application/json">,
     ResponseBody<"lookupOrder", "200", "application/json">,
     ResponseRelation<"lookupOrder", "200", "application/json">
   >
 >;
-type _RelationProof060 = Assert<
+type _RelationProof063 = Assert<
   RelationWellFormed<
     RequestValues<"lookupOTP", "application/json">,
     ResponseBody<"lookupOTP", "200", "application/json">,
     ResponseRelation<"lookupOTP", "200", "application/json">
   >
 >;
-type _RelationProof061 = Assert<
+type _RelationProof064 = Assert<
   RelationWellFormed<
     RequestValues<"lookupPaymentMethod", "application/json">,
     ResponseBody<"lookupPaymentMethod", "200", "application/json">,
     ResponseRelation<"lookupPaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof062 = Assert<
+type _RelationProof065 = Assert<
   RelationWellFormed<
     RequestValues<"lookupPayout", "application/json">,
     ResponseBody<"lookupPayout", "200", "application/json">,
     ResponseRelation<"lookupPayout", "200", "application/json">
   >
 >;
-type _RelationProof063 = Assert<
+type _RelationProof066 = Assert<
   RelationWellFormed<
     RequestValues<"lookupPrice", "application/json">,
     ResponseBody<"lookupPrice", "200", "application/json">,
     ResponseRelation<"lookupPrice", "200", "application/json">
   >
 >;
-type _RelationProof064 = Assert<
+type _RelationProof067 = Assert<
   RelationWellFormed<
     RequestValues<"lookupProduct", "application/json">,
     ResponseBody<"lookupProduct", "200", "application/json">,
     ResponseRelation<"lookupProduct", "200", "application/json">
   >
 >;
-type _RelationProof065 = Assert<
+type _RelationProof068 = Assert<
   RelationWellFormed<
     RequestValues<"lookupPurchaseIntent", "application/json">,
     ResponseBody<"lookupPurchaseIntent", "200", "application/json">,
     ResponseRelation<"lookupPurchaseIntent", "200", "application/json">
   >
 >;
-type _RelationProof066 = Assert<
+type _RelationProof069 = Assert<
   RelationWellFormed<
     RequestValues<"lookupRefund", "application/json">,
     ResponseBody<"lookupRefund", "200", "application/json">,
     ResponseRelation<"lookupRefund", "200", "application/json">
   >
 >;
-type _RelationProof067 = Assert<
+type _RelationProof070 = Assert<
   RelationWellFormed<
     RequestValues<"lookupSchedule", "application/json">,
     ResponseBody<"lookupSchedule", "200", "application/json">,
     ResponseRelation<"lookupSchedule", "200", "application/json">
   >
 >;
-type _RelationProof068 = Assert<
+type _RelationProof071 = Assert<
   RelationWellFormed<
     RequestValues<"lookupSecretKey", "application/json">,
     ResponseBody<"lookupSecretKey", "200", "application/json">,
     ResponseRelation<"lookupSecretKey", "200", "application/json">
   >
 >;
-type _RelationProof069 = Assert<
+type _RelationProof072 = Assert<
   RelationWellFormed<
     RequestValues<"lookupSecretKeyUsage", "application/json">,
     ResponseBody<"lookupSecretKeyUsage", "200", "application/json">,
     ResponseRelation<"lookupSecretKeyUsage", "200", "application/json">
   >
 >;
-type _RelationProof070 = Assert<
+type _RelationProof073 = Assert<
   RelationWellFormed<
     RequestValues<"lookupUploadRequest", "application/json">,
     ResponseBody<"lookupUploadRequest", "200", "application/json">,
     ResponseRelation<"lookupUploadRequest", "200", "application/json">
   >
 >;
-type _RelationProof071 = Assert<
+type _RelationProof074 = Assert<
   RelationWellFormed<
     RequestValues<"pageBalanceTransactions", "application/json">,
     ResponseBody<"pageBalanceTransactions", "200", "application/json">,
     ResponseRelation<"pageBalanceTransactions", "200", "application/json">
   >
 >;
-type _RelationProof072 = Assert<
+type _RelationProof075 = Assert<
   RelationWellFormed<
     RequestValues<"pageChildrenPolicyVersions", "application/json">,
     ResponseBody<"pageChildrenPolicyVersions", "200", "application/json">,
     ResponseRelation<"pageChildrenPolicyVersions", "200", "application/json">
   >
 >;
-type _RelationProof073 = Assert<
+type _RelationProof076 = Assert<
   RelationWellFormed<
     RequestValues<"pageChimes", "application/json">,
     ResponseBody<"pageChimes", "200", "application/json">,
     ResponseRelation<"pageChimes", "200", "application/json">
   >
 >;
-type _RelationProof074 = Assert<
+type _RelationProof077 = Assert<
   RelationWellFormed<
     RequestValues<"pageCustomers", "application/json">,
     ResponseBody<"pageCustomers", "200", "application/json">,
     ResponseRelation<"pageCustomers", "200", "application/json">
   >
 >;
-type _RelationProof075 = Assert<
+type _RelationProof078 = Assert<
+  RelationWellFormed<
+    RequestValues<"pageDashboardProfiles", "application/json">,
+    ResponseBody<"pageDashboardProfiles", "200", "application/json">,
+    ResponseRelation<"pageDashboardProfiles", "200", "application/json">
+  >
+>;
+type _RelationProof079 = Assert<
   RelationWellFormed<
     RequestValues<"pageDashboardSessions", "application/json">,
     ResponseBody<"pageDashboardSessions", "200", "application/json">,
     ResponseRelation<"pageDashboardSessions", "200", "application/json">
   >
 >;
-type _RelationProof076 = Assert<
+type _RelationProof080 = Assert<
   RelationWellFormed<
     RequestValues<"pageFileLinks", "application/json">,
     ResponseBody<"pageFileLinks", "200", "application/json">,
     ResponseRelation<"pageFileLinks", "200", "application/json">
   >
 >;
-type _RelationProof077 = Assert<
+type _RelationProof081 = Assert<
   RelationWellFormed<
     RequestValues<"pageFiles", "application/json">,
     ResponseBody<"pageFiles", "200", "application/json">,
     ResponseRelation<"pageFiles", "200", "application/json">
   >
 >;
-type _RelationProof078 = Assert<
+type _RelationProof082 = Assert<
   RelationWellFormed<
     RequestValues<"pageFinancialAccounts", "application/json">,
     ResponseBody<"pageFinancialAccounts", "200", "application/json">,
     ResponseRelation<"pageFinancialAccounts", "200", "application/json">
   >
 >;
-type _RelationProof079 = Assert<
+type _RelationProof083 = Assert<
   RelationWellFormed<
     RequestValues<"pageMessageTemplates", "application/json">,
     ResponseBody<"pageMessageTemplates", "200", "application/json">,
     ResponseRelation<"pageMessageTemplates", "200", "application/json">
   >
 >;
-type _RelationProof080 = Assert<
+type _RelationProof084 = Assert<
   RelationWellFormed<
     RequestValues<"pageOperatingPolicyVersions", "application/json">,
     ResponseBody<"pageOperatingPolicyVersions", "200", "application/json">,
     ResponseRelation<"pageOperatingPolicyVersions", "200", "application/json">
   >
 >;
-type _RelationProof081 = Assert<
+type _RelationProof085 = Assert<
   RelationWellFormed<
     RequestValues<"pageOrders", "application/json">,
     ResponseBody<"pageOrders", "200", "application/json">,
     ResponseRelation<"pageOrders", "200", "application/json">
   >
 >;
-type _RelationProof082 = Assert<
+type _RelationProof086 = Assert<
   RelationWellFormed<
     RequestValues<"pagePaymentMethods", "application/json">,
     ResponseBody<"pagePaymentMethods", "200", "application/json">,
     ResponseRelation<"pagePaymentMethods", "200", "application/json">
   >
 >;
-type _RelationProof083 = Assert<
+type _RelationProof087 = Assert<
   RelationWellFormed<
     RequestValues<"pagePayouts", "application/json">,
     ResponseBody<"pagePayouts", "200", "application/json">,
     ResponseRelation<"pagePayouts", "200", "application/json">
   >
 >;
-type _RelationProof084 = Assert<
+type _RelationProof088 = Assert<
   RelationWellFormed<
     RequestValues<"pagePrices", "application/json">,
     ResponseBody<"pagePrices", "200", "application/json">,
     ResponseRelation<"pagePrices", "200", "application/json">
   >
 >;
-type _RelationProof085 = Assert<
+type _RelationProof089 = Assert<
   RelationWellFormed<
     RequestValues<"pageProducts", "application/json">,
     ResponseBody<"pageProducts", "200", "application/json">,
     ResponseRelation<"pageProducts", "200", "application/json">
   >
 >;
-type _RelationProof086 = Assert<
+type _RelationProof090 = Assert<
   RelationWellFormed<
     RequestValues<"pagePurchaseIntents", "application/json">,
     ResponseBody<"pagePurchaseIntents", "200", "application/json">,
     ResponseRelation<"pagePurchaseIntents", "200", "application/json">
   >
 >;
-type _RelationProof087 = Assert<
+type _RelationProof091 = Assert<
   RelationWellFormed<
     RequestValues<"pageRefunds", "application/json">,
     ResponseBody<"pageRefunds", "200", "application/json">,
     ResponseRelation<"pageRefunds", "200", "application/json">
   >
 >;
-type _RelationProof088 = Assert<
+type _RelationProof092 = Assert<
   RelationWellFormed<
     RequestValues<"pageUploadRequests", "application/json">,
     ResponseBody<"pageUploadRequests", "200", "application/json">,
     ResponseRelation<"pageUploadRequests", "200", "application/json">
   >
 >;
-type _RelationProof089 = Assert<
+type _RelationProof093 = Assert<
   RelationWellFormed<
     RequestValues<"payCheckout", "application/json">,
     ResponseBody<"payCheckout", "200", "application/json">,
     ResponseRelation<"payCheckout", "200", "application/json">
   >
 >;
-type _RelationProof090 = Assert<
+type _RelationProof094 = Assert<
   RelationWellFormed<
     RequestValues<"payOrder", "application/json">,
     ResponseBody<"payOrder", "200", "application/json">,
     ResponseRelation<"payOrder", "200", "application/json">
   >
 >;
-type _RelationProof091 = Assert<
+type _RelationProof095 = Assert<
   RelationWellFormed<
     RequestValues<"publishMessageTemplate", "application/json">,
     ResponseBody<"publishMessageTemplate", "200", "application/json">,
     ResponseRelation<"publishMessageTemplate", "200", "application/json">
   >
 >;
-type _RelationProof092 = Assert<
+type _RelationProof096 = Assert<
   RelationWellFormed<
     RequestValues<"publishProduct", "application/json">,
     ResponseBody<"publishProduct", "200", "application/json">,
     ResponseRelation<"publishProduct", "200", "application/json">
   >
 >;
-type _RelationProof093 = Assert<
+type _RelationProof097 = Assert<
   RelationWellFormed<
     RequestValues<"reconcileFileReferences", "application/json">,
     ResponseBody<"reconcileFileReferences", "200", "application/json">,
     ResponseRelation<"reconcileFileReferences", "200", "application/json">
   >
 >;
-type _RelationProof094 = Assert<
+type _RelationProof098 = Assert<
   RelationWellFormed<
     RequestValues<"reconnectFinancialAccount", "application/json">,
     ResponseBody<"reconnectFinancialAccount", "200", "application/json">,
     ResponseRelation<"reconnectFinancialAccount", "200", "application/json">
   >
 >;
-type _RelationProof095 = Assert<
+type _RelationProof099 = Assert<
   RelationWellFormed<
     RequestValues<"renderMessageTemplatePreview", "application/json">,
     ResponseBody<"renderMessageTemplatePreview", "200", "application/json">,
     ResponseRelation<"renderMessageTemplatePreview", "200", "application/json">
   >
 >;
-type _RelationProof096 = Assert<
+type _RelationProof100 = Assert<
   RelationWellFormed<
     RequestValues<"requestCheckoutConfirmation", "application/json">,
     ResponseBody<"requestCheckoutConfirmation", "200", "application/json">,
     ResponseRelation<"requestCheckoutConfirmation", "200", "application/json">
   >
 >;
-type _RelationProof097 = Assert<
+type _RelationProof101 = Assert<
   RelationWellFormed<
     RequestValues<"requestConfirmation", "application/json">,
     ResponseBody<"requestConfirmation", "200", "application/json">,
     ResponseRelation<"requestConfirmation", "200", "application/json">
   >
 >;
-type _RelationProof098 = Assert<
+type _RelationProof102 = Assert<
+  RelationWellFormed<
+    RequestValues<"restoreDashboardProfile", "application/json">,
+    ResponseBody<"restoreDashboardProfile", "200", "application/json">,
+    ResponseRelation<"restoreDashboardProfile", "200", "application/json">
+  >
+>;
+type _RelationProof103 = Assert<
   RelationWellFormed<
     RequestValues<"reviewUploadRequestAttempt", "application/json">,
     ResponseBody<"reviewUploadRequestAttempt", "200", "application/json">,
     ResponseRelation<"reviewUploadRequestAttempt", "200", "application/json">
   >
 >;
-type _RelationProof099 = Assert<
+type _RelationProof104 = Assert<
   RelationWellFormed<
     RequestValues<"revokeDashboardSession", "application/json">,
     ResponseBody<"revokeDashboardSession", "200", "application/json">,
     ResponseRelation<"revokeDashboardSession", "200", "application/json">
   >
 >;
-type _RelationProof100 = Assert<
+type _RelationProof105 = Assert<
   RelationWellFormed<
     RequestValues<"revokeFileLink", "application/json">,
     ResponseBody<"revokeFileLink", "200", "application/json">,
     ResponseRelation<"revokeFileLink", "200", "application/json">
   >
 >;
-type _RelationProof101 = Assert<
+type _RelationProof106 = Assert<
   RelationWellFormed<
     RequestValues<"scheduleChime", "application/json">,
     ResponseBody<"scheduleChime", "200", "application/json">,
     ResponseRelation<"scheduleChime", "200", "application/json">
   >
 >;
-type _RelationProof102 = Assert<
+type _RelationProof107 = Assert<
   RelationWellFormed<
     RequestValues<"schedulePayout", "application/json">,
     ResponseBody<"schedulePayout", "200", "application/json">,
     ResponseRelation<"schedulePayout", "200", "application/json">
   >
 >;
-type _RelationProof103 = Assert<
+type _RelationProof108 = Assert<
   RelationWellFormed<
     RequestValues<"searchCustomers", "application/json">,
     ResponseBody<"searchCustomers", "200", "application/json">,
     ResponseRelation<"searchCustomers", "200", "application/json">
   >
 >;
-type _RelationProof104 = Assert<
+type _RelationProof109 = Assert<
   RelationWellFormed<
     RequestValues<"searchFinancialAccounts", "application/json">,
     ResponseBody<"searchFinancialAccounts", "200", "application/json">,
     ResponseRelation<"searchFinancialAccounts", "200", "application/json">
   >
 >;
-type _RelationProof105 = Assert<
+type _RelationProof110 = Assert<
   RelationWellFormed<
     RequestValues<"searchOrders", "application/json">,
     ResponseBody<"searchOrders", "200", "application/json">,
     ResponseRelation<"searchOrders", "200", "application/json">
   >
 >;
-type _RelationProof106 = Assert<
+type _RelationProof111 = Assert<
   RelationWellFormed<
     RequestValues<"searchPayouts", "application/json">,
     ResponseBody<"searchPayouts", "200", "application/json">,
     ResponseRelation<"searchPayouts", "200", "application/json">
   >
 >;
-type _RelationProof107 = Assert<
+type _RelationProof112 = Assert<
   RelationWellFormed<
     RequestValues<"searchProducts", "application/json">,
     ResponseBody<"searchProducts", "200", "application/json">,
     ResponseRelation<"searchProducts", "200", "application/json">
   >
 >;
-type _RelationProof108 = Assert<
+type _RelationProof113 = Assert<
   RelationWellFormed<
     RequestValues<"selectCheckoutAmount", "application/json">,
     ResponseBody<"selectCheckoutAmount", "200", "application/json">,
     ResponseRelation<"selectCheckoutAmount", "200", "application/json">
   >
 >;
-type _RelationProof109 = Assert<
+type _RelationProof114 = Assert<
   RelationWellFormed<
     RequestValues<"sendChime", "application/json">,
     ResponseBody<"sendChime", "200", "application/json">,
     ResponseRelation<"sendChime", "200", "application/json">
   >
 >;
-type _RelationProof110 = Assert<
+type _RelationProof115 = Assert<
   RelationWellFormed<
     RequestValues<"sendOrderInvoice", "application/json">,
     ResponseBody<"sendOrderInvoice", "200", "application/json">,
     ResponseRelation<"sendOrderInvoice", "200", "application/json">
   >
 >;
-type _RelationProof111 = Assert<
+type _RelationProof116 = Assert<
   RelationWellFormed<
     RequestValues<"sendOrderInvoice", "application/json">,
     ResponseBody<"sendOrderInvoice", "207", "application/json">,
     ResponseRelation<"sendOrderInvoice", "207", "application/json">
   >
 >;
-type _RelationProof112 = Assert<
+type _RelationProof117 = Assert<
   RelationWellFormed<
     RequestValues<"sendOrderReceipt", "application/json">,
     ResponseBody<"sendOrderReceipt", "200", "application/json">,
     ResponseRelation<"sendOrderReceipt", "200", "application/json">
   >
 >;
-type _RelationProof113 = Assert<
+type _RelationProof118 = Assert<
   RelationWellFormed<
     RequestValues<"sendOrderReceipt", "application/json">,
     ResponseBody<"sendOrderReceipt", "207", "application/json">,
     ResponseRelation<"sendOrderReceipt", "207", "application/json">
   >
 >;
-type _RelationProof114 = Assert<
+type _RelationProof119 = Assert<
   RelationWellFormed<
     RequestValues<"setPaymentMethodConfirmsUse", "application/json">,
     ResponseBody<"setPaymentMethodConfirmsUse", "200", "application/json">,
     ResponseRelation<"setPaymentMethodConfirmsUse", "200", "application/json">
   >
 >;
-type _RelationProof115 = Assert<
+type _RelationProof120 = Assert<
   RelationWellFormed<
     RequestValues<"setPaymentMethodSettings", "application/json">,
     ResponseBody<"setPaymentMethodSettings", "200", "application/json">,
     ResponseRelation<"setPaymentMethodSettings", "200", "application/json">
   >
 >;
-type _RelationProof116 = Assert<
+type _RelationProof121 = Assert<
   RelationWellFormed<
     RequestValues<"setPayoutBTAgingSpec", "application/json">,
     ResponseBody<"setPayoutBTAgingSpec", "200", "application/json">,
     ResponseRelation<"setPayoutBTAgingSpec", "200", "application/json">
   >
 >;
-type _RelationProof117 = Assert<
+type _RelationProof122 = Assert<
   RelationWellFormed<
     RequestValues<"setPayoutDestinations", "application/json">,
     ResponseBody<"setPayoutDestinations", "200", "application/json">,
     ResponseRelation<"setPayoutDestinations", "200", "application/json">
   >
 >;
-type _RelationProof118 = Assert<
+type _RelationProof123 = Assert<
   RelationWellFormed<
     RequestValues<"tokenizePaymentMethod", "application/json">,
     ResponseBody<"tokenizePaymentMethod", "200", "application/json">,
     ResponseRelation<"tokenizePaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof119 = Assert<
+type _RelationProof124 = Assert<
   RelationWellFormed<
     RequestValues<"unarchivePaymentMethod", "application/json">,
     ResponseBody<"unarchivePaymentMethod", "200", "application/json">,
     ResponseRelation<"unarchivePaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof120 = Assert<
+type _RelationProof125 = Assert<
   RelationWellFormed<
     RequestValues<"unpublishProduct", "application/json">,
     ResponseBody<"unpublishProduct", "200", "application/json">,
     ResponseRelation<"unpublishProduct", "200", "application/json">
   >
 >;
-type _RelationProof121 = Assert<
+type _RelationProof126 = Assert<
   RelationWellFormed<
     RequestValues<"updateApplication", "application/json">,
     ResponseBody<"updateApplication", "200", "application/json">,
     ResponseRelation<"updateApplication", "200", "application/json">
   >
 >;
-type _RelationProof122 = Assert<
+type _RelationProof127 = Assert<
   RelationWellFormed<
     RequestValues<"updateCustomer", "application/json">,
     ResponseBody<"updateCustomer", "200", "application/json">,
     ResponseRelation<"updateCustomer", "200", "application/json">
   >
 >;
-type _RelationProof123 = Assert<
+type _RelationProof128 = Assert<
+  RelationWellFormed<
+    RequestValues<"updateDashboardProfile", "application/json">,
+    ResponseBody<"updateDashboardProfile", "200", "application/json">,
+    ResponseRelation<"updateDashboardProfile", "200", "application/json">
+  >
+>;
+type _RelationProof129 = Assert<
   RelationWellFormed<
     RequestValues<"updateFinancialAccount", "application/json">,
     ResponseBody<"updateFinancialAccount", "200", "application/json">,
     ResponseRelation<"updateFinancialAccount", "200", "application/json">
   >
 >;
-type _RelationProof124 = Assert<
+type _RelationProof130 = Assert<
   RelationWellFormed<
     RequestValues<"updateMessageTemplate", "application/json">,
     ResponseBody<"updateMessageTemplate", "200", "application/json">,
     ResponseRelation<"updateMessageTemplate", "200", "application/json">
   >
 >;
-type _RelationProof125 = Assert<
+type _RelationProof131 = Assert<
   RelationWellFormed<
     RequestValues<"updateOperatingPolicy", "application/json">,
     ResponseBody<"updateOperatingPolicy", "200", "application/json">,
     ResponseRelation<"updateOperatingPolicy", "200", "application/json">
   >
 >;
-type _RelationProof126 = Assert<
+type _RelationProof132 = Assert<
   RelationWellFormed<
     RequestValues<"updateOrder", "application/json">,
     ResponseBody<"updateOrder", "200", "application/json">,
     ResponseRelation<"updateOrder", "200", "application/json">
   >
 >;
-type _RelationProof127 = Assert<
+type _RelationProof133 = Assert<
   RelationWellFormed<
     RequestValues<"updatePaymentMethod", "application/json">,
     ResponseBody<"updatePaymentMethod", "200", "application/json">,
     ResponseRelation<"updatePaymentMethod", "200", "application/json">
   >
 >;
-type _RelationProof128 = Assert<
+type _RelationProof134 = Assert<
   RelationWellFormed<
     RequestValues<"updatePrice", "application/json">,
     ResponseBody<"updatePrice", "200", "application/json">,
     ResponseRelation<"updatePrice", "200", "application/json">
   >
 >;
-type _RelationProof129 = Assert<
+type _RelationProof135 = Assert<
   RelationWellFormed<
     RequestValues<"updateProduct", "application/json">,
     ResponseBody<"updateProduct", "200", "application/json">,
     ResponseRelation<"updateProduct", "200", "application/json">
   >
 >;
-type _RelationProof130 = Assert<
+type _RelationProof136 = Assert<
   RelationWellFormed<
     RequestValues<"updatePurchaseIntent", "application/json">,
     ResponseBody<"updatePurchaseIntent", "200", "application/json">,
     ResponseRelation<"updatePurchaseIntent", "200", "application/json">
   >
 >;
-type _RelationProof131 = Assert<
+type _RelationProof137 = Assert<
   RelationWellFormed<
     RequestValues<"updateSecretKey", "application/json">,
     ResponseBody<"updateSecretKey", "200", "application/json">,
     ResponseRelation<"updateSecretKey", "200", "application/json">
   >
 >;
-type _RelationProof132 = Assert<
+type _RelationProof138 = Assert<
   RelationWellFormed<
     RequestValues<"verifyOTP", "application/json">,
     ResponseBody<"verifyOTP", "200", "application/json">,

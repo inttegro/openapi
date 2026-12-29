@@ -21,7 +21,7 @@ const expectedEnums = new Map([
   ["ErrorCause", 28],
   ["ErrorType", 18],
   ["ErrorFixCode", 16],
-  ["ErrorCode", 338],
+  ["ErrorCode", 343],
   ["ErrorDocumentationURL", 17],
 ]);
 
@@ -41,6 +41,11 @@ for (const code of [
   "idempotency_key_mismatch",
   "invalid_request_parameter",
   "dashboard_access_experience_invalid",
+  "dashboard_access_pagination_invalid",
+  "dashboard_access_profile_conflict",
+  "dashboard_access_profile_invalid",
+  "dashboard_access_profile_not_found",
+  "dashboard_access_profile_unavailable",
   "dashboard_access_session_not_found",
   "dashboard_access_session_unavailable",
   "payment_amount_changed",
@@ -109,7 +114,7 @@ for (const [index, variant] of error.oneOf.entries()) {
     tupleCount += 1;
   }
 }
-assert.equal(tupleCount, 352, "public error tuple inventory changed");
+assert.equal(tupleCount, 357, "public error tuple inventory changed");
 const operationScopedCodes = new Set([
   "application_context_forbidden",
   "application_context_unavailable",

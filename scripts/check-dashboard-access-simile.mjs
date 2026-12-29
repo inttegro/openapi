@@ -17,6 +17,58 @@ if (!existsSync(simile)) {
   throw new Error(`Simile binary not found at ${simile}; set SIMILE_BIN to override it`);
 }
 
+const definition = {
+  name: "Accounts team",
+  access: { role: "finance_viewer" },
+  experience: { surfaces: { overview: true, requirements: true }, entry_point: "overview" },
+  lifetime: { expires_in: 3600, inactivity_timeout: 600 },
+};
+const created = JSON.parse(run("createDashboardProfile", definition));
+const { id } = created.dashboard_profile;
+assert.match(id, /^dpf_[A-Za-z0-9]+$/);
+assert.equal(created.dashboard_profile.status, "active");
+assert.equal(created.dashboard_profile.name, definition.name);
+assert.deepEqual(created.dashboard_profile.access, definition.access);
+assert.deepEqual(created.dashboard_profile.lifetime, definition.lifetime);
+const fromProfile = { principal: { external_id: "analyst-14" }, profile_id: id };
+const headers = { "Inttegro-App-ID": child, "Idempotency-Key": "profile-session-1" };
+const issued = assertDashboardAccessSynthesis("createDashboardSession", run(
+  "createDashboardSession", { ...fromProfile, lifetime: { inactivity_timeout: 300 } }, headers,
+));
+assert.equal(issued.dashboard_session.subject_app_id, child);
+assert.equal(issued.dashboard_session.principal.external_id, fromProfile.principal.external_id);
+assert.equal(issued.dashboard_session.inactivity_timeout, 300);
+for (const invalid of [
+  { ...fromProfile, access: definition.access },
+  { ...fromProfile, experience: definition.experience },
+  { ...fromProfile, profile_id: "das_wrongtype" },
+  { ...fromProfile, lifetime: { expires_in: 300, inactivity_timeout: 301 } },
+  { principal: fromProfile.principal, access: { profile: "finance_viewer" }, experience: definition.experience },
+]) {
+  assertRunRejected("createDashboardSession", invalid, headers);
+}
+assertRunRejected("createDashboardProfile", { ...definition, principal: fromProfile.principal });
+assertRunRejected("createDashboardProfile", { ...definition, access: { profile: "finance_viewer" } });
+assertRunRejected("updateDashboardProfile", { id, name: "Partial replacement" });
+assertRunRejected("pageDashboardProfiles", { starting_after: "das_wrongtype" });
+const replacement = { ...definition, id, access: { capabilities: ["balances:read", "platform:view_requirements"] } };
+for (const [operationId, body, status] of [
+  ["lookupDashboardProfile", { id }],
+  ["updateDashboardProfile", replacement, "active"],
+  ["archiveDashboardProfile", { id }, "archived"],
+  ["restoreDashboardProfile", { id }, "active"],
+]) {
+  const { dashboard_profile: profile } = JSON.parse(run(operationId, body));
+  assert.equal(profile.id, id);
+  if (status) assert.equal(profile.status, status);
+  assert.equal("archived_at" in profile, profile.status === "archived");
+  if (body.access) assert.deepEqual(profile.access, body.access);
+}
+const profiles = JSON.parse(run("pageDashboardProfiles", { size: 2 })).page;
+assert.equal(profiles.size, 2);
+assert.equal(profiles.count, profiles.dashboard_profiles.length);
+assert.ok(profiles.count <= profiles.size);
+
 for (const operationId of [
   "createDashboardSession",
   "lookupDashboardSession",
@@ -27,28 +79,28 @@ for (const operationId of [
   assertDashboardAccessSynthesis(operationId, run(operationId));
 }
 
-const profileRequest = {
+const roleRequest = {
   principal: { external_id: "contract-user-17", display_name: "Ama Mensah", email_address: "ama@example.test" },
-  access: { profile: "finance_viewer" },
+  access: { role: "finance_viewer" },
   experience: {
     surfaces: { overview: true, requirements: true },
     entry_point: "overview",
   },
   lifetime: { expires_in: 14_400, inactivity_timeout: 900 },
 };
-const profile = assertDashboardAccessSynthesis("createDashboardSession", run(
+const role = assertDashboardAccessSynthesis("createDashboardSession", run(
   "createDashboardSession",
-  profileRequest,
-  { "Inttegro-App-ID": child, "Idempotency-Key": "dashboard-profile-contract-1" },
+  roleRequest,
+  { "Inttegro-App-ID": child, "Idempotency-Key": "dashboard-role-contract-1" },
 ));
-assert.equal(profile.dashboard_session.principal.external_id, profileRequest.principal.external_id);
-assert.equal(profile.dashboard_session.subject_app_id, child);
-assert.equal(profile.dashboard_session.access.profile, "finance_viewer");
-assert.equal(profile.dashboard_session.inactivity_timeout, 900);
+assert.equal(role.dashboard_session.principal.external_id, roleRequest.principal.external_id);
+assert.equal(role.dashboard_session.subject_app_id, child);
+assert.equal(role.dashboard_session.access.role, "finance_viewer");
+assert.equal(role.dashboard_session.inactivity_timeout, 900);
 
 const operatorRequest = {
   principal: { external_id: "operator-user-19", display_name: "Kwame Mensah" },
-  access: { profile: "full_child_app_operator" },
+  access: { role: "full_child_app_operator" },
   experience: {
     surfaces: {
       overview: true,
@@ -73,11 +125,11 @@ const operator = assertDashboardAccessSynthesis("createDashboardSession", run(
   operatorRequest,
   { "Inttegro-App-ID": child, "Idempotency-Key": "dashboard-operator-contract-1" },
 ));
-assert.equal(operator.dashboard_session.access.profile, "full_child_app_operator");
+assert.equal(operator.dashboard_session.access.role, "full_child_app_operator");
 
 const controlRequest = {
   principal: { external_id: "operator-user-20", display_name: "Esi Mensah" },
-  access: { profile: "full_child_app_operator" },
+  access: { role: "full_child_app_operator" },
   experience: {
     surfaces: {
       requirements: {
@@ -152,7 +204,7 @@ assert.equal(page.page.size, 20);
 assert.equal(page.page.count, 1);
 assert.equal(page.page.dashboard_sessions[0].subject_app_id, "app_childexample1");
 
-console.log("Dashboard Access Simile synthesis verified: unversioned controls, five operations, request bindings, and invalid control states");
+console.log("Dashboard Access Simile synthesis verified: eleven operations, profiles, roles, request bindings and invalid inputs");
 
 function run(operationId, body, headers, outcome) {
   const args = ["run", specificationPath, "--operation-id", operationId, ...moduleArguments];
@@ -183,4 +235,6 @@ function assertRunRejected(operationId, body, headers) {
     env: { ...process.env, SIMILE_COLOR: "never" },
   });
   assert.notEqual(result.status, 0, `Expected simile to reject ${operationId} request ${JSON.stringify(body)}`);
+  assert.match(result.stderr, /request body failed schema validation/i,
+    `Expected a request validation error for ${operationId}, received ${result.stderr}`);
 }

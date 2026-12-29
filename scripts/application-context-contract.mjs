@@ -125,8 +125,7 @@ export const applicationContextPaths = new Set([
   "/upload_requests/review",
 ]);
 
-// Dashboard Access never defaults to the bearer credential's own app. Its
-// public contract requires an explicit child subject on every operation.
+// Sessions always require a child. Profiles belong to the issuer alone.
 export const requiredApplicationContextPaths = new Set([
   "/dashboard_sessions/create",
   "/dashboard_sessions/create_launch",
@@ -149,6 +148,12 @@ export const applicationContextExcludedPaths = new Set([
   "/children_policies/lookup",
   "/children_policies/page",
   "/file_links/open",
+  "/dashboard_profiles/archive",
+  "/dashboard_profiles/create",
+  "/dashboard_profiles/lookup",
+  "/dashboard_profiles/page",
+  "/dashboard_profiles/restore",
+  "/dashboard_profiles/update",
   "/keys/destroy",
   "/keys/generate",
   "/keys/lookup",

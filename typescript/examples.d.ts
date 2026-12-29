@@ -81,6 +81,96 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "archiveDashboardProfile": {
+    readonly "request": {
+      readonly "balance_review": {
+        readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "archived": {
+          readonly "dashboard_profile": {
+            readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "name": "Balance review";
+            readonly "access": {
+              readonly "role": "finance_viewer";
+            };
+            readonly "experience": {
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": {
+                      readonly "controls": {
+                        readonly "overview.view_balances": "enabled";
+                      };
+                    };
+                    readonly "recent_activity": false;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": {
+                      readonly "controls": {
+                        readonly "requirements.view": "enabled";
+                      };
+                    };
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "lifetime": {
+              readonly "expires_in": 3600;
+              readonly "inactivity_timeout": 600;
+            };
+            readonly "status": "archived";
+            readonly "created_at": "2026-12-10T09:00:00Z";
+            readonly "updated_at": "2026-12-11T09:00:00Z";
+            readonly "archived_at": "2026-12-11T09:00:00Z";
+          };
+        };
+      };
+      readonly "404": {
+        readonly "profile_not_found": {
+          readonly "error": {
+            readonly "cause": "resource_not_found";
+            readonly "code": "dashboard_access_profile_not_found";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "not_found";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "409": {
+        readonly "profile_conflict": {
+          readonly "error": {
+            readonly "cause": "resource_state_conflict";
+            readonly "code": "dashboard_access_profile_conflict";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "state_conflict";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
   readonly "archiveMessageTemplate": {
     readonly "responses": {
       readonly "403": {
@@ -581,6 +671,102 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "createDashboardProfile": {
+    readonly "request": {
+      readonly "balance_review": {
+        readonly "name": "Balance review";
+        readonly "access": {
+          readonly "role": "finance_viewer";
+        };
+        readonly "experience": {
+          readonly "surfaces": {
+            readonly "overview": {
+              readonly "features": {
+                readonly "balances": true;
+              };
+            };
+            readonly "requirements": true;
+          };
+          readonly "entry_point": "overview";
+        };
+        readonly "lifetime": {
+          readonly "expires_in": 3600;
+          readonly "inactivity_timeout": 600;
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "active": {
+          readonly "dashboard_profile": {
+            readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "name": "Balance review";
+            readonly "access": {
+              readonly "role": "finance_viewer";
+            };
+            readonly "experience": {
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": {
+                      readonly "controls": {
+                        readonly "overview.view_balances": "enabled";
+                      };
+                    };
+                    readonly "recent_activity": false;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": {
+                      readonly "controls": {
+                        readonly "requirements.view": "enabled";
+                      };
+                    };
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "lifetime": {
+              readonly "expires_in": 3600;
+              readonly "inactivity_timeout": 600;
+            };
+            readonly "status": "active";
+            readonly "created_at": "2026-12-10T09:00:00Z";
+            readonly "updated_at": "2026-12-11T09:00:00Z";
+          };
+        };
+      };
+      readonly "400": {
+        readonly "profile_invalid": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "dashboard_access_profile_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
   readonly "createDashboardSession": {
     readonly "request": {
       readonly "full_child_app_operator": {
@@ -590,7 +776,7 @@ export interface OperationExamples {
           readonly "email_address": "ama@example.test";
         };
         readonly "access": {
-          readonly "profile": "full_child_app_operator";
+          readonly "role": "full_child_app_operator";
         };
         readonly "experience": {
           readonly "surfaces": {
@@ -622,7 +808,7 @@ export interface OperationExamples {
           readonly "email_address": "ama@example.test";
         };
         readonly "access": {
-          readonly "profile": "full_child_app_operator";
+          readonly "role": "full_child_app_operator";
         };
         readonly "experience": {
           readonly "surfaces": {
@@ -657,7 +843,7 @@ export interface OperationExamples {
           readonly "email_address": "ama@example.test";
         };
         readonly "access": {
-          readonly "profile": "finance_viewer";
+          readonly "role": "finance_viewer";
         };
         readonly "experience": {
           readonly "surfaces": {
@@ -673,6 +859,16 @@ export interface OperationExamples {
         readonly "lifetime": {
           readonly "expires_in": 14400;
           readonly "inactivity_timeout": 900;
+        };
+      };
+      readonly "saved_profile": {
+        readonly "principal": {
+          readonly "external_id": "support_user_17";
+        };
+        readonly "profile_id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+        readonly "lifetime": {
+          readonly "expires_in": 1800;
+          readonly "inactivity_timeout": 300;
         };
       };
       readonly "inline_read_only": {
@@ -713,7 +909,7 @@ export interface OperationExamples {
             };
             readonly "status": "ready";
             readonly "access": {
-              readonly "profile": "full_child_app_operator";
+              readonly "role": "full_child_app_operator";
               readonly "requested_capabilities": readonly [
                 "balances:read",
                 "orders:read",
@@ -752,6 +948,11 @@ export interface OperationExamples {
                 readonly "prices": false;
                 readonly "communications": false;
                 readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
                 readonly "requirements": {
                   readonly "features": {
                     readonly "status": {
@@ -786,6 +987,28 @@ export interface OperationExamples {
             readonly "fix_code": "use_authorized_credentials";
             readonly "type": "authorization_error";
             readonly "url": "https://studio.inttegro.com/e/c-authorization_failed";
+          };
+        };
+      };
+      readonly "404": {
+        readonly "profile_not_found": {
+          readonly "error": {
+            readonly "cause": "resource_not_found";
+            readonly "code": "dashboard_access_profile_not_found";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "not_found";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "409": {
+        readonly "profile_conflict": {
+          readonly "error": {
+            readonly "cause": "resource_state_conflict";
+            readonly "code": "dashboard_access_profile_conflict";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "state_conflict";
+            readonly "url": "https://studio.inttegro.com/errors";
           };
         };
       };
@@ -2023,6 +2246,84 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "lookupDashboardProfile": {
+    readonly "request": {
+      readonly "balance_review": {
+        readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "active": {
+          readonly "dashboard_profile": {
+            readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "name": "Balance review";
+            readonly "access": {
+              readonly "role": "finance_viewer";
+            };
+            readonly "experience": {
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": {
+                      readonly "controls": {
+                        readonly "overview.view_balances": "enabled";
+                      };
+                    };
+                    readonly "recent_activity": false;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": {
+                      readonly "controls": {
+                        readonly "requirements.view": "enabled";
+                      };
+                    };
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "lifetime": {
+              readonly "expires_in": 3600;
+              readonly "inactivity_timeout": 600;
+            };
+            readonly "status": "active";
+            readonly "created_at": "2026-12-10T09:00:00Z";
+            readonly "updated_at": "2026-12-11T09:00:00Z";
+          };
+        };
+      };
+      readonly "404": {
+        readonly "profile_not_found": {
+          readonly "error": {
+            readonly "cause": "resource_not_found";
+            readonly "code": "dashboard_access_profile_not_found";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "not_found";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
   readonly "lookupDashboardSession": {
     readonly "responses": {
       readonly "200": {
@@ -2037,6 +2338,10 @@ export interface OperationExamples {
               readonly "display_name": "Ama Mensah";
             };
             readonly "status": "active";
+            readonly "profile": {
+              readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+              readonly "name": "Balance review";
+            };
             readonly "access": {
               readonly "requested_capabilities": readonly [
                 "balances:read",
@@ -2070,6 +2375,11 @@ export interface OperationExamples {
                 readonly "prices": false;
                 readonly "communications": false;
                 readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
                 readonly "requirements": {
                   readonly "features": {
                     readonly "status": {
@@ -2648,6 +2958,91 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "pageDashboardProfiles": {
+    readonly "request": {
+      readonly "balance_review": {
+        readonly "size": 20;
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "first_page": {
+          readonly "page": {
+            readonly "size": 20;
+            readonly "count": 1;
+            readonly "has_more": false;
+            readonly "dashboard_profiles": readonly [
+              {
+                readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+                readonly "name": "Balance review";
+                readonly "access": {
+                  readonly "role": "finance_viewer";
+                };
+                readonly "experience": {
+                  readonly "surfaces": {
+                    readonly "overview": {
+                      readonly "features": {
+                        readonly "balances": {
+                          readonly "controls": {
+                            readonly "overview.view_balances": "enabled";
+                          };
+                        };
+                        readonly "recent_activity": false;
+                      };
+                    };
+                    readonly "transactions": false;
+                    readonly "orders": false;
+                    readonly "payouts": false;
+                    readonly "financial_accounts": false;
+                    readonly "refunds": false;
+                    readonly "customers": false;
+                    readonly "buy_links": false;
+                    readonly "products": false;
+                    readonly "prices": false;
+                    readonly "communications": false;
+                    readonly "payment_methods": false;
+                    readonly "offers": false;
+                    readonly "files": false;
+                    readonly "notes": false;
+                    readonly "shop": false;
+                    readonly "analytics": false;
+                    readonly "requirements": {
+                      readonly "features": {
+                        readonly "status": {
+                          readonly "controls": {
+                            readonly "requirements.view": "enabled";
+                          };
+                        };
+                      };
+                    };
+                  };
+                  readonly "entry_point": "overview";
+                };
+                readonly "lifetime": {
+                  readonly "expires_in": 3600;
+                  readonly "inactivity_timeout": 600;
+                };
+                readonly "status": "active";
+                readonly "created_at": "2026-12-10T09:00:00Z";
+                readonly "updated_at": "2026-12-11T09:00:00Z";
+              },
+            ];
+          };
+        };
+      };
+      readonly "400": {
+        readonly "pagination_invalid": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "dashboard_access_pagination_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
   readonly "pageDashboardSessions": {
     readonly "responses": {
       readonly "200": {
@@ -2699,6 +3094,11 @@ export interface OperationExamples {
                     readonly "prices": false;
                     readonly "communications": false;
                     readonly "payment_methods": false;
+                    readonly "offers": false;
+                    readonly "files": false;
+                    readonly "notes": false;
+                    readonly "shop": false;
+                    readonly "analytics": false;
                     readonly "requirements": {
                       readonly "features": {
                         readonly "status": {
@@ -2717,6 +3117,17 @@ export interface OperationExamples {
                 readonly "inactivity_timeout": 900;
               },
             ];
+          };
+        };
+      };
+      readonly "400": {
+        readonly "pagination_invalid": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "dashboard_access_pagination_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
           };
         };
       };
@@ -3307,6 +3718,95 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "restoreDashboardProfile": {
+    readonly "request": {
+      readonly "balance_review": {
+        readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "active": {
+          readonly "dashboard_profile": {
+            readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "name": "Balance review";
+            readonly "access": {
+              readonly "role": "finance_viewer";
+            };
+            readonly "experience": {
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": {
+                      readonly "controls": {
+                        readonly "overview.view_balances": "enabled";
+                      };
+                    };
+                    readonly "recent_activity": false;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": {
+                      readonly "controls": {
+                        readonly "requirements.view": "enabled";
+                      };
+                    };
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "lifetime": {
+              readonly "expires_in": 3600;
+              readonly "inactivity_timeout": 600;
+            };
+            readonly "status": "active";
+            readonly "created_at": "2026-12-10T09:00:00Z";
+            readonly "updated_at": "2026-12-11T09:00:00Z";
+          };
+        };
+      };
+      readonly "404": {
+        readonly "profile_not_found": {
+          readonly "error": {
+            readonly "cause": "resource_not_found";
+            readonly "code": "dashboard_access_profile_not_found";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "not_found";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "409": {
+        readonly "profile_conflict": {
+          readonly "error": {
+            readonly "cause": "resource_state_conflict";
+            readonly "code": "dashboard_access_profile_conflict";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "state_conflict";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+    };
+  };
   readonly "reviewUploadRequestAttempt": {
     readonly "responses": {
       readonly "403": {
@@ -3370,6 +3870,11 @@ export interface OperationExamples {
                 readonly "prices": false;
                 readonly "communications": false;
                 readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
                 readonly "requirements": false;
               };
               readonly "entry_point": "requirements";
@@ -4291,6 +4796,125 @@ export interface OperationExamples {
           readonly "fix_code": "repeat_same_request";
           readonly "type": "transient_error";
           readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+        };
+      };
+    };
+  };
+  readonly "updateDashboardProfile": {
+    readonly "request": {
+      readonly "balance_review": {
+        readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+        readonly "name": "Balance review";
+        readonly "access": {
+          readonly "role": "finance_viewer";
+        };
+        readonly "experience": {
+          readonly "surfaces": {
+            readonly "overview": {
+              readonly "features": {
+                readonly "balances": true;
+              };
+            };
+            readonly "requirements": true;
+          };
+          readonly "entry_point": "overview";
+        };
+        readonly "lifetime": {
+          readonly "expires_in": 3600;
+          readonly "inactivity_timeout": 600;
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "active": {
+          readonly "dashboard_profile": {
+            readonly "id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr";
+            readonly "name": "Balance review";
+            readonly "access": {
+              readonly "role": "finance_viewer";
+            };
+            readonly "experience": {
+              readonly "surfaces": {
+                readonly "overview": {
+                  readonly "features": {
+                    readonly "balances": {
+                      readonly "controls": {
+                        readonly "overview.view_balances": "enabled";
+                      };
+                    };
+                    readonly "recent_activity": false;
+                  };
+                };
+                readonly "transactions": false;
+                readonly "orders": false;
+                readonly "payouts": false;
+                readonly "financial_accounts": false;
+                readonly "refunds": false;
+                readonly "customers": false;
+                readonly "buy_links": false;
+                readonly "products": false;
+                readonly "prices": false;
+                readonly "communications": false;
+                readonly "payment_methods": false;
+                readonly "offers": false;
+                readonly "files": false;
+                readonly "notes": false;
+                readonly "shop": false;
+                readonly "analytics": false;
+                readonly "requirements": {
+                  readonly "features": {
+                    readonly "status": {
+                      readonly "controls": {
+                        readonly "requirements.view": "enabled";
+                      };
+                    };
+                  };
+                };
+              };
+              readonly "entry_point": "overview";
+            };
+            readonly "lifetime": {
+              readonly "expires_in": 3600;
+              readonly "inactivity_timeout": 600;
+            };
+            readonly "status": "active";
+            readonly "created_at": "2026-12-10T09:00:00Z";
+            readonly "updated_at": "2026-12-11T09:00:00Z";
+          };
+        };
+      };
+      readonly "400": {
+        readonly "profile_invalid": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "dashboard_access_profile_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "404": {
+        readonly "profile_not_found": {
+          readonly "error": {
+            readonly "cause": "resource_not_found";
+            readonly "code": "dashboard_access_profile_not_found";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "not_found";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
+        };
+      };
+      readonly "409": {
+        readonly "profile_conflict": {
+          readonly "error": {
+            readonly "cause": "resource_state_conflict";
+            readonly "code": "dashboard_access_profile_conflict";
+            readonly "fix_code": "refresh_resource_state";
+            readonly "type": "state_conflict";
+            readonly "url": "https://studio.inttegro.com/errors";
+          };
         };
       };
     };

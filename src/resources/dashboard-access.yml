@@ -6,7 +6,7 @@ paths:
     /dashboard_sessions/create:
         post:
             summary: Create a dashboard session
-            description: Creates a child-bound Merx Access session and returns its initial short-lived, single-use launch URL. The unversioned experience uses stable public surface, feature, and control identifiers; email, SMS, and other verification modes are not published. The authenticated parent remains the issuer and the required Inttegro-App-ID header selects the child application.
+            description: Creates a child-bound Merx Access session and returns its initial short-lived, single-use launch URL. Supply profile_id or specify access and experience inline. A profile is checked against current child authorization at issuance. Only the lifetime can be shortened. The authenticated parent remains the issuer and the required Inttegro-App-ID header selects the child application.
             operationId: createDashboardSession
             tags: [Dashboard access]
             parameters:
@@ -19,10 +19,10 @@ paths:
                             $ref: '#/components/schemas/CreateDashboardSessionRequest'
                         examples:
                             full_child_app_operator:
-                                summary: Full child-app Merx operator profile
+                                summary: Full child-app Merx operator role
                                 value:
                                     principal: { external_id: user_48291, display_name: Ama Mensah, email_address: ama@example.test }
-                                    access: { profile: full_child_app_operator }
+                                    access: { role: full_child_app_operator }
                                     experience:
                                         surfaces:
                                             overview: true
@@ -44,7 +44,7 @@ paths:
                                 summary: Operator with payout settings visible but read-only
                                 value:
                                     principal: { external_id: user_48291, display_name: Ama Mensah, email_address: ama@example.test }
-                                    access: { profile: full_child_app_operator }
+                                    access: { role: full_child_app_operator }
                                     experience:
                                         surfaces:
                                             payouts:
@@ -62,16 +62,22 @@ paths:
                                         entry_point: payouts
                                     lifetime: { expires_in: 14400, inactivity_timeout: 900 }
                             finance_viewer:
-                                summary: Provider-authored finance viewer profile
+                                summary: Provider-authored finance viewer role
                                 value:
                                     principal: { external_id: user_48291, display_name: Ama Mensah, email_address: ama@example.test }
-                                    access: { profile: finance_viewer }
+                                    access: { role: finance_viewer }
                                     experience:
                                         surfaces:
                                             overview: { features: { balances: true } }
                                             requirements: true
                                         entry_point: overview
                                     lifetime: { expires_in: 14400, inactivity_timeout: 900 }
+                            saved_profile:
+                                summary: Use the issuer’s profile with a shorter lifetime
+                                value:
+                                    principal: { external_id: support_user_17 }
+                                    profile_id: dpf_01jz8w9h6mbx7vf4d3t2q1p0nr
+                                    lifetime: { expires_in: 1800, inactivity_timeout: 300 }
                             inline_read_only:
                                 summary: Explicit read capabilities with matching surfaces
                                 value:
@@ -106,8 +112,8 @@ paths:
                                     - { from: /principal/external_id, to: /dashboard_session/principal/external_id }
                                     - { from: { header: Inttegro-App-ID }, to: /dashboard_session/subject_app_id }
                                     - { from: /experience/entry_point, to: /dashboard_session/resolved_experience/entry_point }
-                                    - { from: /access/profile, to: /dashboard_session/access/profile }
-                                    - { from: /lifetime/inactivity_timeout, to: /dashboard_session/inactivity_timeout, default: 900 }
+                                    - { from: /access/role, to: /dashboard_session/access/role }
+                                    - { from: /lifetime/inactivity_timeout, to: /dashboard_session/inactivity_timeout }
                             examples:
                                 ready:
                                     $ref: '#/components/examples/CreatedDashboardSession'
@@ -117,8 +123,10 @@ paths:
                     $ref: '#/components/responses/DashboardAccessAuthenticationRequired'
                 '403':
                     $ref: '#/components/responses/DashboardAccessAuthorizationDenied'
+                '404':
+                    $ref: './dashboard-profiles.yml#/components/responses/DashboardProfileNotFound'
                 '409':
-                    $ref: '#/components/responses/DashboardAccessIdempotencyInProgress'
+                    $ref: './dashboard-profiles.yml#/components/responses/DashboardProfileConflict'
                 '422':
                     $ref: '#/components/responses/DashboardAccessIdempotencyConflict'
                 '503':
@@ -233,6 +241,11 @@ paths:
                                                           prices: false
                                                           communications: false
                                                           payment_methods: false
+                                                          offers: false
+                                                          files: false
+                                                          notes: false
+                                                          shop: false
+                                                          analytics: false
                                                           requirements:
                                                               features:
                                                                   status: { controls: { requirements.view: enabled } }
@@ -242,7 +255,7 @@ paths:
                                                   expires_at: '2026-12-12T14:00:00Z'
                                                   inactivity_timeout: 900
                 '400':
-                    $ref: '#/components/responses/DashboardAccessRequestInvalid'
+                    $ref: './dashboard-profiles.yml#/components/responses/DashboardPageInvalid'
                 '401':
                     $ref: '#/components/responses/DashboardAccessAuthenticationRequired'
                 '403':
@@ -382,10 +395,10 @@ components:
                 - transactions:read
         DashboardAccessEffectiveCapability:
             type: string
-            description: Explicit read capability effective for this session. The full operator profile additionally grants the cataloged safe child-app operations identified by its profile value.
+            description: Explicit read capability effective for this session. The full operator role additionally grants the cataloged safe child-app operations identified by its role value.
             enum: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
         DashboardAccessEffectiveCapabilities:
-            description: Effective read grant. Requirements access is mandatory. The full operator authority is represented by the profile, not by a private operation list in this array.
+            description: Effective read grant. Requirements access is mandatory. The full operator authority is represented by the role, not by a private operation list in this array.
             type: array
             minItems: 1
             maxItems: 5
@@ -441,18 +454,18 @@ components:
                     type: string
                     format: email
                     maxLength: 320
-        DashboardFinanceViewerProfileAccessSelection:
+        DashboardFinanceViewerRoleAccessSelection:
             type: object
             additionalProperties: false
-            required: [profile]
+            required: [role]
             properties:
-                profile: { type: string, enum: [finance_viewer] }
-        DashboardFullOperatorProfileAccessSelection:
+                role: { type: string, enum: [finance_viewer] }
+        DashboardFullOperatorRoleAccessSelection:
             type: object
             additionalProperties: false
-            required: [profile]
+            required: [role]
             properties:
-                profile: { type: string, enum: [full_child_app_operator] }
+                role: { type: string, enum: [full_child_app_operator] }
         DashboardCapabilityAccessSelection:
             type: object
             additionalProperties: false
@@ -517,13 +530,23 @@ components:
                     description: Visible-activity timeout in seconds.
         CreateDashboardSessionRequest:
             description: Creates an immediate-launch dashboard session. The experience is configured with stable public surface, feature, and control identifiers. Email, SMS, and other verification modes are not part of this contract.
-            # The two branches are disjoint because each closed access object
-            # accepts only `profile` or only `capabilities`; `anyOf` avoids an
-            # OpenAPI 3.0 tooling false-positive while preserving XOR behavior.
+            # Closed request shapes keep saved profiles and inline definitions mutually exclusive.
             anyOf:
-                - $ref: '#/components/schemas/CreateDashboardSessionWithProfileRequest'
+                - $ref: '#/components/schemas/CreateDashboardSessionWithRoleRequest'
                 - $ref: '#/components/schemas/CreateDashboardSessionWithCapabilitiesRequest'
+                - $ref: '#/components/schemas/CreateDashboardSessionWithProfileRequest'
         CreateDashboardSessionWithProfileRequest:
+            type: object
+            additionalProperties: false
+            required: [principal, profile_id]
+            properties:
+                principal:
+                    $ref: '#/components/schemas/DashboardAccessPrincipalInput'
+                profile_id:
+                    $ref: './dashboard-profiles.yml#/components/schemas/DashboardProfileID'
+                lifetime:
+                    $ref: './dashboard-profiles.yml#/components/schemas/DashboardProfileLifetimeOverride'
+        CreateDashboardSessionWithRoleRequest:
             anyOf:
                 - $ref: '#/components/schemas/CreateDashboardSessionWithFinanceViewerRequest'
                 - $ref: '#/components/schemas/CreateDashboardSessionWithFullOperatorRequest'
@@ -535,7 +558,7 @@ components:
                 principal:
                     $ref: '#/components/schemas/DashboardAccessPrincipalInput'
                 access:
-                    $ref: '#/components/schemas/DashboardFinanceViewerProfileAccessSelection'
+                    $ref: '#/components/schemas/DashboardFinanceViewerRoleAccessSelection'
                 experience:
                     $ref: './dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessExperience'
                 lifetime:
@@ -548,7 +571,7 @@ components:
                 principal:
                     $ref: '#/components/schemas/DashboardAccessPrincipalInput'
                 access:
-                    $ref: '#/components/schemas/DashboardFullOperatorProfileAccessSelection'
+                    $ref: '#/components/schemas/DashboardFullOperatorRoleAccessSelection'
                 experience:
                     $ref: './dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessExperience'
                 lifetime:
@@ -615,7 +638,7 @@ components:
             additionalProperties: false
             required: [requested_capabilities, effective_capabilities]
             properties:
-                profile:
+                role:
                     type: string
                     enum: [finance_viewer]
                 requested_capabilities:
@@ -641,7 +664,7 @@ components:
                           all:
                               - { path: /effective_capabilities, contains: platform:view_requirements }
                 - implies:
-                      when: { path: /profile, equals: finance_viewer }
+                      when: { path: /role, equals: finance_viewer }
                       then:
                           all:
                               - { path: /requested_capabilities, contains: balances:read }
@@ -652,16 +675,16 @@ components:
         DashboardFullOperatorSessionAccess:
             type: object
             additionalProperties: false
-            required: [profile, requested_capabilities, effective_capabilities]
+            required: [role, requested_capabilities, effective_capabilities]
             properties:
-                profile: { type: string, enum: [full_child_app_operator] }
+                role: { type: string, enum: [full_child_app_operator] }
                 requested_capabilities:
                     $ref: '#/components/schemas/DashboardFullOperatorReadCapabilities'
                 effective_capabilities:
                     $ref: '#/components/schemas/DashboardFullOperatorReadCapabilities'
             x-simile-constraints:
                 - implies:
-                      when: { path: /profile, equals: full_child_app_operator }
+                      when: { path: /role, equals: full_child_app_operator }
                       then:
                           all:
                               - { path: /effective_capabilities, contains: balances:read }
@@ -915,6 +938,8 @@ components:
                 expired_at: *dashboardTime
                 expires_at: *dashboardTime
                 inactivity_timeout: *dashboardTimeout
+                profile:
+                    $ref: './dashboard-profiles.yml#/components/schemas/DashboardProfileReference'
                 usage:
                     $ref: '#/components/schemas/DashboardSessionUsage'
         DashboardSessionLaunch:
@@ -1291,7 +1316,7 @@ components:
                         email_address: ama@example.test
                     status: ready
                     access:
-                        profile: full_child_app_operator
+                        role: full_child_app_operator
                         requested_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
                         effective_capabilities: [balances:read, orders:read, payouts:read, platform:view_requirements, transactions:read]
                     resolved_experience:
@@ -1311,6 +1336,11 @@ components:
                             prices: false
                             communications: false
                             payment_methods: false
+                            offers: false
+                            files: false
+                            notes: false
+                            shop: false
+                            analytics: false
                             requirements:
                                 features:
                                     status: { controls: { requirements.view: enabled } }
@@ -1332,6 +1362,7 @@ components:
                     subject_app_id: app_childexample1
                     principal: { id: dap_01jz8w9h6mbx7vf4d3t2q1p0nr, external_id: user_48291, display_name: Ama Mensah }
                     status: active
+                    profile: { id: dpf_01jz8w9h6mbx7vf4d3t2q1p0nr, name: Balance review }
                     access:
                         requested_capabilities: [balances:read, platform:view_requirements]
                         effective_capabilities: [balances:read, platform:view_requirements]
@@ -1352,6 +1383,11 @@ components:
                             prices: false
                             communications: false
                             payment_methods: false
+                            offers: false
+                            files: false
+                            notes: false
+                            shop: false
+                            analytics: false
                             requirements:
                                 features:
                                     status: { controls: { requirements.view: enabled } }
@@ -1409,6 +1445,11 @@ components:
                             prices: false
                             communications: false
                             payment_methods: false
+                            offers: false
+                            files: false
+                            notes: false
+                            shop: false
+                            analytics: false
                             requirements: false
                         entry_point: requirements
                     created_at: '2026-12-12T10:00:00Z'

@@ -5,8 +5,8 @@ info:
     description: Machine-readable reference for the public Inttegro API
     # Why: contract and client artifacts are reviewed as one immutable bundle;
     # changing soundness rules or executable examples requires a new bundle identity.
-    version: 0.1.0-beta123
-    x-inttegro-collection-version: 0.1.0-beta123
+    version: 0.1.0-beta124
+    x-inttegro-collection-version: 0.1.0-beta124
     contact:
         name: Inttegro Engineering
         url: "https://inttegro.com"
@@ -253,6 +253,18 @@ paths:
         $ref: './resources/payment-methods.yml#/paths/~1payment_methods~1disable_type'
     /payment_methods/set_confirms_use:
         $ref: './resources/payment-methods.yml#/paths/~1payment_methods~1set_confirms_use'
+    /dashboard_profiles/create:
+        $ref: './resources/dashboard-profiles.yml#/paths/~1dashboard_profiles~1create'
+    /dashboard_profiles/lookup:
+        $ref: './resources/dashboard-profiles.yml#/paths/~1dashboard_profiles~1lookup'
+    /dashboard_profiles/page:
+        $ref: './resources/dashboard-profiles.yml#/paths/~1dashboard_profiles~1page'
+    /dashboard_profiles/update:
+        $ref: './resources/dashboard-profiles.yml#/paths/~1dashboard_profiles~1update'
+    /dashboard_profiles/archive:
+        $ref: './resources/dashboard-profiles.yml#/paths/~1dashboard_profiles~1archive'
+    /dashboard_profiles/restore:
+        $ref: './resources/dashboard-profiles.yml#/paths/~1dashboard_profiles~1restore'
     /dashboard_sessions/create:
         $ref: './resources/dashboard-access.yml#/paths/~1dashboard_sessions~1create'
     /dashboard_sessions/lookup:
@@ -1640,6 +1652,52 @@ components:
             $ref: './resources/catalog.yml#/components/schemas/ListCountrySpecsRequest'
         ListCountrySpecsResponse:
             $ref: './resources/catalog.yml#/components/schemas/ListCountrySpecsResponse'
+        DashboardProfileID:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileID'
+        DashboardProfileName:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileName'
+        DashboardProfileDescription:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileDescription'
+        DashboardProfileReference:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileReference'
+        DashboardProfileAccess:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileAccess'
+        DashboardProfileLifetimeOverride:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileLifetimeOverride'
+        DashboardProfileIDRequest:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileIDRequest'
+        CreateDashboardProfileRequest:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/CreateDashboardProfileRequest'
+        UpdateDashboardProfileRequest:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/UpdateDashboardProfileRequest'
+        DashboardProfile:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfile'
+        DashboardProfileResponse:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileResponse'
+        ActiveDashboardProfileResponse:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/ActiveDashboardProfileResponse'
+        ArchivedDashboardProfileResponse:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/ArchivedDashboardProfileResponse'
+        PageDashboardProfilesRequest:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/PageDashboardProfilesRequest'
+        DashboardProfilePage:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfilePage'
+        DashboardProfilePageResponse:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfilePageResponse'
+        DashboardProfileInvalidErrorEnvelope:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileInvalidErrorEnvelope'
+        DashboardPageInvalidErrorEnvelope:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardPageInvalidErrorEnvelope'
+        DashboardProfileDeniedErrorEnvelope:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileDeniedErrorEnvelope'
+        DashboardProfileNotFoundErrorEnvelope:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileNotFoundErrorEnvelope'
+        DashboardProfileConflictErrorEnvelope:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileConflictErrorEnvelope'
+        DashboardProfileReadUnavailableErrorEnvelope:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileReadUnavailableErrorEnvelope'
+        DashboardProfileWriteUnavailableErrorEnvelope:
+            $ref: './resources/dashboard-profiles.yml#/components/schemas/DashboardProfileWriteUnavailableErrorEnvelope'
         DashboardSessionID:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardSessionID'
         DashboardAccessControlState:
@@ -1698,6 +1756,26 @@ components:
             $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessPaymentMethodsRequestSurface'
         DashboardAccessPaymentMethodsResolvedSurface:
             $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessPaymentMethodsResolvedSurface'
+        DashboardAccessOffersRequestSurface:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessOffersRequestSurface'
+        DashboardAccessOffersResolvedSurface:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessOffersResolvedSurface'
+        DashboardAccessFilesRequestSurface:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessFilesRequestSurface'
+        DashboardAccessFilesResolvedSurface:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessFilesResolvedSurface'
+        DashboardAccessNotesRequestSurface:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessNotesRequestSurface'
+        DashboardAccessNotesResolvedSurface:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessNotesResolvedSurface'
+        DashboardAccessShopRequestSurface:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessShopRequestSurface'
+        DashboardAccessShopResolvedSurface:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessShopResolvedSurface'
+        DashboardAccessAnalyticsRequestSurface:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessAnalyticsRequestSurface'
+        DashboardAccessAnalyticsResolvedSurface:
+            $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessAnalyticsResolvedSurface'
         DashboardAccessRequirementsRequestSurface:
             $ref: './resources/dashboard-access-controls.generated.yml#/components/schemas/DashboardAccessRequirementsRequestSurface'
         DashboardAccessRequirementsResolvedSurface:
@@ -1726,10 +1804,10 @@ components:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessPrincipalInput'
         DashboardAccessPrincipal:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessPrincipal'
-        DashboardFinanceViewerProfileAccessSelection:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardFinanceViewerProfileAccessSelection'
-        DashboardFullOperatorProfileAccessSelection:
-            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardFullOperatorProfileAccessSelection'
+        DashboardFinanceViewerRoleAccessSelection:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardFinanceViewerRoleAccessSelection'
+        DashboardFullOperatorRoleAccessSelection:
+            $ref: './resources/dashboard-access.yml#/components/schemas/DashboardFullOperatorRoleAccessSelection'
         DashboardCapabilityAccessSelection:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardCapabilityAccessSelection'
         DashboardSessionLifetime:
@@ -1746,6 +1824,8 @@ components:
             $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionRequest'
         CreateDashboardSessionWithProfileRequest:
             $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionWithProfileRequest'
+        CreateDashboardSessionWithRoleRequest:
+            $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionWithRoleRequest'
         CreateDashboardSessionWithFinanceViewerRequest:
             $ref: './resources/dashboard-access.yml#/components/schemas/CreateDashboardSessionWithFinanceViewerRequest'
         CreateDashboardSessionWithFullOperatorRequest:
@@ -1819,6 +1899,20 @@ components:
         DashboardAccessLaunchUnavailableErrorEnvelope:
             $ref: './resources/dashboard-access.yml#/components/schemas/DashboardAccessLaunchUnavailableErrorEnvelope'
     responses:
+        DashboardProfileInvalid:
+            $ref: './resources/dashboard-profiles.yml#/components/responses/DashboardProfileInvalid'
+        DashboardPageInvalid:
+            $ref: './resources/dashboard-profiles.yml#/components/responses/DashboardPageInvalid'
+        DashboardProfileDenied:
+            $ref: './resources/dashboard-profiles.yml#/components/responses/DashboardProfileDenied'
+        DashboardProfileNotFound:
+            $ref: './resources/dashboard-profiles.yml#/components/responses/DashboardProfileNotFound'
+        DashboardProfileConflict:
+            $ref: './resources/dashboard-profiles.yml#/components/responses/DashboardProfileConflict'
+        DashboardProfileReadUnavailable:
+            $ref: './resources/dashboard-profiles.yml#/components/responses/DashboardProfileReadUnavailable'
+        DashboardProfileWriteUnavailable:
+            $ref: './resources/dashboard-profiles.yml#/components/responses/DashboardProfileWriteUnavailable'
         DashboardAccessCreateRequestInvalid:
             $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessCreateRequestInvalid'
         DashboardAccessMutationRequestInvalid:
@@ -1844,6 +1938,12 @@ components:
         DashboardAccessLaunchUnavailable:
             $ref: './resources/dashboard-access.yml#/components/responses/DashboardAccessLaunchUnavailable'
     examples:
+        ActiveDashboardProfile:
+            $ref: './resources/dashboard-profiles.yml#/components/examples/ActiveDashboardProfile'
+        ArchivedDashboardProfile:
+            $ref: './resources/dashboard-profiles.yml#/components/examples/ArchivedDashboardProfile'
+        DashboardProfilePageExample:
+            $ref: './resources/dashboard-profiles.yml#/components/examples/DashboardProfilePageExample'
         CreatedDashboardSession:
             $ref: './resources/dashboard-access.yml#/components/examples/CreatedDashboardSession'
         ActiveDashboardSession:

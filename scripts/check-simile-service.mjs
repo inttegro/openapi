@@ -40,7 +40,7 @@ const synthesisRegressions = [
   ["cancelPayout", { payout_id: "po_example" }],
   ["createDashboardSession", {
     principal: { external_id: "contract-user-17", display_name: "Ama Mensah" },
-    access: { profile: "finance_viewer" },
+    access: { role: "finance_viewer" },
     experience: {
       surfaces: { overview: true, requirements: true },
       entry_point: "overview",
@@ -49,7 +49,7 @@ const synthesisRegressions = [
   }],
   ["createDashboardSession", {
     principal: { external_id: "operator-user-19", display_name: "Kwame Mensah" },
-    access: { profile: "full_child_app_operator" },
+    access: { role: "full_child_app_operator" },
     experience: {
       surfaces: {
         overview: true,
@@ -173,6 +173,7 @@ try {
       "broadcasts",
       "chimes",
       "customers",
+      "dashboard_profiles",
       "dashboard_sessions",
       "file_links",
       "files",
@@ -235,8 +236,8 @@ try {
   assert.equal(inspection.scenarioFaults, 5, "deterministic fault scenario inventory drifted");
   assert.equal(inspection.resources, 3, "abstract test-backend inventory drifted");
   assert.equal(inspection.asyncOperations, 3, "declared asynchronous-work inventory drifted");
-  assert.equal(inspection.effects, 30, "public effect inventory drifted");
-  assert.equal(inspection.providerAuthoredEffects, 30, "public effects must remain explicitly authored");
+  assert.equal(inspection.effects, 31, "public effect inventory drifted");
+  assert.equal(inspection.providerAuthoredEffects, 31, "public effects must remain explicitly authored");
   // Why: Inttegro uses POST for reads, so convention-inferred writes would turn lookup operations
   // into false state mutations. Every durable consequence must remain explicitly reviewed.
   assert.equal(inspection.conventionInferredEffects, 0, "unreviewed convention-inferred effects appeared");

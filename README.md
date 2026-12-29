@@ -44,6 +44,51 @@ Validate the specification with:
 npm run lint:openapi
 ```
 
+## Reuse a dashboard profile
+
+Use the parent application's API key for both calls. Send a fresh
+`Idempotency-Key` for each new request and reuse it only to retry that request.
+
+First, call `POST /dashboard_profiles/create` without `Inttegro-App-ID`.
+This example saves a balance review profile for reuse across child apps.
+
+```json
+{
+  "name": "Balance review",
+  "access": { "role": "finance_viewer" },
+  "experience": {
+    "surfaces": {
+      "overview": { "features": { "balances": true } },
+      "requirements": true
+    },
+    "entry_point": "overview"
+  },
+  "lifetime": { "expires_in": 3600, "inactivity_timeout": 600 }
+}
+```
+
+Next, call `POST /dashboard_sessions/create` with the child's
+`Inttegro-App-ID`. Use the returned `dashboard_profile.id` and identify the
+person opening Merx. You can shorten either timeout for this session.
+
+```json
+{
+  "profile_id": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr",
+  "principal": { "external_id": "analyst-14" },
+  "lifetime": { "expires_in": 1800 }
+}
+```
+
+Each session is subject to the child's current policy. Omit `profile_id`
+to supply `access` and `experience` inline instead. In both forms, the field
+for a named role has changed from `access.profile` to `access.role`.
+
+Use [the profile operations](src/resources/dashboard-profiles.yml) to list,
+look up, replace, archive, or restore a definition. Editing or archiving a
+profile affects future sessions. To end an existing session, call
+`POST /dashboard_sessions/revoke`. For a session created from a profile,
+lookup returns the original ID and name in `dashboard_session.profile`.
+
 ## Dashboard session usage
 
 Call `POST /dashboard_sessions/lookup` with the issuing parent's credential,

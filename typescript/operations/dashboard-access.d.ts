@@ -7,6 +7,168 @@ import type { Output } from "../output";
 
 /** HTTP operations in the Dashboard access contract area. */
 export interface DashboardAccessOperations {
+  readonly "archiveDashboardProfile": {
+    readonly method: "POST";
+    readonly path: "/dashboard_profiles/archive";
+    readonly tags: readonly ["Dashboard access"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.DashboardProfileIDRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ArchivedDashboardProfileResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessMutationRequestErrorEnvelope;
+        };
+      };
+      readonly "401": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessAuthenticationErrorEnvelope;
+        };
+      };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileDeniedErrorEnvelope;
+        };
+      };
+      readonly "404": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileNotFoundErrorEnvelope;
+        };
+      };
+      readonly "409": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileConflictErrorEnvelope;
+        };
+      };
+      readonly "422": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessIdempotencyConflictErrorEnvelope;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+          readonly "Retry-After"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileWriteUnavailableErrorEnvelope;
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.ArchivedDashboardProfileResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardAccessMutationRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.DashboardProfileDeniedErrorEnvelope } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.DashboardProfileNotFoundErrorEnvelope } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.DashboardProfileConflictErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.DashboardAccessIdempotencyConflictErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.DashboardProfileWriteUnavailableErrorEnvelope };
+  };
+  readonly "createDashboardProfile": {
+    readonly method: "POST";
+    readonly path: "/dashboard_profiles/create";
+    readonly tags: readonly ["Dashboard access"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.CreateDashboardProfileRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ActiveDashboardProfileResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileInvalidErrorEnvelope;
+        };
+      };
+      readonly "401": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessAuthenticationErrorEnvelope;
+        };
+      };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileDeniedErrorEnvelope;
+        };
+      };
+      readonly "409": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessIdempotencyInProgressErrorEnvelope;
+        };
+      };
+      readonly "422": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessIdempotencyConflictErrorEnvelope;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+          readonly "Retry-After"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileWriteUnavailableErrorEnvelope;
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.ActiveDashboardProfileResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardProfileInvalidErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.DashboardProfileDeniedErrorEnvelope } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.DashboardAccessIdempotencyInProgressErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.DashboardAccessIdempotencyConflictErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.DashboardProfileWriteUnavailableErrorEnvelope };
+  };
   readonly "createDashboardSession": {
     readonly method: "POST";
     readonly path: "/dashboard_sessions/create";
@@ -57,12 +219,20 @@ export interface DashboardAccessOperations {
           readonly "application/json": (Output.DashboardAccessAuthorizationErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope);
         };
       };
+      readonly "404": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileNotFoundErrorEnvelope;
+        };
+      };
       readonly "409": {
         readonly headers: {
           readonly "X-Request-Id"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.DashboardAccessIdempotencyInProgressErrorEnvelope;
+          readonly "application/json": Output.DashboardProfileConflictErrorEnvelope;
         };
       };
       readonly "422": {
@@ -83,7 +253,7 @@ export interface DashboardAccessOperations {
         };
       };
     };
-    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.CreateDashboardSessionResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardAccessCreateRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessAuthorizationErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope) } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.DashboardAccessIdempotencyInProgressErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.DashboardAccessIdempotencyConflictErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessSessionUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope) };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.CreateDashboardSessionResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardAccessCreateRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessAuthorizationErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope) } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.DashboardProfileNotFoundErrorEnvelope } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.DashboardProfileConflictErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.DashboardAccessIdempotencyConflictErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessSessionUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
   readonly "createDashboardSessionLaunch": {
     readonly method: "POST";
@@ -171,6 +341,75 @@ export interface DashboardAccessOperations {
     };
     readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.DashboardSessionLaunchResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardAccessMutationRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessAuthorizationErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope) } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.DashboardAccessSessionNotFoundErrorEnvelope } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.DashboardAccessLaunchConflictErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.DashboardAccessIdempotencyConflictErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessLaunchUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
+  readonly "lookupDashboardProfile": {
+    readonly method: "POST";
+    readonly path: "/dashboard_profiles/lookup";
+    readonly tags: readonly ["Dashboard access"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: Record<string, never>;
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.DashboardProfileIDRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessRequestErrorEnvelope;
+        };
+      };
+      readonly "401": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessAuthenticationErrorEnvelope;
+        };
+      };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileDeniedErrorEnvelope;
+        };
+      };
+      readonly "404": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileNotFoundErrorEnvelope;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+          readonly "Retry-After"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileReadUnavailableErrorEnvelope;
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.DashboardProfileResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardAccessRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.DashboardProfileDeniedErrorEnvelope } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.DashboardProfileNotFoundErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.DashboardProfileReadUnavailableErrorEnvelope };
+  };
   readonly "lookupDashboardSession": {
     readonly method: "POST";
     readonly path: "/dashboard_sessions/lookup";
@@ -243,6 +482,67 @@ export interface DashboardAccessOperations {
     };
     readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.LookupDashboardSessionResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardAccessRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessAuthorizationErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope) } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.DashboardAccessSessionNotFoundErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessReadUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
+  readonly "pageDashboardProfiles": {
+    readonly method: "POST";
+    readonly path: "/dashboard_profiles/page";
+    readonly tags: readonly ["Dashboard access"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: Record<string, never>;
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.PageDashboardProfilesRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfilePageResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardPageInvalidErrorEnvelope;
+        };
+      };
+      readonly "401": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessAuthenticationErrorEnvelope;
+        };
+      };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileDeniedErrorEnvelope;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+          readonly "Retry-After"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileReadUnavailableErrorEnvelope;
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.DashboardProfilePageResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardPageInvalidErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.DashboardProfileDeniedErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.DashboardProfileReadUnavailableErrorEnvelope };
+  };
   readonly "pageDashboardSessions": {
     readonly method: "POST";
     readonly path: "/dashboard_sessions/page";
@@ -273,7 +573,7 @@ export interface DashboardAccessOperations {
           readonly "X-Request-Id"?: string;
         };
         readonly content: {
-          readonly "application/json": Output.DashboardAccessRequestErrorEnvelope;
+          readonly "application/json": Output.DashboardPageInvalidErrorEnvelope;
         };
       };
       readonly "401": {
@@ -302,7 +602,92 @@ export interface DashboardAccessOperations {
         };
       };
     };
-    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.DashboardSessionPageResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardAccessRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessAuthorizationErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope) } | { readonly status: 503; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessReadUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope) };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.DashboardSessionPageResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardPageInvalidErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessAuthorizationErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope) } | { readonly status: 503; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessReadUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope) };
+  };
+  readonly "restoreDashboardProfile": {
+    readonly method: "POST";
+    readonly path: "/dashboard_profiles/restore";
+    readonly tags: readonly ["Dashboard access"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.DashboardProfileIDRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ActiveDashboardProfileResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessMutationRequestErrorEnvelope;
+        };
+      };
+      readonly "401": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessAuthenticationErrorEnvelope;
+        };
+      };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileDeniedErrorEnvelope;
+        };
+      };
+      readonly "404": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileNotFoundErrorEnvelope;
+        };
+      };
+      readonly "409": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileConflictErrorEnvelope;
+        };
+      };
+      readonly "422": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessIdempotencyConflictErrorEnvelope;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+          readonly "Retry-After"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileWriteUnavailableErrorEnvelope;
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.ActiveDashboardProfileResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardAccessMutationRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.DashboardProfileDeniedErrorEnvelope } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.DashboardProfileNotFoundErrorEnvelope } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.DashboardProfileConflictErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.DashboardAccessIdempotencyConflictErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.DashboardProfileWriteUnavailableErrorEnvelope };
   };
   readonly "revokeDashboardSession": {
     readonly method: "POST";
@@ -389,10 +774,143 @@ export interface DashboardAccessOperations {
     };
     readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.DashboardSessionResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardAccessMutationRequestErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessAuthorizationErrorEnvelope | Output.ApplicationContextForbiddenErrorEnvelope) } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.DashboardAccessSessionNotFoundErrorEnvelope } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.DashboardAccessIdempotencyInProgressErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.DashboardAccessIdempotencyConflictErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: (Output.DashboardAccessSessionUnavailableErrorEnvelope | Output.ApplicationContextUnavailableErrorEnvelope) };
   };
+  readonly "updateDashboardProfile": {
+    readonly method: "POST";
+    readonly path: "/dashboard_profiles/update";
+    readonly tags: readonly ["Dashboard access"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: { readonly "Idempotency-Key"?: Input.IdempotencyKeyValue; };
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.UpdateDashboardProfileRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ActiveDashboardProfileResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileInvalidErrorEnvelope;
+        };
+      };
+      readonly "401": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessAuthenticationErrorEnvelope;
+        };
+      };
+      readonly "403": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileDeniedErrorEnvelope;
+        };
+      };
+      readonly "404": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileNotFoundErrorEnvelope;
+        };
+      };
+      readonly "409": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileConflictErrorEnvelope;
+        };
+      };
+      readonly "422": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardAccessIdempotencyConflictErrorEnvelope;
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "X-Request-Id"?: string;
+          readonly "Retry-After"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.DashboardProfileWriteUnavailableErrorEnvelope;
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.ActiveDashboardProfileResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.DashboardProfileInvalidErrorEnvelope } | { readonly status: 401; readonly content_type: "application/json"; readonly body: Output.DashboardAccessAuthenticationErrorEnvelope } | { readonly status: 403; readonly content_type: "application/json"; readonly body: Output.DashboardProfileDeniedErrorEnvelope } | { readonly status: 404; readonly content_type: "application/json"; readonly body: Output.DashboardProfileNotFoundErrorEnvelope } | { readonly status: 409; readonly content_type: "application/json"; readonly body: Output.DashboardProfileConflictErrorEnvelope } | { readonly status: 422; readonly content_type: "application/json"; readonly body: Output.DashboardAccessIdempotencyConflictErrorEnvelope } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.DashboardProfileWriteUnavailableErrorEnvelope };
+  };
 }
 
 /** Request-to-response construction rules in this contract area. */
 export interface DashboardAccessResponseRelations {
+  readonly "archiveDashboardProfile": {
+    readonly "200": {
+      readonly "application/json": {
+        readonly "bindings": readonly [
+          {
+            readonly "from": "/id";
+            readonly "to": "/dashboard_profile/id";
+          },
+        ];
+      };
+    };
+  };
+  readonly "createDashboardProfile": {
+    readonly "200": {
+      readonly "application/json": {
+        readonly "bindings": readonly [
+          {
+            readonly "from": "/name";
+            readonly "to": "/dashboard_profile/name";
+          },
+          {
+            readonly "from": "/description";
+            readonly "to": "/dashboard_profile/description";
+          },
+          {
+            readonly "to": "/dashboard_profile/access";
+            readonly "value": {
+              readonly "request": "/access";
+            };
+          },
+          {
+            readonly "from": "/lifetime/expires_in";
+            readonly "to": "/dashboard_profile/lifetime/expires_in";
+            readonly "default": 14400;
+          },
+          {
+            readonly "from": "/lifetime/inactivity_timeout";
+            readonly "to": "/dashboard_profile/lifetime/inactivity_timeout";
+            readonly "default": 900;
+          },
+          {
+            readonly "from": "/experience/entry_point";
+            readonly "to": "/dashboard_profile/experience/entry_point";
+          },
+        ];
+      };
+    };
+  };
   readonly "createDashboardSession": {
     readonly "200": {
       readonly "application/json": {
@@ -412,13 +930,24 @@ export interface DashboardAccessResponseRelations {
             readonly "to": "/dashboard_session/resolved_experience/entry_point";
           },
           {
-            readonly "from": "/access/profile";
-            readonly "to": "/dashboard_session/access/profile";
+            readonly "from": "/access/role";
+            readonly "to": "/dashboard_session/access/role";
           },
           {
             readonly "from": "/lifetime/inactivity_timeout";
             readonly "to": "/dashboard_session/inactivity_timeout";
-            readonly "default": 900;
+          },
+        ];
+      };
+    };
+  };
+  readonly "lookupDashboardProfile": {
+    readonly "200": {
+      readonly "application/json": {
+        readonly "bindings": readonly [
+          {
+            readonly "from": "/id";
+            readonly "to": "/dashboard_profile/id";
           },
         ];
       };
@@ -442,6 +971,19 @@ export interface DashboardAccessResponseRelations {
       };
     };
   };
+  readonly "pageDashboardProfiles": {
+    readonly "200": {
+      readonly "application/json": {
+        readonly "bindings": readonly [
+          {
+            readonly "from": "/size";
+            readonly "to": "/page/size";
+            readonly "default": 20;
+          },
+        ];
+      };
+    };
+  };
   readonly "pageDashboardSessions": {
     readonly "200": {
       readonly "application/json": {
@@ -450,6 +992,18 @@ export interface DashboardAccessResponseRelations {
             readonly "from": "/size";
             readonly "to": "/page/size";
             readonly "default": 20;
+          },
+        ];
+      };
+    };
+  };
+  readonly "restoreDashboardProfile": {
+    readonly "200": {
+      readonly "application/json": {
+        readonly "bindings": readonly [
+          {
+            readonly "from": "/id";
+            readonly "to": "/dashboard_profile/id";
           },
         ];
       };
@@ -468,6 +1022,46 @@ export interface DashboardAccessResponseRelations {
               readonly "header": "Inttegro-App-ID";
             };
             readonly "to": "/dashboard_session/subject_app_id";
+          },
+        ];
+      };
+    };
+  };
+  readonly "updateDashboardProfile": {
+    readonly "200": {
+      readonly "application/json": {
+        readonly "bindings": readonly [
+          {
+            readonly "from": "/id";
+            readonly "to": "/dashboard_profile/id";
+          },
+          {
+            readonly "from": "/name";
+            readonly "to": "/dashboard_profile/name";
+          },
+          {
+            readonly "from": "/description";
+            readonly "to": "/dashboard_profile/description";
+          },
+          {
+            readonly "to": "/dashboard_profile/access";
+            readonly "value": {
+              readonly "request": "/access";
+            };
+          },
+          {
+            readonly "from": "/lifetime/expires_in";
+            readonly "to": "/dashboard_profile/lifetime/expires_in";
+            readonly "default": 14400;
+          },
+          {
+            readonly "from": "/lifetime/inactivity_timeout";
+            readonly "to": "/dashboard_profile/lifetime/inactivity_timeout";
+            readonly "default": 900;
+          },
+          {
+            readonly "from": "/experience/entry_point";
+            readonly "to": "/dashboard_profile/experience/entry_point";
           },
         ];
       };

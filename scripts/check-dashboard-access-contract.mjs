@@ -8,6 +8,7 @@ import YAML from "yaml";
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(scriptDir, "..");
 const resource = readYAML("src/resources/dashboard-access.yml");
+const profiles = readYAML("src/resources/dashboard-profiles.yml");
 const platform = readYAML("src/resources/platform.yml");
 const generated = readYAML("src/resources/dashboard-access-controls.generated.yml");
 const catalog = readJSON("src/catalogs/dashboard-access-controls.json");
@@ -88,9 +89,9 @@ assert.deepEqual(Object.keys(schemas.DashboardSession.properties).sort(), [
   "resolved_experience", "revoked_at", "status", "subject_app_id",
 ]);
 assert.deepEqual(Object.keys(schemas.DashboardReadSessionAccess.properties).sort(),
-  ["effective_capabilities", "profile", "requested_capabilities"]);
+  ["effective_capabilities", "requested_capabilities", "role"]);
 assert.deepEqual(Object.keys(schemas.DashboardFullOperatorSessionAccess.properties).sort(),
-  ["effective_capabilities", "profile", "requested_capabilities"]);
+  ["effective_capabilities", "requested_capabilities", "role"]);
 assert.equal(schemas.DashboardSession.properties.resolved_experience.$ref,
   "./dashboard-access-controls.generated.yml#/components/schemas/ResolvedDashboardExperience");
 assert.deepEqual(schemas.DashboardSession.oneOf.map((branch) => branch.properties.status.enum), [
@@ -107,7 +108,7 @@ assert.equal(schemas.LookupDashboardSessionResponse.properties.dashboard_session
 const detail = schemas.DashboardSessionDetail;
 const session = schemas.DashboardSession;
 assert.deepEqual(detail.required, [...session.required, "usage"]);
-assert.deepEqual(detail.properties, { ...session.properties, usage: { $ref: "#/components/schemas/DashboardSessionUsage" } });
+assert.deepEqual(detail.properties, { ...session.properties, profile: { $ref: "./dashboard-profiles.yml#/components/schemas/DashboardProfileReference" }, usage: { $ref: "#/components/schemas/DashboardSessionUsage" } });
 assert.deepEqual(detail.oneOf, session.oneOf);
 assert.deepEqual(detail["x-simile-constraints"].slice(0, session["x-simile-constraints"].length),
   session["x-simile-constraints"]);
@@ -162,6 +163,38 @@ for (const name of ["ChildrenPolicyDashboardAccessCapabilities", "OperatingPolic
   `${name} must require an operator profile for write controls`);
 }
 
+const profileSchemas = profiles.components.schemas;
+const profileID = new RegExp(profileSchemas.DashboardProfileID.pattern);
+for (const action of ["create", "lookup", "page", "update", "archive", "restore"]) {
+  const operation = profiles.paths[`/dashboard_profiles/${action}`].post;
+  const reads = ["lookup", "page"].includes(action);
+  assert.deepEqual((operation.parameters ?? []).map(({ $ref }) => $ref),
+    reads ? [] : ["./common.yml#/components/parameters/IdempotencyKey"],
+    `${action} must use the issuer's own key without a subject header`);
+  assert.equal(operation.requestBody.required, true);
+  assert.equal(operation.operationId, `${action}DashboardProfile${action === "page" ? "s" : ""}`);
+}
+for (const name of ["CreateDashboardProfileRequest", "UpdateDashboardProfileRequest"]) {
+  const definition = profileSchemas[name];
+  assert.equal(definition.additionalProperties, false);
+  assert.deepEqual(Object.keys(definition.properties).sort(),
+    ["access", "description", "experience", "lifetime", "name", ...(name.startsWith("Update") ? ["id"] : [])].sort());
+}
+for (const [name, example] of Object.entries(profiles.components.examples)) {
+  assertNoPrivateFields(example.value, name);
+  const entries = example.value.dashboard_profile
+    ? [example.value.dashboard_profile] : example.value.page.dashboard_profiles;
+  for (const profile of entries) {
+    assert.match(profile.id, profileID);
+    assert.equal(profile.access.profile, undefined);
+    assert.equal("archived_at" in profile, profile.status === "archived");
+    assertResolvedExperience(profile.experience, `${name}.experience`);
+  }
+}
+const saved = schemas.CreateDashboardSessionWithProfileRequest;
+assert.equal(saved.additionalProperties, false);
+assert.deepEqual(saved.required, ["principal", "profile_id"]);
+assert.deepEqual(Object.keys(saved.properties).sort(), ["lifetime", "principal", "profile_id"]);
 const create = resource.paths["/dashboard_sessions/create"].post;
 assert.equal(create.operationId, "createDashboardSession");
 const bindings = create.responses["200"].content["application/json"]["x-simile-from-request"].bindings;
@@ -169,10 +202,16 @@ assert.deepEqual(bindings.map((binding) => [binding.from, binding.to]), [
   ["/principal/external_id", "/dashboard_session/principal/external_id"],
   [{ header: "Inttegro-App-ID" }, "/dashboard_session/subject_app_id"],
   ["/experience/entry_point", "/dashboard_session/resolved_experience/entry_point"],
-  ["/access/profile", "/dashboard_session/access/profile"],
+  ["/access/role", "/dashboard_session/access/role"],
   ["/lifetime/inactivity_timeout", "/dashboard_session/inactivity_timeout"],
 ]);
 for (const [name, example] of Object.entries(create.requestBody.content["application/json"].examples)) {
+  if (name === "saved_profile") {
+    assert.match(example.value.profile_id, profileID);
+    assert.deepEqual(Object.keys(example.value).sort(), ["lifetime", "principal", "profile_id"]);
+    continue;
+  }
+  assert.equal(example.value.access.profile, undefined);
   assertRequestExperience(example.value.experience, `create example ${name}`);
 }
 for (const [name, example] of Object.entries(resource.components.examples)) {
@@ -188,6 +227,7 @@ for (const [name, example] of Object.entries(resource.components.examples)) {
 
 for (const file of [
   "src/resources/dashboard-access.yml",
+  "src/resources/dashboard-profiles.yml",
   "src/resources/dashboard-access-controls.generated.yml",
   "src/resources/platform.yml",
 ]) {

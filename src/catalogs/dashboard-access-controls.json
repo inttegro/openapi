@@ -46,6 +46,10 @@
 					"dependencies": [
 						"history"
 					]
+				},
+				{
+					"id": "issues",
+					"dependencies": []
 				}
 			]
 		},
@@ -146,6 +150,26 @@
 					"dependencies": [
 						"catalog"
 					]
+				},
+				{
+					"id": "categories",
+					"dependencies": []
+				},
+				{
+					"id": "collections",
+					"dependencies": []
+				},
+				{
+					"id": "variants",
+					"dependencies": []
+				},
+				{
+					"id": "treatments",
+					"dependencies": []
+				},
+				{
+					"id": "imports",
+					"dependencies": []
 				}
 			]
 		},
@@ -205,6 +229,71 @@
 			]
 		},
 		{
+			"id": "offers",
+			"features": [
+				{
+					"id": "catalog",
+					"dependencies": []
+				},
+				{
+					"id": "management",
+					"dependencies": []
+				}
+			]
+		},
+		{
+			"id": "files",
+			"features": [
+				{
+					"id": "directory",
+					"dependencies": []
+				},
+				{
+					"id": "requests",
+					"dependencies": []
+				},
+				{
+					"id": "links",
+					"dependencies": []
+				}
+			]
+		},
+		{
+			"id": "notes",
+			"features": [
+				{
+					"id": "entries",
+					"dependencies": []
+				}
+			]
+		},
+		{
+			"id": "shop",
+			"features": [
+				{
+					"id": "theme",
+					"dependencies": []
+				}
+			]
+		},
+		{
+			"id": "analytics",
+			"features": [
+				{
+					"id": "science",
+					"dependencies": []
+				},
+				{
+					"id": "insights",
+					"dependencies": []
+				},
+				{
+					"id": "goals",
+					"dependencies": []
+				}
+			]
+		},
+		{
 			"id": "requirements",
 			"mandatory": true,
 			"features": [
@@ -217,6 +306,48 @@
 		}
 	],
 	"controls": [
+		{
+			"id": "analytics.view_goals",
+			"surface": "analytics",
+			"feature": "goals",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Open Goal Tracker",
+			"description": "Open Goal Tracker for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "analytics.view_insights",
+			"surface": "analytics",
+			"feature": "insights",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Open Insights",
+			"description": "Open Insights for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "analytics.view_science",
+			"surface": "analytics",
+			"feature": "science",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Open Science",
+			"description": "Open Science for the child app.",
+			"confirmation": "none"
+		},
 		{
 			"id": "buy_links.cancel",
 			"surface": "buy_links",
@@ -741,6 +872,136 @@
 			"confirmation": "none"
 		},
 		{
+			"id": "files.archive",
+			"surface": "files",
+			"feature": "directory",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive a file",
+			"description": "Archive a file for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "files.create_link",
+			"surface": "files",
+			"feature": "links",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a public file link",
+			"description": "Create a public file link for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "files.create_request",
+			"surface": "files",
+			"feature": "requests",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create an upload request",
+			"description": "Create an upload request for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "files.download",
+			"surface": "files",
+			"feature": "directory",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Download a file",
+			"description": "Download a file for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "files.list",
+			"surface": "files",
+			"feature": "directory",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List files",
+			"description": "List files for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "files.list_links",
+			"surface": "files",
+			"feature": "links",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List file links",
+			"description": "List file links for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "files.list_requests",
+			"surface": "files",
+			"feature": "requests",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List upload requests",
+			"description": "List upload requests for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "files.upload",
+			"surface": "files",
+			"feature": "directory",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Upload a file",
+			"description": "Upload a file for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "files.view",
+			"surface": "files",
+			"feature": "directory",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View file metadata",
+			"description": "View file metadata for the child app.",
+			"confirmation": "none"
+		},
+		{
 			"id": "financial_accounts.connect",
 			"surface": "financial_accounts",
 			"feature": "management",
@@ -919,6 +1180,213 @@
 			"confirmation": "none"
 		},
 		{
+			"id": "notes.create",
+			"surface": "notes",
+			"feature": "entries",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a note",
+			"description": "Create a note for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "notes.delete",
+			"surface": "notes",
+			"feature": "entries",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Delete a note",
+			"description": "Delete a note for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "notes.list",
+			"surface": "notes",
+			"feature": "entries",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List notes",
+			"description": "List notes for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "notes.pin",
+			"surface": "notes",
+			"feature": "entries",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Pin or unpin a note",
+			"description": "Pin or unpin a note for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "offers.activate_promotion",
+			"surface": "offers",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Activate a promotion",
+			"description": "Activate a promotion for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "offers.adjust_schedule",
+			"surface": "offers",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Adjust a promotion schedule",
+			"description": "Adjust a promotion schedule for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "offers.apply_discount",
+			"surface": "offers",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Apply a catalog discount",
+			"description": "Apply a catalog discount for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "offers.create",
+			"surface": "offers",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a coupon or discount",
+			"description": "Create a coupon or discount for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "offers.create_promotion",
+			"surface": "offers",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a promotion",
+			"description": "Create a promotion for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "offers.deactivate_promotion",
+			"surface": "offers",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Deactivate a promotion",
+			"description": "Deactivate a promotion for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "offers.list",
+			"surface": "offers",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List offers and promotions",
+			"description": "List offers and promotions for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "offers.update",
+			"surface": "offers",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Edit a coupon or discount",
+			"description": "Edit a coupon or discount for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "offers.update_promotion",
+			"surface": "offers",
+			"feature": "management",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a promotion",
+			"description": "Update a promotion for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "offers.view",
+			"surface": "offers",
+			"feature": "catalog",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View an offer or promotion",
+			"description": "View an offer or promotion for the child app.",
+			"confirmation": "none"
+		},
+		{
 			"id": "orders.cancel",
 			"surface": "orders",
 			"feature": "management",
@@ -1033,6 +1501,20 @@
 			],
 			"summary": "List orders",
 			"description": "Permits the delegated dashboard user to list orders for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "orders.list_issues",
+			"surface": "orders",
+			"feature": "issues",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List shared issues",
+			"description": "List shared issues for the child app.",
 			"confirmation": "none"
 		},
 		{
@@ -1151,6 +1633,34 @@
 			],
 			"summary": "View an order",
 			"description": "Permits the delegated dashboard user to view an order for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "orders.view_issue",
+			"surface": "orders",
+			"feature": "issues",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a shared issue",
+			"description": "View a shared issue for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "orders.view_issue_messages",
+			"surface": "orders",
+			"feature": "issues",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Read shared issue messages",
+			"description": "Read shared issue messages for the child app.",
 			"confirmation": "none"
 		},
 		{
@@ -1682,6 +2192,66 @@
 			"confirmation": "existing_ui"
 		},
 		{
+			"id": "products.archive_category",
+			"surface": "products",
+			"feature": "categories",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive a product category",
+			"description": "Archive a product category for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.archive_collection",
+			"surface": "products",
+			"feature": "collections",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive a product collection",
+			"description": "Archive a product collection for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.archive_treatments",
+			"surface": "products",
+			"feature": "treatments",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive catalog treatments",
+			"description": "Archive catalog treatments for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.archive_variant",
+			"surface": "products",
+			"feature": "variants",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Archive a product variant set",
+			"description": "Archive a product variant set for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
 			"id": "products.create",
 			"surface": "products",
 			"feature": "management",
@@ -1712,6 +2282,51 @@
 			"confirmation": "existing_ui"
 		},
 		{
+			"id": "products.create_category",
+			"surface": "products",
+			"feature": "categories",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a product category",
+			"description": "Create a product category for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.create_collection",
+			"surface": "products",
+			"feature": "collections",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a product collection",
+			"description": "Create a product collection for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.create_variant",
+			"surface": "products",
+			"feature": "variants",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Create a product variant set",
+			"description": "Create a product variant set for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
 			"id": "products.list",
 			"surface": "products",
 			"feature": "catalog",
@@ -1737,6 +2352,62 @@
 			],
 			"summary": "List product bundles",
 			"description": "Permits the delegated dashboard user to list product bundles for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.list_categories",
+			"surface": "products",
+			"feature": "categories",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List product categories",
+			"description": "List product categories for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.list_collections",
+			"surface": "products",
+			"feature": "collections",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List product collections",
+			"description": "List product collections for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.list_imports",
+			"surface": "products",
+			"feature": "imports",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List product imports",
+			"description": "List product imports for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.list_variants",
+			"surface": "products",
+			"feature": "variants",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "List product variant sets",
+			"description": "List product variant sets for the child app.",
 			"confirmation": "none"
 		},
 		{
@@ -1845,6 +2516,66 @@
 			"confirmation": "existing_ui"
 		},
 		{
+			"id": "products.update_category",
+			"surface": "products",
+			"feature": "categories",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a product category",
+			"description": "Update a product category for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.update_collection",
+			"surface": "products",
+			"feature": "collections",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a product collection",
+			"description": "Update a product collection for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.update_treatments",
+			"surface": "products",
+			"feature": "treatments",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update catalog treatments",
+			"description": "Update catalog treatments for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "products.update_variant",
+			"surface": "products",
+			"feature": "variants",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update a product variant set",
+			"description": "Update a product variant set for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
 			"id": "products.view",
 			"surface": "products",
 			"feature": "catalog",
@@ -1870,6 +2601,76 @@
 			],
 			"summary": "View a product bundle",
 			"description": "Permits the delegated dashboard user to view a product bundle for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.view_category",
+			"surface": "products",
+			"feature": "categories",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a product category",
+			"description": "View a product category for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.view_collection",
+			"surface": "products",
+			"feature": "collections",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a product collection",
+			"description": "View a product collection for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.view_import",
+			"surface": "products",
+			"feature": "imports",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View product import results",
+			"description": "View product import results for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.view_treatments",
+			"surface": "products",
+			"feature": "treatments",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View catalog treatments",
+			"description": "View catalog treatments for the child app.",
+			"confirmation": "none"
+		},
+		{
+			"id": "products.view_variant",
+			"surface": "products",
+			"feature": "variants",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View a product variant set",
+			"description": "View a product variant set for the child app.",
 			"confirmation": "none"
 		},
 		{
@@ -1972,6 +2773,35 @@
 			],
 			"summary": "View account requirements",
 			"description": "Permits the delegated dashboard user to view account requirements for the child account without granting authority to change it.",
+			"confirmation": "none"
+		},
+		{
+			"id": "shop.update",
+			"surface": "shop",
+			"feature": "theme",
+			"risk": "write",
+			"supported_states": [
+				"enabled",
+				"read_only",
+				"disabled",
+				"hidden"
+			],
+			"summary": "Update shop appearance",
+			"description": "Update shop appearance for the child app.",
+			"confirmation": "existing_ui"
+		},
+		{
+			"id": "shop.view",
+			"surface": "shop",
+			"feature": "theme",
+			"risk": "read",
+			"supported_states": [
+				"enabled",
+				"disabled",
+				"hidden"
+			],
+			"summary": "View shop appearance",
+			"description": "View shop appearance for the child app.",
 			"confirmation": "none"
 		},
 		{

@@ -185,12 +185,13 @@ function prepareProjectionInput(document, source) {
     );
   }
 
-  const referenceAnyOfSchemas = new Set([
-    "CheckoutNativeMethodData",
-    "CreateDashboardSessionRequest",
-    "CreateDashboardSessionWithProfileRequest",
-    "DashboardSessionAccess",
-    "ResolvedDashboardExperience",
+  const referenceAnyOfSchemas = new Map([
+    ["CheckoutNativeMethodData", 2],
+    ["CreateDashboardSessionRequest", 3],
+    ["CreateDashboardSessionWithRoleRequest", 2],
+    ["DashboardProfileAccess", 3],
+    ["DashboardSessionAccess", 2],
+    ["ResolvedDashboardExperience", 2],
   ]);
   let referenceAnyOfProjectionCount = 0;
   for (const [name, schema] of Object.entries(
@@ -205,7 +206,7 @@ function prepareProjectionInput(document, source) {
     if (referenceAnyOfSchemas.has(name)) {
       if (
         !Array.isArray(schema.anyOf) ||
-        schema.anyOf.length !== 2 ||
+        schema.anyOf.length !== referenceAnyOfSchemas.get(name) ||
         schema.anyOf.some((branch) =>
           !isPlainObject(branch) ||
           Object.keys(branch).length !== 1 ||
@@ -213,7 +214,7 @@ function prepareProjectionInput(document, source) {
         )
       ) {
         throw new Error(
-          `${name} must remain a two-reference anyOf`,
+          `${name} must retain its audited reference alternatives`,
         );
       }
       // Why: Smithy has no anyOf shape. The request branches are structurally

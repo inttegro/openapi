@@ -308,6 +308,17 @@ effect "mutate_dashboard_session" {
   }
 }
 
+effect "mutate_dashboard_profile" {
+  description = "Record the latest dashboard profile definition and status."
+  operations  = ["createDashboardProfile", "updateDashboardProfile", "archiveDashboardProfile", "restoreDashboardProfile"]
+
+  action "db.resources" "put" {
+    collection = "dashboard_profiles"
+    key        = response.dashboard_profile.id
+    value      = response.dashboard_profile
+  }
+}
+
 effect "mutate_operating_policy" {
   description = "Record the active immutable operating-policy version."
   operations  = ["createOperatingPolicy", "updateOperatingPolicy"]

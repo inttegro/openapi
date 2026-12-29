@@ -17,7 +17,7 @@ type CreateRequest = {
     readonly external_id: "external_actor_17";
     readonly display_name: "Current presentation name";
   };
-  readonly access: { readonly profile: "finance_viewer" };
+  readonly access: { readonly role: "finance_viewer" };
   readonly experience: {
     readonly surfaces: { readonly overview: true };
     readonly entry_point: "overview";
@@ -48,7 +48,7 @@ type CreateResponse = {
       readonly surfaces: { readonly overview: true };
       readonly entry_point: "overview";
     };
-    readonly access: { readonly profile: "finance_viewer" };
+    readonly access: { readonly role: "finance_viewer" };
     readonly inactivity_timeout: 900;
   };
 };

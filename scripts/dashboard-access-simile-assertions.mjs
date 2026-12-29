@@ -79,7 +79,7 @@ function assertSession(operationId, session) {
   }
   const accessKeys = Object.keys(session.access ?? {}).sort();
   assert.ok(accessKeys.every((key) =>
-    ["effective_capabilities", "profile", "requested_capabilities"].includes(key)),
+    ["effective_capabilities", "role", "requested_capabilities"].includes(key)),
   `${operationId} exposed non-public access evidence`);
   const requested = session.access?.requested_capabilities;
   const effective = session.access?.effective_capabilities;
@@ -93,7 +93,7 @@ function assertSession(operationId, session) {
     `${operationId} exposed an unknown requested capability`);
   assert.ok(effective.every((capability) => publicCapabilities.has(capability)),
     `${operationId} exposed an unknown effective capability`);
-  if (session.access.profile === "full_child_app_operator") {
+  if (session.access.role === "full_child_app_operator") {
     assert.deepEqual([...requested].sort(), fullOperatorCapabilities);
     assert.deepEqual([...effective].sort(), fullOperatorCapabilities);
   }

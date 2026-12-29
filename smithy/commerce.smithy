@@ -33,18 +33,19 @@ structure untagged {}
 
 
 @collectionVersion(
-"0.1.0-beta123"
+"0.1.0-beta124"
 )
 @auth([
     httpBearerAuth
 ])
 @httpBearerAuth
 service Inttegro {
-    version: "0.1.0-beta123"
+    version: "0.1.0-beta124"
     operations: [
         activatePaymentMethod
         activatePrice
         addProductPrice
+        archiveDashboardProfile
         archiveMessageTemplate
         archivePaymentMethod
         archivePrice
@@ -64,6 +65,7 @@ service Inttegro {
         connectFinancialAccount
         createApplication
         createCustomer
+        createDashboardProfile
         createDashboardSession
         createDashboardSessionLaunch
         createFile
@@ -107,6 +109,7 @@ service Inttegro {
         lookupChime
         lookupChimeSettings
         lookupCustomer
+        lookupDashboardProfile
         lookupDashboardSession
         lookupFile
         lookupFileLink
@@ -130,6 +133,7 @@ service Inttegro {
         pageChildrenPolicyVersions
         pageChimes
         pageCustomers
+        pageDashboardProfiles
         pageDashboardSessions
         pageFileLinks
         pageFiles
@@ -154,6 +158,7 @@ service Inttegro {
         renderMessageTemplatePreview
         requestCheckoutConfirmation
         requestConfirmation
+        restoreDashboardProfile
         reviewUploadRequestAttempt
         revokeDashboardSession
         revokeFileLink
@@ -179,6 +184,7 @@ service Inttegro {
         unpublishProduct
         updateApplication
         updateCustomer
+        updateDashboardProfile
         updateFinancialAccount
         updateMessageTemplate
         updateOperatingPolicy
@@ -347,6 +353,43 @@ operation addProductPrice {
         addProductPrice403
         addProductPrice422
         addProductPrice503
+    ]
+}
+
+/// Prevent new sessions from using this profile. Issued sessions retain their original grants. Revoke them separately to end access.
+@http(
+    method: "POST"
+    uri: "/dashboard_profiles/archive"
+    code: 200
+)
+@tags([
+    "Dashboard access"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "bindings": [
+                    {
+                        "from": "/id",
+                        "to": "/dashboard_profile/id"
+                    }
+                ]
+            }
+        }
+    }
+)
+operation archiveDashboardProfile {
+    input: archiveDashboardProfileInput
+    output: archiveDashboardProfile200
+    errors: [
+        componentsresponsesDashboardAccessAuthenticationRequired
+        componentsresponsesDashboardAccessIdempotencyConflict
+        componentsresponsesDashboardAccessMutationRequestInvalid
+        componentsresponsesDashboardProfileConflict
+        componentsresponsesDashboardProfileDenied
+        componentsresponsesDashboardProfileNotFound
+        componentsresponsesDashboardProfileWriteUnavailable
     ]
 }
 
@@ -1171,7 +1214,67 @@ operation createCustomer {
     ]
 }
 
-/// Creates a child-bound Merx Access session and returns its initial short-lived, single-use launch URL. The unversioned experience uses stable public surface, feature, and control identifiers; email, SMS, and other verification modes are not published. The authenticated parent remains the issuer and the required Inttegro-App-ID header selects the child application.
+/// Save a reusable session definition with the issuing app’s own key. Omit Inttegro-App-ID. Creating a profile grants no access to a child.
+@http(
+    method: "POST"
+    uri: "/dashboard_profiles/create"
+    code: 200
+)
+@tags([
+    "Dashboard access"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "bindings": [
+                    {
+                        "from": "/name",
+                        "to": "/dashboard_profile/name"
+                    },
+                    {
+                        "from": "/description",
+                        "to": "/dashboard_profile/description"
+                    },
+                    {
+                        "to": "/dashboard_profile/access",
+                        "value": {
+                            "request": "/access"
+                        }
+                    },
+                    {
+                        "default": 14400,
+                        "from": "/lifetime/expires_in",
+                        "to": "/dashboard_profile/lifetime/expires_in"
+                    },
+                    {
+                        "default": 900,
+                        "from": "/lifetime/inactivity_timeout",
+                        "to": "/dashboard_profile/lifetime/inactivity_timeout"
+                    },
+                    {
+                        "from": "/experience/entry_point",
+                        "to": "/dashboard_profile/experience/entry_point"
+                    }
+                ]
+            }
+        }
+    }
+)
+operation createDashboardProfile {
+    input: createDashboardProfileInput
+    output: createDashboardProfile200
+    errors: [
+        componentsresponsesDashboardAccessAuthenticationRequired
+        componentsresponsesDashboardAccessIdempotencyConflict
+        componentsresponsesDashboardAccessIdempotencyInProgress
+        componentsresponsesDashboardProfileDenied
+        componentsresponsesDashboardProfileInvalid
+        componentsresponsesDashboardProfileWriteUnavailable
+    ]
+}
+
+/// Creates a child-bound Merx Access session and returns its initial short-lived, single-use launch URL. Supply profile_id or specify access and experience inline. A profile is checked against current child authorization at issuance. Only the lifetime can be shortened. The authenticated parent remains the issuer and the required Inttegro-App-ID header selects the child application.
 @http(
     method: "POST"
     uri: "/dashboard_sessions/create"
@@ -1200,11 +1303,10 @@ operation createCustomer {
                         "to": "/dashboard_session/resolved_experience/entry_point"
                     },
                     {
-                        "from": "/access/profile",
-                        "to": "/dashboard_session/access/profile"
+                        "from": "/access/role",
+                        "to": "/dashboard_session/access/role"
                     },
                     {
-                        "default": 900,
                         "from": "/lifetime/inactivity_timeout",
                         "to": "/dashboard_session/inactivity_timeout"
                     }
@@ -1220,7 +1322,8 @@ operation createDashboardSession {
         componentsresponsesDashboardAccessAuthenticationRequired
         componentsresponsesDashboardAccessCreateRequestInvalid
         componentsresponsesDashboardAccessIdempotencyConflict
-        componentsresponsesDashboardAccessIdempotencyInProgress
+        componentsresponsesDashboardProfileConflict
+        componentsresponsesDashboardProfileNotFound
         createDashboardSession403
         createDashboardSession503
     ]
@@ -3372,6 +3475,41 @@ operation lookupCustomer {
     ]
 }
 
+/// Retrieve an active or archived profile owned by the authenticated issuer. Use its expanded experience to review the saved controls.
+@http(
+    method: "POST"
+    uri: "/dashboard_profiles/lookup"
+    code: 200
+)
+@tags([
+    "Dashboard access"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "bindings": [
+                    {
+                        "from": "/id",
+                        "to": "/dashboard_profile/id"
+                    }
+                ]
+            }
+        }
+    }
+)
+operation lookupDashboardProfile {
+    input: lookupDashboardProfileInput
+    output: lookupDashboardProfile200
+    errors: [
+        componentsresponsesDashboardAccessAuthenticationRequired
+        componentsresponsesDashboardAccessRequestInvalid
+        componentsresponsesDashboardProfileDenied
+        componentsresponsesDashboardProfileNotFound
+        componentsresponsesDashboardProfileReadUnavailable
+    ]
+}
+
 /// Returns one dashboard session issued by the authenticated parent for the child selected by Inttegro-App-ID. Includes a usage summary without launch secrets or browsing history.
 @http(
     method: "POST"
@@ -4205,6 +4343,41 @@ operation pageCustomers {
     ]
 }
 
+/// List active and archived profiles owned by the authenticated issuer, newest first. Pass the last returned ID as starting_after for the next page. Use lookup for an immediately consistent read.
+@http(
+    method: "POST"
+    uri: "/dashboard_profiles/page"
+    code: 200
+)
+@tags([
+    "Dashboard access"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "bindings": [
+                    {
+                        "default": 20,
+                        "from": "/size",
+                        "to": "/page/size"
+                    }
+                ]
+            }
+        }
+    }
+)
+operation pageDashboardProfiles {
+    input: pageDashboardProfilesInput
+    output: pageDashboardProfiles200
+    errors: [
+        componentsresponsesDashboardAccessAuthenticationRequired
+        componentsresponsesDashboardPageInvalid
+        componentsresponsesDashboardProfileDenied
+        componentsresponsesDashboardProfileReadUnavailable
+    ]
+}
+
 /// Returns sessions issued by the authenticated parent for the child selected by Inttegro-App-ID, ordered by created_at and then id from newest to oldest. Pass the last returned dashboard session id as starting_after to continue. This collection view is eventually consistent; use lookup when an immediately authoritative read of a known session is required. The request body cannot select another application.
 @http(
     method: "POST"
@@ -4234,7 +4407,7 @@ operation pageDashboardSessions {
     output: pageDashboardSessions200
     errors: [
         componentsresponsesDashboardAccessAuthenticationRequired
-        componentsresponsesDashboardAccessRequestInvalid
+        componentsresponsesDashboardPageInvalid
         pageDashboardSessions403
         pageDashboardSessions503
     ]
@@ -5160,6 +5333,43 @@ operation requestConfirmation {
         requestConfirmation403
         requestConfirmation500
         requestConfirmation503
+    ]
+}
+
+/// Allow new sessions to use the saved definition again. Each session still requires authorization for the selected child.
+@http(
+    method: "POST"
+    uri: "/dashboard_profiles/restore"
+    code: 200
+)
+@tags([
+    "Dashboard access"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "bindings": [
+                    {
+                        "from": "/id",
+                        "to": "/dashboard_profile/id"
+                    }
+                ]
+            }
+        }
+    }
+)
+operation restoreDashboardProfile {
+    input: restoreDashboardProfileInput
+    output: restoreDashboardProfile200
+    errors: [
+        componentsresponsesDashboardAccessAuthenticationRequired
+        componentsresponsesDashboardAccessIdempotencyConflict
+        componentsresponsesDashboardAccessMutationRequestInvalid
+        componentsresponsesDashboardProfileConflict
+        componentsresponsesDashboardProfileDenied
+        componentsresponsesDashboardProfileNotFound
+        componentsresponsesDashboardProfileWriteUnavailable
     ]
 }
 
@@ -6505,6 +6715,71 @@ operation updateCustomer {
         updateCustomer422
         updateCustomer500
         updateCustomer503
+    ]
+}
+
+/// Replace the active profile for future sessions. Send the expanded experience from lookup to retain existing choices. Shorthand selects current defaults. Omitted description and lifetime reset to their defaults.
+@http(
+    method: "POST"
+    uri: "/dashboard_profiles/update"
+    code: 200
+)
+@tags([
+    "Dashboard access"
+])
+@responseRelations(
+{
+        "200": {
+            "application/json": {
+                "bindings": [
+                    {
+                        "from": "/id",
+                        "to": "/dashboard_profile/id"
+                    },
+                    {
+                        "from": "/name",
+                        "to": "/dashboard_profile/name"
+                    },
+                    {
+                        "from": "/description",
+                        "to": "/dashboard_profile/description"
+                    },
+                    {
+                        "to": "/dashboard_profile/access",
+                        "value": {
+                            "request": "/access"
+                        }
+                    },
+                    {
+                        "default": 14400,
+                        "from": "/lifetime/expires_in",
+                        "to": "/dashboard_profile/lifetime/expires_in"
+                    },
+                    {
+                        "default": 900,
+                        "from": "/lifetime/inactivity_timeout",
+                        "to": "/dashboard_profile/lifetime/inactivity_timeout"
+                    },
+                    {
+                        "from": "/experience/entry_point",
+                        "to": "/dashboard_profile/experience/entry_point"
+                    }
+                ]
+            }
+        }
+    }
+)
+operation updateDashboardProfile {
+    input: updateDashboardProfileInput
+    output: updateDashboardProfile200
+    errors: [
+        componentsresponsesDashboardAccessAuthenticationRequired
+        componentsresponsesDashboardAccessIdempotencyConflict
+        componentsresponsesDashboardProfileConflict
+        componentsresponsesDashboardProfileDenied
+        componentsresponsesDashboardProfileInvalid
+        componentsresponsesDashboardProfileNotFound
+        componentsresponsesDashboardProfileWriteUnavailable
     ]
 }
 
@@ -8086,6 +8361,30 @@ structure addProductPriceInput {
     @required
     @contentType("application/json")
     body: AddProductPriceRequest
+}
+
+structure archiveDashboardProfile200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ArchivedDashboardProfileResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+structure archiveDashboardProfileInput {
+    /// Stable key used to replay safe retries without applying the mutation twice.
+    @httpHeader("Idempotency-Key")
+    Idempotency_Key: IdempotencyKeyValue
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardProfileIDRequest
 }
 
 structure archiveMessageTemplate200 {
@@ -12540,6 +12839,132 @@ structure componentsresponsesDashboardAccessSessionNotFound {
     X_Request_Id: String
 }
 
+@error("client")
+@httpError(400)
+structure componentsresponsesDashboardPageInvalid {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardPageInvalidErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(409)
+structure componentsresponsesDashboardProfileConflict {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardProfileConflictErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(403)
+structure componentsresponsesDashboardProfileDenied {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardProfileDeniedErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(400)
+structure componentsresponsesDashboardProfileInvalid {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardProfileInvalidErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(404)
+structure componentsresponsesDashboardProfileNotFound {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardProfileNotFoundErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("server")
+@httpError(503)
+structure componentsresponsesDashboardProfileReadUnavailable {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardProfileReadUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+    @dataExamples([
+    {
+        "json": "30"
+    }
+])
+    @httpHeader("Retry-After")
+    Retry_After: String
+}
+
+@error("server")
+@httpError(503)
+structure componentsresponsesDashboardProfileWriteUnavailable {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardProfileWriteUnavailableErrorEnvelope
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+    @dataExamples([
+    {
+        "json": "30"
+    }
+])
+    @httpHeader("Retry-After")
+    Retry_After: String
+}
+
 structure ActivatePaymentMethodRequest {
     /// ID of the payment method to activate
     @dataExamples([
@@ -12556,6 +12981,53 @@ structure ActivatePaymentMethodResponse {
     @required
     payment_method: PaymentMethodObject
 }
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "properties": {
+            "dashboard_profile": {
+                "allOf": [
+                    {
+                        "shape": "DashboardProfile"
+                    },
+                    {
+                        "not": {
+                            "properties": {
+                                "archived_at": {}
+                            },
+                            "required": [
+                                "archived_at"
+                            ]
+                        },
+                        "properties": {
+                            "status": {
+                                "enum": [
+                                    "active"
+                                ],
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "status"
+                        ],
+                        "type": "object"
+                    }
+                ]
+            }
+        },
+        "required": [
+            "dashboard_profile"
+        ],
+        "type": "object"
+    }
+)
+structure ActiveDashboardProfileResponse {
+    @required
+    dashboard_profile: ActiveDashboardProfileResponsedashboardProfile
+}
+
+structure ActiveDashboardProfileResponsedashboardProfile with [DashboardProfileMixin] {}
 
 structure AddCustomerSelectedProductPriceRequest {
     /// Product ID to attach the new price to
@@ -12847,6 +13319,13 @@ structure ApplicationOperatingPolicy {
     @required
     source: OperatingPolicySource
 }
+
+structure ArchivedDashboardProfileResponse {
+    @required
+    dashboard_profile: ArchivedDashboardProfileResponsedashboardProfile
+}
+
+structure ArchivedDashboardProfileResponsedashboardProfile with [DashboardProfileMixin] {}
 
 structure ArchivedPriceResponse {
     @required
@@ -16213,6 +16692,17 @@ structure CreateCustomerRequest {
     title: String
 }
 
+structure CreateDashboardProfileRequest {
+    @required
+    name: DashboardProfileName
+    description: DashboardProfileDescription
+    @required
+    access: DashboardProfileAccess
+    @required
+    experience: DashboardAccessExperience
+    lifetime: DashboardSessionLifetime
+}
+
 structure CreateDashboardSessionLaunchRequest {
     @required
     id: DashboardSessionID
@@ -16464,7 +16954,7 @@ structure CreateDashboardSessionWithFinanceViewerRequest {
     @required
     principal: DashboardAccessPrincipalInput
     @required
-    access: DashboardFinanceViewerProfileAccessSelection
+    access: DashboardFinanceViewerRoleAccessSelection
     @required
     experience: DashboardAccessExperience
     lifetime: DashboardSessionLifetime
@@ -16474,10 +16964,18 @@ structure CreateDashboardSessionWithFullOperatorRequest {
     @required
     principal: DashboardAccessPrincipalInput
     @required
-    access: DashboardFullOperatorProfileAccessSelection
+    access: DashboardFullOperatorRoleAccessSelection
     @required
     experience: DashboardAccessExperience
     lifetime: DashboardSessionLifetime
+}
+
+structure CreateDashboardSessionWithProfileRequest {
+    @required
+    principal: DashboardAccessPrincipalInput
+    @required
+    profile_id: DashboardProfileID
+    lifetime: DashboardProfileLifetimeOverride
 }
 
 structure CreateEmailMessageTemplateRequest {
@@ -18782,6 +19280,660 @@ structure CustomerSelectedProductPriceSummary {
     @required
     customer_selected_amount: CustomerSelectedAmount
 }
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "properties": {
+            "features": {
+                "additionalProperties": false,
+                "anyOf": [
+                    {
+                        "properties": {
+                            "science": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "analytics.view_science": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "analytics.view_science"
+                                                ],
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "science"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "insights": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "analytics.view_insights": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "analytics.view_insights"
+                                                ],
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "insights"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "goals": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "analytics.view_goals": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "analytics.view_goals"
+                                                ],
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "goals"
+                        ]
+                    }
+                ],
+                "minProperties": 1,
+                "properties": {
+                    "goals": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "analytics.view_goals": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Open Goal Tracker for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "insights": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "analytics.view_insights": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Open Insights for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "science": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "analytics.view_science": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Open Science for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "required": [
+            "features"
+        ],
+        "type": "object"
+    }
+)
+structure DashboardAccessAnalyticsRequestSurface {
+    @required
+    features: DashboardAccessAnalyticsRequestSurfacefeatures
+}
+
+structure DashboardAccessAnalyticsRequestSurfacefeatures {
+    science: DashboardAccessAnalyticsRequestSurfacefeaturesscience
+    insights: DashboardAccessAnalyticsRequestSurfacefeaturesinsights
+    goals: DashboardAccessAnalyticsRequestSurfacefeaturesgoals
+}
+
+structure DashboardAccessAnalyticsRequestSurfacefeaturesgoalsoneOfalt1 {
+    @required
+    controls: DashboardAccessAnalyticsRequestSurfacefeaturesgoalsoneOfalt1controls
+}
+
+structure DashboardAccessAnalyticsRequestSurfacefeaturesgoalsoneOfalt1controls {
+    @jsonName("analytics.view_goals")
+    analyticsview_goals: DashboardAccessAnalyticsRequestSurfacefeaturesgoalsoneOfalt1controlsanalyticsViewGoals
+}
+
+/// Open Goal Tracker for the child app.
+structure DashboardAccessAnalyticsRequestSurfacefeaturesgoalsoneOfalt1controlsanalyticsViewGoals {}
+
+structure DashboardAccessAnalyticsRequestSurfacefeaturesinsightsoneOfalt1 {
+    @required
+    controls: DashboardAccessAnalyticsRequestSurfacefeaturesinsightsoneOfalt1controls
+}
+
+structure DashboardAccessAnalyticsRequestSurfacefeaturesinsightsoneOfalt1controls {
+    @jsonName("analytics.view_insights")
+    analyticsview_insights: DashboardAccessAnalyticsRequestSurfacefeaturesinsightsoneOfalt1controlsanalyticsViewInsights
+}
+
+/// Open Insights for the child app.
+structure DashboardAccessAnalyticsRequestSurfacefeaturesinsightsoneOfalt1controlsanalyticsViewInsights {}
+
+structure DashboardAccessAnalyticsRequestSurfacefeaturesscienceoneOfalt1 {
+    @required
+    controls: DashboardAccessAnalyticsRequestSurfacefeaturesscienceoneOfalt1controls
+}
+
+structure DashboardAccessAnalyticsRequestSurfacefeaturesscienceoneOfalt1controls {
+    @jsonName("analytics.view_science")
+    analyticsview_science: DashboardAccessAnalyticsRequestSurfacefeaturesscienceoneOfalt1controlsanalyticsViewScience
+}
+
+/// Open Science for the child app.
+structure DashboardAccessAnalyticsRequestSurfacefeaturesscienceoneOfalt1controlsanalyticsViewScience {}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "properties": {
+            "features": {
+                "additionalProperties": false,
+                "anyOf": [
+                    {
+                        "properties": {
+                            "science": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "analytics.view_science": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Open Science for the child app.",
+                                                "enum": [
+                                                    "enabled"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "analytics.view_science"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "science"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "insights": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "analytics.view_insights": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Open Insights for the child app.",
+                                                "enum": [
+                                                    "enabled"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "analytics.view_insights"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "insights"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "goals": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "analytics.view_goals": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Open Goal Tracker for the child app.",
+                                                "enum": [
+                                                    "enabled"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "analytics.view_goals"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "goals"
+                        ]
+                    }
+                ],
+                "properties": {
+                    "goals": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "analytics.view_goals": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Open Goal Tracker for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "analytics.view_goals"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "insights": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "analytics.view_insights": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Open Insights for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "analytics.view_insights"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "science": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "analytics.view_science": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Open Science for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "analytics.view_science"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "science",
+                    "insights",
+                    "goals"
+                ],
+                "type": "object"
+            }
+        },
+        "required": [
+            "features"
+        ],
+        "type": "object"
+    }
+)
+structure DashboardAccessAnalyticsResolvedSurface {
+    @required
+    features: DashboardAccessAnalyticsResolvedSurfacefeatures
+}
+
+structure DashboardAccessAnalyticsResolvedSurfacefeatures {
+    @required
+    science: DashboardAccessAnalyticsResolvedSurfacefeaturesscience
+    @required
+    insights: DashboardAccessAnalyticsResolvedSurfacefeaturesinsights
+    @required
+    goals: DashboardAccessAnalyticsResolvedSurfacefeaturesgoals
+}
+
+structure DashboardAccessAnalyticsResolvedSurfacefeaturesgoalsoneOfalt1 {
+    @required
+    controls: DashboardAccessAnalyticsResolvedSurfacefeaturesgoalsoneOfalt1controls
+}
+
+structure DashboardAccessAnalyticsResolvedSurfacefeaturesgoalsoneOfalt1controls {
+    @jsonName("analytics.view_goals")
+    @required
+    analyticsview_goals: DashboardAccessAnalyticsResolvedSurfacefeaturesgoalsoneOfalt1controlsanalyticsViewGoals
+}
+
+/// Open Goal Tracker for the child app.
+structure DashboardAccessAnalyticsResolvedSurfacefeaturesgoalsoneOfalt1controlsanalyticsViewGoals {}
+
+structure DashboardAccessAnalyticsResolvedSurfacefeaturesinsightsoneOfalt1 {
+    @required
+    controls: DashboardAccessAnalyticsResolvedSurfacefeaturesinsightsoneOfalt1controls
+}
+
+structure DashboardAccessAnalyticsResolvedSurfacefeaturesinsightsoneOfalt1controls {
+    @jsonName("analytics.view_insights")
+    @required
+    analyticsview_insights: DashboardAccessAnalyticsResolvedSurfacefeaturesinsightsoneOfalt1controlsanalyticsViewInsights
+}
+
+/// Open Insights for the child app.
+structure DashboardAccessAnalyticsResolvedSurfacefeaturesinsightsoneOfalt1controlsanalyticsViewInsights {}
+
+structure DashboardAccessAnalyticsResolvedSurfacefeaturesscienceoneOfalt1 {
+    @required
+    controls: DashboardAccessAnalyticsResolvedSurfacefeaturesscienceoneOfalt1controls
+}
+
+structure DashboardAccessAnalyticsResolvedSurfacefeaturesscienceoneOfalt1controls {
+    @jsonName("analytics.view_science")
+    @required
+    analyticsview_science: DashboardAccessAnalyticsResolvedSurfacefeaturesscienceoneOfalt1controlsanalyticsViewScience
+}
+
+/// Open Science for the child app.
+structure DashboardAccessAnalyticsResolvedSurfacefeaturesscienceoneOfalt1controlsanalyticsViewScience {}
 
 structure DashboardAccessAuthenticationErrorEnvelope with [ErrorEnvelope] {}
 
@@ -25880,9 +27032,1397 @@ structure DashboardAccessExperiencesurfaces {
     prices: DashboardAccessExperiencesurfacesprices
     communications: DashboardAccessExperiencesurfacescommunications
     payment_methods: DashboardAccessExperiencesurfacespaymentMethods
+    offers: DashboardAccessExperiencesurfacesoffers
+    files: DashboardAccessExperiencesurfacesfiles
+    notes: DashboardAccessExperiencesurfacesnotes
+    shop: DashboardAccessExperiencesurfacesshop
+    analytics: DashboardAccessExperiencesurfacesanalytics
     @required
     requirements: DashboardAccessExperiencesurfacesrequirements
 }
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "properties": {
+            "features": {
+                "additionalProperties": false,
+                "anyOf": [
+                    {
+                        "properties": {
+                            "directory": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "files.archive": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "files.archive"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "files.download": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "files.download"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "files.list": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "files.list"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "files.upload": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "files.upload"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "files.view": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "files.view"
+                                                        ]
+                                                    }
+                                                ],
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "files.archive": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Archive a file for the child app."
+                                                    },
+                                                    "files.download": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Download a file for the child app."
+                                                    },
+                                                    "files.list": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "List files for the child app."
+                                                    },
+                                                    "files.upload": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Upload a file for the child app."
+                                                    },
+                                                    "files.view": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "View file metadata for the child app."
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "directory"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "requests": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "files.create_request": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "files.create_request"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "files.list_requests": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "files.list_requests"
+                                                        ]
+                                                    }
+                                                ],
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "files.create_request": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Create an upload request for the child app."
+                                                    },
+                                                    "files.list_requests": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "List upload requests for the child app."
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "requests"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "links": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "files.create_link": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "files.create_link"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "files.list_links": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "files.list_links"
+                                                        ]
+                                                    }
+                                                ],
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "files.create_link": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Create a public file link for the child app."
+                                                    },
+                                                    "files.list_links": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "List file links for the child app."
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "links"
+                        ]
+                    }
+                ],
+                "minProperties": 1,
+                "properties": {
+                    "directory": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "files.archive": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive a file for the child app."
+                                            },
+                                            "files.download": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Download a file for the child app."
+                                            },
+                                            "files.list": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List files for the child app."
+                                            },
+                                            "files.upload": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Upload a file for the child app."
+                                            },
+                                            "files.view": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View file metadata for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "links": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "files.create_link": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a public file link for the child app."
+                                            },
+                                            "files.list_links": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List file links for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "requests": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "files.create_request": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create an upload request for the child app."
+                                            },
+                                            "files.list_requests": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List upload requests for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "required": [
+            "features"
+        ],
+        "type": "object"
+    }
+)
+structure DashboardAccessFilesRequestSurface {
+    @required
+    features: DashboardAccessFilesRequestSurfacefeatures
+}
+
+structure DashboardAccessFilesRequestSurfacefeatures {
+    directory: DashboardAccessFilesRequestSurfacefeaturesdirectory
+    requests: DashboardAccessFilesRequestSurfacefeaturesrequests
+    links: DashboardAccessFilesRequestSurfacefeatureslinks
+}
+
+structure DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1 {
+    @required
+    controls: DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controls
+}
+
+structure DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controls {
+    @jsonName("files.archive")
+    filesarchive: DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesArchive
+    @jsonName("files.download")
+    filesdownload: DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesDownload
+    @jsonName("files.list")
+    fileslist: DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesList
+    @jsonName("files.upload")
+    filesupload: DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesUpload
+    @jsonName("files.view")
+    filesview: DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesView
+}
+
+/// Archive a file for the child app.
+structure DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesArchive {}
+
+/// Download a file for the child app.
+structure DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesDownload {}
+
+/// List files for the child app.
+structure DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesList {}
+
+/// Upload a file for the child app.
+structure DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesUpload {}
+
+/// View file metadata for the child app.
+structure DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesView {}
+
+structure DashboardAccessFilesRequestSurfacefeatureslinksoneOfalt1 {
+    @required
+    controls: DashboardAccessFilesRequestSurfacefeatureslinksoneOfalt1controls
+}
+
+structure DashboardAccessFilesRequestSurfacefeatureslinksoneOfalt1controls {
+    @jsonName("files.create_link")
+    filescreate_link: DashboardAccessFilesRequestSurfacefeatureslinksoneOfalt1controlsfilesCreateLink
+    @jsonName("files.list_links")
+    fileslist_links: DashboardAccessFilesRequestSurfacefeatureslinksoneOfalt1controlsfilesListLinks
+}
+
+/// Create a public file link for the child app.
+structure DashboardAccessFilesRequestSurfacefeatureslinksoneOfalt1controlsfilesCreateLink {}
+
+/// List file links for the child app.
+structure DashboardAccessFilesRequestSurfacefeatureslinksoneOfalt1controlsfilesListLinks {}
+
+structure DashboardAccessFilesRequestSurfacefeaturesrequestsoneOfalt1 {
+    @required
+    controls: DashboardAccessFilesRequestSurfacefeaturesrequestsoneOfalt1controls
+}
+
+structure DashboardAccessFilesRequestSurfacefeaturesrequestsoneOfalt1controls {
+    @jsonName("files.create_request")
+    filescreate_request: DashboardAccessFilesRequestSurfacefeaturesrequestsoneOfalt1controlsfilesCreateRequest
+    @jsonName("files.list_requests")
+    fileslist_requests: DashboardAccessFilesRequestSurfacefeaturesrequestsoneOfalt1controlsfilesListRequests
+}
+
+/// Create an upload request for the child app.
+structure DashboardAccessFilesRequestSurfacefeaturesrequestsoneOfalt1controlsfilesCreateRequest {}
+
+/// List upload requests for the child app.
+structure DashboardAccessFilesRequestSurfacefeaturesrequestsoneOfalt1controlsfilesListRequests {}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "properties": {
+            "features": {
+                "additionalProperties": false,
+                "anyOf": [
+                    {
+                        "properties": {
+                            "directory": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "files.archive": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "files.archive"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "files.download": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "files.download"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "files.list": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "files.list"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "files.upload": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "files.upload"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "files.view": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "files.view"
+                                                ]
+                                            }
+                                        ],
+                                        "properties": {
+                                            "files.archive": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive a file for the child app."
+                                            },
+                                            "files.download": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Download a file for the child app."
+                                            },
+                                            "files.list": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List files for the child app."
+                                            },
+                                            "files.upload": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Upload a file for the child app."
+                                            },
+                                            "files.view": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View file metadata for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "files.archive",
+                                            "files.download",
+                                            "files.list",
+                                            "files.upload",
+                                            "files.view"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "directory"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "requests": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "files.create_request": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "files.create_request"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "files.list_requests": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "files.list_requests"
+                                                ]
+                                            }
+                                        ],
+                                        "properties": {
+                                            "files.create_request": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create an upload request for the child app."
+                                            },
+                                            "files.list_requests": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List upload requests for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "files.create_request",
+                                            "files.list_requests"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "requests"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "links": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "files.create_link": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "files.create_link"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "files.list_links": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "files.list_links"
+                                                ]
+                                            }
+                                        ],
+                                        "properties": {
+                                            "files.create_link": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a public file link for the child app."
+                                            },
+                                            "files.list_links": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List file links for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "files.create_link",
+                                            "files.list_links"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "links"
+                        ]
+                    }
+                ],
+                "properties": {
+                    "directory": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "files.archive": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive a file for the child app."
+                                            },
+                                            "files.download": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Download a file for the child app."
+                                            },
+                                            "files.list": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List files for the child app."
+                                            },
+                                            "files.upload": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Upload a file for the child app."
+                                            },
+                                            "files.view": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View file metadata for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "files.archive",
+                                            "files.download",
+                                            "files.list",
+                                            "files.upload",
+                                            "files.view"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "links": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "files.create_link": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a public file link for the child app."
+                                            },
+                                            "files.list_links": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List file links for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "files.create_link",
+                                            "files.list_links"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "requests": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "files.create_request": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create an upload request for the child app."
+                                            },
+                                            "files.list_requests": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List upload requests for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "files.create_request",
+                                            "files.list_requests"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "directory",
+                    "requests",
+                    "links"
+                ],
+                "type": "object"
+            }
+        },
+        "required": [
+            "features"
+        ],
+        "type": "object"
+    }
+)
+structure DashboardAccessFilesResolvedSurface {
+    @required
+    features: DashboardAccessFilesResolvedSurfacefeatures
+}
+
+structure DashboardAccessFilesResolvedSurfacefeatures {
+    @required
+    directory: DashboardAccessFilesResolvedSurfacefeaturesdirectory
+    @required
+    requests: DashboardAccessFilesResolvedSurfacefeaturesrequests
+    @required
+    links: DashboardAccessFilesResolvedSurfacefeatureslinks
+}
+
+structure DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1 {
+    @required
+    controls: DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controls
+}
+
+structure DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controls {
+    @jsonName("files.archive")
+    @required
+    filesarchive: DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesArchive
+    @jsonName("files.download")
+    @required
+    filesdownload: DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesDownload
+    @jsonName("files.list")
+    @required
+    fileslist: DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesList
+    @jsonName("files.upload")
+    @required
+    filesupload: DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesUpload
+    @jsonName("files.view")
+    @required
+    filesview: DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesView
+}
+
+/// Archive a file for the child app.
+structure DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesArchive {}
+
+/// Download a file for the child app.
+structure DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesDownload {}
+
+/// List files for the child app.
+structure DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesList {}
+
+/// Upload a file for the child app.
+structure DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesUpload {}
+
+/// View file metadata for the child app.
+structure DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesView {}
+
+structure DashboardAccessFilesResolvedSurfacefeatureslinksoneOfalt1 {
+    @required
+    controls: DashboardAccessFilesResolvedSurfacefeatureslinksoneOfalt1controls
+}
+
+structure DashboardAccessFilesResolvedSurfacefeatureslinksoneOfalt1controls {
+    @jsonName("files.create_link")
+    @required
+    filescreate_link: DashboardAccessFilesResolvedSurfacefeatureslinksoneOfalt1controlsfilesCreateLink
+    @jsonName("files.list_links")
+    @required
+    fileslist_links: DashboardAccessFilesResolvedSurfacefeatureslinksoneOfalt1controlsfilesListLinks
+}
+
+/// Create a public file link for the child app.
+structure DashboardAccessFilesResolvedSurfacefeatureslinksoneOfalt1controlsfilesCreateLink {}
+
+/// List file links for the child app.
+structure DashboardAccessFilesResolvedSurfacefeatureslinksoneOfalt1controlsfilesListLinks {}
+
+structure DashboardAccessFilesResolvedSurfacefeaturesrequestsoneOfalt1 {
+    @required
+    controls: DashboardAccessFilesResolvedSurfacefeaturesrequestsoneOfalt1controls
+}
+
+structure DashboardAccessFilesResolvedSurfacefeaturesrequestsoneOfalt1controls {
+    @jsonName("files.create_request")
+    @required
+    filescreate_request: DashboardAccessFilesResolvedSurfacefeaturesrequestsoneOfalt1controlsfilesCreateRequest
+    @jsonName("files.list_requests")
+    @required
+    fileslist_requests: DashboardAccessFilesResolvedSurfacefeaturesrequestsoneOfalt1controlsfilesListRequests
+}
+
+/// Create an upload request for the child app.
+structure DashboardAccessFilesResolvedSurfacefeaturesrequestsoneOfalt1controlsfilesCreateRequest {}
+
+/// List upload requests for the child app.
+structure DashboardAccessFilesResolvedSurfacefeaturesrequestsoneOfalt1controlsfilesListRequests {}
 
 @simileSchema(
 {
@@ -27973,6 +30513,1791 @@ structure DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6 {
         "properties": {
             "features": {
                 "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                    "entries": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    true
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "notes.create": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "notes.create"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "notes.delete": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "notes.delete"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "notes.list": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "notes.list"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "notes.pin": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "notes.pin"
+                                                ]
+                                            }
+                                        ],
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "notes.create": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a note for the child app."
+                                            },
+                                            "notes.delete": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Delete a note for the child app."
+                                            },
+                                            "notes.list": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List notes for the child app."
+                                            },
+                                            "notes.pin": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Pin or unpin a note for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "entries"
+                ],
+                "type": "object"
+            }
+        },
+        "required": [
+            "features"
+        ],
+        "type": "object"
+    }
+)
+structure DashboardAccessNotesRequestSurface {
+    @required
+    features: DashboardAccessNotesRequestSurfacefeatures
+}
+
+structure DashboardAccessNotesRequestSurfacefeatures {
+    @required
+    entries: DashboardAccessNotesRequestSurfacefeaturesentries
+}
+
+structure DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1 {
+    @required
+    controls: DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controls
+}
+
+structure DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controls {
+    @jsonName("notes.create")
+    notescreate: DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controlsnotesCreate
+    @jsonName("notes.delete")
+    notesdelete: DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controlsnotesDelete
+    @jsonName("notes.list")
+    noteslist: DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controlsnotesList
+    @jsonName("notes.pin")
+    notespin: DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controlsnotesPin
+}
+
+/// Create a note for the child app.
+structure DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controlsnotesCreate {}
+
+/// Delete a note for the child app.
+structure DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controlsnotesDelete {}
+
+/// List notes for the child app.
+structure DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controlsnotesList {}
+
+/// Pin or unpin a note for the child app.
+structure DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controlsnotesPin {}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "properties": {
+            "features": {
+                "additionalProperties": false,
+                "properties": {
+                    "entries": {
+                        "additionalProperties": false,
+                        "properties": {
+                            "controls": {
+                                "additionalProperties": false,
+                                "anyOf": [
+                                    {
+                                        "properties": {
+                                            "notes.create": {
+                                                "enum": [
+                                                    "enabled",
+                                                    "read_only"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "notes.create"
+                                        ]
+                                    },
+                                    {
+                                        "properties": {
+                                            "notes.delete": {
+                                                "enum": [
+                                                    "enabled",
+                                                    "read_only"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "notes.delete"
+                                        ]
+                                    },
+                                    {
+                                        "properties": {
+                                            "notes.list": {
+                                                "enum": [
+                                                    "enabled"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "notes.list"
+                                        ]
+                                    },
+                                    {
+                                        "properties": {
+                                            "notes.pin": {
+                                                "enum": [
+                                                    "enabled",
+                                                    "read_only"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "notes.pin"
+                                        ]
+                                    }
+                                ],
+                                "properties": {
+                                    "notes.create": {
+                                        "allOf": [
+                                            {
+                                                "shape": "DashboardAccessControlState"
+                                            },
+                                            {
+                                                "enum": [
+                                                    "enabled",
+                                                    "read_only",
+                                                    "disabled",
+                                                    "hidden"
+                                                ],
+                                                "type": "string"
+                                            }
+                                        ],
+                                        "description": "Create a note for the child app."
+                                    },
+                                    "notes.delete": {
+                                        "allOf": [
+                                            {
+                                                "shape": "DashboardAccessControlState"
+                                            },
+                                            {
+                                                "enum": [
+                                                    "enabled",
+                                                    "read_only",
+                                                    "disabled",
+                                                    "hidden"
+                                                ],
+                                                "type": "string"
+                                            }
+                                        ],
+                                        "description": "Delete a note for the child app."
+                                    },
+                                    "notes.list": {
+                                        "allOf": [
+                                            {
+                                                "shape": "DashboardAccessControlState"
+                                            },
+                                            {
+                                                "enum": [
+                                                    "enabled",
+                                                    "disabled",
+                                                    "hidden"
+                                                ],
+                                                "type": "string"
+                                            }
+                                        ],
+                                        "description": "List notes for the child app."
+                                    },
+                                    "notes.pin": {
+                                        "allOf": [
+                                            {
+                                                "shape": "DashboardAccessControlState"
+                                            },
+                                            {
+                                                "enum": [
+                                                    "enabled",
+                                                    "read_only",
+                                                    "disabled",
+                                                    "hidden"
+                                                ],
+                                                "type": "string"
+                                            }
+                                        ],
+                                        "description": "Pin or unpin a note for the child app."
+                                    }
+                                },
+                                "required": [
+                                    "notes.create",
+                                    "notes.delete",
+                                    "notes.list",
+                                    "notes.pin"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "controls"
+                        ],
+                        "type": "object"
+                    }
+                },
+                "required": [
+                    "entries"
+                ],
+                "type": "object"
+            }
+        },
+        "required": [
+            "features"
+        ],
+        "type": "object"
+    }
+)
+structure DashboardAccessNotesResolvedSurface {
+    @required
+    features: DashboardAccessNotesResolvedSurfacefeatures
+}
+
+structure DashboardAccessNotesResolvedSurfacefeatures {
+    @required
+    entries: DashboardAccessNotesResolvedSurfacefeaturesentries
+}
+
+structure DashboardAccessNotesResolvedSurfacefeaturesentries {
+    @required
+    controls: DashboardAccessNotesResolvedSurfacefeaturesentriescontrols
+}
+
+structure DashboardAccessNotesResolvedSurfacefeaturesentriescontrols {
+    @jsonName("notes.create")
+    @required
+    notescreate: DashboardAccessNotesResolvedSurfacefeaturesentriescontrolsnotesCreate
+    @jsonName("notes.delete")
+    @required
+    notesdelete: DashboardAccessNotesResolvedSurfacefeaturesentriescontrolsnotesDelete
+    @jsonName("notes.list")
+    @required
+    noteslist: DashboardAccessNotesResolvedSurfacefeaturesentriescontrolsnotesList
+    @jsonName("notes.pin")
+    @required
+    notespin: DashboardAccessNotesResolvedSurfacefeaturesentriescontrolsnotesPin
+}
+
+/// Create a note for the child app.
+structure DashboardAccessNotesResolvedSurfacefeaturesentriescontrolsnotesCreate {}
+
+/// Delete a note for the child app.
+structure DashboardAccessNotesResolvedSurfacefeaturesentriescontrolsnotesDelete {}
+
+/// List notes for the child app.
+structure DashboardAccessNotesResolvedSurfacefeaturesentriescontrolsnotesList {}
+
+/// Pin or unpin a note for the child app.
+structure DashboardAccessNotesResolvedSurfacefeaturesentriescontrolsnotesPin {}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "properties": {
+            "features": {
+                "additionalProperties": false,
+                "anyOf": [
+                    {
+                        "properties": {
+                            "catalog": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "offers.list": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "offers.list"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "offers.view": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "offers.view"
+                                                        ]
+                                                    }
+                                                ],
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "offers.list": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "List offers and promotions for the child app."
+                                                    },
+                                                    "offers.view": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "View an offer or promotion for the child app."
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "catalog"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "management": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "offers.activate_promotion": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "offers.activate_promotion"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "offers.adjust_schedule": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "offers.adjust_schedule"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "offers.apply_discount": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "offers.apply_discount"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "offers.create": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "offers.create"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "offers.create_promotion": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "offers.create_promotion"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "offers.deactivate_promotion": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "offers.deactivate_promotion"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "offers.update": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "offers.update"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "offers.update_promotion": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "offers.update_promotion"
+                                                        ]
+                                                    }
+                                                ],
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "offers.activate_promotion": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Activate a promotion for the child app."
+                                                    },
+                                                    "offers.adjust_schedule": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Adjust a promotion schedule for the child app."
+                                                    },
+                                                    "offers.apply_discount": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Apply a catalog discount for the child app."
+                                                    },
+                                                    "offers.create": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Create a coupon or discount for the child app."
+                                                    },
+                                                    "offers.create_promotion": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Create a promotion for the child app."
+                                                    },
+                                                    "offers.deactivate_promotion": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Deactivate a promotion for the child app."
+                                                    },
+                                                    "offers.update": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Edit a coupon or discount for the child app."
+                                                    },
+                                                    "offers.update_promotion": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Update a promotion for the child app."
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "management"
+                        ]
+                    }
+                ],
+                "minProperties": 1,
+                "properties": {
+                    "catalog": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "offers.list": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List offers and promotions for the child app."
+                                            },
+                                            "offers.view": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View an offer or promotion for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "management": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "offers.activate_promotion": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Activate a promotion for the child app."
+                                            },
+                                            "offers.adjust_schedule": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Adjust a promotion schedule for the child app."
+                                            },
+                                            "offers.apply_discount": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Apply a catalog discount for the child app."
+                                            },
+                                            "offers.create": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a coupon or discount for the child app."
+                                            },
+                                            "offers.create_promotion": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a promotion for the child app."
+                                            },
+                                            "offers.deactivate_promotion": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Deactivate a promotion for the child app."
+                                            },
+                                            "offers.update": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Edit a coupon or discount for the child app."
+                                            },
+                                            "offers.update_promotion": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update a promotion for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "required": [
+            "features"
+        ],
+        "type": "object"
+    }
+)
+structure DashboardAccessOffersRequestSurface {
+    @required
+    features: DashboardAccessOffersRequestSurfacefeatures
+}
+
+structure DashboardAccessOffersRequestSurfacefeatures {
+    catalog: DashboardAccessOffersRequestSurfacefeaturescatalog
+    management: DashboardAccessOffersRequestSurfacefeaturesmanagement
+}
+
+structure DashboardAccessOffersRequestSurfacefeaturescatalogoneOfalt1 {
+    @required
+    controls: DashboardAccessOffersRequestSurfacefeaturescatalogoneOfalt1controls
+}
+
+structure DashboardAccessOffersRequestSurfacefeaturescatalogoneOfalt1controls {
+    @jsonName("offers.list")
+    offerslist: DashboardAccessOffersRequestSurfacefeaturescatalogoneOfalt1controlsoffersList
+    @jsonName("offers.view")
+    offersview: DashboardAccessOffersRequestSurfacefeaturescatalogoneOfalt1controlsoffersView
+}
+
+/// List offers and promotions for the child app.
+structure DashboardAccessOffersRequestSurfacefeaturescatalogoneOfalt1controlsoffersList {}
+
+/// View an offer or promotion for the child app.
+structure DashboardAccessOffersRequestSurfacefeaturescatalogoneOfalt1controlsoffersView {}
+
+structure DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1 {
+    @required
+    controls: DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controls
+}
+
+structure DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controls {
+    @jsonName("offers.activate_promotion")
+    offersactivate_promotion: DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersActivatePromotion
+    @jsonName("offers.adjust_schedule")
+    offersadjust_schedule: DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersAdjustSchedule
+    @jsonName("offers.apply_discount")
+    offersapply_discount: DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersApplyDiscount
+    @jsonName("offers.create")
+    offerscreate: DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersCreate
+    @jsonName("offers.create_promotion")
+    offerscreate_promotion: DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersCreatePromotion
+    @jsonName("offers.deactivate_promotion")
+    offersdeactivate_promotion: DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersDeactivatePromotion
+    @jsonName("offers.update")
+    offersupdate: DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersUpdate
+    @jsonName("offers.update_promotion")
+    offersupdate_promotion: DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersUpdatePromotion
+}
+
+/// Activate a promotion for the child app.
+structure DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersActivatePromotion {}
+
+/// Adjust a promotion schedule for the child app.
+structure DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersAdjustSchedule {}
+
+/// Apply a catalog discount for the child app.
+structure DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersApplyDiscount {}
+
+/// Create a coupon or discount for the child app.
+structure DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersCreate {}
+
+/// Create a promotion for the child app.
+structure DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersCreatePromotion {}
+
+/// Deactivate a promotion for the child app.
+structure DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersDeactivatePromotion {}
+
+/// Edit a coupon or discount for the child app.
+structure DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersUpdate {}
+
+/// Update a promotion for the child app.
+structure DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersUpdatePromotion {}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "properties": {
+            "features": {
+                "additionalProperties": false,
+                "anyOf": [
+                    {
+                        "properties": {
+                            "catalog": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "offers.list": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "offers.list"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "offers.view": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "offers.view"
+                                                ]
+                                            }
+                                        ],
+                                        "properties": {
+                                            "offers.list": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List offers and promotions for the child app."
+                                            },
+                                            "offers.view": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View an offer or promotion for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "offers.list",
+                                            "offers.view"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "catalog"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "management": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "offers.activate_promotion": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "offers.activate_promotion"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "offers.adjust_schedule": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "offers.adjust_schedule"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "offers.apply_discount": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "offers.apply_discount"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "offers.create": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "offers.create"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "offers.create_promotion": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "offers.create_promotion"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "offers.deactivate_promotion": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "offers.deactivate_promotion"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "offers.update": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "offers.update"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "offers.update_promotion": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "offers.update_promotion"
+                                                ]
+                                            }
+                                        ],
+                                        "properties": {
+                                            "offers.activate_promotion": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Activate a promotion for the child app."
+                                            },
+                                            "offers.adjust_schedule": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Adjust a promotion schedule for the child app."
+                                            },
+                                            "offers.apply_discount": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Apply a catalog discount for the child app."
+                                            },
+                                            "offers.create": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a coupon or discount for the child app."
+                                            },
+                                            "offers.create_promotion": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a promotion for the child app."
+                                            },
+                                            "offers.deactivate_promotion": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Deactivate a promotion for the child app."
+                                            },
+                                            "offers.update": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Edit a coupon or discount for the child app."
+                                            },
+                                            "offers.update_promotion": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update a promotion for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "offers.activate_promotion",
+                                            "offers.adjust_schedule",
+                                            "offers.apply_discount",
+                                            "offers.create",
+                                            "offers.create_promotion",
+                                            "offers.deactivate_promotion",
+                                            "offers.update",
+                                            "offers.update_promotion"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "management"
+                        ]
+                    }
+                ],
+                "properties": {
+                    "catalog": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "offers.list": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List offers and promotions for the child app."
+                                            },
+                                            "offers.view": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View an offer or promotion for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "offers.list",
+                                            "offers.view"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "management": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "offers.activate_promotion": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Activate a promotion for the child app."
+                                            },
+                                            "offers.adjust_schedule": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Adjust a promotion schedule for the child app."
+                                            },
+                                            "offers.apply_discount": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Apply a catalog discount for the child app."
+                                            },
+                                            "offers.create": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a coupon or discount for the child app."
+                                            },
+                                            "offers.create_promotion": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a promotion for the child app."
+                                            },
+                                            "offers.deactivate_promotion": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Deactivate a promotion for the child app."
+                                            },
+                                            "offers.update": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Edit a coupon or discount for the child app."
+                                            },
+                                            "offers.update_promotion": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update a promotion for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "offers.activate_promotion",
+                                            "offers.adjust_schedule",
+                                            "offers.apply_discount",
+                                            "offers.create",
+                                            "offers.create_promotion",
+                                            "offers.deactivate_promotion",
+                                            "offers.update",
+                                            "offers.update_promotion"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "catalog",
+                    "management"
+                ],
+                "type": "object"
+            }
+        },
+        "required": [
+            "features"
+        ],
+        "type": "object"
+    }
+)
+structure DashboardAccessOffersResolvedSurface {
+    @required
+    features: DashboardAccessOffersResolvedSurfacefeatures
+}
+
+structure DashboardAccessOffersResolvedSurfacefeatures {
+    @required
+    catalog: DashboardAccessOffersResolvedSurfacefeaturescatalog
+    @required
+    management: DashboardAccessOffersResolvedSurfacefeaturesmanagement
+}
+
+structure DashboardAccessOffersResolvedSurfacefeaturescatalogoneOfalt1 {
+    @required
+    controls: DashboardAccessOffersResolvedSurfacefeaturescatalogoneOfalt1controls
+}
+
+structure DashboardAccessOffersResolvedSurfacefeaturescatalogoneOfalt1controls {
+    @jsonName("offers.list")
+    @required
+    offerslist: DashboardAccessOffersResolvedSurfacefeaturescatalogoneOfalt1controlsoffersList
+    @jsonName("offers.view")
+    @required
+    offersview: DashboardAccessOffersResolvedSurfacefeaturescatalogoneOfalt1controlsoffersView
+}
+
+/// List offers and promotions for the child app.
+structure DashboardAccessOffersResolvedSurfacefeaturescatalogoneOfalt1controlsoffersList {}
+
+/// View an offer or promotion for the child app.
+structure DashboardAccessOffersResolvedSurfacefeaturescatalogoneOfalt1controlsoffersView {}
+
+structure DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1 {
+    @required
+    controls: DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controls
+}
+
+structure DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controls {
+    @jsonName("offers.activate_promotion")
+    @required
+    offersactivate_promotion: DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersActivatePromotion
+    @jsonName("offers.adjust_schedule")
+    @required
+    offersadjust_schedule: DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersAdjustSchedule
+    @jsonName("offers.apply_discount")
+    @required
+    offersapply_discount: DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersApplyDiscount
+    @jsonName("offers.create")
+    @required
+    offerscreate: DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersCreate
+    @jsonName("offers.create_promotion")
+    @required
+    offerscreate_promotion: DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersCreatePromotion
+    @jsonName("offers.deactivate_promotion")
+    @required
+    offersdeactivate_promotion: DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersDeactivatePromotion
+    @jsonName("offers.update")
+    @required
+    offersupdate: DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersUpdate
+    @jsonName("offers.update_promotion")
+    @required
+    offersupdate_promotion: DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersUpdatePromotion
+}
+
+/// Activate a promotion for the child app.
+structure DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersActivatePromotion {}
+
+/// Adjust a promotion schedule for the child app.
+structure DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersAdjustSchedule {}
+
+/// Apply a catalog discount for the child app.
+structure DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersApplyDiscount {}
+
+/// Create a coupon or discount for the child app.
+structure DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersCreate {}
+
+/// Create a promotion for the child app.
+structure DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersCreatePromotion {}
+
+/// Deactivate a promotion for the child app.
+structure DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersDeactivatePromotion {}
+
+/// Edit a coupon or discount for the child app.
+structure DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersUpdate {}
+
+/// Update a promotion for the child app.
+structure DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersUpdatePromotion {}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "properties": {
+            "features": {
+                "additionalProperties": false,
                 "allOf": [
                     {
                         "anyOf": [
@@ -28794,6 +33119,125 @@ structure DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6 {
                         "required": [
                             "management"
                         ]
+                    },
+                    {
+                        "properties": {
+                            "issues": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "orders.list_issues": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "orders.list_issues"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "orders.view_issue": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "orders.view_issue"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "orders.view_issue_messages": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "orders.view_issue_messages"
+                                                        ]
+                                                    }
+                                                ],
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "orders.list_issues": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "List shared issues for the child app."
+                                                    },
+                                                    "orders.view_issue": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "View a shared issue for the child app."
+                                                    },
+                                                    "orders.view_issue_messages": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Read shared issue messages for the child app."
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "issues"
+                        ]
                     }
                 ],
                 "minProperties": 1,
@@ -28896,6 +33340,77 @@ structure DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6 {
                                                     }
                                                 ],
                                                 "description": "Permits the delegated dashboard user to list orders for the child account without granting authority to change it."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "issues": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "orders.list_issues": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List shared issues for the child app."
+                                            },
+                                            "orders.view_issue": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View a shared issue for the child app."
+                                            },
+                                            "orders.view_issue_messages": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Read shared issue messages for the child app."
                                             }
                                         },
                                         "type": "object"
@@ -29153,6 +33668,7 @@ structure DashboardAccessOrdersRequestSurfacefeatures {
     history: DashboardAccessOrdersRequestSurfacefeatureshistory
     details: DashboardAccessOrdersRequestSurfacefeaturesdetails
     management: DashboardAccessOrdersRequestSurfacefeaturesmanagement
+    issues: DashboardAccessOrdersRequestSurfacefeaturesissues
 }
 
 structure DashboardAccessOrdersRequestSurfacefeaturesdetailsoneOfalt1 {
@@ -29190,6 +33706,29 @@ structure DashboardAccessOrdersRequestSurfacefeatureshistoryoneOfalt1controls {
 
 /// Permits the delegated dashboard user to list orders for the child account without granting authority to change it.
 structure DashboardAccessOrdersRequestSurfacefeatureshistoryoneOfalt1controlsordersList {}
+
+structure DashboardAccessOrdersRequestSurfacefeaturesissuesoneOfalt1 {
+    @required
+    controls: DashboardAccessOrdersRequestSurfacefeaturesissuesoneOfalt1controls
+}
+
+structure DashboardAccessOrdersRequestSurfacefeaturesissuesoneOfalt1controls {
+    @jsonName("orders.list_issues")
+    orderslist_issues: DashboardAccessOrdersRequestSurfacefeaturesissuesoneOfalt1controlsordersListIssues
+    @jsonName("orders.view_issue")
+    ordersview_issue: DashboardAccessOrdersRequestSurfacefeaturesissuesoneOfalt1controlsordersViewIssue
+    @jsonName("orders.view_issue_messages")
+    ordersview_issue_messages: DashboardAccessOrdersRequestSurfacefeaturesissuesoneOfalt1controlsordersViewIssueMessages
+}
+
+/// List shared issues for the child app.
+structure DashboardAccessOrdersRequestSurfacefeaturesissuesoneOfalt1controlsordersListIssues {}
+
+/// View a shared issue for the child app.
+structure DashboardAccessOrdersRequestSurfacefeaturesissuesoneOfalt1controlsordersViewIssue {}
+
+/// Read shared issue messages for the child app.
+structure DashboardAccessOrdersRequestSurfacefeaturesissuesoneOfalt1controlsordersViewIssueMessages {}
 
 structure DashboardAccessOrdersRequestSurfacefeaturesmanagementoneOfalt1 {
     @required
@@ -29962,6 +34501,119 @@ structure DashboardAccessOrdersRequestSurfacefeaturesmanagementoneOfalt1controls
                         "required": [
                             "management"
                         ]
+                    },
+                    {
+                        "properties": {
+                            "issues": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "orders.list_issues": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "orders.list_issues"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "orders.view_issue": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "orders.view_issue"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "orders.view_issue_messages": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "orders.view_issue_messages"
+                                                ]
+                                            }
+                                        ],
+                                        "properties": {
+                                            "orders.list_issues": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List shared issues for the child app."
+                                            },
+                                            "orders.view_issue": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View a shared issue for the child app."
+                                            },
+                                            "orders.view_issue_messages": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Read shared issue messages for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "orders.list_issues",
+                                            "orders.view_issue",
+                                            "orders.view_issue_messages"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "issues"
+                        ]
                     }
                 ],
                 "properties": {
@@ -30076,6 +34728,84 @@ structure DashboardAccessOrdersRequestSurfacefeaturesmanagementoneOfalt1controls
                                         },
                                         "required": [
                                             "orders.list"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "issues": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "orders.list_issues": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List shared issues for the child app."
+                                            },
+                                            "orders.view_issue": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View a shared issue for the child app."
+                                            },
+                                            "orders.view_issue_messages": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Read shared issue messages for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "orders.list_issues",
+                                            "orders.view_issue",
+                                            "orders.view_issue_messages"
                                         ],
                                         "type": "object"
                                     }
@@ -30333,7 +35063,8 @@ structure DashboardAccessOrdersRequestSurfacefeaturesmanagementoneOfalt1controls
                 "required": [
                     "history",
                     "details",
-                    "management"
+                    "management",
+                    "issues"
                 ],
                 "type": "object"
             }
@@ -30356,6 +35087,8 @@ structure DashboardAccessOrdersResolvedSurfacefeatures {
     details: DashboardAccessOrdersResolvedSurfacefeaturesdetails
     @required
     management: DashboardAccessOrdersResolvedSurfacefeaturesmanagement
+    @required
+    issues: DashboardAccessOrdersResolvedSurfacefeaturesissues
 }
 
 structure DashboardAccessOrdersResolvedSurfacefeaturesdetailsoneOfalt1 {
@@ -30397,6 +35130,32 @@ structure DashboardAccessOrdersResolvedSurfacefeatureshistoryoneOfalt1controls {
 
 /// Permits the delegated dashboard user to list orders for the child account without granting authority to change it.
 structure DashboardAccessOrdersResolvedSurfacefeatureshistoryoneOfalt1controlsordersList {}
+
+structure DashboardAccessOrdersResolvedSurfacefeaturesissuesoneOfalt1 {
+    @required
+    controls: DashboardAccessOrdersResolvedSurfacefeaturesissuesoneOfalt1controls
+}
+
+structure DashboardAccessOrdersResolvedSurfacefeaturesissuesoneOfalt1controls {
+    @jsonName("orders.list_issues")
+    @required
+    orderslist_issues: DashboardAccessOrdersResolvedSurfacefeaturesissuesoneOfalt1controlsordersListIssues
+    @jsonName("orders.view_issue")
+    @required
+    ordersview_issue: DashboardAccessOrdersResolvedSurfacefeaturesissuesoneOfalt1controlsordersViewIssue
+    @jsonName("orders.view_issue_messages")
+    @required
+    ordersview_issue_messages: DashboardAccessOrdersResolvedSurfacefeaturesissuesoneOfalt1controlsordersViewIssueMessages
+}
+
+/// List shared issues for the child app.
+structure DashboardAccessOrdersResolvedSurfacefeaturesissuesoneOfalt1controlsordersListIssues {}
+
+/// View a shared issue for the child app.
+structure DashboardAccessOrdersResolvedSurfacefeaturesissuesoneOfalt1controlsordersViewIssue {}
+
+/// Read shared issue messages for the child app.
+structure DashboardAccessOrdersResolvedSurfacefeaturesissuesoneOfalt1controlsordersViewIssueMessages {}
 
 structure DashboardAccessOrdersResolvedSurfacefeaturesmanagementoneOfalt1 {
     @required
@@ -37274,6 +42033,763 @@ structure DashboardAccessPrincipalInput {
                         "required": [
                             "management"
                         ]
+                    },
+                    {
+                        "properties": {
+                            "categories": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "products.archive_category": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.archive_category"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.create_category": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.create_category"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.list_categories": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.list_categories"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.update_category": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.update_category"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.view_category": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.view_category"
+                                                        ]
+                                                    }
+                                                ],
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "products.archive_category": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Archive a product category for the child app."
+                                                    },
+                                                    "products.create_category": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Create a product category for the child app."
+                                                    },
+                                                    "products.list_categories": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "List product categories for the child app."
+                                                    },
+                                                    "products.update_category": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Update a product category for the child app."
+                                                    },
+                                                    "products.view_category": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "View a product category for the child app."
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "categories"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "collections": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "products.archive_collection": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.archive_collection"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.create_collection": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.create_collection"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.list_collections": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.list_collections"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.update_collection": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.update_collection"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.view_collection": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.view_collection"
+                                                        ]
+                                                    }
+                                                ],
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "products.archive_collection": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Archive a product collection for the child app."
+                                                    },
+                                                    "products.create_collection": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Create a product collection for the child app."
+                                                    },
+                                                    "products.list_collections": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "List product collections for the child app."
+                                                    },
+                                                    "products.update_collection": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Update a product collection for the child app."
+                                                    },
+                                                    "products.view_collection": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "View a product collection for the child app."
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "collections"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "variants": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "products.archive_variant": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.archive_variant"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.create_variant": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.create_variant"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.list_variants": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.list_variants"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.update_variant": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.update_variant"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.view_variant": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.view_variant"
+                                                        ]
+                                                    }
+                                                ],
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "products.archive_variant": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Archive a product variant set for the child app."
+                                                    },
+                                                    "products.create_variant": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Create a product variant set for the child app."
+                                                    },
+                                                    "products.list_variants": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "List product variant sets for the child app."
+                                                    },
+                                                    "products.update_variant": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Update a product variant set for the child app."
+                                                    },
+                                                    "products.view_variant": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "View a product variant set for the child app."
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "variants"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "treatments": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "products.archive_treatments": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.archive_treatments"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.update_treatments": {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.update_treatments"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.view_treatments": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.view_treatments"
+                                                        ]
+                                                    }
+                                                ],
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "products.archive_treatments": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Archive catalog treatments for the child app."
+                                                    },
+                                                    "products.update_treatments": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "read_only",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "Update catalog treatments for the child app."
+                                                    },
+                                                    "products.view_treatments": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "View catalog treatments for the child app."
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "treatments"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "imports": {
+                                "oneOf": [
+                                    {
+                                        "enum": [
+                                            true
+                                        ],
+                                        "type": "boolean"
+                                    },
+                                    {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "controls": {
+                                                "additionalProperties": false,
+                                                "anyOf": [
+                                                    {
+                                                        "properties": {
+                                                            "products.list_imports": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.list_imports"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "properties": {
+                                                            "products.view_import": {
+                                                                "enum": [
+                                                                    "enabled"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "products.view_import"
+                                                        ]
+                                                    }
+                                                ],
+                                                "minProperties": 1,
+                                                "properties": {
+                                                    "products.list_imports": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "List product imports for the child app."
+                                                    },
+                                                    "products.view_import": {
+                                                        "allOf": [
+                                                            {
+                                                                "shape": "DashboardAccessControlState"
+                                                            },
+                                                            {
+                                                                "enum": [
+                                                                    "enabled",
+                                                                    "disabled",
+                                                                    "hidden"
+                                                                ],
+                                                                "type": "string"
+                                                            }
+                                                        ],
+                                                        "description": "View product import results for the child app."
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        },
+                                        "required": [
+                                            "controls"
+                                        ],
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "imports"
+                        ]
                     }
                 ],
                 "minProperties": 1,
@@ -37353,6 +42869,273 @@ structure DashboardAccessPrincipalInput {
                                                     }
                                                 ],
                                                 "description": "Permits the delegated dashboard user to view a product bundle for the child account without granting authority to change it."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "categories": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "products.archive_category": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive a product category for the child app."
+                                            },
+                                            "products.create_category": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a product category for the child app."
+                                            },
+                                            "products.list_categories": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List product categories for the child app."
+                                            },
+                                            "products.update_category": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update a product category for the child app."
+                                            },
+                                            "products.view_category": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View a product category for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "collections": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "products.archive_collection": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive a product collection for the child app."
+                                            },
+                                            "products.create_collection": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a product collection for the child app."
+                                            },
+                                            "products.list_collections": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List product collections for the child app."
+                                            },
+                                            "products.update_collection": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update a product collection for the child app."
+                                            },
+                                            "products.view_collection": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View a product collection for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "imports": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "products.list_imports": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List product imports for the child app."
+                                            },
+                                            "products.view_import": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View product import results for the child app."
                                             }
                                         },
                                         "type": "object"
@@ -37591,6 +43374,185 @@ structure DashboardAccessPrincipalInput {
                                 "type": "object"
                             }
                         ]
+                    },
+                    "treatments": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "products.archive_treatments": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive catalog treatments for the child app."
+                                            },
+                                            "products.update_treatments": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update catalog treatments for the child app."
+                                            },
+                                            "products.view_treatments": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View catalog treatments for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "variants": {
+                        "oneOf": [
+                            {
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "products.archive_variant": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive a product variant set for the child app."
+                                            },
+                                            "products.create_variant": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a product variant set for the child app."
+                                            },
+                                            "products.list_variants": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List product variant sets for the child app."
+                                            },
+                                            "products.update_variant": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update a product variant set for the child app."
+                                            },
+                                            "products.view_variant": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View a product variant set for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
                     }
                 },
                 "type": "object"
@@ -37610,6 +43572,11 @@ structure DashboardAccessProductsRequestSurface {
 structure DashboardAccessProductsRequestSurfacefeatures {
     catalog: DashboardAccessProductsRequestSurfacefeaturescatalog
     management: DashboardAccessProductsRequestSurfacefeaturesmanagement
+    categories: DashboardAccessProductsRequestSurfacefeaturescategories
+    collections: DashboardAccessProductsRequestSurfacefeaturescollections
+    variants: DashboardAccessProductsRequestSurfacefeaturesvariants
+    treatments: DashboardAccessProductsRequestSurfacefeaturestreatments
+    imports: DashboardAccessProductsRequestSurfacefeaturesimports
 }
 
 structure DashboardAccessProductsRequestSurfacefeaturescatalogoneOfalt1 {
@@ -37639,6 +43606,90 @@ structure DashboardAccessProductsRequestSurfacefeaturescatalogoneOfalt1controlsp
 
 /// Permits the delegated dashboard user to view a product bundle for the child account without granting authority to change it.
 structure DashboardAccessProductsRequestSurfacefeaturescatalogoneOfalt1controlsproductsViewBundle {}
+
+structure DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1 {
+    @required
+    controls: DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controls
+}
+
+structure DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controls {
+    @jsonName("products.archive_category")
+    productsarchive_category: DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsArchiveCategory
+    @jsonName("products.create_category")
+    productscreate_category: DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsCreateCategory
+    @jsonName("products.list_categories")
+    productslist_categories: DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsListCategories
+    @jsonName("products.update_category")
+    productsupdate_category: DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsUpdateCategory
+    @jsonName("products.view_category")
+    productsview_category: DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsViewCategory
+}
+
+/// Archive a product category for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsArchiveCategory {}
+
+/// Create a product category for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsCreateCategory {}
+
+/// List product categories for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsListCategories {}
+
+/// Update a product category for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsUpdateCategory {}
+
+/// View a product category for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsViewCategory {}
+
+structure DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1 {
+    @required
+    controls: DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controls
+}
+
+structure DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controls {
+    @jsonName("products.archive_collection")
+    productsarchive_collection: DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsArchiveCollection
+    @jsonName("products.create_collection")
+    productscreate_collection: DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsCreateCollection
+    @jsonName("products.list_collections")
+    productslist_collections: DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsListCollections
+    @jsonName("products.update_collection")
+    productsupdate_collection: DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsUpdateCollection
+    @jsonName("products.view_collection")
+    productsview_collection: DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsViewCollection
+}
+
+/// Archive a product collection for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsArchiveCollection {}
+
+/// Create a product collection for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsCreateCollection {}
+
+/// List product collections for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsListCollections {}
+
+/// Update a product collection for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsUpdateCollection {}
+
+/// View a product collection for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsViewCollection {}
+
+structure DashboardAccessProductsRequestSurfacefeaturesimportsoneOfalt1 {
+    @required
+    controls: DashboardAccessProductsRequestSurfacefeaturesimportsoneOfalt1controls
+}
+
+structure DashboardAccessProductsRequestSurfacefeaturesimportsoneOfalt1controls {
+    @jsonName("products.list_imports")
+    productslist_imports: DashboardAccessProductsRequestSurfacefeaturesimportsoneOfalt1controlsproductsListImports
+    @jsonName("products.view_import")
+    productsview_import: DashboardAccessProductsRequestSurfacefeaturesimportsoneOfalt1controlsproductsViewImport
+}
+
+/// List product imports for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturesimportsoneOfalt1controlsproductsListImports {}
+
+/// View product import results for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturesimportsoneOfalt1controlsproductsViewImport {}
 
 structure DashboardAccessProductsRequestSurfacefeaturesmanagementoneOfalt1 {
     @required
@@ -37707,6 +43758,62 @@ structure DashboardAccessProductsRequestSurfacefeaturesmanagementoneOfalt1contro
 
 /// Permits the delegated dashboard user to update a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards.
 structure DashboardAccessProductsRequestSurfacefeaturesmanagementoneOfalt1controlsproductsUpdateBundle {}
+
+structure DashboardAccessProductsRequestSurfacefeaturestreatmentsoneOfalt1 {
+    @required
+    controls: DashboardAccessProductsRequestSurfacefeaturestreatmentsoneOfalt1controls
+}
+
+structure DashboardAccessProductsRequestSurfacefeaturestreatmentsoneOfalt1controls {
+    @jsonName("products.archive_treatments")
+    productsarchive_treatments: DashboardAccessProductsRequestSurfacefeaturestreatmentsoneOfalt1controlsproductsArchiveTreatments
+    @jsonName("products.update_treatments")
+    productsupdate_treatments: DashboardAccessProductsRequestSurfacefeaturestreatmentsoneOfalt1controlsproductsUpdateTreatments
+    @jsonName("products.view_treatments")
+    productsview_treatments: DashboardAccessProductsRequestSurfacefeaturestreatmentsoneOfalt1controlsproductsViewTreatments
+}
+
+/// Archive catalog treatments for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturestreatmentsoneOfalt1controlsproductsArchiveTreatments {}
+
+/// Update catalog treatments for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturestreatmentsoneOfalt1controlsproductsUpdateTreatments {}
+
+/// View catalog treatments for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturestreatmentsoneOfalt1controlsproductsViewTreatments {}
+
+structure DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1 {
+    @required
+    controls: DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controls
+}
+
+structure DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controls {
+    @jsonName("products.archive_variant")
+    productsarchive_variant: DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsArchiveVariant
+    @jsonName("products.create_variant")
+    productscreate_variant: DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsCreateVariant
+    @jsonName("products.list_variants")
+    productslist_variants: DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsListVariants
+    @jsonName("products.update_variant")
+    productsupdate_variant: DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsUpdateVariant
+    @jsonName("products.view_variant")
+    productsview_variant: DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsViewVariant
+}
+
+/// Archive a product variant set for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsArchiveVariant {}
+
+/// Create a product variant set for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsCreateVariant {}
+
+/// List product variant sets for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsListVariants {}
+
+/// Update a product variant set for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsUpdateVariant {}
+
+/// View a product variant set for the child app.
+structure DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsViewVariant {}
 
 @simileSchema(
 {
@@ -38425,6 +44532,738 @@ structure DashboardAccessProductsRequestSurfacefeaturesmanagementoneOfalt1contro
                         "required": [
                             "management"
                         ]
+                    },
+                    {
+                        "properties": {
+                            "categories": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "products.archive_category": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.archive_category"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.create_category": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.create_category"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.list_categories": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.list_categories"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.update_category": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.update_category"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.view_category": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.view_category"
+                                                ]
+                                            }
+                                        ],
+                                        "properties": {
+                                            "products.archive_category": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive a product category for the child app."
+                                            },
+                                            "products.create_category": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a product category for the child app."
+                                            },
+                                            "products.list_categories": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List product categories for the child app."
+                                            },
+                                            "products.update_category": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update a product category for the child app."
+                                            },
+                                            "products.view_category": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View a product category for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "products.archive_category",
+                                            "products.create_category",
+                                            "products.list_categories",
+                                            "products.update_category",
+                                            "products.view_category"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "categories"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "collections": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "products.archive_collection": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.archive_collection"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.create_collection": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.create_collection"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.list_collections": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.list_collections"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.update_collection": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.update_collection"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.view_collection": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.view_collection"
+                                                ]
+                                            }
+                                        ],
+                                        "properties": {
+                                            "products.archive_collection": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive a product collection for the child app."
+                                            },
+                                            "products.create_collection": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a product collection for the child app."
+                                            },
+                                            "products.list_collections": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List product collections for the child app."
+                                            },
+                                            "products.update_collection": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update a product collection for the child app."
+                                            },
+                                            "products.view_collection": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View a product collection for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "products.archive_collection",
+                                            "products.create_collection",
+                                            "products.list_collections",
+                                            "products.update_collection",
+                                            "products.view_collection"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "collections"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "variants": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "products.archive_variant": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.archive_variant"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.create_variant": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.create_variant"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.list_variants": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.list_variants"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.update_variant": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.update_variant"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.view_variant": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.view_variant"
+                                                ]
+                                            }
+                                        ],
+                                        "properties": {
+                                            "products.archive_variant": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive a product variant set for the child app."
+                                            },
+                                            "products.create_variant": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a product variant set for the child app."
+                                            },
+                                            "products.list_variants": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List product variant sets for the child app."
+                                            },
+                                            "products.update_variant": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update a product variant set for the child app."
+                                            },
+                                            "products.view_variant": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View a product variant set for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "products.archive_variant",
+                                            "products.create_variant",
+                                            "products.list_variants",
+                                            "products.update_variant",
+                                            "products.view_variant"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "variants"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "treatments": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "products.archive_treatments": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.archive_treatments"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.update_treatments": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.update_treatments"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.view_treatments": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.view_treatments"
+                                                ]
+                                            }
+                                        ],
+                                        "properties": {
+                                            "products.archive_treatments": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive catalog treatments for the child app."
+                                            },
+                                            "products.update_treatments": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update catalog treatments for the child app."
+                                            },
+                                            "products.view_treatments": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View catalog treatments for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "products.archive_treatments",
+                                            "products.update_treatments",
+                                            "products.view_treatments"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "treatments"
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "imports": {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "products.list_imports": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.list_imports"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "products.view_import": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "products.view_import"
+                                                ]
+                                            }
+                                        ],
+                                        "properties": {
+                                            "products.list_imports": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List product imports for the child app."
+                                            },
+                                            "products.view_import": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View product import results for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "products.list_imports",
+                                            "products.view_import"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "imports"
+                        ]
                     }
                 ],
                 "properties": {
@@ -38512,6 +45351,297 @@ structure DashboardAccessProductsRequestSurfacefeaturesmanagementoneOfalt1contro
                                             "products.list_bundles",
                                             "products.view",
                                             "products.view_bundle"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "categories": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "products.archive_category": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive a product category for the child app."
+                                            },
+                                            "products.create_category": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a product category for the child app."
+                                            },
+                                            "products.list_categories": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List product categories for the child app."
+                                            },
+                                            "products.update_category": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update a product category for the child app."
+                                            },
+                                            "products.view_category": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View a product category for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "products.archive_category",
+                                            "products.create_category",
+                                            "products.list_categories",
+                                            "products.update_category",
+                                            "products.view_category"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "collections": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "products.archive_collection": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive a product collection for the child app."
+                                            },
+                                            "products.create_collection": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a product collection for the child app."
+                                            },
+                                            "products.list_collections": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List product collections for the child app."
+                                            },
+                                            "products.update_collection": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update a product collection for the child app."
+                                            },
+                                            "products.view_collection": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View a product collection for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "products.archive_collection",
+                                            "products.create_collection",
+                                            "products.list_collections",
+                                            "products.update_collection",
+                                            "products.view_collection"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "imports": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "products.list_imports": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List product imports for the child app."
+                                            },
+                                            "products.view_import": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View product import results for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "products.list_imports",
+                                            "products.view_import"
                                         ],
                                         "type": "object"
                                     }
@@ -38765,11 +45895,211 @@ structure DashboardAccessProductsRequestSurfacefeaturesmanagementoneOfalt1contro
                                 "type": "object"
                             }
                         ]
+                    },
+                    "treatments": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "products.archive_treatments": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive catalog treatments for the child app."
+                                            },
+                                            "products.update_treatments": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update catalog treatments for the child app."
+                                            },
+                                            "products.view_treatments": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View catalog treatments for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "products.archive_treatments",
+                                            "products.update_treatments",
+                                            "products.view_treatments"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "variants": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    false
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                            "products.archive_variant": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Archive a product variant set for the child app."
+                                            },
+                                            "products.create_variant": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Create a product variant set for the child app."
+                                            },
+                                            "products.list_variants": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "List product variant sets for the child app."
+                                            },
+                                            "products.update_variant": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update a product variant set for the child app."
+                                            },
+                                            "products.view_variant": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View a product variant set for the child app."
+                                            }
+                                        },
+                                        "required": [
+                                            "products.archive_variant",
+                                            "products.create_variant",
+                                            "products.list_variants",
+                                            "products.update_variant",
+                                            "products.view_variant"
+                                        ],
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
                     }
                 },
                 "required": [
                     "catalog",
-                    "management"
+                    "management",
+                    "categories",
+                    "collections",
+                    "variants",
+                    "treatments",
+                    "imports"
                 ],
                 "type": "object"
             }
@@ -38790,6 +46120,16 @@ structure DashboardAccessProductsResolvedSurfacefeatures {
     catalog: DashboardAccessProductsResolvedSurfacefeaturescatalog
     @required
     management: DashboardAccessProductsResolvedSurfacefeaturesmanagement
+    @required
+    categories: DashboardAccessProductsResolvedSurfacefeaturescategories
+    @required
+    collections: DashboardAccessProductsResolvedSurfacefeaturescollections
+    @required
+    variants: DashboardAccessProductsResolvedSurfacefeaturesvariants
+    @required
+    treatments: DashboardAccessProductsResolvedSurfacefeaturestreatments
+    @required
+    imports: DashboardAccessProductsResolvedSurfacefeaturesimports
 }
 
 structure DashboardAccessProductsResolvedSurfacefeaturescatalogoneOfalt1 {
@@ -38823,6 +46163,102 @@ structure DashboardAccessProductsResolvedSurfacefeaturescatalogoneOfalt1controls
 
 /// Permits the delegated dashboard user to view a product bundle for the child account without granting authority to change it.
 structure DashboardAccessProductsResolvedSurfacefeaturescatalogoneOfalt1controlsproductsViewBundle {}
+
+structure DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1 {
+    @required
+    controls: DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controls
+}
+
+structure DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controls {
+    @jsonName("products.archive_category")
+    @required
+    productsarchive_category: DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsArchiveCategory
+    @jsonName("products.create_category")
+    @required
+    productscreate_category: DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsCreateCategory
+    @jsonName("products.list_categories")
+    @required
+    productslist_categories: DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsListCategories
+    @jsonName("products.update_category")
+    @required
+    productsupdate_category: DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsUpdateCategory
+    @jsonName("products.view_category")
+    @required
+    productsview_category: DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsViewCategory
+}
+
+/// Archive a product category for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsArchiveCategory {}
+
+/// Create a product category for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsCreateCategory {}
+
+/// List product categories for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsListCategories {}
+
+/// Update a product category for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsUpdateCategory {}
+
+/// View a product category for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsViewCategory {}
+
+structure DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1 {
+    @required
+    controls: DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controls
+}
+
+structure DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controls {
+    @jsonName("products.archive_collection")
+    @required
+    productsarchive_collection: DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsArchiveCollection
+    @jsonName("products.create_collection")
+    @required
+    productscreate_collection: DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsCreateCollection
+    @jsonName("products.list_collections")
+    @required
+    productslist_collections: DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsListCollections
+    @jsonName("products.update_collection")
+    @required
+    productsupdate_collection: DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsUpdateCollection
+    @jsonName("products.view_collection")
+    @required
+    productsview_collection: DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsViewCollection
+}
+
+/// Archive a product collection for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsArchiveCollection {}
+
+/// Create a product collection for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsCreateCollection {}
+
+/// List product collections for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsListCollections {}
+
+/// Update a product collection for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsUpdateCollection {}
+
+/// View a product collection for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsViewCollection {}
+
+structure DashboardAccessProductsResolvedSurfacefeaturesimportsoneOfalt1 {
+    @required
+    controls: DashboardAccessProductsResolvedSurfacefeaturesimportsoneOfalt1controls
+}
+
+structure DashboardAccessProductsResolvedSurfacefeaturesimportsoneOfalt1controls {
+    @jsonName("products.list_imports")
+    @required
+    productslist_imports: DashboardAccessProductsResolvedSurfacefeaturesimportsoneOfalt1controlsproductsListImports
+    @jsonName("products.view_import")
+    @required
+    productsview_import: DashboardAccessProductsResolvedSurfacefeaturesimportsoneOfalt1controlsproductsViewImport
+}
+
+/// List product imports for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturesimportsoneOfalt1controlsproductsListImports {}
+
+/// View product import results for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturesimportsoneOfalt1controlsproductsViewImport {}
 
 structure DashboardAccessProductsResolvedSurfacefeaturesmanagementoneOfalt1 {
     @required
@@ -38903,6 +46339,70 @@ structure DashboardAccessProductsResolvedSurfacefeaturesmanagementoneOfalt1contr
 
 /// Permits the delegated dashboard user to update a product bundle for the child account. Merx still applies the action's existing validation and confirmation safeguards.
 structure DashboardAccessProductsResolvedSurfacefeaturesmanagementoneOfalt1controlsproductsUpdateBundle {}
+
+structure DashboardAccessProductsResolvedSurfacefeaturestreatmentsoneOfalt1 {
+    @required
+    controls: DashboardAccessProductsResolvedSurfacefeaturestreatmentsoneOfalt1controls
+}
+
+structure DashboardAccessProductsResolvedSurfacefeaturestreatmentsoneOfalt1controls {
+    @jsonName("products.archive_treatments")
+    @required
+    productsarchive_treatments: DashboardAccessProductsResolvedSurfacefeaturestreatmentsoneOfalt1controlsproductsArchiveTreatments
+    @jsonName("products.update_treatments")
+    @required
+    productsupdate_treatments: DashboardAccessProductsResolvedSurfacefeaturestreatmentsoneOfalt1controlsproductsUpdateTreatments
+    @jsonName("products.view_treatments")
+    @required
+    productsview_treatments: DashboardAccessProductsResolvedSurfacefeaturestreatmentsoneOfalt1controlsproductsViewTreatments
+}
+
+/// Archive catalog treatments for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturestreatmentsoneOfalt1controlsproductsArchiveTreatments {}
+
+/// Update catalog treatments for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturestreatmentsoneOfalt1controlsproductsUpdateTreatments {}
+
+/// View catalog treatments for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturestreatmentsoneOfalt1controlsproductsViewTreatments {}
+
+structure DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1 {
+    @required
+    controls: DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controls
+}
+
+structure DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controls {
+    @jsonName("products.archive_variant")
+    @required
+    productsarchive_variant: DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsArchiveVariant
+    @jsonName("products.create_variant")
+    @required
+    productscreate_variant: DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsCreateVariant
+    @jsonName("products.list_variants")
+    @required
+    productslist_variants: DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsListVariants
+    @jsonName("products.update_variant")
+    @required
+    productsupdate_variant: DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsUpdateVariant
+    @jsonName("products.view_variant")
+    @required
+    productsview_variant: DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsViewVariant
+}
+
+/// Archive a product variant set for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsArchiveVariant {}
+
+/// Create a product variant set for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsCreateVariant {}
+
+/// List product variant sets for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsListVariants {}
+
+/// Update a product variant set for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsUpdateVariant {}
+
+/// View a product variant set for the child app.
+structure DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsViewVariant {}
 
 structure DashboardAccessReadUnavailableErrorEnvelope with [ErrorEnvelope] {}
 
@@ -40345,6 +47845,270 @@ structure DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3 {
         "properties": {
             "features": {
                 "additionalProperties": false,
+                "minProperties": 1,
+                "properties": {
+                    "theme": {
+                        "oneOf": [
+                            {
+                                "enum": [
+                                    true
+                                ],
+                                "type": "boolean"
+                            },
+                            {
+                                "additionalProperties": false,
+                                "properties": {
+                                    "controls": {
+                                        "additionalProperties": false,
+                                        "anyOf": [
+                                            {
+                                                "properties": {
+                                                    "shop.update": {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "shop.update"
+                                                ]
+                                            },
+                                            {
+                                                "properties": {
+                                                    "shop.view": {
+                                                        "enum": [
+                                                            "enabled"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "shop.view"
+                                                ]
+                                            }
+                                        ],
+                                        "minProperties": 1,
+                                        "properties": {
+                                            "shop.update": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "read_only",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "Update shop appearance for the child app."
+                                            },
+                                            "shop.view": {
+                                                "allOf": [
+                                                    {
+                                                        "shape": "DashboardAccessControlState"
+                                                    },
+                                                    {
+                                                        "enum": [
+                                                            "enabled",
+                                                            "disabled",
+                                                            "hidden"
+                                                        ],
+                                                        "type": "string"
+                                                    }
+                                                ],
+                                                "description": "View shop appearance for the child app."
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                },
+                                "required": [
+                                    "controls"
+                                ],
+                                "type": "object"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "theme"
+                ],
+                "type": "object"
+            }
+        },
+        "required": [
+            "features"
+        ],
+        "type": "object"
+    }
+)
+structure DashboardAccessShopRequestSurface {
+    @required
+    features: DashboardAccessShopRequestSurfacefeatures
+}
+
+structure DashboardAccessShopRequestSurfacefeatures {
+    @required
+    theme: DashboardAccessShopRequestSurfacefeaturestheme
+}
+
+structure DashboardAccessShopRequestSurfacefeaturesthemeoneOfalt1 {
+    @required
+    controls: DashboardAccessShopRequestSurfacefeaturesthemeoneOfalt1controls
+}
+
+structure DashboardAccessShopRequestSurfacefeaturesthemeoneOfalt1controls {
+    @jsonName("shop.update")
+    shopupdate: DashboardAccessShopRequestSurfacefeaturesthemeoneOfalt1controlsshopUpdate
+    @jsonName("shop.view")
+    shopview: DashboardAccessShopRequestSurfacefeaturesthemeoneOfalt1controlsshopView
+}
+
+/// Update shop appearance for the child app.
+structure DashboardAccessShopRequestSurfacefeaturesthemeoneOfalt1controlsshopUpdate {}
+
+/// View shop appearance for the child app.
+structure DashboardAccessShopRequestSurfacefeaturesthemeoneOfalt1controlsshopView {}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "properties": {
+            "features": {
+                "additionalProperties": false,
+                "properties": {
+                    "theme": {
+                        "additionalProperties": false,
+                        "properties": {
+                            "controls": {
+                                "additionalProperties": false,
+                                "anyOf": [
+                                    {
+                                        "properties": {
+                                            "shop.update": {
+                                                "enum": [
+                                                    "enabled",
+                                                    "read_only"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "shop.update"
+                                        ]
+                                    },
+                                    {
+                                        "properties": {
+                                            "shop.view": {
+                                                "enum": [
+                                                    "enabled"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "shop.view"
+                                        ]
+                                    }
+                                ],
+                                "properties": {
+                                    "shop.update": {
+                                        "allOf": [
+                                            {
+                                                "shape": "DashboardAccessControlState"
+                                            },
+                                            {
+                                                "enum": [
+                                                    "enabled",
+                                                    "read_only",
+                                                    "disabled",
+                                                    "hidden"
+                                                ],
+                                                "type": "string"
+                                            }
+                                        ],
+                                        "description": "Update shop appearance for the child app."
+                                    },
+                                    "shop.view": {
+                                        "allOf": [
+                                            {
+                                                "shape": "DashboardAccessControlState"
+                                            },
+                                            {
+                                                "enum": [
+                                                    "enabled",
+                                                    "disabled",
+                                                    "hidden"
+                                                ],
+                                                "type": "string"
+                                            }
+                                        ],
+                                        "description": "View shop appearance for the child app."
+                                    }
+                                },
+                                "required": [
+                                    "shop.update",
+                                    "shop.view"
+                                ],
+                                "type": "object"
+                            }
+                        },
+                        "required": [
+                            "controls"
+                        ],
+                        "type": "object"
+                    }
+                },
+                "required": [
+                    "theme"
+                ],
+                "type": "object"
+            }
+        },
+        "required": [
+            "features"
+        ],
+        "type": "object"
+    }
+)
+structure DashboardAccessShopResolvedSurface {
+    @required
+    features: DashboardAccessShopResolvedSurfacefeatures
+}
+
+structure DashboardAccessShopResolvedSurfacefeatures {
+    @required
+    theme: DashboardAccessShopResolvedSurfacefeaturestheme
+}
+
+structure DashboardAccessShopResolvedSurfacefeaturestheme {
+    @required
+    controls: DashboardAccessShopResolvedSurfacefeaturesthemecontrols
+}
+
+structure DashboardAccessShopResolvedSurfacefeaturesthemecontrols {
+    @jsonName("shop.update")
+    @required
+    shopupdate: DashboardAccessShopResolvedSurfacefeaturesthemecontrolsshopUpdate
+    @jsonName("shop.view")
+    @required
+    shopview: DashboardAccessShopResolvedSurfacefeaturesthemecontrolsshopView
+}
+
+/// Update shop appearance for the child app.
+structure DashboardAccessShopResolvedSurfacefeaturesthemecontrolsshopUpdate {}
+
+/// View shop appearance for the child app.
+structure DashboardAccessShopResolvedSurfacefeaturesthemecontrolsshopView {}
+
+@simileSchema(
+{
+        "additionalProperties": false,
+        "properties": {
+            "features": {
+                "additionalProperties": false,
                 "allOf": [
                     {
                         "anyOf": [
@@ -40968,14 +48732,14 @@ structure DashboardCapabilityAccessSelection {
     capabilities: DashboardCapabilityAccessSelectioncapabilities
 }
 
-structure DashboardFinanceViewerProfileAccessSelection {
+structure DashboardFinanceViewerRoleAccessSelection {
     @required
-    profile: DashboardFinanceViewerProfileAccessSelectionprofile
+    role: DashboardFinanceViewerRoleAccessSelectionrole
 }
 
-structure DashboardFullOperatorProfileAccessSelection {
+structure DashboardFullOperatorRoleAccessSelection {
     @required
-    profile: DashboardFullOperatorProfileAccessSelectionprofile
+    role: DashboardFullOperatorRoleAccessSelectionrole
 }
 
 @simileConstraints(
@@ -41028,7 +48792,7 @@ structure DashboardFullOperatorProfileAccessSelection {
                 },
                 "when": {
                     "equals": "full_child_app_operator",
-                    "path": "/profile"
+                    "path": "/role"
                 }
             }
         }
@@ -41036,11 +48800,528 @@ structure DashboardFullOperatorProfileAccessSelection {
 )
 structure DashboardFullOperatorSessionAccess {
     @required
-    profile: DashboardFullOperatorSessionAccessprofile
+    role: DashboardFullOperatorSessionAccessrole
     @required
     requested_capabilities: DashboardFullOperatorReadCapabilities
     @required
     effective_capabilities: DashboardFullOperatorReadCapabilities
+}
+
+structure DashboardPageInvalidErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt2 {
+    @required
+    cause: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt2cause
+    @required
+    code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt2code
+    @required
+    fix_code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt2fixCode
+    @required
+    type: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt2type
+    @required
+    url: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt2url
+}
+
+structure DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt3 {
+    @required
+    cause: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt3cause
+    @required
+    code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt3code
+    @required
+    fix_code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt3fixCode
+    @required
+    type: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt3type
+    @required
+    url: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt3url
+}
+
+structure DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt4 {
+    @required
+    cause: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt4cause
+    @required
+    code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt4code
+    @required
+    fix_code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt4fixCode
+    @required
+    type: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt4type
+    @required
+    url: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt4url
+}
+
+structure DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt5 {
+    @required
+    cause: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt5cause
+    @required
+    code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt5code
+    @required
+    fix_code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt5fixCode
+    @required
+    type: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt5type
+    @required
+    url: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt5url
+}
+
+structure DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt6 {
+    @required
+    cause: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt6cause
+    @required
+    code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt6code
+    @required
+    fix_code: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt6fixCode
+    @required
+    type: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt6type
+    @required
+    url: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt6url
+}
+
+@simileConstraints(
+[
+        {
+            "ordered": {
+                "paths": [
+                    "/created_at",
+                    "/archived_at",
+                    "/updated_at"
+                ]
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "path": "/archived_at",
+                            "state": "non-null"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": "archived",
+                    "path": "/status"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "path": "/archived_at",
+                            "state": "absent"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": "active",
+                    "path": "/status"
+                }
+            }
+        }
+    ]
+)
+structure DashboardProfile with [DashboardProfileMixin] {}
+
+structure DashboardProfileConflictErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure DashboardProfileDeniedErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardProfileIDRequest {
+    @required
+    id: DashboardProfileID
+}
+
+structure DashboardProfileInvalidErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt2 {
+    @required
+    cause: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt2cause
+    @required
+    code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt2code
+    @required
+    fix_code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt2fixCode
+    @required
+    type: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt2type
+    @required
+    url: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt2url
+}
+
+structure DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt3 {
+    @required
+    cause: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt3cause
+    @required
+    code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt3code
+    @required
+    fix_code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt3fixCode
+    @required
+    type: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt3type
+    @required
+    url: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt3url
+}
+
+structure DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt4 {
+    @required
+    cause: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt4cause
+    @required
+    code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt4code
+    @required
+    fix_code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt4fixCode
+    @required
+    type: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt4type
+    @required
+    url: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt4url
+}
+
+structure DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt5 {
+    @required
+    cause: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt5cause
+    @required
+    code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt5code
+    @required
+    fix_code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt5fixCode
+    @required
+    type: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt5type
+    @required
+    url: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt5url
+}
+
+structure DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt6 {
+    @required
+    cause: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt6cause
+    @required
+    code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt6code
+    @required
+    fix_code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt6fixCode
+    @required
+    type: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt6type
+    @required
+    url: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt6url
+}
+
+structure DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt7 {
+    @required
+    cause: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt7cause
+    @required
+    code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt7code
+    @required
+    fix_code: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt7fixCode
+    @required
+    type: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt7type
+    @required
+    url: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt7url
+}
+
+structure DashboardProfileLifetimeOverrideoneOfalt1 {
+    @range(
+        min: 300
+        max: 28800
+    )
+    @required
+    expires_in: Integer
+}
+
+@simileConstraints(
+[
+        {
+            "ordered": {
+                "paths": [
+                    "/created_at",
+                    "/archived_at",
+                    "/updated_at"
+                ]
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "path": "/archived_at",
+                            "state": "non-null"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": "archived",
+                    "path": "/status"
+                }
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "path": "/archived_at",
+                            "state": "absent"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": "active",
+                    "path": "/status"
+                }
+            }
+        }
+    ]
+)
+@mixin
+structure DashboardProfileMixin {
+    @required
+    id: DashboardProfileID
+    @required
+    name: DashboardProfileName
+    description: DashboardProfileDescription
+    @required
+    access: DashboardProfileAccess
+    @required
+    experience: ResolvedDashboardActiveExperience
+    @required
+    lifetime: DashboardSessionExplicitLifetime
+    @required
+    status: DashboardProfilestatus
+    @required
+    @timestampFormat("date-time")
+    created_at: Timestamp
+    @required
+    @timestampFormat("date-time")
+    updated_at: Timestamp
+    @timestampFormat("date-time")
+    archived_at: Timestamp
+}
+
+structure DashboardProfileNotFoundErrorEnvelope with [ErrorEnvelope] {}
+
+/// A bounded newest-first keyset page. When has_more is true, use the id of the last dashboard_profiles item as starting_after in the next request.
+@simileConstraints(
+[
+        {
+            "aggregate": {
+                "operation": "count",
+                "source": "/dashboard_profiles/*",
+                "target": "/count"
+            }
+        },
+        {
+            "bounded": {
+                "maximum": {
+                    "path": "/size"
+                },
+                "path": "/count"
+            }
+        },
+        {
+            "implies": {
+                "then": {
+                    "all": [
+                        {
+                            "equals": false,
+                            "path": "/has_more"
+                        }
+                    ]
+                },
+                "when": {
+                    "equals": 0,
+                    "path": "/count"
+                }
+            }
+        }
+    ]
+)
+structure DashboardProfilePage {
+    @range(
+        min: 1
+        max: 100
+    )
+    @required
+    size: Integer
+    @range(
+        min: 0
+        max: 100
+    )
+    @required
+    count: Integer
+    @required
+    has_more: Boolean
+    @required
+    dashboard_profiles: DashboardProfilePagedashboardProfiles
+}
+
+structure DashboardProfilePageResponse {
+    @required
+    page: DashboardProfilePage
+}
+
+structure DashboardProfileReadUnavailableErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+/// Profile ID and name at issuance. Present on session lookup only when a profile was used.
+structure DashboardProfileReference {
+    @required
+    id: DashboardProfileID
+    @required
+    name: DashboardProfileName
+}
+
+structure DashboardProfileResponse {
+    @required
+    dashboard_profile: DashboardProfile
+}
+
+structure DashboardProfileWriteUnavailableErrorEnvelope with [ErrorEnvelope] {}
+
+structure DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt0 {
+    @required
+    cause: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt0cause
+    @required
+    code: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt0code
+    @required
+    fix_code: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode
+    @required
+    type: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt0type
+    @required
+    url: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt0url
+}
+
+structure DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt1 {
+    @required
+    cause: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt1cause
+    @required
+    code: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt1code
+    @required
+    fix_code: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode
+    @required
+    type: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt1type
+    @required
+    url: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt1url
+}
+
+structure DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt2 {
+    @required
+    cause: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt2cause
+    @required
+    code: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt2code
+    @required
+    fix_code: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt2fixCode
+    @required
+    type: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt2type
+    @required
+    url: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt2url
+}
+
+structure DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt3 {
+    @required
+    cause: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt3cause
+    @required
+    code: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt3code
+    @required
+    fix_code: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt3fixCode
+    @required
+    type: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt3type
+    @required
+    url: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt3url
 }
 
 @simileConstraints(
@@ -41096,14 +49377,14 @@ structure DashboardFullOperatorSessionAccess {
                 },
                 "when": {
                     "equals": "finance_viewer",
-                    "path": "/profile"
+                    "path": "/role"
                 }
             }
         }
     ]
 )
 structure DashboardReadSessionAccess {
-    profile: DashboardReadSessionAccessprofile
+    role: DashboardReadSessionAccessrole
     @required
     requested_capabilities: DashboardReadSessionAccessrequestedCapabilities
     @required
@@ -41440,6 +49721,7 @@ structure DashboardSessionDetail {
     )
     @required
     inactivity_timeout: Integer
+    profile: DashboardProfileReference
     @required
     usage: DashboardSessionUsage
 }
@@ -49469,6 +57751,18 @@ structure PageCustomersResponse {
     page: CustomerPage
 }
 
+structure PageDashboardProfilesRequest {
+    @range(
+        min: 1
+        max: 100
+    )
+    size: Integer
+    starting_after: PageDashboardProfilesRequeststartingAfter
+}
+
+/// Dashboard profile id at the end of the preceding page. It must come from the same authenticated issuer scope. Omit it for the first page.
+structure PageDashboardProfilesRequeststartingAfter {}
+
 structure PageDashboardSessionsRequest {
     @range(
         min: 1
@@ -55935,6 +64229,16 @@ structure ResolvedDashboardActiveExperiencesurfaces {
     @required
     payment_methods: ResolvedDashboardActiveExperiencesurfacespaymentMethods
     @required
+    offers: ResolvedDashboardActiveExperiencesurfacesoffers
+    @required
+    files: ResolvedDashboardActiveExperiencesurfacesfiles
+    @required
+    notes: ResolvedDashboardActiveExperiencesurfacesnotes
+    @required
+    shop: ResolvedDashboardActiveExperiencesurfacesshop
+    @required
+    analytics: ResolvedDashboardActiveExperiencesurfacesanalytics
+    @required
     requirements: DashboardAccessRequirementsResolvedSurface
 }
 
@@ -55971,6 +64275,16 @@ structure ResolvedDashboardTerminalExperiencesurfaces {
     communications: ResolvedDashboardTerminalExperiencesurfacescommunications
     @required
     payment_methods: ResolvedDashboardTerminalExperiencesurfacespaymentMethods
+    @required
+    offers: ResolvedDashboardTerminalExperiencesurfacesoffers
+    @required
+    files: ResolvedDashboardTerminalExperiencesurfacesfiles
+    @required
+    notes: ResolvedDashboardTerminalExperiencesurfacesnotes
+    @required
+    shop: ResolvedDashboardTerminalExperiencesurfacesshop
+    @required
+    analytics: ResolvedDashboardTerminalExperiencesurfacesanalytics
     @required
     requirements: ResolvedDashboardTerminalExperiencesurfacesrequirements
 }
@@ -57477,6 +65791,19 @@ structure UpdateCustomerRequest {
         max: 20
     )
     title: String
+}
+
+structure UpdateDashboardProfileRequest {
+    @required
+    id: DashboardProfileID
+    @required
+    name: DashboardProfileName
+    description: DashboardProfileDescription
+    @required
+    access: DashboardProfileAccess
+    @required
+    experience: DashboardAccessExperience
+    lifetime: DashboardSessionLifetime
 }
 
 structure UpdatedProduct {
@@ -60727,6 +69054,30 @@ structure createCustomerInput {
     @required
     @contentType("application/json")
     body: CreateCustomerRequest
+}
+
+structure createDashboardProfile200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ActiveDashboardProfileResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+structure createDashboardProfileInput {
+    /// Stable key used to replay safe retries without applying the mutation twice.
+    @httpHeader("Idempotency-Key")
+    Idempotency_Key: IdempotencyKeyValue
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: CreateDashboardProfileRequest
 }
 
 structure createDashboardSession200 {
@@ -72026,6 +80377,27 @@ structure lookupCustomerInput {
     body: LookupCustomerRequest
 }
 
+structure lookupDashboardProfile200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardProfileResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+structure lookupDashboardProfileInput {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardProfileIDRequest
+}
+
 structure lookupDashboardSession200 {
     @httpPayload
     @required
@@ -78118,6 +86490,27 @@ structure pageCustomersInput {
     @required
     @contentType("application/json")
     body: PageCustomersRequest
+}
+
+structure pageDashboardProfiles200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardProfilePageResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+structure pageDashboardProfilesInput {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: PageDashboardProfilesRequest
 }
 
 structure pageDashboardSessions200 {
@@ -84783,6 +93176,30 @@ structure requestConfirmationInput {
     @required
     @contentType("application/json")
     body: RequestConfirmationRequest
+}
+
+structure restoreDashboardProfile200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ActiveDashboardProfileResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+structure restoreDashboardProfileInput {
+    /// Stable key used to replay safe retries without applying the mutation twice.
+    @httpHeader("Idempotency-Key")
+    Idempotency_Key: IdempotencyKeyValue
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: DashboardProfileIDRequest
 }
 
 structure reviewUploadRequestAttempt200 {
@@ -92065,6 +100482,30 @@ structure updateCustomerInput {
     body: UpdateCustomerRequest
 }
 
+structure updateDashboardProfile200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: ActiveDashboardProfileResponse
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+structure updateDashboardProfileInput {
+    /// Stable key used to replay safe retries without applying the mutation twice.
+    @httpHeader("Idempotency-Key")
+    Idempotency_Key: IdempotencyKeyValue
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: UpdateDashboardProfileRequest
+}
+
 structure updateFinancialAccount200 {
     @httpPayload
     @required
@@ -95681,18 +104122,22 @@ union ChimeRecipient {
 {
         "anyOf": [
             {
-                "shape": "CreateDashboardSessionWithProfileRequest"
+                "shape": "CreateDashboardSessionWithRoleRequest"
             },
             {
                 "shape": "CreateDashboardSessionWithCapabilitiesRequest"
+            },
+            {
+                "shape": "CreateDashboardSessionWithProfileRequest"
             }
         ],
         "description": "Creates an immediate-launch dashboard session. The experience is configured with stable public surface, feature, and control identifiers. Email, SMS, and other verification modes are not part of this contract."
     }
 )
 union CreateDashboardSessionRequest {
-    CreateDashboardSessionWithProfileRequest: CreateDashboardSessionWithProfileRequest
+    CreateDashboardSessionWithRoleRequest: CreateDashboardSessionWithRoleRequest
     CreateDashboardSessionWithCapabilitiesRequest: CreateDashboardSessionWithCapabilitiesRequest
+    CreateDashboardSessionWithProfileRequest: CreateDashboardSessionWithProfileRequest
 }
 
 @untagged
@@ -95708,7 +104153,7 @@ union CreateDashboardSessionRequest {
         ]
     }
 )
-union CreateDashboardSessionWithProfileRequest {
+union CreateDashboardSessionWithRoleRequest {
     CreateDashboardSessionWithFinanceViewerRequest: CreateDashboardSessionWithFinanceViewerRequest
     CreateDashboardSessionWithFullOperatorRequest: CreateDashboardSessionWithFullOperatorRequest
 }
@@ -95744,6 +104189,30 @@ union CreateMessageTemplateRequest {
 union CreateOrderRequest {
     CreateOrderNewCustomer: CreateOrderNewCustomer
     CreateOrderExistingCustomer: CreateOrderExistingCustomer
+}
+
+union DashboardAccessAnalyticsRequestSurfacefeaturesgoals {
+    controls: DashboardAccessAnalyticsRequestSurfacefeaturesgoalsoneOfalt1controls
+}
+
+union DashboardAccessAnalyticsRequestSurfacefeaturesinsights {
+    controls: DashboardAccessAnalyticsRequestSurfacefeaturesinsightsoneOfalt1controls
+}
+
+union DashboardAccessAnalyticsRequestSurfacefeaturesscience {
+    controls: DashboardAccessAnalyticsRequestSurfacefeaturesscienceoneOfalt1controls
+}
+
+union DashboardAccessAnalyticsResolvedSurfacefeaturesgoals {
+    controls: DashboardAccessAnalyticsResolvedSurfacefeaturesgoalsoneOfalt1controls
+}
+
+union DashboardAccessAnalyticsResolvedSurfacefeaturesinsights {
+    controls: DashboardAccessAnalyticsResolvedSurfacefeaturesinsightsoneOfalt1controls
+}
+
+union DashboardAccessAnalyticsResolvedSurfacefeaturesscience {
+    controls: DashboardAccessAnalyticsResolvedSurfacefeaturesscienceoneOfalt1controls
 }
 
 @untagged
@@ -95828,6 +104297,10 @@ union DashboardAccessCustomersResolvedSurfacefeaturesmanagement {
     controls: DashboardAccessCustomersResolvedSurfacefeaturesmanagementoneOfalt1controls
 }
 
+union DashboardAccessExperiencesurfacesanalytics {
+    features: DashboardAccessAnalyticsRequestSurfacefeatures
+}
+
 union DashboardAccessExperiencesurfacesbuyLinks {
     features: DashboardAccessBuyLinksRequestSurfacefeatures
 }
@@ -95840,8 +104313,20 @@ union DashboardAccessExperiencesurfacescustomers {
     features: DashboardAccessCustomersRequestSurfacefeatures
 }
 
+union DashboardAccessExperiencesurfacesfiles {
+    features: DashboardAccessFilesRequestSurfacefeatures
+}
+
 union DashboardAccessExperiencesurfacesfinancialAccounts {
     features: DashboardAccessFinancialAccountsRequestSurfacefeatures
+}
+
+union DashboardAccessExperiencesurfacesnotes {
+    features: DashboardAccessNotesRequestSurfacefeatures
+}
+
+union DashboardAccessExperiencesurfacesoffers {
+    features: DashboardAccessOffersRequestSurfacefeatures
 }
 
 union DashboardAccessExperiencesurfacesorders {
@@ -95876,8 +104361,36 @@ union DashboardAccessExperiencesurfacesrequirements {
     features: DashboardAccessRequirementsRequestSurfacefeatures
 }
 
+union DashboardAccessExperiencesurfacesshop {
+    features: DashboardAccessShopRequestSurfacefeatures
+}
+
 union DashboardAccessExperiencesurfacestransactions {
     features: DashboardAccessTransactionsRequestSurfacefeatures
+}
+
+union DashboardAccessFilesRequestSurfacefeaturesdirectory {
+    controls: DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controls
+}
+
+union DashboardAccessFilesRequestSurfacefeatureslinks {
+    controls: DashboardAccessFilesRequestSurfacefeatureslinksoneOfalt1controls
+}
+
+union DashboardAccessFilesRequestSurfacefeaturesrequests {
+    controls: DashboardAccessFilesRequestSurfacefeaturesrequestsoneOfalt1controls
+}
+
+union DashboardAccessFilesResolvedSurfacefeaturesdirectory {
+    controls: DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controls
+}
+
+union DashboardAccessFilesResolvedSurfacefeatureslinks {
+    controls: DashboardAccessFilesResolvedSurfacefeatureslinksoneOfalt1controls
+}
+
+union DashboardAccessFilesResolvedSurfacefeaturesrequests {
+    controls: DashboardAccessFilesResolvedSurfacefeaturesrequestsoneOfalt1controls
 }
 
 union DashboardAccessFinancialAccountsRequestSurfacefeaturesdirectory {
@@ -95921,12 +104434,36 @@ union DashboardAccessMutationRequestErrorEnvelopeallOf1error {
     alt6: DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6
 }
 
+union DashboardAccessNotesRequestSurfacefeaturesentries {
+    controls: DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controls
+}
+
+union DashboardAccessOffersRequestSurfacefeaturescatalog {
+    controls: DashboardAccessOffersRequestSurfacefeaturescatalogoneOfalt1controls
+}
+
+union DashboardAccessOffersRequestSurfacefeaturesmanagement {
+    controls: DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controls
+}
+
+union DashboardAccessOffersResolvedSurfacefeaturescatalog {
+    controls: DashboardAccessOffersResolvedSurfacefeaturescatalogoneOfalt1controls
+}
+
+union DashboardAccessOffersResolvedSurfacefeaturesmanagement {
+    controls: DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controls
+}
+
 union DashboardAccessOrdersRequestSurfacefeaturesdetails {
     controls: DashboardAccessOrdersRequestSurfacefeaturesdetailsoneOfalt1controls
 }
 
 union DashboardAccessOrdersRequestSurfacefeatureshistory {
     controls: DashboardAccessOrdersRequestSurfacefeatureshistoryoneOfalt1controls
+}
+
+union DashboardAccessOrdersRequestSurfacefeaturesissues {
+    controls: DashboardAccessOrdersRequestSurfacefeaturesissuesoneOfalt1controls
 }
 
 union DashboardAccessOrdersRequestSurfacefeaturesmanagement {
@@ -95939,6 +104476,10 @@ union DashboardAccessOrdersResolvedSurfacefeaturesdetails {
 
 union DashboardAccessOrdersResolvedSurfacefeatureshistory {
     controls: DashboardAccessOrdersResolvedSurfacefeatureshistoryoneOfalt1controls
+}
+
+union DashboardAccessOrdersResolvedSurfacefeaturesissues {
+    controls: DashboardAccessOrdersResolvedSurfacefeaturesissuesoneOfalt1controls
 }
 
 union DashboardAccessOrdersResolvedSurfacefeaturesmanagement {
@@ -96029,16 +104570,56 @@ union DashboardAccessProductsRequestSurfacefeaturescatalog {
     controls: DashboardAccessProductsRequestSurfacefeaturescatalogoneOfalt1controls
 }
 
+union DashboardAccessProductsRequestSurfacefeaturescategories {
+    controls: DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controls
+}
+
+union DashboardAccessProductsRequestSurfacefeaturescollections {
+    controls: DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controls
+}
+
+union DashboardAccessProductsRequestSurfacefeaturesimports {
+    controls: DashboardAccessProductsRequestSurfacefeaturesimportsoneOfalt1controls
+}
+
 union DashboardAccessProductsRequestSurfacefeaturesmanagement {
     controls: DashboardAccessProductsRequestSurfacefeaturesmanagementoneOfalt1controls
+}
+
+union DashboardAccessProductsRequestSurfacefeaturestreatments {
+    controls: DashboardAccessProductsRequestSurfacefeaturestreatmentsoneOfalt1controls
+}
+
+union DashboardAccessProductsRequestSurfacefeaturesvariants {
+    controls: DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controls
 }
 
 union DashboardAccessProductsResolvedSurfacefeaturescatalog {
     controls: DashboardAccessProductsResolvedSurfacefeaturescatalogoneOfalt1controls
 }
 
+union DashboardAccessProductsResolvedSurfacefeaturescategories {
+    controls: DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controls
+}
+
+union DashboardAccessProductsResolvedSurfacefeaturescollections {
+    controls: DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controls
+}
+
+union DashboardAccessProductsResolvedSurfacefeaturesimports {
+    controls: DashboardAccessProductsResolvedSurfacefeaturesimportsoneOfalt1controls
+}
+
 union DashboardAccessProductsResolvedSurfacefeaturesmanagement {
     controls: DashboardAccessProductsResolvedSurfacefeaturesmanagementoneOfalt1controls
+}
+
+union DashboardAccessProductsResolvedSurfacefeaturestreatments {
+    controls: DashboardAccessProductsResolvedSurfacefeaturestreatmentsoneOfalt1controls
+}
+
+union DashboardAccessProductsResolvedSurfacefeaturesvariants {
+    controls: DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controls
 }
 
 @untagged
@@ -96085,6 +104666,10 @@ union DashboardAccessSessionUnavailableErrorEnvelopeallOf1error {
     alt3: DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3
 }
 
+union DashboardAccessShopRequestSurfacefeaturestheme {
+    controls: DashboardAccessShopRequestSurfacefeaturesthemeoneOfalt1controls
+}
+
 union DashboardAccessTransactionsRequestSurfacefeaturesdetails {
     controls: DashboardAccessTransactionsRequestSurfacefeaturesdetailsoneOfalt1controls
 }
@@ -96099,6 +104684,80 @@ union DashboardAccessTransactionsResolvedSurfacefeaturesdetails {
 
 union DashboardAccessTransactionsResolvedSurfacefeatureshistory {
     controls: DashboardAccessTransactionsResolvedSurfacefeatureshistoryoneOfalt1controls
+}
+
+@untagged
+union DashboardPageInvalidErrorEnvelopeallOf1error {
+    alt0: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt0
+    alt1: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt1
+    alt2: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt2
+    alt3: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt3
+    alt4: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt4
+    alt5: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt5
+    alt6: DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt6
+}
+
+@untagged
+@simileSchema(
+{
+        "anyOf": [
+            {
+                "shape": "DashboardFinanceViewerRoleAccessSelection"
+            },
+            {
+                "shape": "DashboardFullOperatorRoleAccessSelection"
+            },
+            {
+                "shape": "DashboardCapabilityAccessSelection"
+            }
+        ]
+    }
+)
+union DashboardProfileAccess {
+    DashboardFinanceViewerRoleAccessSelection: DashboardFinanceViewerRoleAccessSelection
+    DashboardFullOperatorRoleAccessSelection: DashboardFullOperatorRoleAccessSelection
+    DashboardCapabilityAccessSelection: DashboardCapabilityAccessSelection
+}
+
+@untagged
+union DashboardProfileConflictErrorEnvelopeallOf1error {
+    alt0: DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt0
+    alt1: DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt1
+}
+
+@untagged
+union DashboardProfileInvalidErrorEnvelopeallOf1error {
+    alt0: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt0
+    alt1: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt1
+    alt2: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt2
+    alt3: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt3
+    alt4: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt4
+    alt5: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt5
+    alt6: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt6
+    alt7: DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt7
+}
+
+/// Inherit both timeouts unless shortened. An omitted inactivity timeout is capped at the shorter absolute lifetime.
+@untagged
+union DashboardProfileLifetimeOverride {
+    DashboardSessionDefaultLifetime: DashboardSessionDefaultLifetime
+    alt1: DashboardProfileLifetimeOverrideoneOfalt1
+    DashboardSessionInactivityLifetime: DashboardSessionInactivityLifetime
+    DashboardSessionExplicitLifetime: DashboardSessionExplicitLifetime
+}
+
+@untagged
+union DashboardProfileReadUnavailableErrorEnvelopeallOf1error {
+    alt0: DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt0
+    alt1: DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt1
+}
+
+@untagged
+union DashboardProfileWriteUnavailableErrorEnvelopeallOf1error {
+    alt0: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt0
+    alt1: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt1
+    alt2: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt2
+    alt3: DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt3
 }
 
 @untagged
@@ -96521,6 +105180,10 @@ union RefundSettlementPaymentMethod {
     RefundSettlementBankAccountPaymentMethod: RefundSettlementBankAccountPaymentMethod
 }
 
+union ResolvedDashboardActiveExperiencesurfacesanalytics {
+    features: DashboardAccessAnalyticsResolvedSurfacefeatures
+}
+
 union ResolvedDashboardActiveExperiencesurfacesbuyLinks {
     features: DashboardAccessBuyLinksResolvedSurfacefeatures
 }
@@ -96533,8 +105196,20 @@ union ResolvedDashboardActiveExperiencesurfacescustomers {
     features: DashboardAccessCustomersResolvedSurfacefeatures
 }
 
+union ResolvedDashboardActiveExperiencesurfacesfiles {
+    features: DashboardAccessFilesResolvedSurfacefeatures
+}
+
 union ResolvedDashboardActiveExperiencesurfacesfinancialAccounts {
     features: DashboardAccessFinancialAccountsResolvedSurfacefeatures
+}
+
+union ResolvedDashboardActiveExperiencesurfacesnotes {
+    features: DashboardAccessNotesResolvedSurfacefeatures
+}
+
+union ResolvedDashboardActiveExperiencesurfacesoffers {
+    features: DashboardAccessOffersResolvedSurfacefeatures
 }
 
 union ResolvedDashboardActiveExperiencesurfacesorders {
@@ -96565,6 +105240,10 @@ union ResolvedDashboardActiveExperiencesurfacesrefunds {
     features: DashboardAccessRefundsResolvedSurfacefeatures
 }
 
+union ResolvedDashboardActiveExperiencesurfacesshop {
+    features: DashboardAccessShopResolvedSurfacefeatures
+}
+
 union ResolvedDashboardActiveExperiencesurfacestransactions {
     features: DashboardAccessTransactionsResolvedSurfacefeatures
 }
@@ -96587,6 +105266,10 @@ union ResolvedDashboardExperience {
     ResolvedDashboardTerminalExperience: ResolvedDashboardTerminalExperience
 }
 
+union ResolvedDashboardTerminalExperiencesurfacesanalytics {
+    features: DashboardAccessAnalyticsResolvedSurfacefeatures
+}
+
 union ResolvedDashboardTerminalExperiencesurfacesbuyLinks {
     features: DashboardAccessBuyLinksResolvedSurfacefeatures
 }
@@ -96599,8 +105282,20 @@ union ResolvedDashboardTerminalExperiencesurfacescustomers {
     features: DashboardAccessCustomersResolvedSurfacefeatures
 }
 
+union ResolvedDashboardTerminalExperiencesurfacesfiles {
+    features: DashboardAccessFilesResolvedSurfacefeatures
+}
+
 union ResolvedDashboardTerminalExperiencesurfacesfinancialAccounts {
     features: DashboardAccessFinancialAccountsResolvedSurfacefeatures
+}
+
+union ResolvedDashboardTerminalExperiencesurfacesnotes {
+    features: DashboardAccessNotesResolvedSurfacefeatures
+}
+
+union ResolvedDashboardTerminalExperiencesurfacesoffers {
+    features: DashboardAccessOffersResolvedSurfacefeatures
 }
 
 union ResolvedDashboardTerminalExperiencesurfacesorders {
@@ -96633,6 +105328,10 @@ union ResolvedDashboardTerminalExperiencesurfacesrefunds {
 
 union ResolvedDashboardTerminalExperiencesurfacesrequirements {
     features: DashboardAccessRequirementsResolvedSurfacefeatures
+}
+
+union ResolvedDashboardTerminalExperiencesurfacesshop {
+    features: DashboardAccessShopResolvedSurfacefeatures
 }
 
 union ResolvedDashboardTerminalExperiencesurfacestransactions {
@@ -100020,14 +108719,14 @@ list CustomerSelectedAmountsuggestedAmounts {
 
 /// Canonical lexically sorted set of stable public Merx control identifiers.
 @length(
-    max: 122
+    max: 173
 )
 @uniqueItems
 list DashboardAccessControlIDs {
     member: DashboardAccessControlID
 }
 
-/// Effective read grant. Requirements access is mandatory. The full operator authority is represented by the profile, not by a private operation list in this array.
+/// Effective read grant. Requirements access is mandatory. The full operator authority is represented by the role, not by a private operation list in this array.
 @length(
     min: 1
     max: 5
@@ -100053,6 +108752,13 @@ list DashboardCapabilityAccessSelectioncapabilities {
 @uniqueItems
 list DashboardFullOperatorReadCapabilities {
     member: DashboardFullOperatorReadCapability
+}
+
+@length(
+    max: 100
+)
+list DashboardProfilePagedashboardProfiles {
+    member: DashboardProfile
 }
 
 @length(
@@ -105653,6 +114359,10 @@ enum completeOrder500bodyallOf1url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
+enum ActiveDashboardProfileResponsedashboardProfileallOf1status {
+    active
+}
+
 enum AddCustomerSelectedProductPriceRequesttype {
     customer_selected_amount
 }
@@ -105715,6 +114425,10 @@ enum ApplicationContextUnavailableErrortype {
 
 enum ApplicationContextUnavailableErrorurl {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
+}
+
+enum ArchivedDashboardProfileResponsedashboardProfileallOf1status {
+    archived
 }
 
 enum BalanceTransactionAllocationBasetype {
@@ -105958,6 +114672,42 @@ enum CustomerSelectedCatalogPriceParamstype {
 
 enum CustomerSelectedProductPriceSummarytype {
     customer_selected_amount
+}
+
+enum DashboardAccessAnalyticsRequestSurfacefeaturesgoalsoneOfalt1controlsanalyticsViewGoalsallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessAnalyticsRequestSurfacefeaturesinsightsoneOfalt1controlsanalyticsViewInsightsallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessAnalyticsRequestSurfacefeaturesscienceoneOfalt1controlsanalyticsViewScienceallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessAnalyticsResolvedSurfacefeaturesgoalsoneOfalt1controlsanalyticsViewGoalsallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessAnalyticsResolvedSurfacefeaturesinsightsoneOfalt1controlsanalyticsViewInsightsallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessAnalyticsResolvedSurfacefeaturesscienceoneOfalt1controlsanalyticsViewScienceallOf1 {
+    enabled
+    disabled
+    hidden
 }
 
 enum DashboardAccessAuthenticationErrorEnvelopeallOf1erroroneOfalt0cause {
@@ -106376,6 +115126,9 @@ enum DashboardAccessCommunicationsResolvedSurfacefeaturestemplatesoneOfalt1contr
 
 /// Stable public Merx control identifier. It describes user intent and never exposes a service, route, or implementation operation.
 enum DashboardAccessControlID {
+    analyticsview_goals = "analytics.view_goals"
+    analyticsview_insights = "analytics.view_insights"
+    analyticsview_science = "analytics.view_science"
     buy_linkscancel = "buy_links.cancel"
     buy_linkscreate = "buy_links.create"
     buy_linkslist = "buy_links.list"
@@ -106412,6 +115165,15 @@ enum DashboardAccessControlID {
     customersview = "customers.view"
     customersview_merge_candidates = "customers.view_merge_candidates"
     customersview_preferences = "customers.view_preferences"
+    filesarchive = "files.archive"
+    filescreate_link = "files.create_link"
+    filescreate_request = "files.create_request"
+    filesdownload = "files.download"
+    fileslist = "files.list"
+    fileslist_links = "files.list_links"
+    fileslist_requests = "files.list_requests"
+    filesupload = "files.upload"
+    filesview = "files.view"
     financial_accountsconnect = "financial_accounts.connect"
     financial_accountscreate_connection_link = "financial_accounts.create_connection_link"
     financial_accountsdisable_direct_charges = "financial_accounts.disable_direct_charges"
@@ -106424,6 +115186,20 @@ enum DashboardAccessControlID {
     financial_accountssend_connection_request = "financial_accounts.send_connection_request"
     financial_accountsupdate = "financial_accounts.update"
     financial_accountsview = "financial_accounts.view"
+    notescreate = "notes.create"
+    notesdelete = "notes.delete"
+    noteslist = "notes.list"
+    notespin = "notes.pin"
+    offersactivate_promotion = "offers.activate_promotion"
+    offersadjust_schedule = "offers.adjust_schedule"
+    offersapply_discount = "offers.apply_discount"
+    offerscreate = "offers.create"
+    offerscreate_promotion = "offers.create_promotion"
+    offersdeactivate_promotion = "offers.deactivate_promotion"
+    offerslist = "offers.list"
+    offersupdate = "offers.update"
+    offersupdate_promotion = "offers.update_promotion"
+    offersview = "offers.view"
     orderscancel = "orders.cancel"
     orderscomplete = "orders.complete"
     ordersconfirm_payment = "orders.confirm_payment"
@@ -106432,6 +115208,7 @@ enum DashboardAccessControlID {
     ordersdownload_receipt = "orders.download_receipt"
     ordersfinalize = "orders.finalize"
     orderslist = "orders.list"
+    orderslist_issues = "orders.list_issues"
     ordersmark_paid = "orders.mark_paid"
     orderspay = "orders.pay"
     orderspreview = "orders.preview"
@@ -106440,6 +115217,8 @@ enum DashboardAccessControlID {
     orderssend_receipt = "orders.send_receipt"
     ordersupdate = "orders.update"
     ordersview = "orders.view"
+    ordersview_issue = "orders.view_issue"
+    ordersview_issue_messages = "orders.view_issue_messages"
     overviewview_balances = "overview.view_balances"
     overviewview_recent_activity = "overview.view_recent_activity"
     payment_methodsactivate = "payment_methods.activate"
@@ -106476,10 +115255,21 @@ enum DashboardAccessControlID {
     productsadd_price = "products.add_price"
     productsarchive = "products.archive"
     productsarchive_bundle = "products.archive_bundle"
+    productsarchive_category = "products.archive_category"
+    productsarchive_collection = "products.archive_collection"
+    productsarchive_treatments = "products.archive_treatments"
+    productsarchive_variant = "products.archive_variant"
     productscreate = "products.create"
     productscreate_bundle = "products.create_bundle"
+    productscreate_category = "products.create_category"
+    productscreate_collection = "products.create_collection"
+    productscreate_variant = "products.create_variant"
     productslist = "products.list"
     productslist_bundles = "products.list_bundles"
+    productslist_categories = "products.list_categories"
+    productslist_collections = "products.list_collections"
+    productslist_imports = "products.list_imports"
+    productslist_variants = "products.list_variants"
     productsmanage_media = "products.manage_media"
     productspublish = "products.publish"
     productspublish_bundle = "products.publish_bundle"
@@ -106487,8 +115277,17 @@ enum DashboardAccessControlID {
     productsunpublish_bundle = "products.unpublish_bundle"
     productsupdate = "products.update"
     productsupdate_bundle = "products.update_bundle"
+    productsupdate_category = "products.update_category"
+    productsupdate_collection = "products.update_collection"
+    productsupdate_treatments = "products.update_treatments"
+    productsupdate_variant = "products.update_variant"
     productsview = "products.view"
     productsview_bundle = "products.view_bundle"
+    productsview_category = "products.view_category"
+    productsview_collection = "products.view_collection"
+    productsview_import = "products.view_import"
+    productsview_treatments = "products.view_treatments"
+    productsview_variant = "products.view_variant"
     refundscancel = "refunds.cancel"
     refundscreate = "refunds.create"
     refundslist = "refunds.list"
@@ -106496,6 +115295,8 @@ enum DashboardAccessControlID {
     refundssettle = "refunds.settle"
     refundsview = "refunds.view"
     requirementsview = "requirements.view"
+    shopupdate = "shop.update"
+    shopview = "shop.view"
     transactionslist = "transactions.list"
     transactionsview = "transactions.view"
 }
@@ -106790,7 +115591,7 @@ enum DashboardAccessCustomersResolvedSurfacefeaturesmanagementoneOfalt1controlsc
     hidden
 }
 
-/// Explicit read capability effective for this session. The full operator profile additionally grants the cataloged safe child-app operations identified by its profile value.
+/// Explicit read capability effective for this session. The full operator role additionally grants the cataloged safe child-app operations identified by its role value.
 enum DashboardAccessEffectiveCapability {
     balancesread = "balances:read"
     ordersread = "orders:read"
@@ -106812,7 +115613,128 @@ enum DashboardAccessExperienceentryPoint {
     prices
     communications
     payment_methods
+    offers
+    files
+    notes
+    shop
+    analytics
     requirements
+}
+
+enum DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesArchiveallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesDownloadallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesListallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesUploadallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesRequestSurfacefeaturesdirectoryoneOfalt1controlsfilesViewallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesRequestSurfacefeatureslinksoneOfalt1controlsfilesCreateLinkallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesRequestSurfacefeatureslinksoneOfalt1controlsfilesListLinksallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesRequestSurfacefeaturesrequestsoneOfalt1controlsfilesCreateRequestallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesRequestSurfacefeaturesrequestsoneOfalt1controlsfilesListRequestsallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesArchiveallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesDownloadallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesListallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesUploadallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesResolvedSurfacefeaturesdirectoryoneOfalt1controlsfilesViewallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesResolvedSurfacefeatureslinksoneOfalt1controlsfilesCreateLinkallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesResolvedSurfacefeatureslinksoneOfalt1controlsfilesListLinksallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesResolvedSurfacefeaturesrequestsoneOfalt1controlsfilesCreateRequestallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessFilesResolvedSurfacefeaturesrequestsoneOfalt1controlsfilesListRequestsallOf1 {
+    enabled
+    disabled
+    hidden
 }
 
 enum DashboardAccessFinancialAccountsRequestSurfacefeaturesdirectoryoneOfalt1controlsfinancialAccountsListallOf1 {
@@ -107258,6 +116180,196 @@ enum DashboardAccessMutationRequestErrorEnvelopeallOf1erroroneOfalt6url {
     httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
 }
 
+enum DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controlsnotesCreateallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controlsnotesDeleteallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controlsnotesListallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessNotesRequestSurfacefeaturesentriesoneOfalt1controlsnotesPinallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessNotesResolvedSurfacefeaturesentriescontrolsnotesCreateallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessNotesResolvedSurfacefeaturesentriescontrolsnotesDeleteallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessNotesResolvedSurfacefeaturesentriescontrolsnotesListallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessNotesResolvedSurfacefeaturesentriescontrolsnotesPinallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersRequestSurfacefeaturescatalogoneOfalt1controlsoffersListallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersRequestSurfacefeaturescatalogoneOfalt1controlsoffersViewallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersActivatePromotionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersAdjustScheduleallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersApplyDiscountallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersCreateallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersCreatePromotionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersDeactivatePromotionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersUpdateallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersRequestSurfacefeaturesmanagementoneOfalt1controlsoffersUpdatePromotionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersResolvedSurfacefeaturescatalogoneOfalt1controlsoffersListallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersResolvedSurfacefeaturescatalogoneOfalt1controlsoffersViewallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersActivatePromotionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersAdjustScheduleallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersApplyDiscountallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersCreateallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersCreatePromotionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersDeactivatePromotionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersUpdateallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessOffersResolvedSurfacefeaturesmanagementoneOfalt1controlsoffersUpdatePromotionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
 /// Named Merx authority for safe public controls scoped to one pinned child application. It excludes staff, internal, organization-global, cross-application, team, key, relationship, operating-policy, and Dashboard Access administration controls.
 enum DashboardAccessOperatorProfile {
     full_child_app_operator
@@ -107282,6 +116394,24 @@ enum DashboardAccessOrdersRequestSurfacefeaturesdetailsoneOfalt1controlsordersVi
 }
 
 enum DashboardAccessOrdersRequestSurfacefeatureshistoryoneOfalt1controlsordersListallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessOrdersRequestSurfacefeaturesissuesoneOfalt1controlsordersListIssuesallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessOrdersRequestSurfacefeaturesissuesoneOfalt1controlsordersViewIssueallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessOrdersRequestSurfacefeaturesissuesoneOfalt1controlsordersViewIssueMessagesallOf1 {
     enabled
     disabled
     hidden
@@ -107389,6 +116519,24 @@ enum DashboardAccessOrdersResolvedSurfacefeaturesdetailsoneOfalt1controlsordersV
 }
 
 enum DashboardAccessOrdersResolvedSurfacefeatureshistoryoneOfalt1controlsordersListallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessOrdersResolvedSurfacefeaturesissuesoneOfalt1controlsordersListIssuesallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessOrdersResolvedSurfacefeaturesissuesoneOfalt1controlsordersViewIssueallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessOrdersResolvedSurfacefeaturesissuesoneOfalt1controlsordersViewIssueMessagesallOf1 {
     enabled
     disabled
     hidden
@@ -107951,6 +117099,84 @@ enum DashboardAccessProductsRequestSurfacefeaturescatalogoneOfalt1controlsproduc
     hidden
 }
 
+enum DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsArchiveCategoryallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsCreateCategoryallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsListCategoriesallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsUpdateCategoryallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturescategoriesoneOfalt1controlsproductsViewCategoryallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsArchiveCollectionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsCreateCollectionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsListCollectionsallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsUpdateCollectionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturescollectionsoneOfalt1controlsproductsViewCollectionallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturesimportsoneOfalt1controlsproductsListImportsallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturesimportsoneOfalt1controlsproductsViewImportallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
 enum DashboardAccessProductsRequestSurfacefeaturesmanagementoneOfalt1controlsproductsAddPriceallOf1 {
     enabled
     read_only
@@ -108035,6 +117261,59 @@ enum DashboardAccessProductsRequestSurfacefeaturesmanagementoneOfalt1controlspro
     hidden
 }
 
+enum DashboardAccessProductsRequestSurfacefeaturestreatmentsoneOfalt1controlsproductsArchiveTreatmentsallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturestreatmentsoneOfalt1controlsproductsUpdateTreatmentsallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturestreatmentsoneOfalt1controlsproductsViewTreatmentsallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsArchiveVariantallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsCreateVariantallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsListVariantsallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsUpdateVariantallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsRequestSurfacefeaturesvariantsoneOfalt1controlsproductsViewVariantallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
 enum DashboardAccessProductsResolvedSurfacefeaturescatalogoneOfalt1controlsproductsListallOf1 {
     enabled
     disabled
@@ -108054,6 +117333,84 @@ enum DashboardAccessProductsResolvedSurfacefeaturescatalogoneOfalt1controlsprodu
 }
 
 enum DashboardAccessProductsResolvedSurfacefeaturescatalogoneOfalt1controlsproductsViewBundleallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsArchiveCategoryallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsCreateCategoryallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsListCategoriesallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsUpdateCategoryallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturescategoriesoneOfalt1controlsproductsViewCategoryallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsArchiveCollectionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsCreateCollectionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsListCollectionsallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsUpdateCollectionallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturescollectionsoneOfalt1controlsproductsViewCollectionallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturesimportsoneOfalt1controlsproductsListImportsallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturesimportsoneOfalt1controlsproductsViewImportallOf1 {
     enabled
     disabled
     hidden
@@ -108143,6 +117500,59 @@ enum DashboardAccessProductsResolvedSurfacefeaturesmanagementoneOfalt1controlspr
     hidden
 }
 
+enum DashboardAccessProductsResolvedSurfacefeaturestreatmentsoneOfalt1controlsproductsArchiveTreatmentsallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturestreatmentsoneOfalt1controlsproductsUpdateTreatmentsallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturestreatmentsoneOfalt1controlsproductsViewTreatmentsallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsArchiveVariantallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsCreateVariantallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsListVariantsallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsUpdateVariantallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessProductsResolvedSurfacefeaturesvariantsoneOfalt1controlsproductsViewVariantallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
 /// Public read capability that a parent may delegate through Merx Dashboard Access.
 enum DashboardAccessReadCapability {
     balancesread = "balances:read"
@@ -108151,6 +117561,9 @@ enum DashboardAccessReadCapability {
 
 /// Stable public read control that can be admitted without an operator profile.
 enum DashboardAccessReadControlID {
+    analyticsview_goals = "analytics.view_goals"
+    analyticsview_insights = "analytics.view_insights"
+    analyticsview_science = "analytics.view_science"
     buy_linkslist = "buy_links.list"
     buy_linksview = "buy_links.view"
     buy_linksview_activity = "buy_links.view_activity"
@@ -108168,13 +117581,24 @@ enum DashboardAccessReadControlID {
     customersview = "customers.view"
     customersview_merge_candidates = "customers.view_merge_candidates"
     customersview_preferences = "customers.view_preferences"
+    filesdownload = "files.download"
+    fileslist = "files.list"
+    fileslist_links = "files.list_links"
+    fileslist_requests = "files.list_requests"
+    filesview = "files.view"
     financial_accountslist = "financial_accounts.list"
     financial_accountsview = "financial_accounts.view"
+    noteslist = "notes.list"
+    offerslist = "offers.list"
+    offersview = "offers.view"
     ordersdownload_invoice = "orders.download_invoice"
     ordersdownload_receipt = "orders.download_receipt"
     orderslist = "orders.list"
+    orderslist_issues = "orders.list_issues"
     orderspreview = "orders.preview"
     ordersview = "orders.view"
+    ordersview_issue = "orders.view_issue"
+    ordersview_issue_messages = "orders.view_issue_messages"
     overviewview_balances = "overview.view_balances"
     overviewview_recent_activity = "overview.view_recent_activity"
     payment_methodscollection_requests_list = "payment_methods.collection_requests_list"
@@ -108189,11 +117613,21 @@ enum DashboardAccessReadControlID {
     pricesview = "prices.view"
     productslist = "products.list"
     productslist_bundles = "products.list_bundles"
+    productslist_categories = "products.list_categories"
+    productslist_collections = "products.list_collections"
+    productslist_imports = "products.list_imports"
+    productslist_variants = "products.list_variants"
     productsview = "products.view"
     productsview_bundle = "products.view_bundle"
+    productsview_category = "products.view_category"
+    productsview_collection = "products.view_collection"
+    productsview_import = "products.view_import"
+    productsview_treatments = "products.view_treatments"
+    productsview_variant = "products.view_variant"
     refundslist = "refunds.list"
     refundsview = "refunds.view"
     requirementsview = "requirements.view"
+    shopview = "shop.view"
     transactionslist = "transactions.list"
     transactionsview = "transactions.view"
 }
@@ -108544,6 +117978,32 @@ enum DashboardAccessSessionUnavailableErrorEnvelopeallOf1erroroneOfalt3url {
     httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
 }
 
+enum DashboardAccessShopRequestSurfacefeaturesthemeoneOfalt1controlsshopUpdateallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessShopRequestSurfacefeaturesthemeoneOfalt1controlsshopViewallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
+enum DashboardAccessShopResolvedSurfacefeaturesthemecontrolsshopUpdateallOf1 {
+    enabled
+    read_only
+    disabled
+    hidden
+}
+
+enum DashboardAccessShopResolvedSurfacefeaturesthemecontrolsshopViewallOf1 {
+    enabled
+    disabled
+    hidden
+}
+
 enum DashboardAccessTransactionsRequestSurfacefeaturesdetailsoneOfalt1controlstransactionsViewallOf1 {
     enabled
     disabled
@@ -108568,12 +118028,8 @@ enum DashboardAccessTransactionsResolvedSurfacefeatureshistoryoneOfalt1controlst
     hidden
 }
 
-enum DashboardFinanceViewerProfileAccessSelectionprofile {
+enum DashboardFinanceViewerRoleAccessSelectionrole {
     finance_viewer
-}
-
-enum DashboardFullOperatorProfileAccessSelectionprofile {
-    full_child_app_operator
 }
 
 enum DashboardFullOperatorReadCapability {
@@ -108584,11 +118040,540 @@ enum DashboardFullOperatorReadCapability {
     transactionsread = "transactions:read"
 }
 
-enum DashboardFullOperatorSessionAccessprofile {
+enum DashboardFullOperatorRoleAccessSelectionrole {
     full_child_app_operator
 }
 
-enum DashboardReadSessionAccessprofile {
+enum DashboardFullOperatorSessionAccessrole {
+    full_child_app_operator
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt0cause {
+    invalid_request_body
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt0code {
+    invalid_request_body
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    change_request_parameters
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt0type {
+    invalid_request
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt1cause {
+    invalid_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt1code {
+    invalid_request_parameter
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    change_request_parameters
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt1type {
+    invalid_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt2cause {
+    invalid_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt2code {
+    request_parameter_choice_required
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt2fixCode {
+    change_request_parameters
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt2type {
+    invalid_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt2url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt3cause {
+    missing_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt3code {
+    missing_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt3fixCode {
+    change_request_parameters
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt3type {
+    invalid_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt3url {
+    httpsstudiointtegrocomec_missing_request_parameter = "https://studio.inttegro.com/e/c-missing_request_parameter"
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt4cause {
+    missing_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt4code {
+    request_parameter_choice_required
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt4fixCode {
+    change_request_parameters
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt4type {
+    invalid_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt4url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt5cause {
+    missing_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt5code {
+    request_parameter_choice_required
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt5fixCode {
+    change_request_parameters
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt5type {
+    invalid_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt5url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt6cause {
+    invalid_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt6code {
+    dashboard_access_pagination_invalid
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt6fixCode {
+    change_request_parameters
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt6type {
+    invalid_request_parameter
+}
+
+enum DashboardPageInvalidErrorEnvelopeallOf1erroroneOfalt6url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt0cause {
+    idempotency_in_progress
+}
+
+enum DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt0code {
+    idempotency_key_in_progress
+}
+
+enum DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    repeat_same_request
+}
+
+enum DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt0type {
+    idempotency_error
+}
+
+enum DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt1cause {
+    resource_state_conflict
+}
+
+enum DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt1code {
+    dashboard_access_profile_conflict
+}
+
+enum DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    refresh_resource_state
+}
+
+enum DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt1type {
+    state_conflict
+}
+
+enum DashboardProfileConflictErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+@length(
+    min: 1
+    max: 500
+)
+@pattern("\\S")
+string DashboardProfileDescription
+
+@dataExamples([
+    {
+        "json": "dpf_01jz8w9h6mbx7vf4d3t2q1p0nr"
+    }
+])
+@length(
+    min: 5
+    max: 132
+)
+@pattern("^dpf_[A-Za-z0-9]+$")
+string DashboardProfileID
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt0cause {
+    invalid_request_body
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt0code {
+    invalid_request_body
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    change_request_parameters
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt0type {
+    invalid_request
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt1cause {
+    invalid_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt1code {
+    invalid_request_parameter
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    change_request_parameters
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt1type {
+    invalid_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt2cause {
+    invalid_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt2code {
+    request_parameter_choice_required
+    request_parameter_null_rejected
+    request_parameter_parse_failed
+    request_parameter_too_large
+    request_parameter_too_small
+    request_parameter_type_mismatch
+    request_parameter_value_not_allowed
+    request_parameters_mutually_exclusive
+    unexpected_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt2fixCode {
+    change_request_parameters
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt2type {
+    invalid_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt2url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt3cause {
+    missing_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt3code {
+    missing_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt3fixCode {
+    change_request_parameters
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt3type {
+    invalid_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt3url {
+    httpsstudiointtegrocomec_missing_request_parameter = "https://studio.inttegro.com/e/c-missing_request_parameter"
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt4cause {
+    missing_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt4code {
+    request_parameter_choice_required
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt4fixCode {
+    change_request_parameters
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt4type {
+    invalid_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt4url {
+    httpsstudiointtegrocomet_invalid_request_parameter = "https://studio.inttegro.com/e/t-invalid_request_parameter"
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt5cause {
+    missing_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt5code {
+    request_parameter_choice_required
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt5fixCode {
+    change_request_parameters
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt5type {
+    invalid_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt5url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt6cause {
+    invalid_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt6code {
+    idempotency_key_invalid
+    idempotency_key_mismatch
+    idempotency_key_unsupported
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt6fixCode {
+    change_request_parameters
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt6type {
+    idempotency_error
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt6url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt7cause {
+    invalid_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt7code {
+    dashboard_access_profile_invalid
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt7fixCode {
+    change_request_parameters
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt7type {
+    invalid_request_parameter
+}
+
+enum DashboardProfileInvalidErrorEnvelopeallOf1erroroneOfalt7url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+@length(
+    min: 1
+    max: 100
+)
+@pattern("\\S")
+string DashboardProfileName
+
+enum DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt0cause {
+    dependency_unavailable
+}
+
+enum DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt0code {
+    dashboard_access_profile_unavailable
+}
+
+enum DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    retry_with_backoff
+}
+
+enum DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt0type {
+    service_unavailable
+}
+
+enum DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt1cause {
+    service_unavailable
+}
+
+enum DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt1code {
+    endpoint_unavailable
+}
+
+enum DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    repeat_same_request
+}
+
+enum DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt1type {
+    transient_error
+}
+
+enum DashboardProfileReadUnavailableErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
+}
+
+enum DashboardProfilestatus {
+    active
+    archived
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt0cause {
+    dependency_unavailable
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt0code {
+    dashboard_access_profile_unavailable
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt0fixCode {
+    retry_with_backoff
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt0type {
+    service_unavailable
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt1cause {
+    dependency_unavailable
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt1code {
+    idempotency_storage_unavailable
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt1fixCode {
+    repeat_same_request
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt1type {
+    idempotency_error
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt2cause {
+    service_unavailable
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt2code {
+    idempotency_key_generation_failed
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt2fixCode {
+    repeat_same_request
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt2type {
+    idempotency_error
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt2url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt3cause {
+    service_unavailable
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt3code {
+    endpoint_unavailable
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt3fixCode {
+    repeat_same_request
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt3type {
+    transient_error
+}
+
+enum DashboardProfileWriteUnavailableErrorEnvelopeallOf1erroroneOfalt3url {
+    httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
+}
+
+enum DashboardReadSessionAccessrole {
     finance_viewer
 }
 
@@ -108748,6 +118733,11 @@ enum ErrorCode {
     dashboard_access_experience_invalid
     dashboard_access_launch_unavailable
     dashboard_access_not_authorized
+    dashboard_access_pagination_invalid
+    dashboard_access_profile_conflict
+    dashboard_access_profile_invalid
+    dashboard_access_profile_not_found
+    dashboard_access_profile_unavailable
     dashboard_access_session_not_found
     dashboard_access_session_not_launchable
     dashboard_access_session_unavailable
@@ -110450,6 +120440,11 @@ enum ResolvedDashboardActiveExperienceentryPoint {
     prices
     communications
     payment_methods
+    offers
+    files
+    notes
+    shop
+    analytics
     requirements
 }
 
@@ -110466,6 +120461,11 @@ enum ResolvedDashboardTerminalExperienceentryPoint {
     prices
     communications
     payment_methods
+    offers
+    files
+    notes
+    shop
+    analytics
     requirements
 }
 

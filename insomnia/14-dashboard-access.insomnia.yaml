@@ -5,6 +5,208 @@ meta:
   id: wrk_2db1a4a2edb64d8ca5c67f66374f3a90
   description: Delegates bounded access to the ordinary Merx experience from a parent application to one child application. Uses the shared Inttegro API environment. Launch URLs are single-use bearer capabilities; never log, persist, or save them into collection variables.
 collection:
+- name: Dashboard profiles
+  meta:
+    id: fld_98ad8b3d7ff44c6991ade80c184c7fe5
+    description: Use the issuing app’s API key. Start with a new idempotency key for each mutation. Reuse that key only for retries.
+  authentication:
+    type: bearer
+    token: '{{ api_key }}'
+    prefix: Bearer
+  children:
+  - name: Create a dashboard profile
+    url: '{{ base_url }}/dashboard_profiles/create'
+    method: POST
+    meta:
+      id: req_72ecdb62dda042209a124b2d24f79bfb
+      description: Save a reusable session definition with the issuing app’s own key. Omit Inttegro-App-ID. Creating a profile grants no access to a child.
+    headers:
+    - name: Idempotency-Key
+      value: '{{ idempotency_key }}'
+    - name: Content-Type
+      value: application/json
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "name": "Balance review",
+          "access": {
+            "role": "finance_viewer"
+          },
+          "experience": {
+            "surfaces": {
+              "overview": {
+                "features": {
+                  "balances": true
+                }
+              },
+              "requirements": true
+            },
+            "entry_point": "overview"
+          },
+          "lifetime": {
+            "expires_in": 3600,
+            "inactivity_timeout": 600
+          }
+        }
+    scripts:
+      afterResponse: |-
+        if (insomnia.response.code === 200) {
+          const profile = insomnia.response.json().dashboard_profile;
+          insomnia.test('Returns a saved profile', () => {
+            insomnia.expect(profile.id).to.match(/^dpf_[A-Za-z0-9]+$/);
+            insomnia.expect(profile.status).to.equal('active');
+          });
+          if (profile.id) insomnia.globals.set('dashboard_profile_id', profile.id);
+        }
+  - name: Look up a dashboard profile
+    url: '{{ base_url }}/dashboard_profiles/lookup'
+    method: POST
+    meta:
+      id: req_2f44acf020cf4ec5b5a60cfd59e05267
+      description: Retrieve an active or archived profile owned by the authenticated issuer. Use its expanded experience to review the saved controls.
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "id": "{{ dashboard_profile_id }}"
+        }
+    scripts:
+      afterResponse: |-
+        if (insomnia.response.code === 200) {
+          const profile = insomnia.response.json().dashboard_profile;
+          insomnia.test('Returns a saved profile', () => {
+            insomnia.expect(profile.id).to.match(/^dpf_[A-Za-z0-9]+$/);
+            insomnia.expect(profile.id).to.equal(insomnia.variables.get('dashboard_profile_id'));
+          });
+        }
+  - name: Page through dashboard profiles
+    url: '{{ base_url }}/dashboard_profiles/page'
+    method: POST
+    meta:
+      id: req_61b9a375d8964e77932d264de04051af
+      description: List active and archived profiles owned by the authenticated issuer, newest first. Pass the last returned ID as starting_after for the next page. Use lookup for an immediately consistent read.
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "size": 20
+        }
+    scripts:
+      afterResponse: |-
+        if (insomnia.response.code === 200) {
+          const page = insomnia.response.json().page;
+          insomnia.test('Returns a bounded page of profiles', () => {
+            insomnia.expect(page.dashboard_profiles).to.have.lengthOf(page.count);
+            insomnia.expect(page.count).to.be.at.most(page.size);
+          });
+        }
+  - name: Replace a dashboard profile
+    url: '{{ base_url }}/dashboard_profiles/update'
+    method: POST
+    meta:
+      id: req_4d5ff7cede6441d9a769579e01e4580b
+      description: Replace the active profile for future sessions. Send the expanded experience from lookup to retain existing choices. Shorthand selects current defaults. Omitted description and lifetime reset to their defaults.
+    headers:
+    - name: Idempotency-Key
+      value: '{{ idempotency_key }}'
+    - name: Content-Type
+      value: application/json
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "id": "{{ dashboard_profile_id }}",
+          "name": "Balance review",
+          "access": {
+            "role": "finance_viewer"
+          },
+          "experience": {
+            "surfaces": {
+              "overview": {
+                "features": {
+                  "balances": true
+                }
+              },
+              "requirements": true
+            },
+            "entry_point": "overview"
+          },
+          "lifetime": {
+            "expires_in": 1800,
+            "inactivity_timeout": 600
+          }
+        }
+    scripts:
+      afterResponse: |-
+        if (insomnia.response.code === 200) {
+          const profile = insomnia.response.json().dashboard_profile;
+          insomnia.test('Returns a saved profile', () => {
+            insomnia.expect(profile.id).to.match(/^dpf_[A-Za-z0-9]+$/);
+            insomnia.expect(profile.id).to.equal(insomnia.variables.get('dashboard_profile_id'));
+            insomnia.expect(profile.status).to.equal('active');
+          });
+        }
+  - name: Archive a dashboard profile
+    url: '{{ base_url }}/dashboard_profiles/archive'
+    method: POST
+    meta:
+      id: req_fe16cedafdd34eadab0a8036a0b60294
+      description: Prevent new sessions from using this profile. Issued sessions retain their original grants. Revoke them separately to end access.
+    headers:
+    - name: Idempotency-Key
+      value: '{{ idempotency_key }}'
+    - name: Content-Type
+      value: application/json
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "id": "{{ dashboard_profile_id }}"
+        }
+    scripts:
+      afterResponse: |-
+        if (insomnia.response.code === 200) {
+          const profile = insomnia.response.json().dashboard_profile;
+          insomnia.test('Returns a saved profile', () => {
+            insomnia.expect(profile.id).to.match(/^dpf_[A-Za-z0-9]+$/);
+            insomnia.expect(profile.id).to.equal(insomnia.variables.get('dashboard_profile_id'));
+            insomnia.expect(profile.status).to.equal('archived');
+          });
+        }
+  - name: Restore a dashboard profile
+    url: '{{ base_url }}/dashboard_profiles/restore'
+    method: POST
+    meta:
+      id: req_f91ab1d108cf462b8db95b9dc9a251ab
+      description: Allow new sessions to use the saved definition again. Each session still requires authorization for the selected child.
+    headers:
+    - name: Idempotency-Key
+      value: '{{ idempotency_key }}'
+    - name: Content-Type
+      value: application/json
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "id": "{{ dashboard_profile_id }}"
+        }
+    scripts:
+      afterResponse: |-
+        if (insomnia.response.code === 200) {
+          const profile = insomnia.response.json().dashboard_profile;
+          insomnia.test('Returns a saved profile', () => {
+            insomnia.expect(profile.id).to.match(/^dpf_[A-Za-z0-9]+$/);
+            insomnia.expect(profile.id).to.equal(insomnia.variables.get('dashboard_profile_id'));
+            insomnia.expect(profile.status).to.equal('active');
+          });
+        }
 - name: Dashboard sessions
   meta:
     id: fld_1df0422487cb4618abf22be68fa74658
@@ -19,7 +221,7 @@ collection:
     method: POST
     meta:
       id: req_37f9352ad536468db314746859cb152a
-      description: Creates a full child-app operator session for the child selected by the required Inttegro-App-ID header and returns an initial one-time launch URL. The profile admits only the configured public controls and excludes staff, internal, organization-global, cross-application, team, key, relationship, operating-policy, and Dashboard Access administration operations. Treat launch.url as a secret and do not log or persist it.
+      description: Creates a full child-app operator session for the child selected by the required Inttegro-App-ID header and returns an initial one-time launch URL. The role admits only the configured public controls and excludes staff, internal, organization-global, cross-application, team, key, relationship, operating-policy, and Dashboard Access administration operations. To use a saved profile, replace access, experience and lifetime with profile_id set to the saved dashboard_profile_id. Treat launch.url as a secret and do not log or persist it.
     headers:
     - name: Inttegro-App-ID
       value: '{{ dashboard_subject_app_id }}'
@@ -35,7 +237,7 @@ collection:
             "external_id": "{{ dashboard_principal_external_id }}"
           },
           "access": {
-            "profile": "full_child_app_operator"
+            "role": "full_child_app_operator"
           },
           "experience": {
             "surfaces": {
@@ -73,15 +275,11 @@ collection:
               .to.equal(insomnia.variables.get('dashboard_principal_external_id'));
             insomnia.expect(jsonBody?.dashboard_session?.subject_app_id)
               .to.equal(insomnia.variables.get('dashboard_subject_app_id'));
-            insomnia.expect(jsonBody?.dashboard_session?.access?.requested_capabilities)
-              .to.have.members(['balances:read', 'orders:read', 'payouts:read', 'platform:view_requirements', 'transactions:read']);
-            insomnia.expect(jsonBody?.dashboard_session?.access?.effective_capabilities)
-              .to.have.members(['balances:read', 'orders:read', 'payouts:read', 'platform:view_requirements', 'transactions:read']);
-            const surfaces = jsonBody?.dashboard_session?.resolved_experience?.surfaces;
-            insomnia.expect(surfaces?.overview?.features?.recent_activity).to.equal(true);
-            insomnia.expect(surfaces?.orders?.features?.management).to.equal(true);
-            insomnia.expect(surfaces?.payouts?.features?.manual_payouts).to.equal(true);
-            insomnia.expect(surfaces?.requirements?.features?.status).to.equal(true);
+            const grant = jsonBody.dashboard_session.access;
+            insomnia.expect(grant.requested_capabilities).to.include.members(grant.effective_capabilities);
+            insomnia.expect(grant.effective_capabilities).to.include('platform:view_requirements');
+            insomnia.expect(grant).not.to.have.property('profile');
+            insomnia.expect(jsonBody.dashboard_session.resolved_experience.surfaces.requirements.features.status.controls['requirements.view']).to.equal('enabled');
           });
           if (sessionId) insomnia.globals.set('dashboard_session_id', sessionId);
           // Deliberately never log or persist jsonBody.launch.url.

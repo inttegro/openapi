@@ -821,6 +821,11 @@ components:
                 - dashboard_access_experience_invalid
                 - dashboard_access_launch_unavailable
                 - dashboard_access_not_authorized
+                - dashboard_access_pagination_invalid
+                - dashboard_access_profile_conflict
+                - dashboard_access_profile_invalid
+                - dashboard_access_profile_not_found
+                - dashboard_access_profile_unavailable
                 - dashboard_access_session_not_found
                 - dashboard_access_session_not_launchable
                 - dashboard_access_session_unavailable
@@ -1858,7 +1863,7 @@ components:
                   required: [cause, code, fix_code, type, url]
                   properties:
                       cause: { enum: [invalid_request_parameter] }
-                      code: { enum: [dashboard_access_experience_invalid] }
+                      code: { enum: [dashboard_access_experience_invalid, dashboard_access_pagination_invalid, dashboard_access_profile_invalid] }
                       fix_code: { enum: [change_request_parameters] }
                       type: { enum: [invalid_request_parameter] }
                       url: { enum: ["https://studio.inttegro.com/errors"] }
@@ -1866,7 +1871,7 @@ components:
                   required: [cause, code, fix_code, type, url]
                   properties:
                       cause: { enum: [resource_not_found] }
-                      code: { enum: [dashboard_access_session_not_found] }
+                      code: { enum: [dashboard_access_profile_not_found, dashboard_access_session_not_found] }
                       fix_code: { enum: [refresh_resource_state] }
                       type: { enum: [not_found] }
                       url: { enum: ["https://studio.inttegro.com/errors"] }
@@ -1874,7 +1879,7 @@ components:
                   required: [cause, code, fix_code, type, url]
                   properties:
                       cause: { enum: [resource_state_conflict] }
-                      code: { enum: [dashboard_access_session_not_launchable] }
+                      code: { enum: [dashboard_access_profile_conflict, dashboard_access_session_not_launchable] }
                       fix_code: { enum: [refresh_resource_state] }
                       type: { enum: [state_conflict] }
                       url: { enum: ["https://studio.inttegro.com/errors"] }
@@ -1882,7 +1887,7 @@ components:
                   required: [cause, code, fix_code, type, url]
                   properties:
                       cause: { enum: [dependency_unavailable] }
-                      code: { enum: [dashboard_access_launch_unavailable, dashboard_access_session_unavailable] }
+                      code: { enum: [dashboard_access_launch_unavailable, dashboard_access_profile_unavailable, dashboard_access_session_unavailable] }
                       fix_code: { enum: [retry_with_backoff] }
                       type: { enum: [service_unavailable] }
                       url: { enum: ["https://studio.inttegro.com/errors"] }
