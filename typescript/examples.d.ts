@@ -530,6 +530,63 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "checkoutPaymentCredentials": {
+    readonly "request": {
+      readonly "nativeAttempt": {
+        readonly "order_id": "or_example";
+        readonly "authentication_token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "direct": {
+          readonly "payment_credentials": {
+            readonly "provider": "stripe";
+            readonly "stripe": {
+              readonly "publishable_key": "pk_test_example";
+              readonly "account_id": "acct_example";
+              readonly "client_secret": "pi_example_secret_placeholder";
+            };
+          };
+        };
+        readonly "merchant_of_record": {
+          readonly "payment_credentials": {
+            readonly "provider": "stripe";
+            readonly "stripe": {
+              readonly "publishable_key": "pk_test_example";
+              readonly "client_secret": "pi_example_secret_placeholder";
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "payment_credentials_invalid": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "payment_credentials_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
+            readonly "message": "payment credentials unavailable";
+            readonly "detail": "verify the checkout order and payment attempt.";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "payment_credentials_unavailable": {
+          readonly "error": {
+            readonly "cause": "service_unavailable";
+            readonly "code": "payment_credentials_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/errors";
+            readonly "message": "payment credentials temporarily unavailable";
+            readonly "detail": "retry the same request for the current payment attempt.";
+          };
+        };
+      };
+    };
+  };
   readonly "checkoutStripeIntent": {
     readonly "request": {
       readonly "card": {
@@ -3487,6 +3544,7 @@ export interface OperationExamples {
           readonly "currency": "eur";
           readonly "value": 1250;
         };
+        readonly "authentication_token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
         readonly "payment_method_data": {
           readonly "type": "card";
           readonly "stripe": {
@@ -3501,6 +3559,7 @@ export interface OperationExamples {
           readonly "currency": "eur";
           readonly "value": 1250;
         };
+        readonly "authentication_token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
         readonly "payment_method_data": {
           readonly "type": "bancontact";
           readonly "stripe": {

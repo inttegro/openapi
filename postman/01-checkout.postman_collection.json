@@ -2,7 +2,7 @@
   "info": {
     "name": "Inttegro API — Checkout and Orders",
     "description": "Create hosted checkout sessions and manage the complete order lifecycle. Uses the shared Inttegro API global environment.\n\nGenerated from insomnia/01-checkout.insomnia.yaml. Edit the Insomnia source and run npm run postman:generate.",
-    "version": "0.1.0-beta124",
+    "version": "0.1.0-beta125",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -564,7 +564,33 @@
           }
         },
         {
-          "name": "Retrieve a native Stripe intent",
+          "name": "Retrieve native payment credentials",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/checkout/payment_credentials"
+            },
+            "description": "OpenAPI operation: POST /checkout/payment_credentials\nThis token is illustrative. Keep real tokens and credentials out of saved requests and shared workspaces.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"{{order_id}}\",\n  \"authentication_token\": \"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Retrieve a native Stripe intent (deprecated)",
           "request": {
             "method": "POST",
             "header": [

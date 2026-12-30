@@ -1833,7 +1833,7 @@ components:
                 authenticate_payment:
                     type: object
                     additionalProperties: false
-                    description: Hosted checkout uses the opaque action ID. Native clients use the current attempt proof with `/checkout/stripe_intent`.
+                    description: Hosted checkout uses the opaque action ID. Native clients use the current attempt’s authentication token with `/checkout/payment_credentials`.
                     required: [action_id]
                     properties:
                         action_id:

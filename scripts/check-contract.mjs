@@ -22,6 +22,7 @@ const HTTP_METHODS = new Set([
 const PUBLIC_CHECKOUT_OPERATIONS = new Set([
   "POST /checkout/lookup",
   "POST /checkout/pay",
+  "POST /checkout/payment_credentials",
   "POST /checkout/stripe_intent",
   "POST /checkout/request_confirmation",
   "POST /checkout/select_amount",

@@ -161,6 +161,10 @@ export const operationErrorCodes = {
     "503": ["checkout_payment_failed","confirmation_request_failed","endpoint_unavailable","idempotency_key_generation_failed","idempotency_storage_unavailable","mobile_money_quote_unavailable","payment_failed"],
     "504": ["request_timeout"],
   },
+  "checkoutPaymentCredentials": {
+    "400": ["payment_credentials_invalid"],
+    "503": ["endpoint_unavailable","payment_credentials_unavailable"],
+  },
   "checkoutStripeIntent": {
     "400": ["checkout_intent_invalid","invalid_request_body","invalid_request_parameter","missing_request_parameter","request_parameter_choice_required","request_parameter_null_rejected","request_parameter_parse_failed","request_parameter_too_large","request_parameter_too_small","request_parameter_type_mismatch","request_parameter_value_not_allowed","request_parameters_mutually_exclusive","unexpected_request_parameter"],
     "503": ["checkout_intent_unavailable","endpoint_unavailable"],

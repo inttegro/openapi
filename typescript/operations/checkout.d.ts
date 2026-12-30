@@ -7,6 +7,98 @@ import type { Output } from "../output";
 
 /** HTTP operations in the Checkout contract area. */
 export interface CheckoutOperations {
+  readonly "checkoutPaymentCredentials": {
+    readonly method: "POST";
+    readonly path: "/checkout/payment_credentials";
+    readonly tags: readonly ["Checkout"];
+    readonly parameters: {
+      readonly path: Record<string, never>;
+      readonly query: Record<string, never>;
+      readonly header: Record<string, never>;
+      readonly cookie: Record<string, never>;
+    };
+    readonly request: {
+      readonly required: true;
+      readonly content: {
+        readonly "application/json": Input.CheckoutPaymentCredentialsRequest;
+      };
+    };
+    readonly responses: {
+      readonly "200": {
+        readonly headers: {
+          readonly "Cache-Control"?: "private, no-store";
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.CheckoutPaymentCredentialsResponse;
+        };
+      };
+      readonly "400": {
+        readonly headers: {
+          readonly "Cache-Control"?: "private, no-store";
+          readonly "X-Request-Id"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ErrorEnvelope & {
+            readonly "error"?: {
+              readonly "cause": "invalid_request_parameter";
+              readonly "code": "payment_credentials_invalid";
+              readonly "fix_code": "change_request_parameters";
+              readonly "type": "invalid_request_parameter";
+              readonly "url": "https://studio.inttegro.com/errors";
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly headers: {
+          readonly "Cache-Control"?: "private, no-store";
+          readonly "X-Request-Id"?: string;
+          readonly "Retry-After"?: string;
+        };
+        readonly content: {
+          readonly "application/json": Output.ErrorEnvelope & (({
+            readonly "error"?: ({
+              readonly "cause": "service_unavailable";
+              readonly "code": "endpoint_unavailable";
+              readonly "fix_code": "repeat_same_request";
+              readonly "type": "transient_error";
+              readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+            } | {
+              readonly "cause": "service_unavailable";
+              readonly "code": "payment_credentials_unavailable";
+              readonly "fix_code": "repeat_same_request";
+              readonly "type": "transient_error";
+              readonly "url": "https://studio.inttegro.com/errors";
+            });
+          }));
+        };
+      };
+    };
+    readonly result: { readonly status: 200; readonly content_type: "application/json"; readonly body: Output.CheckoutPaymentCredentialsResponse } | { readonly status: 400; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & {
+  readonly "error"?: {
+    readonly "cause": "invalid_request_parameter";
+    readonly "code": "payment_credentials_invalid";
+    readonly "fix_code": "change_request_parameters";
+    readonly "type": "invalid_request_parameter";
+    readonly "url": "https://studio.inttegro.com/errors";
+  };
+} } | { readonly status: 503; readonly content_type: "application/json"; readonly body: Output.ErrorEnvelope & (({
+  readonly "error"?: ({
+    readonly "cause": "service_unavailable";
+    readonly "code": "endpoint_unavailable";
+    readonly "fix_code": "repeat_same_request";
+    readonly "type": "transient_error";
+    readonly "url": "https://studio.inttegro.com/e/t-transient_error";
+  } | {
+    readonly "cause": "service_unavailable";
+    readonly "code": "payment_credentials_unavailable";
+    readonly "fix_code": "repeat_same_request";
+    readonly "type": "transient_error";
+    readonly "url": "https://studio.inttegro.com/errors";
+  });
+})) };
+  };
   readonly "checkoutStripeIntent": {
     readonly method: "POST";
     readonly path: "/checkout/stripe_intent";

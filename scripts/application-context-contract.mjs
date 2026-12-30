@@ -142,6 +142,7 @@ export const applicationContextExcludedPaths = new Set([
   "/checkout/confirm_payment",
   "/checkout/lookup",
   "/checkout/pay",
+  "/checkout/payment_credentials",
   "/checkout/request_confirmation",
   "/checkout/select_amount",
   "/checkout/stripe_intent",

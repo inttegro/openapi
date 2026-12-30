@@ -33,14 +33,14 @@ structure untagged {}
 
 
 @collectionVersion(
-"0.1.0-beta124"
+"0.1.0-beta125"
 )
 @auth([
     httpBearerAuth
 ])
 @httpBearerAuth
 service Inttegro {
-    version: "0.1.0-beta124"
+    version: "0.1.0-beta125"
     operations: [
         activatePaymentMethod
         activatePrice
@@ -58,6 +58,7 @@ service Inttegro {
         cancelRefund
         cancelSchedule
         cancelUploadRequest
+        checkoutPaymentCredentials
         checkoutStripeIntent
         completeOrder
         confirmCheckoutPayment
@@ -896,6 +897,37 @@ operation cancelUploadRequest {
     ]
 }
 
+/// Use this read when a native payment form needs credentials or Checkout returns
+/// `authenticate_payment`. Send the Order ID and the same authentication token used
+/// for the current attempt in `/checkout/pay`. No merchant key or idempotency key is needed.
+/// Credentials can be retrieved for up to 15 minutes from the start of the attempt.
+/// An attached direct card must still require authentication. Repeating this read
+/// never extends the window or initiates a payment.
+///
+/// Use `provider` to select the corresponding credentials. For Stripe, verify the
+/// publishable key and connected account against the selected method before passing
+/// the client secret to the native SDK. Never cache, persist or log these values.
+///
+@http(
+    method: "POST"
+    uri: "/checkout/payment_credentials"
+    code: 200
+)
+@tags([
+    "Checkout"
+])
+@auth([])
+operation checkoutPaymentCredentials {
+    input: checkoutPaymentCredentialsInput
+    output: checkoutPaymentCredentials200
+    errors: [
+        checkoutPaymentCredentials400
+        checkoutPaymentCredentials503
+    ]
+}
+
+/// For older SDKs only. Use `/checkout/payment_credentials` for new integrations.
+/// A Stripe reference cannot retrieve credentials for a token-bound attempt.
 /// Retrieve the client secret for the current checkout attempt only when the native
 /// Stripe SDK needs it. Send the Order ID and exactly one proof from `/checkout/pay`.
 /// For an attached card, use the authentication token. The saved ID alone is insufficient.
@@ -4963,8 +4995,10 @@ operation pageUploadRequests {
 ///
 /// For native Stripe collection, use a finalized Order. Submit the reviewed invoice
 /// total as `expected_amount` and a Stripe reference with the app callback URL.
-/// For an attached direct card, send its Inttegro ID and a fresh authentication token.
-/// If Stripe requires further action, retrieve the current intent with `/checkout/stripe_intent`.
+/// For an attached direct card, send its Inttegro ID instead of new method data.
+/// Generate a fresh `authentication_token` for each native attempt. Send it at the
+/// top level and keep it in memory for `/checkout/payment_credentials`. The token
+/// is optional on new Stripe methods for compatibility with older SDKs only.
 /// For Mobile Money in another invoice currency, send the reviewed `mobile_money_quote_id`.
 /// On a changed amount or stale quote, reload the Order and ask the payer to review it again.
 ///
@@ -12242,6 +12276,102 @@ structure cancelUploadRequestInput {
     body: CancelUploadRequestRequest
 }
 
+structure checkoutPaymentCredentials200 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: CheckoutPaymentCredentialsResponse
+    @httpHeader("Cache-Control")
+    Cache_Control: checkoutPaymentCredentials200CacheControl
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+@error("client")
+@httpError(400)
+structure checkoutPaymentCredentials400 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: checkoutPaymentCredentials400body
+    @httpHeader("Cache-Control")
+    Cache_Control: checkoutPaymentCredentials400CacheControl
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+}
+
+structure checkoutPaymentCredentials400body with [ErrorEnvelope] {}
+
+@error("server")
+@httpError(503)
+structure checkoutPaymentCredentials503 {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: checkoutPaymentCredentials503body
+    @httpHeader("Cache-Control")
+    Cache_Control: checkoutPaymentCredentials503CacheControl
+    @dataExamples([
+    {
+        "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+    }
+])
+    @httpHeader("X-Request-Id")
+    X_Request_Id: String
+    @dataExamples([
+    {
+        "json": "30"
+    }
+])
+    @httpHeader("Retry-After")
+    Retry_After: String
+}
+
+structure checkoutPaymentCredentials503body with [ErrorEnvelope] {}
+
+structure checkoutPaymentCredentials503bodyallOf1erroroneOfalt0 {
+    @required
+    cause: checkoutPaymentCredentials503bodyallOf1erroroneOfalt0cause
+    @required
+    code: checkoutPaymentCredentials503bodyallOf1erroroneOfalt0code
+    @required
+    fix_code: checkoutPaymentCredentials503bodyallOf1erroroneOfalt0fixCode
+    @required
+    type: checkoutPaymentCredentials503bodyallOf1erroroneOfalt0type
+    @required
+    url: checkoutPaymentCredentials503bodyallOf1erroroneOfalt0url
+}
+
+structure checkoutPaymentCredentials503bodyallOf1erroroneOfalt1 {
+    @required
+    cause: checkoutPaymentCredentials503bodyallOf1erroroneOfalt1cause
+    @required
+    code: checkoutPaymentCredentials503bodyallOf1erroroneOfalt1code
+    @required
+    fix_code: checkoutPaymentCredentials503bodyallOf1erroroneOfalt1fixCode
+    @required
+    type: checkoutPaymentCredentials503bodyallOf1erroroneOfalt1type
+    @required
+    url: checkoutPaymentCredentials503bodyallOf1erroroneOfalt1url
+}
+
+structure checkoutPaymentCredentialsInput {
+    @httpPayload
+    @required
+    @contentType("application/json")
+    body: CheckoutPaymentCredentialsRequest
+}
+
 structure checkoutStripeIntent200 {
     @httpPayload
     @required
@@ -14543,6 +14673,7 @@ structure CheckoutNativePayRequest {
     order_id: String
     @required
     expected_amount: CheckoutExpectedAmount
+    authentication_token: CheckoutAuthenticationToken
     @required
     payment_method_data: CheckoutNativeMethodData
 }
@@ -15358,6 +15489,30 @@ structure CheckoutPaymentAddress {
     country: String
 }
 
+structure CheckoutPaymentCredentialsModel {
+    @required
+    provider: CheckoutPaymentCredentialsprovider
+    @required
+    stripe: CheckoutStripeCredentials
+}
+
+structure CheckoutPaymentCredentialsRequest {
+    @length(
+        min: 4
+        max: 128
+    )
+    @pattern("^or_")
+    @required
+    order_id: String
+    @required
+    authentication_token: CheckoutAuthenticationToken
+}
+
+structure CheckoutPaymentCredentialsResponse {
+    @required
+    payment_credentials: CheckoutPaymentCredentialsModel
+}
+
 @mixin
 structure CheckoutPaymentMethodData {
     @required
@@ -15564,6 +15719,19 @@ structure CheckoutSelectedAmountMixin {
     value: Integer
 }
 
+structure CheckoutStripeCredentials {
+    @pattern("^pk_(test|live)_[a-zA-Z0-9_]+$")
+    @required
+    publishable_key: String
+    /// Connected account for direct processing only.
+    @pattern("^acct_[a-zA-Z0-9_]+$")
+    account_id: String
+    /// Pass directly to the native Stripe SDK. Never log, cache or expose it to a framework bridge.
+    @pattern("^pi_[a-zA-Z0-9_]+_secret_[a-zA-Z0-9_]+$")
+    @required
+    client_secret: String
+}
+
 structure CheckoutStripeIntentRequest {
     @length(
         max: 128
@@ -15578,20 +15746,7 @@ structure CheckoutStripeIntentRequest {
 
 structure CheckoutStripeIntentResponse {
     @required
-    stripe: CheckoutStripeIntentResponsestripe
-}
-
-structure CheckoutStripeIntentResponsestripe {
-    @pattern("^pk_(test|live)_[a-zA-Z0-9_]+$")
-    @required
-    publishable_key: String
-    /// Connected account for direct processing only.
-    @pattern("^acct_[a-zA-Z0-9_]+$")
-    account_id: String
-    /// Pass directly to the native Stripe SDK. Never log, cache or expose it to a framework bridge.
-    @pattern("^pi_[a-zA-Z0-9_]+_secret_[a-zA-Z0-9_]+$")
-    @required
-    client_secret: String
+    stripe: CheckoutStripeCredentials
 }
 
 @simileConstraints(
@@ -59465,7 +59620,7 @@ structure PaymentMethodTypeSetting {
         "properties": {
             "authenticate_payment": {
                 "additionalProperties": false,
-                "description": "Hosted checkout uses the opaque action ID. Native clients use the current attempt proof with `/checkout/stripe_intent`.",
+                "description": "Hosted checkout uses the opaque action ID. Native clients use the current attempt’s authentication token with `/checkout/payment_credentials`.",
                 "properties": {
                     "action_id": {
                         "pattern": "^ppo_[a-f0-9]{40}$",
@@ -59746,7 +59901,7 @@ structure PaymentNextAction {
     request_confirmation: PaymentNextActionrequestConfirmation
 }
 
-/// Hosted checkout uses the opaque action ID. Native clients use the current attempt proof with `/checkout/stripe_intent`.
+/// Hosted checkout uses the opaque action ID. Native clients use the current attempt’s authentication token with `/checkout/payment_credentials`.
 structure PaymentNextActionauthenticatePayment {
     @pattern("^ppo_[a-f0-9]{40}$")
     @required
@@ -103849,6 +104004,12 @@ union cancelUploadRequest503bodyoneOfalt0allOf1 {
 }
 
 @untagged
+union checkoutPaymentCredentials503bodyallOf1error {
+    alt0: checkoutPaymentCredentials503bodyallOf1erroroneOfalt0
+    alt1: checkoutPaymentCredentials503bodyallOf1erroroneOfalt1
+}
+
+@untagged
 union checkoutStripeIntent400bodyallOf1error {
     alt0: checkoutStripeIntent400bodyallOf1erroroneOfalt0
     alt1: checkoutStripeIntent400bodyallOf1erroroneOfalt1
@@ -113887,6 +114048,58 @@ enum cancelUploadRequest503bodyoneOfalt0allOf1oneOfalt4url {
     httpsstudiointtegrocomet_unknown_error = "https://studio.inttegro.com/e/t-unknown_error"
 }
 
+enum checkoutPaymentCredentials200CacheControl {
+    privateno_store = "private, no-store"
+}
+
+enum checkoutPaymentCredentials400CacheControl {
+    privateno_store = "private, no-store"
+}
+
+enum checkoutPaymentCredentials503bodyallOf1erroroneOfalt0cause {
+    service_unavailable
+}
+
+enum checkoutPaymentCredentials503bodyallOf1erroroneOfalt0code {
+    endpoint_unavailable
+}
+
+enum checkoutPaymentCredentials503bodyallOf1erroroneOfalt0fixCode {
+    repeat_same_request
+}
+
+enum checkoutPaymentCredentials503bodyallOf1erroroneOfalt0type {
+    transient_error
+}
+
+enum checkoutPaymentCredentials503bodyallOf1erroroneOfalt0url {
+    httpsstudiointtegrocomet_transient_error = "https://studio.inttegro.com/e/t-transient_error"
+}
+
+enum checkoutPaymentCredentials503bodyallOf1erroroneOfalt1cause {
+    service_unavailable
+}
+
+enum checkoutPaymentCredentials503bodyallOf1erroroneOfalt1code {
+    payment_credentials_unavailable
+}
+
+enum checkoutPaymentCredentials503bodyallOf1erroroneOfalt1fixCode {
+    repeat_same_request
+}
+
+enum checkoutPaymentCredentials503bodyallOf1erroroneOfalt1type {
+    transient_error
+}
+
+enum checkoutPaymentCredentials503bodyallOf1erroroneOfalt1url {
+    httpsstudiointtegrocomerrors = "https://studio.inttegro.com/errors"
+}
+
+enum checkoutPaymentCredentials503CacheControl {
+    privateno_store = "private, no-store"
+}
+
 enum checkoutStripeIntent200CacheControl {
     privateno_store = "private, no-store"
 }
@@ -114465,7 +114678,7 @@ enum BalanceTransactionRefundAllocationtype {
 ])
 string BroadcastRawSMSContent
 
-/// Fresh 32 random bytes encoded in lowercase hexadecimal for an attached direct card attempt. Retain only for this attempt.
+/// Generate 32 cryptographically random bytes for each native payment attempt and encode them as 64 lowercase hexadecimal characters. Reuse this value only for the same attempt and its retries.
 @pattern("^[a-f0-9]{64}$")
 string CheckoutAuthenticationToken
 
@@ -114510,6 +114723,10 @@ enum CheckoutOrderstatus {
     canceled
     expired
     unknown
+}
+
+enum CheckoutPaymentCredentialsprovider {
+    stripe
 }
 
 enum CheckoutPaymentMethodDatatype {
@@ -118893,6 +119110,8 @@ enum ErrorCode {
     payment_acceptance_restricted
     payment_amount_changed
     payment_cant_pay_offline
+    payment_credentials_invalid
+    payment_credentials_unavailable
     payment_failed
     payment_method_already_active
     payment_method_already_archived

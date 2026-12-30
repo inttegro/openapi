@@ -530,7 +530,32 @@ function assertNativeCheckout() {
   assert.equal(options.stripe.additionalProperties, false);
   assert.equal(schemas.CheckoutOrderReferenceRequest.properties.include_native_payment_methods, undefined);
 
+  const credentials = document.paths["/checkout/payment_credentials"].post;
+  assert.deepEqual(credentials.security, []);
+  assert.equal(credentials.parameters?.length ?? 0, 0);
+  for (const response of Object.values(credentials.responses)) {
+    assert.deepEqual(response.headers["Cache-Control"].schema.enum, ["private, no-store"]);
+  }
+  const request = schemas.CheckoutPaymentCredentialsRequest;
+  assert.equal(request.additionalProperties, false);
+  assert.deepEqual(request.required, ["order_id", "authentication_token"]);
+  assert.deepEqual(Object.keys(request.properties), request.required);
+  assert.equal(schemas.CheckoutAuthenticationToken.pattern, "^[a-f0-9]{64}$");
+  for (const schema of [schemas.CheckoutAttachedCardPayRequest, schemas.CheckoutNativePayRequest]) {
+    assert.deepEqual(schema.properties.authentication_token, request.properties.authentication_token);
+  }
+  assert.ok(!schemas.CheckoutNativePayRequest.required.includes("authentication_token"), "older clients must still pay");
+  assert.ok(schemas.CheckoutAttachedCardPayRequest.required.includes("authentication_token"));
+  const envelope = schemas.CheckoutPaymentCredentialsResponse;
+  assert.deepEqual(envelope.required, ["payment_credentials"]);
+  assert.equal(envelope.additionalProperties, false);
+  const payload = schemas.CheckoutPaymentCredentials;
+  assert.deepEqual(payload.required, ["provider", "stripe"]);
+  assert.deepEqual(payload.properties.provider.enum, ["stripe"]);
+  assert.equal(payload.additionalProperties, false);
+
   const read = document.paths["/checkout/stripe_intent"].post;
+  assert.equal(read.deprecated, true);
   assert.deepEqual(read.security, []);
   assert.equal(read.parameters?.length ?? 0, 0);
   assert.deepEqual(read.responses["200"].headers["Cache-Control"].schema.enum, ["private, no-store"]);
@@ -540,7 +565,9 @@ function assertNativeCheckout() {
   assert.deepEqual(proof.oneOf.map(branch => branch.required).sort(), [
     ["authentication_token"], ["confirmation_token_id"], ["payment_method_id"],
   ]);
-  const result = schemas.CheckoutStripeIntentResponse.properties.stripe;
+  assert.deepEqual(schemas.CheckoutStripeIntentResponse.properties.stripe, payload.properties.stripe);
+  assert.equal(payload.properties.stripe.$ref, "#/components/schemas/CheckoutStripeCredentials");
+  const result = schemas.CheckoutStripeCredentials;
   assert.deepEqual(Object.keys(result.properties).sort(), ["account_id", "client_secret", "publishable_key"]);
   assert.deepEqual(result.required.sort(), ["client_secret", "publishable_key"]);
   assert.equal(result.additionalProperties, false);

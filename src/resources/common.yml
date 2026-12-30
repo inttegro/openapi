@@ -981,6 +981,8 @@ components:
                 - payment_acceptance_restricted
                 - payment_amount_changed
                 - payment_cant_pay_offline
+                - payment_credentials_invalid
+                - payment_credentials_unavailable
                 - payment_failed
                 - payment_method_already_active
                 - payment_method_already_archived
@@ -1455,6 +1457,7 @@ components:
                               - orders_search_invalid
                               - otp_token_size_invalid
                               - otp_transaction_not_found
+                              - payment_credentials_invalid
                               - payment_method_conflicting_state_updates
                               - payment_method_invalid
                               - payment_method_no_updates
@@ -1791,6 +1794,7 @@ components:
                               - otp_initiation_failed
                               - otp_lookup_failed
                               - otp_verification_failed
+                              - payment_credentials_unavailable
                               - payment_failed
                               - payment_refresh_failed
                               - payouts_search_response_unsafe

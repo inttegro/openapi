@@ -261,9 +261,15 @@ try {
     "an unreviewed fidelity-audit warning category appeared",
   );
   assert.equal(auditWarnings["outcome.schema_only"].length, 21, "schema-only outcome inventory drifted");
-  // POST /checkout/stripe_intent verifies a proof without mutating the payment.
-  assert.ok(auditWarnings["state.no_effect"].some(({ subject }) => subject === "POST /checkout/stripe_intent"));
-  assert.equal(auditWarnings["state.no_effect"].length, 66, "explicit no-effect operation inventory drifted");
+  // Credential retrieval and dashboard profile reads use POST without writing state.
+  for (const path of [
+    "/checkout/payment_credentials", "/checkout/stripe_intent",
+    "/dashboard_profiles/lookup", "/dashboard_profiles/page",
+  ]) {
+    assert.ok(auditWarnings["state.no_effect"].some(({ subject }) => subject === `POST ${path}`),
+      `POST ${path} should have no state effect`);
+  }
+  assert.equal(auditWarnings["state.no_effect"].length, 69, "explicit no-effect operation inventory drifted");
 
   // Why: compiling setup metadata does not prove that it can provision a durable profile or that
   // sensitive issued values stay out of machine-readable command output.
@@ -355,6 +361,24 @@ try {
     if (requestExample === undefined) continue;
     runOperation(operationId, requestExample);
     supplied += 1;
+  }
+
+  const checkout = document.paths["/checkout/pay"].post.requestBody.content["application/json"].examples;
+  for (const { value } of Object.values(checkout)) {
+    runOperation("payCheckout", value);
+    supplied += 1;
+  }
+  const { authentication_token, ...legacyCard } = checkout.nativeCard.value;
+  runOperation("payCheckout", legacyCard);
+  supplied += 1;
+  for (const outcome of ["direct", "merchant_of_record", "payment_credentials_invalid", "payment_credentials_unavailable"]) {
+    const operationId = "checkoutPaymentCredentials";
+    const result = runSimile([
+      "run", specificationPath, "--operation-id", operationId, "--outcome", outcome,
+      "--request", JSON.stringify({ body: { order_id: legacyCard.order_id, authentication_token } }),
+      "--output", "json",
+    ]);
+    assert.deepEqual(JSON.parse(result.stdout), namedResponseExample(operationId, outcome));
   }
 
   // Why: Simile normally selects one union branch; explicit fixtures keep the less-common bank
@@ -498,6 +522,10 @@ try {
   // Why: positive synthesis alone can hide a broadened schema; these payloads prove the repaired
   // alternatives still reject missing subtype data and incoherent purchase-intent combinations.
   const invalidRequests = [
+    ["checkoutPaymentCredentials", { order_id: "or_example", payment_method_id: "pm_nativeExample" }],
+    ["checkoutPaymentCredentials", { order_id: "or_example", authentication_token: "A".repeat(64) }],
+    ["checkoutPaymentCredentials", { order_id: "or_example", authentication_token, provider: "stripe" }],
+    ["payCheckout", { order_id: "or_example", authentication_token }],
     ["createFinancialAccount", {
       label: "Missing wallet",
       reference: "INVALID-WALLET",

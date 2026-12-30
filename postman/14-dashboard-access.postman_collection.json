@@ -2,7 +2,7 @@
   "info": {
     "name": "Inttegro API — Dashboard Access",
     "description": "Delegates bounded access to the ordinary Merx experience from a parent application to one child application. Uses the shared Inttegro API environment. Launch URLs are single-use bearer capabilities; never log, persist, or save them into collection variables.\n\nGenerated from insomnia/14-dashboard-access.insomnia.yaml. Edit the Insomnia source and run npm run postman:generate.",
-    "version": "0.1.0-beta124",
+    "version": "0.1.0-beta125",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [

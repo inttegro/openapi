@@ -123,8 +123,8 @@ creation, authentication and return routing.
 | POST route | Purpose |
 | --- | --- |
 | `/checkout/lookup` | Send `order_id` with `include_native_payment_methods: true`. Use the selected type's `stripe.publishable_key` and, for direct processing, `stripe.account_id`. |
-| `/checkout/pay` | Use a finalized Order, its reviewed `expected_amount` and a new Stripe reference or an attached direct card with an authentication token. Retry uncertain submissions with the same key and body. |
-| `/checkout/stripe_intent` | When Stripe requires it, read the current intent with the Order ID and exactly one matching proof. Verify the returned account before using the client secret. |
+| `/checkout/pay` | Send a finalized Order, its reviewed `expected_amount`, a fresh `authentication_token` and the new method data or attached direct card ID. Retry uncertain submissions with the same key and body. |
+| `/checkout/payment_credentials` | When a form or challenge needs credentials, send only `order_id` and the same `authentication_token`. Read `payment_credentials.provider` and verify the corresponding account before using the client secret. |
 | `/checkout/lookup` | Check Order state after authentication or a redirect. Verify the paid Order on the backend before fulfillment. |
 
 See the three named `/checkout/pay` request examples for card, confirmation
@@ -132,6 +132,12 @@ token and attached card payloads. The payment method ID inside `stripe`
 comes from Stripe. A top-level payment method ID references an Inttegro
 method. The latter cannot be used as proof. Keep all proof values and client
 secrets out of logs, saved examples and shared collections.
+
+Generate the token from 32 cryptographically random bytes encoded in lowercase
+hexadecimal. Keep it in memory only for this attempt. Credential reads expire
+15 minutes after the attempt starts. Retrying the read does not extend that
+window. An attached card must still require authentication. Older SDKs can
+continue using the deprecated `/checkout/stripe_intent` route.
 
 Mobile Money uses the same lookup and pay routes. For a foreign invoice,
 display the rate and GHS debit from `order.payment.mobile_money_quote` and

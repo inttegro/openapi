@@ -5,8 +5,8 @@ info:
     description: Machine-readable reference for the public Inttegro API
     # Why: contract and client artifacts are reviewed as one immutable bundle;
     # changing soundness rules or executable examples requires a new bundle identity.
-    version: 0.1.0-beta124
-    x-inttegro-collection-version: 0.1.0-beta124
+    version: 0.1.0-beta125
+    x-inttegro-collection-version: 0.1.0-beta125
     contact:
         name: Inttegro Engineering
         url: "https://inttegro.com"
@@ -75,6 +75,8 @@ paths:
         $ref: './resources/checkout.yml#/paths/~1checkout~1select_amount'
     /checkout/pay:
         $ref: './resources/checkout.yml#/paths/~1checkout~1pay'
+    /checkout/payment_credentials:
+        $ref: './resources/checkout.yml#/paths/~1checkout~1payment_credentials'
     /checkout/stripe_intent:
         $ref: './resources/checkout.yml#/paths/~1checkout~1stripe_intent'
     /checkout/confirm_payment:
@@ -1056,6 +1058,14 @@ components:
             $ref: './resources/checkout.yml#/components/schemas/CheckoutNativeConfirmationData'
         CheckoutAttachedCardPayRequest:
             $ref: './resources/checkout.yml#/components/schemas/CheckoutAttachedCardPayRequest'
+        CheckoutPaymentCredentialsRequest:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutPaymentCredentialsRequest'
+        CheckoutPaymentCredentialsResponse:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutPaymentCredentialsResponse'
+        CheckoutPaymentCredentials:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutPaymentCredentials'
+        CheckoutStripeCredentials:
+            $ref: './resources/checkout.yml#/components/schemas/CheckoutStripeCredentials'
         CheckoutStripeIntentRequest:
             $ref: './resources/checkout.yml#/components/schemas/CheckoutStripeIntentRequest'
         CheckoutStripeIntentResponse:

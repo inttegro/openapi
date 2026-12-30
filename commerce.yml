@@ -6,8 +6,8 @@ info:
     description: Machine-readable reference for the public Inttegro API
     # Why: contract and client artifacts are reviewed as one immutable bundle;
     # changing soundness rules or executable examples requires a new bundle identity.
-    version: 0.1.0-beta124
-    x-inttegro-collection-version: 0.1.0-beta124
+    version: 0.1.0-beta125
+    x-inttegro-collection-version: 0.1.0-beta125
     contact:
         name: Inttegro Engineering
         url: "https://inttegro.com"
@@ -3652,8 +3652,10 @@ paths:
 
                 For native Stripe collection, use a finalized Order. Submit the reviewed invoice
                 total as `expected_amount` and a Stripe reference with the app callback URL.
-                For an attached direct card, send its Inttegro ID and a fresh authentication token.
-                If Stripe requires further action, retrieve the current intent with `/checkout/stripe_intent`.
+                For an attached direct card, send its Inttegro ID instead of new method data.
+                Generate a fresh `authentication_token` for each native attempt. Send it at the
+                top level and keep it in memory for `/checkout/payment_credentials`. The token
+                is optional on new Stripe methods for compatibility with older SDKs only.
                 For Mobile Money in another invoice currency, send the reviewed `mobile_money_quote_id`.
                 On a changed amount or stale quote, reload the Order and ask the payer to review it again.
 
@@ -3675,6 +3677,7 @@ paths:
                                 value:
                                     order_id: or_example
                                     expected_amount: {currency: eur, value: 1250}
+                                    authentication_token: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
                                     payment_method_data:
                                         type: card
                                         stripe:
@@ -3685,6 +3688,7 @@ paths:
                                 value:
                                     order_id: or_example
                                     expected_amount: {currency: eur, value: 1250}
+                                    authentication_token: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
                                     payment_method_data:
                                         type: bancontact
                                         stripe:
@@ -3814,10 +3818,149 @@ paths:
                                     - type: object
                                       properties:
                                           error: {type: object, required: [cause, code, fix_code, type, url], properties: {cause: {enum: [request_timeout]}, code: {enum: [request_timeout]}, fix_code: {enum: [retry_with_backoff]}, type: {enum: [transient_error]}, url: {enum: ["https://studio.inttegro.com/errors"]}}}
+    /checkout/payment_credentials:
+        post:
+            summary: Retrieve native payment credentials
+            description: |
+                Use this read when a native payment form needs credentials or Checkout returns
+                `authenticate_payment`. Send the Order ID and the same authentication token used
+                for the current attempt in `/checkout/pay`. No merchant key or idempotency key is needed.
+                Credentials can be retrieved for up to 15 minutes from the start of the attempt.
+                An attached direct card must still require authentication. Repeating this read
+                never extends the window or initiates a payment.
+
+                Use `provider` to select the corresponding credentials. For Stripe, verify the
+                publishable key and connected account against the selected method before passing
+                the client secret to the native SDK. Never cache, persist or log these values.
+            operationId: checkoutPaymentCredentials
+            tags: [Checkout]
+            security: []
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CheckoutPaymentCredentialsRequest'
+                        examples:
+                            nativeAttempt:
+                                summary: Use the token from the same payment attempt
+                                value:
+                                    order_id: or_example
+                                    authentication_token: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+            responses:
+                '200':
+                    description: Provider credentials for the current payment attempt
+                    headers:
+                        Cache-Control:
+                            schema:
+                                type: string
+                                enum: ['private, no-store']
+                        X-Request-Id:
+                            $ref: '#/components/headers/RequestId'
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CheckoutPaymentCredentialsResponse'
+                            examples:
+                                direct:
+                                    summary: Direct test payment with illustrative credentials
+                                    value:
+                                        payment_credentials:
+                                            provider: stripe
+                                            stripe:
+                                                publishable_key: pk_test_example
+                                                account_id: acct_example
+                                                client_secret: pi_example_secret_placeholder
+                                merchant_of_record:
+                                    summary: Merchant of Record test payment with illustrative credentials
+                                    value:
+                                        payment_credentials:
+                                            provider: stripe
+                                            stripe:
+                                                publishable_key: pk_test_example
+                                                client_secret: pi_example_secret_placeholder
+                '400':
+                    description: Malformed request or invalid, expired or superseded payment attempt
+                    headers:
+                        Cache-Control:
+                            schema:
+                                type: string
+                                enum: ['private, no-store']
+                        X-Request-Id:
+                            $ref: '#/components/headers/RequestId'
+                    content:
+                        application/json:
+                            schema:
+                                # Why: narrowing by operation and status prevents synthesized clients from receiving
+                                # a globally valid error code that this public handler cannot emit.
+                                allOf:
+                                    - $ref: '#/components/schemas/ErrorEnvelope'
+                                    - type: object
+                                      properties:
+                                          error:
+                                              type: object
+                                              # ErrorEnvelope closes the payload. This refinement only narrows the error tuple.
+                                              additionalProperties: true
+                                              required: [cause, code, fix_code, type, url]
+                                              properties:
+                                                  cause: {enum: [invalid_request_parameter]}
+                                                  code: {enum: [payment_credentials_invalid]}
+                                                  fix_code: {enum: [change_request_parameters]}
+                                                  type: {enum: [invalid_request_parameter]}
+                                                  url: {enum: ["https://studio.inttegro.com/errors"]}
+                            examples:
+                                payment_credentials_invalid:
+                                    value:
+                                        error:
+                                            cause: invalid_request_parameter
+                                            code: payment_credentials_invalid
+                                            fix_code: change_request_parameters
+                                            type: invalid_request_parameter
+                                            url: https://studio.inttegro.com/errors
+                                            message: payment credentials unavailable
+                                            detail: verify the checkout order and payment attempt.
+                '503':
+                    description: Payment credentials temporarily unavailable. Retry this read with the same token.
+                    headers:
+                        Cache-Control:
+                            schema:
+                                type: string
+                                enum: ['private, no-store']
+                        X-Request-Id:
+                            $ref: '#/components/headers/RequestId'
+                        Retry-After:
+                            $ref: '#/components/headers/RetryAfter'
+                    content:
+                        application/json:
+                            schema:
+                                # Why: narrowing by operation and status prevents synthesized clients from receiving
+                                # a globally valid error code that this public handler cannot emit.
+                                allOf:
+                                    - $ref: '#/components/schemas/ErrorEnvelope'
+                                    - type: object
+                                      properties:
+                                          error:
+                                              oneOf:
+                                                  - {type: object, required: [cause, code, fix_code, type, url], properties: {cause: {enum: [service_unavailable]}, code: {enum: [endpoint_unavailable]}, fix_code: {enum: [repeat_same_request]}, type: {enum: [transient_error]}, url: {enum: ["https://studio.inttegro.com/e/t-transient_error"]}}}
+                                                  - {type: object, required: [cause, code, fix_code, type, url], properties: {cause: {enum: [service_unavailable]}, code: {enum: [payment_credentials_unavailable]}, fix_code: {enum: [repeat_same_request]}, type: {enum: [transient_error]}, url: {enum: ["https://studio.inttegro.com/errors"]}}}
+                            examples:
+                                payment_credentials_unavailable:
+                                    value:
+                                        error:
+                                            cause: service_unavailable
+                                            code: payment_credentials_unavailable
+                                            fix_code: repeat_same_request
+                                            type: transient_error
+                                            url: https://studio.inttegro.com/errors
+                                            message: payment credentials temporarily unavailable
+                                            detail: retry the same request for the current payment attempt.
     /checkout/stripe_intent:
         post:
+            deprecated: true
             summary: Retrieve a native Stripe intent
             description: |
+                For older SDKs only. Use `/checkout/payment_credentials` for new integrations.
+                A Stripe reference cannot retrieve credentials for a token-bound attempt.
                 Retrieve the client secret for the current checkout attempt only when the native
                 Stripe SDK needs it. Send the Order ID and exactly one proof from `/checkout/pay`.
                 For an attached card, use the authentication token. The saved ID alone is insufficient.
@@ -22963,7 +23106,7 @@ components:
                 authenticate_payment:
                     type: object
                     additionalProperties: false
-                    description: Hosted checkout uses the opaque action ID. Native clients use the current attempt proof with `/checkout/stripe_intent`.
+                    description: Hosted checkout uses the opaque action ID. Native clients use the current attempt’s authentication token with `/checkout/payment_credentials`.
                     required: [action_id]
                     properties:
                         action_id:
@@ -27376,7 +27519,8 @@ components:
         CheckoutAuthenticationToken:
             type: string
             pattern: '^[a-f0-9]{64}$'
-            description: Fresh 32 random bytes encoded in lowercase hexadecimal for an attached direct card attempt. Retain only for this attempt.
+            writeOnly: true
+            description: Generate 32 cryptographically random bytes for each native payment attempt and encode them as 64 lowercase hexadecimal characters. Reuse this value only for the same attempt and its retries.
         CheckoutStripeReturnUrl:
             type: string
             maxLength: 512
@@ -27405,6 +27549,8 @@ components:
                     pattern: '^or_'
                 expected_amount:
                     $ref: '#/components/schemas/CheckoutExpectedAmount'
+                authentication_token:
+                    $ref: '#/components/schemas/CheckoutAuthenticationToken'
                 payment_method_data:
                     $ref: '#/components/schemas/CheckoutNativeMethodData'
         CheckoutNativeMethodData:
@@ -27466,6 +27612,51 @@ components:
                     description: Inttegro ID of the direct card attached to the Order.
                 authentication_token:
                     $ref: '#/components/schemas/CheckoutAuthenticationToken'
+        CheckoutPaymentCredentialsRequest:
+            type: object
+            additionalProperties: false
+            required: [order_id, authentication_token]
+            properties:
+                order_id:
+                    type: string
+                    pattern: '^or_'
+                    minLength: 4
+                    maxLength: 128
+                authentication_token:
+                    $ref: '#/components/schemas/CheckoutAuthenticationToken'
+        CheckoutPaymentCredentialsResponse:
+            type: object
+            additionalProperties: false
+            required: [payment_credentials]
+            properties:
+                payment_credentials:
+                    $ref: '#/components/schemas/CheckoutPaymentCredentials'
+        CheckoutPaymentCredentials:
+            type: object
+            additionalProperties: false
+            required: [provider, stripe]
+            properties:
+                provider:
+                    type: string
+                    enum: [stripe]
+                stripe:
+                    $ref: '#/components/schemas/CheckoutStripeCredentials'
+        CheckoutStripeCredentials:
+            type: object
+            additionalProperties: false
+            required: [publishable_key, client_secret]
+            properties:
+                publishable_key:
+                    type: string
+                    pattern: '^pk_(test|live)_[a-zA-Z0-9_]+$'
+                account_id:
+                    type: string
+                    pattern: '^acct_[a-zA-Z0-9_]+$'
+                    description: Connected account for direct processing only.
+                client_secret:
+                    type: string
+                    pattern: '^pi_[a-zA-Z0-9_]+_secret_[a-zA-Z0-9_]+$'
+                    description: Pass directly to the native Stripe SDK. Never log, cache or expose it to a framework bridge.
         CheckoutStripeIntentRequest:
             type: object
             additionalProperties: false
@@ -27491,21 +27682,7 @@ components:
             required: [stripe]
             properties:
                 stripe:
-                    type: object
-                    additionalProperties: false
-                    required: [publishable_key, client_secret]
-                    properties:
-                        publishable_key:
-                            type: string
-                            pattern: '^pk_(test|live)_[a-zA-Z0-9_]+$'
-                        account_id:
-                            type: string
-                            pattern: '^acct_[a-zA-Z0-9_]+$'
-                            description: Connected account for direct processing only.
-                        client_secret:
-                            type: string
-                            pattern: '^pi_[a-zA-Z0-9_]+_secret_[a-zA-Z0-9_]+$'
-                            description: Pass directly to the native Stripe SDK. Never log, cache or expose it to a framework bridge.
+                    $ref: '#/components/schemas/CheckoutStripeCredentials'
         CheckoutPayRequest:
             oneOf:
                 - $ref: '#/components/schemas/CheckoutNativePayRequest'
@@ -29199,6 +29376,8 @@ components:
                 - payment_acceptance_restricted
                 - payment_amount_changed
                 - payment_cant_pay_offline
+                - payment_credentials_invalid
+                - payment_credentials_unavailable
                 - payment_failed
                 - payment_method_already_active
                 - payment_method_already_archived
@@ -29673,6 +29852,7 @@ components:
                               - orders_search_invalid
                               - otp_token_size_invalid
                               - otp_transaction_not_found
+                              - payment_credentials_invalid
                               - payment_method_conflicting_state_updates
                               - payment_method_invalid
                               - payment_method_no_updates
@@ -30009,6 +30189,7 @@ components:
                               - otp_initiation_failed
                               - otp_lookup_failed
                               - otp_verification_failed
+                              - payment_credentials_unavailable
                               - payment_failed
                               - payment_refresh_failed
                               - payouts_search_response_unsafe

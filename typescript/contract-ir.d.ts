@@ -1,5 +1,5 @@
 // Internal compiler IR generated from commerce.yml; DO NOT EDIT OR PUBLISH AS THE TYPESCRIPT CONTRACT.
-// OpenAPI SHA-256: 36136364555299d990735b56169deba1562d8f52e8d4c0c4d3254f1eec1f516d
+// OpenAPI SHA-256: bedacc4d466bc8151a69671efb88e0dfa9a55a701d4e199636cdb797c3aace97
 // This file contains declarations only and emits no JavaScript.
 
 import type {
@@ -11,10 +11,10 @@ import type {
   RelationWellFormed,
 } from "./proof-kernel";
 
-export type CollectionVersion = "0.1.0-beta124";
-export type SourceOpenApiSha256 = "36136364555299d990735b56169deba1562d8f52e8d4c0c4d3254f1eec1f516d";
-export type OperationCount = 153;
-export type SchemaCount = 776;
+export type CollectionVersion = "0.1.0-beta125";
+export type SourceOpenApiSha256 = "bedacc4d466bc8151a69671efb88e0dfa9a55a701d4e199636cdb797c3aace97";
+export type OperationCount = 154;
+export type SchemaCount = 780;
 export type ConstraintCount = 295;
 export type ResponseRelationCount = 139;
 
@@ -1685,6 +1685,7 @@ export interface SchemaDefinitions {
   readonly "CheckoutAuthenticationToken": {
     readonly "type": "string";
     readonly "pattern": "^[a-f0-9]{64}$";
+    readonly "writeOnly": true;
   };
   readonly "CheckoutBillingDetails": {
     readonly "type": "object";
@@ -2156,6 +2157,9 @@ export interface SchemaDefinitions {
       };
       readonly "expected_amount": {
         readonly "$ref": "#/components/schemas/CheckoutExpectedAmount";
+      };
+      readonly "authentication_token": {
+        readonly "$ref": "#/components/schemas/CheckoutAuthenticationToken";
       };
       readonly "payment_method_data": {
         readonly "$ref": "#/components/schemas/CheckoutNativeMethodData";
@@ -3138,6 +3142,56 @@ export interface SchemaDefinitions {
       };
     };
   };
+  readonly "CheckoutPaymentCredentials": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "provider",
+      "stripe",
+    ];
+    readonly "properties": {
+      readonly "provider": {
+        readonly "type": "string";
+        readonly "enum": readonly [
+          "stripe",
+        ];
+      };
+      readonly "stripe": {
+        readonly "$ref": "#/components/schemas/CheckoutStripeCredentials";
+      };
+    };
+  };
+  readonly "CheckoutPaymentCredentialsRequest": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "order_id",
+      "authentication_token",
+    ];
+    readonly "properties": {
+      readonly "order_id": {
+        readonly "type": "string";
+        readonly "pattern": "^or_";
+        readonly "minLength": 4;
+        readonly "maxLength": 128;
+      };
+      readonly "authentication_token": {
+        readonly "$ref": "#/components/schemas/CheckoutAuthenticationToken";
+      };
+    };
+  };
+  readonly "CheckoutPaymentCredentialsResponse": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "payment_credentials",
+    ];
+    readonly "properties": {
+      readonly "payment_credentials": {
+        readonly "$ref": "#/components/schemas/CheckoutPaymentCredentials";
+      };
+    };
+  };
   readonly "CheckoutPaymentMethodData": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -3362,6 +3416,28 @@ export interface SchemaDefinitions {
     readonly "maxLength": 256;
     readonly "pattern": "^ctoken_[a-zA-Z0-9][a-zA-Z0-9_]*$";
   };
+  readonly "CheckoutStripeCredentials": {
+    readonly "type": "object";
+    readonly "additionalProperties": false;
+    readonly "required": readonly [
+      "publishable_key",
+      "client_secret",
+    ];
+    readonly "properties": {
+      readonly "publishable_key": {
+        readonly "type": "string";
+        readonly "pattern": "^pk_(test|live)_[a-zA-Z0-9_]+$";
+      };
+      readonly "account_id": {
+        readonly "type": "string";
+        readonly "pattern": "^acct_[a-zA-Z0-9_]+$";
+      };
+      readonly "client_secret": {
+        readonly "type": "string";
+        readonly "pattern": "^pi_[a-zA-Z0-9_]+_secret_[a-zA-Z0-9_]+$";
+      };
+    };
+  };
   readonly "CheckoutStripeIntentRequest": {
     readonly "type": "object";
     readonly "additionalProperties": false;
@@ -3410,26 +3486,7 @@ export interface SchemaDefinitions {
     ];
     readonly "properties": {
       readonly "stripe": {
-        readonly "type": "object";
-        readonly "additionalProperties": false;
-        readonly "required": readonly [
-          "publishable_key",
-          "client_secret",
-        ];
-        readonly "properties": {
-          readonly "publishable_key": {
-            readonly "type": "string";
-            readonly "pattern": "^pk_(test|live)_[a-zA-Z0-9_]+$";
-          };
-          readonly "account_id": {
-            readonly "type": "string";
-            readonly "pattern": "^acct_[a-zA-Z0-9_]+$";
-          };
-          readonly "client_secret": {
-            readonly "type": "string";
-            readonly "pattern": "^pi_[a-zA-Z0-9_]+_secret_[a-zA-Z0-9_]+$";
-          };
-        };
+        readonly "$ref": "#/components/schemas/CheckoutStripeCredentials";
       };
     };
   };
@@ -39150,6 +39207,7 @@ export interface SchemaDefinitions {
               "orders_search_invalid",
               "otp_token_size_invalid",
               "otp_transaction_not_found",
+              "payment_credentials_invalid",
               "payment_method_conflicting_state_updates",
               "payment_method_invalid",
               "payment_method_no_updates",
@@ -40254,6 +40312,7 @@ export interface SchemaDefinitions {
               "otp_initiation_failed",
               "otp_lookup_failed",
               "otp_verification_failed",
+              "payment_credentials_unavailable",
               "payment_failed",
               "payment_refresh_failed",
               "payouts_search_response_unsafe",
@@ -40961,6 +41020,8 @@ export interface SchemaDefinitions {
       "payment_acceptance_restricted",
       "payment_amount_changed",
       "payment_cant_pay_offline",
+      "payment_credentials_invalid",
+      "payment_credentials_unavailable",
       "payment_failed",
       "payment_method_already_active",
       "payment_method_already_archived",
@@ -76662,6 +76723,238 @@ export interface OperationDefinitions {
                 },
                 {
                   readonly "$ref": "#/components/schemas/ApplicationContextUnavailableError";
+                },
+              ];
+            };
+          };
+        };
+      };
+    };
+  };
+  readonly "checkoutPaymentCredentials": {
+    readonly "method": "POST";
+    readonly "path": "/checkout/payment_credentials";
+    readonly "tags": readonly [
+      "Checkout",
+    ];
+    readonly "parameters": readonly [];
+    readonly "security": readonly [];
+    readonly "request": {
+      readonly "required": true;
+      readonly "content": {
+        readonly "application/json": {
+          readonly "schema": {
+            readonly "$ref": "#/components/schemas/CheckoutPaymentCredentialsRequest";
+          };
+        };
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "headers": {
+          readonly "Cache-Control": {
+            readonly "schema": {
+              readonly "type": "string";
+              readonly "enum": readonly [
+                "private, no-store",
+              ];
+            };
+          };
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "$ref": "#/components/schemas/CheckoutPaymentCredentialsResponse";
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "headers": {
+          readonly "Cache-Control": {
+            readonly "schema": {
+              readonly "type": "string";
+              readonly "enum": readonly [
+                "private, no-store",
+              ];
+            };
+          };
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "allOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                },
+                {
+                  readonly "type": "object";
+                  readonly "properties": {
+                    readonly "error": {
+                      readonly "type": "object";
+                      readonly "additionalProperties": true;
+                      readonly "required": readonly [
+                        "cause",
+                        "code",
+                        "fix_code",
+                        "type",
+                        "url",
+                      ];
+                      readonly "properties": {
+                        readonly "cause": {
+                          readonly "enum": readonly [
+                            "invalid_request_parameter",
+                          ];
+                        };
+                        readonly "code": {
+                          readonly "enum": readonly [
+                            "payment_credentials_invalid",
+                          ];
+                        };
+                        readonly "fix_code": {
+                          readonly "enum": readonly [
+                            "change_request_parameters",
+                          ];
+                        };
+                        readonly "type": {
+                          readonly "enum": readonly [
+                            "invalid_request_parameter",
+                          ];
+                        };
+                        readonly "url": {
+                          readonly "enum": readonly [
+                            "https://studio.inttegro.com/errors",
+                          ];
+                        };
+                      };
+                    };
+                  };
+                },
+              ];
+            };
+          };
+        };
+      };
+      readonly "503": {
+        readonly "headers": {
+          readonly "Cache-Control": {
+            readonly "schema": {
+              readonly "type": "string";
+              readonly "enum": readonly [
+                "private, no-store",
+              ];
+            };
+          };
+          readonly "X-Request-Id": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+          readonly "Retry-After": {
+            readonly "schema": {
+              readonly "type": "string";
+            };
+          };
+        };
+        readonly "content": {
+          readonly "application/json": {
+            readonly "schema": {
+              readonly "allOf": readonly [
+                {
+                  readonly "$ref": "#/components/schemas/ErrorEnvelope";
+                },
+                {
+                  readonly "type": "object";
+                  readonly "properties": {
+                    readonly "error": {
+                      readonly "oneOf": readonly [
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "endpoint_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/e/t-transient_error",
+                              ];
+                            };
+                          };
+                        },
+                        {
+                          readonly "type": "object";
+                          readonly "required": readonly [
+                            "cause",
+                            "code",
+                            "fix_code",
+                            "type",
+                            "url",
+                          ];
+                          readonly "properties": {
+                            readonly "cause": {
+                              readonly "enum": readonly [
+                                "service_unavailable",
+                              ];
+                            };
+                            readonly "code": {
+                              readonly "enum": readonly [
+                                "payment_credentials_unavailable",
+                              ];
+                            };
+                            readonly "fix_code": {
+                              readonly "enum": readonly [
+                                "repeat_same_request",
+                              ];
+                            };
+                            readonly "type": {
+                              readonly "enum": readonly [
+                                "transient_error",
+                              ];
+                            };
+                            readonly "url": {
+                              readonly "enum": readonly [
+                                "https://studio.inttegro.com/errors",
+                              ];
+                            };
+                          };
+                        },
+                      ];
+                    };
+                  };
                 },
               ];
             };
@@ -160967,6 +161260,63 @@ export interface OperationExamples {
       };
     };
   };
+  readonly "checkoutPaymentCredentials": {
+    readonly "request": {
+      readonly "nativeAttempt": {
+        readonly "order_id": "or_example";
+        readonly "authentication_token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+      };
+    };
+    readonly "responses": {
+      readonly "200": {
+        readonly "direct": {
+          readonly "payment_credentials": {
+            readonly "provider": "stripe";
+            readonly "stripe": {
+              readonly "publishable_key": "pk_test_example";
+              readonly "account_id": "acct_example";
+              readonly "client_secret": "pi_example_secret_placeholder";
+            };
+          };
+        };
+        readonly "merchant_of_record": {
+          readonly "payment_credentials": {
+            readonly "provider": "stripe";
+            readonly "stripe": {
+              readonly "publishable_key": "pk_test_example";
+              readonly "client_secret": "pi_example_secret_placeholder";
+            };
+          };
+        };
+      };
+      readonly "400": {
+        readonly "payment_credentials_invalid": {
+          readonly "error": {
+            readonly "cause": "invalid_request_parameter";
+            readonly "code": "payment_credentials_invalid";
+            readonly "fix_code": "change_request_parameters";
+            readonly "type": "invalid_request_parameter";
+            readonly "url": "https://studio.inttegro.com/errors";
+            readonly "message": "payment credentials unavailable";
+            readonly "detail": "verify the checkout order and payment attempt.";
+          };
+        };
+      };
+      readonly "503": {
+        readonly "payment_credentials_unavailable": {
+          readonly "error": {
+            readonly "cause": "service_unavailable";
+            readonly "code": "payment_credentials_unavailable";
+            readonly "fix_code": "repeat_same_request";
+            readonly "type": "transient_error";
+            readonly "url": "https://studio.inttegro.com/errors";
+            readonly "message": "payment credentials temporarily unavailable";
+            readonly "detail": "retry the same request for the current payment attempt.";
+          };
+        };
+      };
+    };
+  };
   readonly "checkoutStripeIntent": {
     readonly "request": {
       readonly "card": {
@@ -163924,6 +164274,7 @@ export interface OperationExamples {
           readonly "currency": "eur";
           readonly "value": 1250;
         };
+        readonly "authentication_token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
         readonly "payment_method_data": {
           readonly "type": "card";
           readonly "stripe": {
@@ -163938,6 +164289,7 @@ export interface OperationExamples {
           readonly "currency": "eur";
           readonly "value": 1250;
         };
+        readonly "authentication_token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
         readonly "payment_method_data": {
           readonly "type": "bancontact";
           readonly "stripe": {

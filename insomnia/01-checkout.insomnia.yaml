@@ -426,7 +426,25 @@ collection:
             }
           }]
         }
-  - name: Retrieve a native Stripe intent
+  - name: Retrieve native payment credentials
+    url: '{{ base_url }}/checkout/payment_credentials'
+    method: POST
+    meta:
+      id: req_76c2fa7c830844ef993f29b385a01ab5
+      description: |-
+        OpenAPI operation: POST /checkout/payment_credentials
+        This token is illustrative. Keep real tokens and credentials out of saved requests and shared workspaces.
+    headers:
+    - name: Content-Type
+      value: application/json
+    body:
+      mimeType: application/json
+      text: |-
+        {
+          "order_id": "{{ order_id }}",
+          "authentication_token": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }
+  - name: Retrieve a native Stripe intent (deprecated)
     url: '{{ base_url }}/checkout/stripe_intent'
     method: POST
     meta:

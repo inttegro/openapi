@@ -2655,7 +2655,7 @@
         "com.inttegro.api#CheckoutAuthenticationToken": {
             "type": "string",
             "traits": {
-                "smithy.api#documentation": "Fresh 32 random bytes encoded in lowercase hexadecimal for an attached direct card attempt. Retain only for this attempt.",
+                "smithy.api#documentation": "Generate 32 cryptographically random bytes for each native payment attempt and encode them as 64 lowercase hexadecimal characters. Reuse this value only for the same attempt and its retries.",
                 "smithy.api#pattern": "^[a-f0-9]{64}$"
             }
         },
@@ -3422,6 +3422,9 @@
                     "traits": {
                         "smithy.api#required": {}
                     }
+                },
+                "authentication_token": {
+                    "target": "com.inttegro.api#CheckoutAuthenticationToken"
                 },
                 "payment_method_data": {
                     "target": "com.inttegro.api#CheckoutNativeMethodData",
@@ -4628,6 +4631,67 @@
                 }
             }
         },
+        "com.inttegro.api#CheckoutPaymentCredentialsModel": {
+            "type": "structure",
+            "members": {
+                "provider": {
+                    "target": "com.inttegro.api#CheckoutPaymentCredentialsprovider",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "stripe": {
+                    "target": "com.inttegro.api#CheckoutStripeCredentials",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutPaymentCredentialsRequest": {
+            "type": "structure",
+            "members": {
+                "order_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#length": {
+                            "min": 4,
+                            "max": 128
+                        },
+                        "smithy.api#pattern": "^or_",
+                        "smithy.api#required": {}
+                    }
+                },
+                "authentication_token": {
+                    "target": "com.inttegro.api#CheckoutAuthenticationToken",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutPaymentCredentialsResponse": {
+            "type": "structure",
+            "members": {
+                "payment_credentials": {
+                    "target": "com.inttegro.api#CheckoutPaymentCredentialsModel",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#CheckoutPaymentCredentialsprovider": {
+            "type": "enum",
+            "members": {
+                "stripe": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "stripe"
+                    }
+                }
+            }
+        },
         "com.inttegro.api#CheckoutPaymentMethodData": {
             "type": "structure",
             "members": {
@@ -5009,6 +5073,33 @@
                 "smithy.api#pattern": "^ctoken_[a-zA-Z0-9][a-zA-Z0-9_]*$"
             }
         },
+        "com.inttegro.api#CheckoutStripeCredentials": {
+            "type": "structure",
+            "members": {
+                "publishable_key": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#pattern": "^pk_(test|live)_[a-zA-Z0-9_]+$",
+                        "smithy.api#required": {}
+                    }
+                },
+                "account_id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Connected account for direct processing only.",
+                        "smithy.api#pattern": "^acct_[a-zA-Z0-9_]+$"
+                    }
+                },
+                "client_secret": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Pass directly to the native Stripe SDK. Never log, cache or expose it to a framework bridge.",
+                        "smithy.api#pattern": "^pi_[a-zA-Z0-9_]+_secret_[a-zA-Z0-9_]+$",
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
         "com.inttegro.api#CheckoutStripeIntentRequest": {
             "type": "structure",
             "members": {
@@ -5037,35 +5128,8 @@
             "type": "structure",
             "members": {
                 "stripe": {
-                    "target": "com.inttegro.api#CheckoutStripeIntentResponsestripe",
+                    "target": "com.inttegro.api#CheckoutStripeCredentials",
                     "traits": {
-                        "smithy.api#required": {}
-                    }
-                }
-            }
-        },
-        "com.inttegro.api#CheckoutStripeIntentResponsestripe": {
-            "type": "structure",
-            "members": {
-                "publishable_key": {
-                    "target": "smithy.api#String",
-                    "traits": {
-                        "smithy.api#pattern": "^pk_(test|live)_[a-zA-Z0-9_]+$",
-                        "smithy.api#required": {}
-                    }
-                },
-                "account_id": {
-                    "target": "smithy.api#String",
-                    "traits": {
-                        "smithy.api#documentation": "Connected account for direct processing only.",
-                        "smithy.api#pattern": "^acct_[a-zA-Z0-9_]+$"
-                    }
-                },
-                "client_secret": {
-                    "target": "smithy.api#String",
-                    "traits": {
-                        "smithy.api#documentation": "Pass directly to the native Stripe SDK. Never log, cache or expose it to a framework bridge.",
-                        "smithy.api#pattern": "^pi_[a-zA-Z0-9_]+_secret_[a-zA-Z0-9_]+$",
                         "smithy.api#required": {}
                     }
                 }
@@ -66219,6 +66283,18 @@
                         "smithy.api#enumValue": "payment_cant_pay_offline"
                     }
                 },
+                "payment_credentials_invalid": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_credentials_invalid"
+                    }
+                },
+                "payment_credentials_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_credentials_unavailable"
+                    }
+                },
                 "payment_failed": {
                     "target": "smithy.api#Unit",
                     "traits": {
@@ -71775,7 +71851,7 @@
         },
         "com.inttegro.api#Inttegro": {
             "type": "service",
-            "version": "0.1.0-beta124",
+            "version": "0.1.0-beta125",
             "operations": [
                 {
                     "target": "com.inttegro.api#activatePaymentMethod"
@@ -71824,6 +71900,9 @@
                 },
                 {
                     "target": "com.inttegro.api#cancelUploadRequest"
+                },
+                {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials"
                 },
                 {
                     "target": "com.inttegro.api#checkoutStripeIntent"
@@ -72238,7 +72317,7 @@
                 }
             ],
             "traits": {
-                "com.inttegro.api#collectionVersion": "0.1.0-beta124",
+                "com.inttegro.api#collectionVersion": "0.1.0-beta125",
                 "smithy.api#auth": [
                     "smithy.api#httpBearerAuth"
                 ],
@@ -85627,7 +85706,7 @@
                     "properties": {
                         "authenticate_payment": {
                             "additionalProperties": false,
-                            "description": "Hosted checkout uses the opaque action ID. Native clients use the current attempt proof with `/checkout/stripe_intent`.",
+                            "description": "Hosted checkout uses the opaque action ID. Native clients use the current attempt’s authentication token with `/checkout/payment_credentials`.",
                             "properties": {
                                 "action_id": {
                                     "pattern": "^ppo_[a-f0-9]{40}$",
@@ -85912,7 +85991,7 @@
                 }
             },
             "traits": {
-                "smithy.api#documentation": "Hosted checkout uses the opaque action ID. Native clients use the current attempt proof with `/checkout/stripe_intent`."
+                "smithy.api#documentation": "Hosted checkout uses the opaque action ID. Native clients use the current attempt’s authentication token with `/checkout/payment_credentials`."
             }
         },
         "com.inttegro.api#PaymentNextActionauthorize": {
@@ -128591,6 +128670,402 @@
                 }
             }
         },
+        "com.inttegro.api#checkoutPaymentCredentials": {
+            "type": "operation",
+            "input": {
+                "target": "com.inttegro.api#checkoutPaymentCredentialsInput"
+            },
+            "output": {
+                "target": "com.inttegro.api#checkoutPaymentCredentials200"
+            },
+            "errors": [
+                {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials400"
+                },
+                {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503"
+                }
+            ],
+            "traits": {
+                "smithy.api#auth": [],
+                "smithy.api#documentation": "Use this read when a native payment form needs credentials or Checkout returns\n`authenticate_payment`. Send the Order ID and the same authentication token used\nfor the current attempt in `/checkout/pay`. No merchant key or idempotency key is needed.\nCredentials can be retrieved for up to 15 minutes from the start of the attempt.\nAn attached direct card must still require authentication. Repeating this read\nnever extends the window or initiates a payment.\n\nUse `provider` to select the corresponding credentials. For Stripe, verify the\npublishable key and connected account against the selected method before passing\nthe client secret to the native SDK. Never cache, persist or log these values.\n",
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/checkout/payment_credentials",
+                    "code": 200
+                },
+                "smithy.api#tags": [
+                    "Checkout"
+                ]
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials200": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#CheckoutPaymentCredentialsResponse",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "Cache_Control": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials200CacheControl",
+                    "traits": {
+                        "smithy.api#httpHeader": "Cache-Control"
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials200CacheControl": {
+            "type": "enum",
+            "members": {
+                "privateno_store": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "private, no-store"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials400": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials400body",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "Cache_Control": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials400CacheControl",
+                    "traits": {
+                        "smithy.api#httpHeader": "Cache-Control"
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 400
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials400CacheControl": {
+            "type": "enum",
+            "members": {
+                "privateno_store": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "private, no-store"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials400body": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503body",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "Cache_Control": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503CacheControl",
+                    "traits": {
+                        "smithy.api#httpHeader": "Cache-Control"
+                    }
+                },
+                "X_Request_Id": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "req_01hzz8y7q5r4q4f6r6q6k2z3w1"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "X-Request-Id"
+                    }
+                },
+                "Retry_After": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "com.inttegro.api#dataExamples": [
+                            {
+                                "json": "30"
+                            }
+                        ],
+                        "smithy.api#httpHeader": "Retry-After"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#error": "server",
+                "smithy.api#httpError": 503
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503CacheControl": {
+            "type": "enum",
+            "members": {
+                "privateno_store": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "private, no-store"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503body": {
+            "type": "structure",
+            "mixins": [
+                {
+                    "target": "com.inttegro.api#ErrorEnvelope"
+                }
+            ],
+            "members": {}
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1error": {
+            "type": "union",
+            "members": {
+                "alt0": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt0"
+                },
+                "alt1": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt1"
+                }
+            },
+            "traits": {
+                "com.inttegro.api#untagged": {}
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt0": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt0cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt0code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt0fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt0type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt0url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt0cause": {
+            "type": "enum",
+            "members": {
+                "service_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "service_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt0code": {
+            "type": "enum",
+            "members": {
+                "endpoint_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "endpoint_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt0fixCode": {
+            "type": "enum",
+            "members": {
+                "repeat_same_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "repeat_same_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt0type": {
+            "type": "enum",
+            "members": {
+                "transient_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "transient_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt0url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomet_transient_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/e/t-transient_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt1": {
+            "type": "structure",
+            "members": {
+                "cause": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt1cause",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "code": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt1code",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "fix_code": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt1fixCode",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "type": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt1type",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "url": {
+                    "target": "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt1url",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt1cause": {
+            "type": "enum",
+            "members": {
+                "service_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "service_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt1code": {
+            "type": "enum",
+            "members": {
+                "payment_credentials_unavailable": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "payment_credentials_unavailable"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt1fixCode": {
+            "type": "enum",
+            "members": {
+                "repeat_same_request": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "repeat_same_request"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt1type": {
+            "type": "enum",
+            "members": {
+                "transient_error": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "transient_error"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentials503bodyallOf1erroroneOfalt1url": {
+            "type": "enum",
+            "members": {
+                "httpsstudiointtegrocomerrors": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "https://studio.inttegro.com/errors"
+                    }
+                }
+            }
+        },
+        "com.inttegro.api#checkoutPaymentCredentialsInput": {
+            "type": "structure",
+            "members": {
+                "body": {
+                    "target": "com.inttegro.api#CheckoutPaymentCredentialsRequest",
+                    "traits": {
+                        "com.inttegro.api#contentType": "application/json",
+                        "smithy.api#httpPayload": {},
+                        "smithy.api#required": {}
+                    }
+                }
+            }
+        },
         "com.inttegro.api#checkoutStripeIntent": {
             "type": "operation",
             "input": {
@@ -128609,7 +129084,7 @@
             ],
             "traits": {
                 "smithy.api#auth": [],
-                "smithy.api#documentation": "Retrieve the client secret for the current checkout attempt only when the native\nStripe SDK needs it. Send the Order ID and exactly one proof from `/checkout/pay`.\nFor an attached card, use the authentication token. The saved ID alone is insufficient.\nCheck the publishable key and connected account against the selected method before\npassing the secret to Stripe. Never cache, persist or log the proof or client secret.\nThis read does not create, confirm or retry a payment.\n",
+                "smithy.api#documentation": "For older SDKs only. Use `/checkout/payment_credentials` for new integrations.\nA Stripe reference cannot retrieve credentials for a token-bound attempt.\nRetrieve the client secret for the current checkout attempt only when the native\nStripe SDK needs it. Send the Order ID and exactly one proof from `/checkout/pay`.\nFor an attached card, use the authentication token. The saved ID alone is insufficient.\nCheck the publishable key and connected account against the selected method before\npassing the secret to Stripe. Never cache, persist or log the proof or client secret.\nThis read does not create, confirm or retry a payment.\n",
                 "smithy.api#http": {
                     "method": "POST",
                     "uri": "/checkout/stripe_intent",
@@ -254860,7 +255335,7 @@
                     }
                 },
                 "smithy.api#auth": [],
-                "smithy.api#documentation": "Send exactly one checkout reference. With `order_id`, Checkout pays the existing\nfinalized Order. With `purchase_intent_id`, Checkout validates the selected product,\nquantity, and amount, creates the finalized Order, and starts payment as one\nidempotent operation when the payer submits payment. Purchase Intent payments must\ninclude `customer_data` and new `payment_method_data`; saved payment methods can be\nused only with an existing Order.\n\nFor native Stripe collection, use a finalized Order. Submit the reviewed invoice\ntotal as `expected_amount` and a Stripe reference with the app callback URL.\nFor an attached direct card, send its Inttegro ID and a fresh authentication token.\nIf Stripe requires further action, retrieve the current intent with `/checkout/stripe_intent`.\nFor Mobile Money in another invoice currency, send the reviewed `mobile_money_quote_id`.\nOn a changed amount or stale quote, reload the Order and ask the payer to review it again.\n\nRetry an uncertain request with the same idempotency key and body.\n",
+                "smithy.api#documentation": "Send exactly one checkout reference. With `order_id`, Checkout pays the existing\nfinalized Order. With `purchase_intent_id`, Checkout validates the selected product,\nquantity, and amount, creates the finalized Order, and starts payment as one\nidempotent operation when the payer submits payment. Purchase Intent payments must\ninclude `customer_data` and new `payment_method_data`; saved payment methods can be\nused only with an existing Order.\n\nFor native Stripe collection, use a finalized Order. Submit the reviewed invoice\ntotal as `expected_amount` and a Stripe reference with the app callback URL.\nFor an attached direct card, send its Inttegro ID instead of new method data.\nGenerate a fresh `authentication_token` for each native attempt. Send it at the\ntop level and keep it in memory for `/checkout/payment_credentials`. The token\nis optional on new Stripe methods for compatibility with older SDKs only.\nFor Mobile Money in another invoice currency, send the reviewed `mobile_money_quote_id`.\nOn a changed amount or stale quote, reload the Order and ask the payer to review it again.\n\nRetry an uncertain request with the same idempotency key and body.\n",
                 "smithy.api#http": {
                     "method": "POST",
                     "uri": "/checkout/pay",
